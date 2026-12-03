@@ -1,0 +1,208 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://pruebas/entorno_lobo/entorno_lobo.gd" id="1_entorno"]
+[ext_resource type="PackedScene" path="res://personajes/lobo/lobo.tscn" id="2_lobo"]
+[ext_resource type="Script" path="res://pruebas/entorno_lobo/camara_tercera_persona.gd" id="3_camara"]
+[ext_resource type="Shader" path="res://pruebas/entorno_lobo/cuadros.gdshader" id="4_cuadros"]
+[ext_resource type="PackedScene" path="res://pruebas/entorno_lobo/caja.tscn" id="5_caja"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
+sky_top_color = Color(0.32, 0.48, 0.72, 1)
+sky_horizon_color = Color(0.68, 0.73, 0.78, 1)
+ground_bottom_color = Color(0.22, 0.21, 0.2, 1)
+ground_horizon_color = Color(0.68, 0.73, 0.78, 1)
+
+[sub_resource type="Sky" id="Sky_cielo"]
+sky_material = SubResource("ProceduralSkyMaterial_cielo")
+
+[sub_resource type="Environment" id="Environment_entorno"]
+background_mode = 2
+sky = SubResource("Sky_cielo")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_suelo"]
+render_priority = 0
+shader = ExtResource("4_cuadros")
+shader_parameter/color_claro = Color(0.56, 0.58, 0.52, 1)
+shader_parameter/color_oscuro = Color(0.47, 0.49, 0.44, 1)
+shader_parameter/color_linea = Color(0.3, 0.32, 0.29, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bloque"]
+render_priority = 0
+shader = ExtResource("4_cuadros")
+shader_parameter/color_claro = Color(0.8, 0.69, 0.52, 1)
+shader_parameter/color_oscuro = Color(0.72, 0.61, 0.45, 1)
+shader_parameter/color_linea = Color(0.5, 0.42, 0.3, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rampa"]
+render_priority = 0
+shader = ExtResource("4_cuadros")
+shader_parameter/color_claro = Color(0.58, 0.65, 0.75, 1)
+shader_parameter/color_oscuro = Color(0.5, 0.57, 0.67, 1)
+shader_parameter/color_linea = Color(0.33, 0.38, 0.46, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_columna"]
+render_priority = 0
+shader = ExtResource("4_cuadros")
+shader_parameter/color_claro = Color(0.82, 0.82, 0.8, 1)
+shader_parameter/color_oscuro = Color(0.74, 0.74, 0.72, 1)
+shader_parameter/color_linea = Color(0.5, 0.5, 0.48, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_brazo"]
+radius = 0.25
+
+[sub_resource type="LabelSettings" id="LabelSettings_hud"]
+font_size = 15
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="LabelSettings_info"]
+font_size = 14
+font_color = Color(1, 0.93, 0.6, 1)
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.85)
+
+[node name="EntornoLobo" type="Node3D"]
+script = ExtResource("1_entorno")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_entorno")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.843661, 0.405197, -0.352208, 0, 0.656033, 0.754732, 0.536875, 0.636738, -0.55347, 0, 10, 0)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Nivel" type="Node3D" parent="."]
+
+[node name="Suelo" type="CSGBox3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(120, 1, 120)
+material = SubResource("ShaderMaterial_suelo")
+
+[node name="Plataforma06" type="CSGBox3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.3, 9)
+use_collision = true
+size = Vector3(4, 0.6, 4)
+material = SubResource("ShaderMaterial_bloque")
+
+[node name="Plataforma1" type="CSGBox3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.5, 9)
+use_collision = true
+size = Vector3(4, 1, 4)
+material = SubResource("ShaderMaterial_bloque")
+
+[node name="Plataforma2" type="CSGBox3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, 16)
+use_collision = true
+size = Vector3(6, 2, 6)
+material = SubResource("ShaderMaterial_bloque")
+
+[node name="Rampa" type="CSGBox3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 0.970143, 0.242536, 0, -0.242536, 0.970143, 8, 0.791979, 8.78638)
+use_collision = true
+size = Vector3(3, 0.3, 8.7616)
+material = SubResource("ShaderMaterial_rampa")
+
+[node name="Columna1" type="CSGCylinder3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2, -6)
+use_collision = true
+radius = 0.4
+height = 4.0
+sides = 16
+material = SubResource("ShaderMaterial_columna")
+
+[node name="Columna2" type="CSGCylinder3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, -7)
+use_collision = true
+radius = 0.4
+height = 4.0
+sides = 16
+material = SubResource("ShaderMaterial_columna")
+
+[node name="Columna3" type="CSGCylinder3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 26)
+use_collision = true
+radius = 0.4
+height = 4.0
+sides = 16
+material = SubResource("ShaderMaterial_columna")
+
+[node name="Columna4" type="CSGCylinder3D" parent="Nivel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 20)
+use_collision = true
+radius = 0.4
+height = 4.0
+sides = 16
+material = SubResource("ShaderMaterial_columna")
+
+[node name="Cajas" type="Node3D" parent="."]
+
+[node name="Caja1" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.4, 6)
+
+[node name="Caja2" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 0.4, 6)
+
+[node name="Caja3" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.84, 0.4, 6)
+
+[node name="Caja4" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.61, 1.21, 6)
+
+[node name="Caja5" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.43, 1.21, 6)
+
+[node name="Caja6" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.02, 2.02, 6)
+
+[node name="Caja7" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(0.92388, 0, -0.382683, 0, 1, 0, 0.382683, 0, 0.92388, -2.5, 0.4, 4)
+
+[node name="Caja8" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -1.5, 0.4, 15)
+
+[node name="Caja9" parent="Cajas" instance=ExtResource("5_caja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.4, 17.5)
+
+[node name="Lobo" parent="." node_paths=PackedStringArray("camara") instance=ExtResource("2_lobo")]
+camara = NodePath("../Camara")
+
+[node name="Camara" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("3_camara")
+objetivo = NodePath("../Lobo")
+
+[node name="Inclinacion" type="Node3D" parent="Camara"]
+
+[node name="Brazo" type="SpringArm3D" parent="Camara/Inclinacion"]
+shape = SubResource("SphereShape3D_brazo")
+spring_length = 5.5
+margin = 0.1
+
+[node name="Camara" type="Camera3D" parent="Camara/Inclinacion/Brazo"]
+current = true
+fov = 60.0
+near = 0.05
+far = 300.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Controles" type="Label" parent="HUD"]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 900.0
+offset_bottom = 54.0
+text = "WASD trotar · Mayús correr · Ctrl andar · Espacio saltar · Clic izq. zarpazo · Clic der. rugir
+Ratón cámara · Rueda zoom · T cámara lenta · R reiniciar · F1 ocultar HUD · Esc soltar ratón"
+label_settings = SubResource("LabelSettings_hud")
+
+[node name="Info" type="Label" parent="HUD"]
+offset_left = 14.0
+offset_top = 60.0
+offset_right = 900.0
+offset_bottom = 130.0
+label_settings = SubResource("LabelSettings_info")

@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_caja"]
+albedo_color = Color(0.78, 0.5, 0.25, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_caja"]
+material = SubResource("StandardMaterial3D_caja")
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_caja"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="Caja" type="RigidBody3D" groups=["empujable"]]
+mass = 15.0
+
+[node name="Malla" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_caja")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_caja")
