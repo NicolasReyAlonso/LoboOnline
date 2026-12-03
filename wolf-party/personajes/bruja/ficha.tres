@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/bruja/bruja.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Bruja"
+descripcion = "Bruja gótica. La única que sabe volar en escoba y lanzar pociones (próximamente)."
+escena = ExtResource("2")
+orden = 1
+habilidades = Array[StringName]([&"escoba", &"pociones"])
+controles = "Bruja: pociones y escoba, en las próximas fases"
+camara_altura = 1.4
+camara_distancia = 4.2

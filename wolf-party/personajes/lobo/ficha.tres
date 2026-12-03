@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/lobo/lobo.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Lobo"
+descripcion = "Reno hipermusculado en calzoncillo. Pega zarpazos y ruge."
+escena = ExtResource("2")
+orden = 0
+controles = "Lobo: clic izq. / RT zarpazo · clic der. / LT rugir"
+camara_altura = 1.75
+camara_distancia = 5.5
