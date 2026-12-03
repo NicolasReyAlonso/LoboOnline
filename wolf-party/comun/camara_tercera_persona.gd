@@ -34,6 +34,7 @@ var _yaw := PI          # empieza detrás del lobo (el modelo mira a +Z)
 var _pitch := deg_to_rad(-12.0)
 var _distancia_objetivo := 0.0
 var _sacudida := 0.0
+var _de_mas := 0.0
 var _sacudida_t := 0.0
 var _ignorar_raton_hasta := 0
 
@@ -53,6 +54,7 @@ func seguir(nuevo: Node3D, sobre_los_pies: float, a_distancia: float) -> void:
 	objetivo = nuevo
 	altura = sobre_los_pies
 	distancia = a_distancia
+	_de_mas = 0.0
 	_distancia_objetivo = a_distancia
 	_brazo.spring_length = a_distancia
 	_brazo.clear_excluded_objects()
@@ -110,6 +112,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_acercar(event.delta.y * 0.25)
 
 
+## Se separa "metros" más de lo elegido con el zoom (p. ej. volando); 0 para volver.
+func alejar(metros: float) -> void:
+	_de_mas = metros
+
+
 func _acercar(cuanto: float) -> void:
 	_distancia_objetivo = clampf(_distancia_objetivo + cuanto, distancia_min, distancia_max)
 
@@ -125,7 +132,7 @@ func _process(delta: float) -> void:
 			deg_to_rad(inclinacion_max))
 	rotation = Vector3(0.0, _yaw, 0.0)
 	_inclinacion.rotation = Vector3(_pitch, 0.0, 0.0)
-	_brazo.spring_length = lerpf(_brazo.spring_length, _distancia_objetivo, 1.0 - exp(-8.0 * delta))
+	_brazo.spring_length = lerpf(_brazo.spring_length, _distancia_objetivo + _de_mas, 1.0 - exp(-5.0 * delta))
 	if _sacudida_t > 0.0:
 		_sacudida_t -= delta
 		var k := _sacudida * clampf(_sacudida_t, 0.0, 1.0)

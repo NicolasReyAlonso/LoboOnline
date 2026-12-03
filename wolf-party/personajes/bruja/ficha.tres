@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("1")
 nombre = "Bruja"
-descripcion = "Bruja gótica. La única que sabe volar en escoba y lanzar pociones (próximamente)."
+descripcion = "Bruja gótica. La única que sabe volar en escoba. Pociones, próximamente."
 escena = ExtResource("2")
 orden = 1
 habilidades = Array[StringName]([&"escoba", &"pociones"])
-controles = "Bruja: pociones y escoba, en las próximas fases"
+controles = "Bruja: mira una escoba de cerca y pulsa E / X · volando: Espacio / A sube, Ctrl / B baja, E / X se baja"
 camara_altura = 1.4
 camara_distancia = 4.2

@@ -34,6 +34,7 @@ var ficha: FichaPersonaje
 var controlable := true                  ## false: no hace caso a la entrada (menús)
 
 var marchas: Marchas
+var apuntado: Interactuable              ## lo que se tiene en la mira y se puede usar de cerca
 var fase := Fase.SUELO
 var estado_anim: StringName = &"suelo"
 var marcha: StringName = &"trotar"
@@ -53,6 +54,7 @@ var _pulsadas := {}
 
 
 func _ready() -> void:
+	add_to_group(&"personajes")
 	floor_snap_length = 0.3
 	_preparar_modelo()
 	_animar_marchas(0.0)
@@ -104,6 +106,36 @@ func _accion_pulsada(_accion: StringName) -> void:
 	pass
 
 
+## ¿Está como para subirse a un vehículo?
+func puede_montar() -> bool:
+	return false
+
+
+## Subirse a una escoba (solo quien tenga la habilidad &"escoba" lo redefine).
+func montar(_escoba: Escoba) -> void:
+	pass
+
+
+## Pulsado &"interactuar". Por defecto, usar lo apuntado.
+func _interactuar() -> void:
+	if apuntado and apuntado.usable(self):
+		apuntado.usar(self)
+
+
+func tiene(habilidad: StringName) -> bool:
+	return ficha != null and habilidad in ficha.habilidades
+
+
+## Texto de ayuda en el centro de la pantalla.
+func aviso() -> String:
+	return apuntado.texto_de_uso(self) if apuntado else ""
+
+
+## Fracción de durabilidad del vehículo que se lleva; -1 si no se va en ninguno.
+func vehiculo_restante() -> float:
+	return -1.0
+
+
 ## Al volver al inicio o cambiar de sitio de golpe.
 func recolocar(donde: Transform3D) -> void:
 	global_transform = donde
@@ -129,6 +161,8 @@ func info() -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not controlable:
 		return
+	if event.is_action_pressed(&"interactuar"):
+		_interactuar()
 	if event.is_action_pressed(&"correr_fijo"):
 		_correr_fijo = not _correr_fijo
 	for a: StringName in [&"accion_principal", &"accion_secundaria"]:
@@ -149,6 +183,7 @@ func _recien_pulsada(event: InputEvent, accion: StringName) -> bool:
 
 func _physics_process(delta: float) -> void:
 	var estaba_en_suelo := is_on_floor()
+	apuntado = Interactuable.apuntado_por(self) if controlable else null
 	_antes_de_moverse(delta)
 
 	# entrada, relativa a la cámara

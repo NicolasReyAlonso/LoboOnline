@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://jcrbfc0ued8e"
-path="res://.godot/imported/escoba.glb-b7e42ff22f4b36d4021f885012811f2b.scn"
+uid="uid://o3w3td0vbkft"
+path="res://.godot/imported/escoba.glb-53a34a10ce4e959fc837e12a934ada2d.scn"
 
 [deps]
 
-source_file="res://personajes/bruja/modelo/escoba.glb"
-dest_files=["res://.godot/imported/escoba.glb-b7e42ff22f4b36d4021f885012811f2b.scn"]
+source_file="res://objetos/escoba/escoba.glb"
+dest_files=["res://.godot/imported/escoba.glb-53a34a10ce4e959fc837e12a934ada2d.scn"]
 
 [params]
 

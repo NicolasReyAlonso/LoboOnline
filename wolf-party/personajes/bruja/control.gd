@@ -29,6 +29,8 @@ var inst: Node3D
 var montaje: Dictionary
 var actual := "reposo"
 var arbol_suelo: AnimationNodeBlendTree
+var _se_puede_ver := true            # el juego puede enseñar en su lugar la escoba del mapa mientras se monta
+var _puesta := false
 var arbol: AnimationTree
 var escoba: Node3D
 var capsula_escoba: SpringBoneCollisionCapsule3D
@@ -219,8 +221,14 @@ func _cancelar_tiro() -> void:
 	_tiro = -1.0
 
 
+func mostrar_escoba(si: bool) -> void:
+	_se_puede_ver = si
+	escoba.visible = _puesta and si
+
+
 func _poner_escoba(si: bool) -> void:
-	escoba.visible = si
+	_puesta = si
+	escoba.visible = si and _se_puede_ver
 	capsula_escoba.position_offset = capsula_sitio if si else Vector3(0, -100, 0)
 
 
@@ -237,7 +245,7 @@ func _process(delta: float) -> void:
 	elif actual == "aterrizar" and _t_estado >= ATERRIZAJE_FIN:
 		estado(_despues)
 	elif actual == "montar":
-		if not escoba.visible and _t_estado >= ESCOBA_APARECE:
+		if not _puesta and _t_estado >= ESCOBA_APARECE:
 			_poner_escoba(true)
 		if _t_estado >= MONTAR_FIN:
 			estado("volar")

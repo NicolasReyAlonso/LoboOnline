@@ -15,14 +15,17 @@ const CONTROLES := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: 
 var fichas: Array[FichaPersonaje]
 var personaje: Personaje
 var jugando: FichaPersonaje              ## null hasta que se elige el primero
+var marcador := Marcador.new()
 var en_menu := false
 var _sitio: Transform3D                  # dónde aparece el que se enseñe en el menú
 var _giro := 0.0                         # y hacia dónde mira
 var _hud_visible := true
+var _aparcado: Personaje                 # el que se estaba jugando, mientras en el menú se enseña otro
 
 
 func _ready() -> void:
 	_sitio = inicio.global_transform
+	add_child(marcador)
 	fichas = FichaPersonaje.todas()
 	selector.preparar(fichas)
 	selector.resaltado.connect(_mostrar)
@@ -36,6 +39,11 @@ func abrir_menu() -> void:
 	en_menu = true
 	if personaje:
 		_sitio = personaje.global_transform
+		var rayo := PhysicsRayQueryParameters3D.create(_sitio.origin + Vector3.UP * 0.3, _sitio.origin + Vector3.DOWN * 100.0,
+			1, [personaje.get_rid()])
+		var suelo := get_world_3d().direct_space_state.intersect_ray(rayo)
+		if not suelo.is_empty():
+			_sitio.origin.y = suelo.position.y   # volando, los demás se enseñan en el suelo
 		_giro = personaje.modelo.rotation.y
 		personaje.controlable = false
 	camara.bloqueada = true
@@ -45,6 +53,10 @@ func abrir_menu() -> void:
 
 func jugar(ficha: FichaPersonaje) -> void:
 	_mostrar(ficha)
+	if _aparcado and _aparcado != personaje:
+		remove_child(_aparcado)          # se ha elegido a otro: el anterior se va (y suelta lo que llevara)
+		_aparcado.queue_free()
+	_aparcado = null
 	jugando = ficha
 	en_menu = false
 	selector.cerrar()
@@ -52,28 +64,44 @@ func jugar(ficha: FichaPersonaje) -> void:
 	ayuda.text = CONTROLES + "\n" + ficha.controles
 	camara.bloqueada = false
 	camara.detras(personaje.modelo.rotation.y)
+	camara.alejar(1.3 if personaje.vehiculo_restante() >= 0.0 else 0.0)
 	personaje.controlable = true
+	Input.action_release(&"descender")       # la B que cierra el menú no baja la escoba
 
 
 ## Pone en la escena el personaje de esa ficha, en el sitio del anterior.
 func _mostrar(ficha: FichaPersonaje) -> void:
 	if personaje == null or personaje.ficha != ficha:
 		if personaje:
-			remove_child(personaje)
-			personaje.queue_free()
-		personaje = ficha.escena.instantiate() as Personaje
-		personaje.name = "Personaje"
-		personaje.ficha = ficha
-		personaje.camara = camara
-		personaje.controlable = false
-		personaje.transform = _sitio
-		add_child(personaje)
-		personaje.modelo.rotation.y = _giro
-		personaje.reset_physics_interpolation()
-		personaje.sacudida.connect(camara.sacudir)
+			if jugando and personaje.ficha == jugando and _aparcado == null:
+				_aparcar(personaje, true)   # tal cual está (puede ir volando), por si no se cambia
+			else:
+				remove_child(personaje)
+				personaje.queue_free()
+		if _aparcado and _aparcado.ficha == ficha:
+			personaje = _aparcado
+			_aparcado = null
+			_aparcar(personaje, false)
+		else:
+			personaje = ficha.escena.instantiate() as Personaje
+			personaje.ficha = ficha
+			personaje.camara = camara
+			personaje.controlable = false
+			personaje.transform = _sitio
+			add_child(personaje)
+			personaje.modelo.rotation.y = _giro
+			personaje.reset_physics_interpolation()
+			personaje.sacudida.connect(camara.sacudir)
 		camara.seguir(personaje, ficha.camara_altura, ficha.camara_distancia)
 	if en_menu:
 		camara.de_frente(personaje.modelo.rotation.y)
+
+
+func _aparcar(quien: Personaje, si: bool) -> void:
+	if si:
+		_aparcado = quien
+	quien.visible = not si
+	quien.process_mode = Node.PROCESS_MODE_DISABLED if si else Node.PROCESS_MODE_INHERIT
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -97,9 +125,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if personaje and personaje.global_position.y < -20.0:
 		_reiniciar()
+	marcador.mostrar(null if en_menu else personaje)
 	if hud.visible and personaje:
 		info.text = personaje.info() + ("\nCÁMARA LENTA x0,25" if Engine.time_scale < 1.0 else "")
 
 
 func _reiniciar() -> void:
 	personaje.recolocar(inicio.global_transform)
+	get_tree().call_group(&"escobas", &"devolver")
