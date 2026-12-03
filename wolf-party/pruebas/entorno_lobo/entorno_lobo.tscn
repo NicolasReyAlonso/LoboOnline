@@ -1,8 +1,9 @@
 [gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://pruebas/entorno_lobo/entorno_lobo.gd" id="1_entorno"]
-[ext_resource type="PackedScene" path="res://personajes/lobo/lobo.tscn" id="2_lobo"]
-[ext_resource type="Script" path="res://pruebas/entorno_lobo/camara_tercera_persona.gd" id="3_camara"]
+[ext_resource type="Script" path="res://comun/selector.gd" id="2_selector"]
+[ext_resource type="PackedScene" path="res://objetos/escoba/escoba.tscn" id="6_escoba"]
+[ext_resource type="Script" path="res://comun/camara_tercera_persona.gd" id="3_camara"]
 [ext_resource type="Shader" path="res://pruebas/entorno_lobo/cuadros.gdshader" id="4_cuadros"]
 [ext_resource type="PackedScene" path="res://pruebas/entorno_lobo/caja.tscn" id="5_caja"]
 
@@ -64,7 +65,7 @@ font_color = Color(1, 0.93, 0.6, 1)
 outline_size = 5
 outline_color = Color(0, 0, 0, 0.85)
 
-[node name="EntornoLobo" type="Node3D"]
+[node name="Entorno" type="Node3D"]
 script = ExtResource("1_entorno")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -169,12 +170,10 @@ transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 
 [node name="Caja9" parent="Cajas" instance=ExtResource("5_caja")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.4, 17.5)
 
-[node name="Lobo" parent="." node_paths=PackedStringArray("camara") instance=ExtResource("2_lobo")]
-camara = NodePath("../Camara")
+[node name="Inicio" type="Marker3D" parent="."]
 
-[node name="Camara" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
+[node name="Camara" type="Node3D" parent="."]
 script = ExtResource("3_camara")
-objetivo = NodePath("../Lobo")
 
 [node name="Inclinacion" type="Node3D" parent="Camara"]
 
@@ -195,14 +194,26 @@ far = 300.0
 offset_left = 14.0
 offset_top = 10.0
 offset_right = 900.0
-offset_bottom = 54.0
-text = "WASD trotar · Mayús correr · Ctrl andar · Espacio saltar · Clic izq. zarpazo · Clic der. rugir
-Ratón cámara · Rueda zoom · T cámara lenta · R reiniciar · F1 ocultar HUD · Esc soltar ratón"
+offset_bottom = 74.0
 label_settings = SubResource("LabelSettings_hud")
 
 [node name="Info" type="Label" parent="HUD"]
 offset_left = 14.0
-offset_top = 60.0
+offset_top = 92.0
 offset_right = 900.0
-offset_bottom = 130.0
+offset_bottom = 170.0
 label_settings = SubResource("LabelSettings_info")
+
+[node name="Selector" type="CanvasLayer" parent="."]
+script = ExtResource("2_selector")
+
+[node name="Escobas" type="Node3D" parent="."]
+
+[node name="Escoba1" parent="Escobas" instance=ExtResource("6_escoba")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, 3.2)
+
+[node name="Escoba2" parent="Escobas" instance=ExtResource("6_escoba")]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 7, 2, 17)
+
+[node name="Escoba3" parent="Escobas" instance=ExtResource("6_escoba")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 18)

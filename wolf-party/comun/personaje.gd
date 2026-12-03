@@ -1,0 +1,331 @@
+class_name Personaje
+extends CharacterBody3D
+## Base de todos los personajes jugables: entrada (teclado y mando), movimiento relativo a la cámara, marchas, salto,
+## caída, aterrizaje y empuje de cajas. Cada personaje pone su modelo y sus animaciones redefiniendo los métodos de
+## "lo que pone cada personaje", y lo que sepa hacer aparte (atacar, lanzar...).
+##
+## La escena de un personaje: raíz con su script, un CollisionShape3D y el modelo en un hijo "Modelo" que mira a +Z,
+## con su AnimationPlayer.
+
+signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
+
+enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
+
+## Con el stick por debajo de esto se anda; por encima, se trota.
+const STICK_TROTE := 0.7
+const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la velocidad de andar completa
+
+## Rig de cámara: su giro (eje Y) decide hacia dónde es "adelante".
+@export var camara: Node3D
+
+@export_group("Movimiento")
+@export var aceleracion := 7.0          ## m/s² al arrancar / cambiar de marcha
+@export var frenado := 9.0              ## m/s² al soltar o bajar de marcha
+@export var velocidad_giro := 9.0       ## lo rápido que el modelo se encara hacia donde vas
+@export var gravedad := 18.0
+@export var altura_salto := 1.3         ## m
+@export var control_aire := 0.3         ## fracción de la aceleración que queda en el aire
+@export var empuje_cajas := 6.0
+
+@onready var modelo: Node3D = $Modelo
+@onready var anim_player: AnimationPlayer = $Modelo/AnimationPlayer
+
+var ficha: FichaPersonaje
+var controlable := true                  ## false: no hace caso a la entrada (menús)
+
+var marchas: Marchas
+var apuntado: Interactuable              ## lo que se tiene en la mira y se puede usar de cerca
+var marcha_impuesta: StringName = &""    ## si no es "", no deja ir en otra marcha (p. ej. apuntando)
+var fase := Fase.SUELO
+var estado_anim: StringName = &"suelo"
+var marcha: StringName = &"trotar"
+var rapidez := 0.0                       ## velocidad horizontal real (m/s)
+var mezcla_marchas: float:
+	get: return marchas.mezcla
+
+var _hay_entrada := false
+var _salto_t := 0.0
+var _salto_impulso_en := 0.0
+var _salto_con_carrerilla := false
+var _impulsado := false
+var _tiempo_en_aire := 0.0
+var _aterriza_t := 0.0
+var _correr_fijo := false                ## con mando: pulsar el stick izquierdo deja puesto el correr hasta soltarlo
+var _pulsadas := {}
+
+
+func _ready() -> void:
+	add_to_group(&"personajes")
+	floor_snap_length = 0.3
+	_preparar_modelo()
+	_animar_marchas(0.0)
+
+
+# --- lo que pone cada personaje ------------------------------------------------------------------------------------
+
+## Montar el modelo y sus animaciones; tiene que dejar creado "marchas".
+func _preparar_modelo() -> void:
+	pass
+
+
+## Poner la animación de un estado: &"suelo", &"caer", &"pisar_suelo" o lo que devuelva _empezar_animacion_salto.
+func _poner_estado(_estado: StringName) -> void:
+	pass
+
+
+## Mezcla de las marchas para la velocidad v.
+func _animar_marchas(_v: float) -> void:
+	pass
+
+
+## Devuelve el nombre del estado de salto y cuánto tardan los pies en dejar el suelo (s).
+func _salto(_con_carrerilla: bool) -> Array:
+	return [&"saltar", 0.3]
+
+
+## Ya en el aire: ¿ha acabado la animación de salto y toca la de caída?
+func _salto_acabado() -> bool:
+	return true
+
+
+func _duracion_aterrizaje() -> float:
+	return 0.3
+
+
+## ¿Ahora mismo no se puede mover?
+func _bloqueado() -> bool:
+	return fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla
+
+
+## Al principio de cada paso de física, antes de leer la entrada.
+func _antes_de_moverse(_delta: float) -> void:
+	pass
+
+
+## Se ha pulsado &"accion_principal" o &"accion_secundaria".
+func _accion_pulsada(_accion: StringName) -> void:
+	pass
+
+
+## ¿Está como para subirse a un vehículo?
+func puede_montar() -> bool:
+	return false
+
+
+## Subirse a una escoba (solo quien tenga la habilidad &"escoba" lo redefine).
+func montar(_escoba: Escoba) -> void:
+	pass
+
+
+## Pulsado &"interactuar". Por defecto, usar lo apuntado.
+func _interactuar() -> void:
+	if apuntado and apuntado.usable(self):
+		apuntado.usar(self)
+
+
+func tiene(habilidad: StringName) -> bool:
+	return ficha != null and habilidad in ficha.habilidades
+
+
+## Texto de ayuda en el centro de la pantalla.
+func aviso() -> String:
+	return apuntado.texto_de_uso(self) if apuntado else ""
+
+
+## Fracción de durabilidad del vehículo que se lleva; -1 si no se va en ninguno.
+func vehiculo_restante() -> float:
+	return -1.0
+
+
+## ¿Está apuntando algo que lanzar? (la cámara se pone al hombro y sale la mira)
+func esta_apuntando() -> bool:
+	return false
+
+
+## Fracción que falta para poder volver a lanzar; 0 si ya se puede.
+func recarga() -> float:
+	return 0.0
+
+
+## Al volver al inicio o cambiar de sitio de golpe.
+func recolocar(donde: Transform3D) -> void:
+	global_transform = donde
+	velocity = Vector3.ZERO
+	fase = Fase.SUELO
+	_viajar(&"suelo")
+	reset_physics_interpolation()
+
+
+## Resumen para el HUD de pruebas.
+func info() -> String:
+	var nombre_marcha := "andar"
+	if mezcla_marchas > 0.5:
+		nombre_marcha = "correr"
+	elif mezcla_marchas > -0.5:
+		nombre_marcha = "trotar"
+	return "estado: %s   fase: %s\nvelocidad: %.2f m/s   pide: %s   marchas: %s (%+.2f)   ritmo: %.2f ciclos/s" \
+		% [estado_anim, Fase.keys()[fase], rapidez, marcha, nombre_marcha, mezcla_marchas, marchas.ritmo]
+
+
+# --- bucle ---------------------------------------------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not controlable:
+		return
+	if event.is_action_pressed(&"interactuar"):
+		_interactuar()
+	if event.is_action_pressed(&"correr_fijo"):
+		_correr_fijo = not _correr_fijo
+	for a: StringName in [&"accion_principal", &"accion_secundaria"]:
+		if _recien_pulsada(event, a):
+			_accion_pulsada(a)
+
+
+## Como is_action_pressed, pero una sola vez por pulsación también con los gatillos (que mandan muchos eventos).
+func _recien_pulsada(event: InputEvent, accion: StringName) -> bool:
+	if event.is_action_pressed(accion):
+		var nueva: bool = not (event is InputEventJoypadMotion and _pulsadas.get(accion, false))
+		_pulsadas[accion] = true
+		return nueva
+	if event.is_action_released(accion):
+		_pulsadas[accion] = false
+	return false
+
+
+func _physics_process(delta: float) -> void:
+	var estaba_en_suelo := is_on_floor()
+	apuntado = Interactuable.apuntado_por(self) if controlable else null
+	_antes_de_moverse(delta)
+
+	# entrada, relativa a la cámara
+	var entrada := Vector2.ZERO
+	if controlable:
+		entrada = Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+	var dir := Vector3(entrada.x, 0.0, entrada.y)
+	if camara:
+		dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
+	if _bloqueado():
+		dir = Vector3.ZERO
+	_hay_entrada = dir.length_squared() > 0.0001
+	var fuerza := minf(entrada.length(), 1.0)
+	if fuerza < 0.01:
+		_correr_fijo = false
+	if controlable and (Input.is_action_pressed(&"correr") or _correr_fijo):
+		marcha = &"correr"
+	elif controlable and Input.is_action_pressed(&"caminar"):
+		marcha = &"andar"
+	elif fuerza > 0.01 and fuerza < STICK_TROTE:  # solo pasa con stick: las teclas dan 1
+		marcha = &"andar"
+		fuerza = minf(fuerza / STICK_ANDAR_PLENO, 1.0)
+	else:
+		marcha = &"trotar"
+	if marcha_impuesta != &"":
+		marcha = marcha_impuesta
+	var objetivo := Vector3.ZERO
+	if _hay_entrada:
+		objetivo = dir.normalized() * marchas.velocidad(marcha) * fuerza
+
+	# velocidad horizontal
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	var acel := aceleracion if objetivo.length_squared() >= hv.length_squared() else frenado
+	if not estaba_en_suelo:
+		acel *= control_aire
+	hv = hv.move_toward(objetivo, acel * delta)
+	velocity.x = hv.x
+	velocity.z = hv.z
+
+	# vertical: gravedad y salto
+	if not estaba_en_suelo:
+		velocity.y -= gravedad * delta
+	if controlable and Input.is_action_just_pressed(&"saltar") and estaba_en_suelo and not _bloqueado() \
+			and (fase == Fase.SUELO or (fase == Fase.ATERRIZA and _aterriza_t > 0.1)):
+		_empezar_salto(hv.length())
+	if fase == Fase.PREPARA_SALTO:
+		_salto_t += delta
+		if _salto_t >= _salto_impulso_en:
+			velocity.y = sqrt(2.0 * gravedad * altura_salto)
+			_impulsado = true
+			fase = Fase.AIRE
+			_tiempo_en_aire = 0.0
+	elif fase == Fase.AIRE:
+		_salto_t += delta
+
+	move_and_slide()
+	_empujar_cuerpos(delta)
+	var en_suelo := is_on_floor()
+
+	_encarar(dir, delta)
+
+	rapidez = Vector2(velocity.x, velocity.z).length()
+	_actualizar_fase(delta, en_suelo)
+	_animar_marchas(rapidez)
+
+
+## Hacia dónde mira el modelo (+Z = delante): hacia donde se va.
+func _encarar(dir: Vector3, delta: float) -> void:
+	if _hay_entrada:
+		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-velocidad_giro * delta))
+
+
+func _empezar_salto(v: float) -> void:
+	fase = Fase.PREPARA_SALTO
+	_salto_t = 0.0
+	_impulsado = false
+	_salto_con_carrerilla = v > 1.5
+	var s := _salto(_salto_con_carrerilla)
+	_salto_impulso_en = s[1]
+	_viajar(s[0])
+
+
+func _actualizar_fase(delta: float, en_suelo: bool) -> void:
+	match fase:
+		Fase.SUELO:
+			if en_suelo:
+				_tiempo_en_aire = 0.0
+				_viajar(&"suelo")
+			else:
+				_tiempo_en_aire += delta
+				if _tiempo_en_aire > 0.15:  # se ha caído de un borde (no por un bache)
+					fase = Fase.AIRE
+					_salto_t = 999.0
+					_viajar(&"caer")
+		Fase.PREPARA_SALTO:
+			pass
+		Fase.AIRE:
+			_tiempo_en_aire += delta
+			if en_suelo and velocity.y <= 0.0:
+				if _impulsado or _tiempo_en_aire > 0.35:
+					fase = Fase.ATERRIZA
+					_aterriza_t = 0.0
+					_viajar(&"pisar_suelo")
+				else:
+					fase = Fase.SUELO
+					_viajar(&"suelo")
+				_impulsado = false
+			elif estado_anim.begins_with("saltar") and _salto_acabado():
+				_viajar(&"caer")
+		Fase.ATERRIZA:
+			_aterriza_t += delta
+			if not en_suelo:
+				fase = Fase.SUELO  # vuelve a comprobar el borde
+			elif _aterriza_t >= _duracion_aterrizaje() or (_hay_entrada and _aterriza_t >= 0.22):
+				fase = Fase.SUELO
+				_viajar(&"suelo")
+
+
+func _viajar(estado: StringName) -> void:
+	if estado == estado_anim:
+		return
+	estado_anim = estado
+	_poner_estado(estado)
+
+
+## Las cajas no se mueven solas al chocar con un CharacterBody3D: se empujan aquí.
+func _empujar_cuerpos(delta: float) -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var rb := c.get_collider() as RigidBody3D
+		if rb:
+			var n := -c.get_normal()
+			n.y = 0.0
+			rb.apply_central_impulse(n.normalized() * empuje_cajas * minf(rb.mass, 60.0) * delta)

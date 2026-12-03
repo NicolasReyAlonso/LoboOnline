@@ -1,0 +1,508 @@
+{
+ "coordenadas": "Blender (z arriba, mira a -y)",
+ "colisiones": {
+  "cadera": {
+   "hueso": "Hips",
+   "a": [
+    -0.075,
+    0.03,
+    0.93
+   ],
+   "b": [
+    0.075,
+    0.03,
+    0.93
+   ],
+   "radio": 0.105
+  },
+  "vientre": {
+   "hueso": "Spine",
+   "a": [
+    0.0,
+    0.016,
+    1.03
+   ],
+   "b": [
+    0.0,
+    0.016,
+    1.15
+   ],
+   "radio": 0.082
+  },
+  "espalda": {
+   "hueso": "Chest",
+   "a": [
+    -0.05,
+    0.025,
+    1.2
+   ],
+   "b": [
+    0.05,
+    0.025,
+    1.2
+   ],
+   "radio": 0.1
+  },
+  "hombros": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.11,
+    0.02,
+    1.345
+   ],
+   "b": [
+    0.11,
+    0.02,
+    1.345
+   ],
+   "radio": 0.088
+  },
+  "pecho": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.062,
+    -0.068,
+    1.283
+   ],
+   "b": [
+    0.062,
+    -0.068,
+    1.283
+   ],
+   "radio": 0.07
+  },
+  "cuello": {
+   "hueso": "Neck",
+   "a": [
+    0.0,
+    0.012,
+    1.42
+   ],
+   "b": [
+    0.0,
+    0.008,
+    1.53
+   ],
+   "radio": 0.058
+  },
+  "cabeza": {
+   "hueso": "Head",
+   "a": [
+    0.0,
+    0.015,
+    1.6
+   ],
+   "b": [
+    0.0,
+    0.015,
+    1.66
+   ],
+   "radio": 0.092
+  },
+  "musloLeft": {
+   "hueso": "LeftUpperLeg",
+   "a": [
+    0.094,
+    0.012,
+    0.87
+   ],
+   "b": [
+    0.078,
+    -0.006,
+    0.505
+   ],
+   "radio": 0.08
+  },
+  "piernaLeft": {
+   "hueso": "LeftLowerLeg",
+   "a": [
+    0.078,
+    0.006,
+    0.505
+   ],
+   "b": [
+    0.074,
+    0.02,
+    0.2
+   ],
+   "radio": 0.062
+  },
+  "brazoLeft": {
+   "hueso": "LeftUpperArm",
+   "a": [
+    0.15000000596046448,
+    0.00800000037997961,
+    1.3450000286102295
+   ],
+   "b": [
+    0.4350000023841858,
+    0.00800000037997961,
+    1.3450000286102295
+   ],
+   "radio": 0.05
+  },
+  "musloRight": {
+   "hueso": "RightUpperLeg",
+   "a": [
+    -0.094,
+    0.012,
+    0.87
+   ],
+   "b": [
+    -0.078,
+    -0.006,
+    0.505
+   ],
+   "radio": 0.08
+  },
+  "piernaRight": {
+   "hueso": "RightLowerLeg",
+   "a": [
+    -0.078,
+    0.006,
+    0.505
+   ],
+   "b": [
+    -0.074,
+    0.02,
+    0.2
+   ],
+   "radio": 0.062
+  },
+  "brazoRight": {
+   "hueso": "RightUpperArm",
+   "a": [
+    -0.15000000596046448,
+    0.00800000037997961,
+    1.3450000286102295
+   ],
+   "b": [
+    -0.4350000023841858,
+    0.00800000037997961,
+    1.3450000286102295
+   ],
+   "radio": 0.05
+  }
+ },
+ "grupos": {
+  "falda": {
+   "rigidez": 1.3,
+   "arrastre": 0.4,
+   "gravedad": 0.08,
+   "radio": 0.03,
+   "colisiones": [
+    "cadera",
+    "musloLeft",
+    "musloRight",
+    "piernaLeft",
+    "piernaRight"
+   ]
+  },
+  "capa": {
+   "rigidez": 0.9,
+   "arrastre": 0.45,
+   "gravedad": 0.06,
+   "radio": 0.016,
+   "colisiones": [
+    "cadera",
+    "vientre",
+    "espalda",
+    "hombros",
+    "musloLeft",
+    "musloRight",
+    "piernaLeft",
+    "piernaRight",
+    "brazoLeft",
+    "brazoRight"
+   ]
+  },
+  "volantes": {
+   "rigidez": 1.6,
+   "arrastre": 0.45,
+   "gravedad": 0.15,
+   "radio": 0.008,
+   "colisiones": []
+  },
+  "pelo": {
+   "rigidez": 1.6,
+   "arrastre": 0.5,
+   "gravedad": 0.1,
+   "radio": 0.014,
+   "colisiones": [
+    "cuello",
+    "hombros",
+    "pecho",
+    "espalda",
+    "brazoLeft",
+    "brazoRight"
+   ]
+  },
+  "botellas": {
+   "rigidez": 1.2,
+   "arrastre": 0.35,
+   "gravedad": 3.0,
+   "radio": 0.01,
+   "colisiones": []
+  },
+  "sombrero": {
+   "rigidez": 4.0,
+   "arrastre": 0.4,
+   "gravedad": 0.05,
+   "radio": 0.012,
+   "colisiones": []
+  }
+ },
+ "estela": 0.1,
+ "cadenas": [
+  {
+   "nombre": "Falda_00",
+   "grupo": "falda",
+   "raiz": "Falda_00_0",
+   "fin": "Falda_00_fin"
+  },
+  {
+   "nombre": "Falda_01",
+   "grupo": "falda",
+   "raiz": "Falda_01_0",
+   "fin": "Falda_01_fin"
+  },
+  {
+   "nombre": "Falda_02",
+   "grupo": "falda",
+   "raiz": "Falda_02_0",
+   "fin": "Falda_02_fin"
+  },
+  {
+   "nombre": "Falda_03",
+   "grupo": "falda",
+   "raiz": "Falda_03_0",
+   "fin": "Falda_03_fin"
+  },
+  {
+   "nombre": "Falda_04",
+   "grupo": "falda",
+   "raiz": "Falda_04_0",
+   "fin": "Falda_04_fin"
+  },
+  {
+   "nombre": "Falda_05",
+   "grupo": "falda",
+   "raiz": "Falda_05_0",
+   "fin": "Falda_05_fin"
+  },
+  {
+   "nombre": "Falda_06",
+   "grupo": "falda",
+   "raiz": "Falda_06_0",
+   "fin": "Falda_06_fin"
+  },
+  {
+   "nombre": "Falda_07",
+   "grupo": "falda",
+   "raiz": "Falda_07_0",
+   "fin": "Falda_07_fin"
+  },
+  {
+   "nombre": "Falda_08",
+   "grupo": "falda",
+   "raiz": "Falda_08_0",
+   "fin": "Falda_08_fin"
+  },
+  {
+   "nombre": "Falda_09",
+   "grupo": "falda",
+   "raiz": "Falda_09_0",
+   "fin": "Falda_09_fin"
+  },
+  {
+   "nombre": "Falda_10",
+   "grupo": "falda",
+   "raiz": "Falda_10_0",
+   "fin": "Falda_10_fin"
+  },
+  {
+   "nombre": "Falda_11",
+   "grupo": "falda",
+   "raiz": "Falda_11_0",
+   "fin": "Falda_11_fin"
+  },
+  {
+   "nombre": "CapaIzq_0",
+   "grupo": "capa",
+   "raiz": "CapaIzq_0_0",
+   "fin": "CapaIzq_0_fin"
+  },
+  {
+   "nombre": "CapaIzq_1",
+   "grupo": "capa",
+   "raiz": "CapaIzq_1_0",
+   "fin": "CapaIzq_1_fin"
+  },
+  {
+   "nombre": "CapaDer_0",
+   "grupo": "capa",
+   "raiz": "CapaDer_0_0",
+   "fin": "CapaDer_0_fin"
+  },
+  {
+   "nombre": "CapaDer_1",
+   "grupo": "capa",
+   "raiz": "CapaDer_1_0",
+   "fin": "CapaDer_1_fin"
+  },
+  {
+   "nombre": "Panel_0",
+   "grupo": "capa",
+   "raiz": "Panel_0_0",
+   "fin": "Panel_0_fin"
+  },
+  {
+   "nombre": "Panel_1",
+   "grupo": "capa",
+   "raiz": "Panel_1_0",
+   "fin": "Panel_1_fin"
+  },
+  {
+   "nombre": "Panel_2",
+   "grupo": "capa",
+   "raiz": "Panel_2_0",
+   "fin": "Panel_2_fin"
+  },
+  {
+   "nombre": "LeftVolanteArriba",
+   "grupo": "volantes",
+   "raiz": "LeftVolanteArriba_0",
+   "fin": "LeftVolanteArriba_fin"
+  },
+  {
+   "nombre": "LeftVolanteDetras",
+   "grupo": "volantes",
+   "raiz": "LeftVolanteDetras_0",
+   "fin": "LeftVolanteDetras_fin"
+  },
+  {
+   "nombre": "LeftVolanteAbajo",
+   "grupo": "volantes",
+   "raiz": "LeftVolanteAbajo_0",
+   "fin": "LeftVolanteAbajo_fin"
+  },
+  {
+   "nombre": "LeftVolanteDelante",
+   "grupo": "volantes",
+   "raiz": "LeftVolanteDelante_0",
+   "fin": "LeftVolanteDelante_fin"
+  },
+  {
+   "nombre": "RightVolanteArriba",
+   "grupo": "volantes",
+   "raiz": "RightVolanteArriba_0",
+   "fin": "RightVolanteArriba_fin"
+  },
+  {
+   "nombre": "RightVolanteDetras",
+   "grupo": "volantes",
+   "raiz": "RightVolanteDetras_0",
+   "fin": "RightVolanteDetras_fin"
+  },
+  {
+   "nombre": "RightVolanteAbajo",
+   "grupo": "volantes",
+   "raiz": "RightVolanteAbajo_0",
+   "fin": "RightVolanteAbajo_fin"
+  },
+  {
+   "nombre": "RightVolanteDelante",
+   "grupo": "volantes",
+   "raiz": "RightVolanteDelante_0",
+   "fin": "RightVolanteDelante_fin"
+  },
+  {
+   "nombre": "LeftPeloDelante",
+   "grupo": "pelo",
+   "raiz": "LeftPeloDelante_0",
+   "fin": "LeftPeloDelante_fin"
+  },
+  {
+   "nombre": "LeftPeloLado",
+   "grupo": "pelo",
+   "raiz": "LeftPeloLado_0",
+   "fin": "LeftPeloLado_fin"
+  },
+  {
+   "nombre": "LeftPeloAtras",
+   "grupo": "pelo",
+   "raiz": "LeftPeloAtras_0",
+   "fin": "LeftPeloAtras_fin"
+  },
+  {
+   "nombre": "RightPeloDelante",
+   "grupo": "pelo",
+   "raiz": "RightPeloDelante_0",
+   "fin": "RightPeloDelante_fin"
+  },
+  {
+   "nombre": "RightPeloLado",
+   "grupo": "pelo",
+   "raiz": "RightPeloLado_0",
+   "fin": "RightPeloLado_fin"
+  },
+  {
+   "nombre": "RightPeloAtras",
+   "grupo": "pelo",
+   "raiz": "RightPeloAtras_0",
+   "fin": "RightPeloAtras_fin"
+  },
+  {
+   "nombre": "PeloCentro",
+   "grupo": "pelo",
+   "raiz": "PeloCentro_0",
+   "fin": "PeloCentro_fin"
+  },
+  {
+   "nombre": "Botella_0",
+   "grupo": "botellas",
+   "raiz": "Botella_0_0",
+   "fin": "Botella_0_fin"
+  },
+  {
+   "nombre": "Botella_1",
+   "grupo": "botellas",
+   "raiz": "Botella_1_0",
+   "fin": "Botella_1_fin"
+  },
+  {
+   "nombre": "Botella_2",
+   "grupo": "botellas",
+   "raiz": "Botella_2_0",
+   "fin": "Botella_2_fin"
+  },
+  {
+   "nombre": "Botella_3",
+   "grupo": "botellas",
+   "raiz": "Botella_3_0",
+   "fin": "Botella_3_fin"
+  },
+  {
+   "nombre": "Botella_4",
+   "grupo": "botellas",
+   "raiz": "Botella_4_0",
+   "fin": "Botella_4_fin"
+  },
+  {
+   "nombre": "Bolsa",
+   "grupo": "botellas",
+   "raiz": "Bolsa_0",
+   "fin": "Bolsa_fin"
+  },
+  {
+   "nombre": "SombreroPunta",
+   "grupo": "sombrero",
+   "raiz": "SombreroPunta_0",
+   "fin": "SombreroPunta_fin"
+  }
+ ],
+ "mirada": {
+  "tope_lado": 28,
+  "tope_vertical": 20
+ }
+}

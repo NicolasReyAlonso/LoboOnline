@@ -1,0 +1,562 @@
+class_name Bruja
+extends Personaje
+## La bruja (modelo de juego bruja_v30 del repo lobo-characters). El movimiento y el salto a pie son los de Personaje;
+## aquí van su montaje (física de la ropa y el pelo, ojos), sus animaciones (control.gd) y la escoba:
+##
+##   a pie --E sobre una escoba--> MONTANDO --> VOLANDO --E cerca del suelo--> POSANDOSE --> DESMONTANDO --> a pie
+##                                              VOLANDO --E en alto, o escoba agotada--> a pie, cayendo
+##
+## Volando: WASD (respecto a la cámara) · Mayús más deprisa · Espacio / A sube · Ctrl / B baja
+##
+## Pociones (a pie o volando): accion_secundaria mantenida apunta (cámara al hombro, se ve la parábola) y
+## accion_principal lanza. Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde
+## se va (o al revés, de espaldas) y el tronco se contragira (torso.gd).
+
+const Montaje = preload("montaje.gd")
+const Control_ = preload("control.gd")
+const Torso = preload("torso.gd")
+const Pocion = preload("pocion.gd")
+
+signal pocion_rota(posicion: Vector3, normal: Vector3)   ## para colgar efectos
+
+# tiempos dentro de las animaciones de lanzar (s): el brazo armado atrás, la suelta y la vuelta
+const ARMADO_S := 0.43
+const SUELTA_S := 0.15               ## desde el brazo armado
+const TIRO_S := 0.47
+# desde dónde sale la botella, respecto al modelo (+Z delante, su derecha -X)
+const SALIDA := Vector3(-0.30, 1.50, 0.37)
+const SALIDA_VOLANDO := Vector3(-0.39, 1.46, 0.59)
+const MODELO := "res://personajes/bruja/modelo/"
+
+const SALTO_IMPULSO_S := 0.28        ## saltar: los pies dejan el suelo
+const ALTURA_PARA_POSARSE := 1.0     ## por debajo, al bajarse se posa y desmonta; por encima, salta de la escoba
+const TECHO := 40.0                  ## altura máxima de vuelo (m)
+
+enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
+
+@export_group("Escoba")
+@export var vuelo := 6.0             ## m/s
+@export var vuelo_rapido := 10.0     ## m/s con Mayús o el stick pulsado
+@export var vuelo_vertical := 4.0    ## m/s al subir y bajar
+@export var vuelo_aceleracion := 10.0
+@export var vuelo_freno_vertical := 22.0  ## m/s²: la altura responde más seco que el avance
+@export var cabeceo := 0.3           ## rad que se levanta o hunde el morro al subir o bajar
+@export var alabeo := 0.3            ## rad que se ladea al girar
+
+@export_group("Pociones")
+@export var fuerza_tiro := 13.0      ## m/s con que sale
+@export var elevacion_tiro := 0.21   ## rad por encima de donde se mira
+@export var espera_tiro := 1.5       ## s entre pociones
+@export var radio_estallido := 3.5   ## m
+@export var empuje_estallido := 7.0
+
+var montaje: Dictionary
+var apuntando := false
+var trayectoria := Trayectoria.new()
+var torso := Torso.new()
+var _recarga := 0.0
+var _tiro_t := -1.0
+var _soltada := false
+var _piernas := 0.0                  # lo que se desvían las piernas de la puntería (rad)
+var _de_espaldas := false
+var animador: Control_
+var modo := Modo.A_PIE
+var escoba: Escoba                   ## la que se lleva
+
+var _modo_t := 0.0
+var _escoba_desde: Transform3D       # dónde estaba la del mapa al ir a montar
+var _escoba_pose: Transform3D        # dónde está la que mueve la animación
+var _giro := 0.0
+var _cabeceo := 0.0
+var _alabeo := 0.0
+
+
+func _preparar_modelo() -> void:
+	var zancadas := {}
+	for m in Marchas.NOMBRES:         # zancada = velocidad sin patinar (informe.json) por lo que dura el ciclo
+		zancadas[m] = Control_.VELOCIDADES[String(m)] * anim_player.get_animation(m).length
+	marchas = Marchas.new(anim_player, zancadas)
+	_crear_animaciones_extra()
+	montaje = Montaje.montar(modelo, Montaje.leer(MODELO + "fisica.json"))
+	torso.name = "Torso"
+	montaje.esqueleto.add_child(torso)
+	montaje.esqueleto.move_child(torso, 0)      # antes que los ojos y la ropa
+	add_child(trayectoria)
+	animador = Control_.new()
+	animador.name = "Animador"
+	add_child(animador)
+	animador.preparar(modelo, montaje, load("res://objetos/escoba/escoba.glb"),
+		{"roja": load(MODELO + "pocion_roja.glb"), "azul": load(MODELO + "pocion_azul.glb")},
+		Montaje.leer(MODELO + "props.json"), marchas.crear_arbol(&"reposo"))
+	animador.montada.connect(_montada)
+	animador.desmontada.connect(_desmontada)
+	animador.estado("suelo")
+	animador.arbol.advance(0.0)       # pose de reposo desde el primer fotograma
+
+
+## Las que el .glb no trae (biblioteca "extra"): apuntar y tirar, sacadas de las de lanzar, y saltar de la escoba.
+func _crear_animaciones_extra() -> void:
+	var lib := AnimationLibrary.new()
+	for sufijo in ["", "_volando"]:
+		var lanzar := anim_player.get_animation("lanzar" + sufijo)
+		lib.add_animation("apuntar" + sufijo, Clips.respirar(lanzar, ARMADO_S, ARMADO_S - 0.07, 3.0, 0.6))
+		lib.add_animation("tirar" + sufijo, Clips.recortar(lanzar, ARMADO_S, ARMADO_S + TIRO_S))
+	lib.add_animation(&"saltar_escoba", _saltar_de_la_escoba())
+	anim_player.add_animation_library(&"extra", lib)
+
+
+# de ir montada a caer: la pierna derecha pasa por encima del mango hacia su derecha mientras se abren los brazos
+func _saltar_de_la_escoba() -> Animation:
+	var volar := anim_player.get_animation(&"volar")
+	var caer := anim_player.get_animation(&"caer")
+	var montada := Clips.pose(volar, 0.0)
+	var cayendo := Clips.pose(volar, 0.0)
+	for i in volar.get_track_count():
+		var j := caer.find_track(volar.track_get_path(i), volar.track_get_type(i))
+		if j >= 0:
+			cayendo[i] = Clips.pose(caer, 0.0)[j]
+	var sk: Skeleton3D = modelo.find_children("*", "Skeleton3D", true, false)[0]
+	var medio := Clips.mezclar(montada, cayendo, 0.45)
+	var pierna := sk.find_bone("RightUpperLeg")
+	var padre := sk.get_bone_global_rest(sk.get_bone_parent(pierna)).basis.orthonormalized()
+	var extra := Basis(Vector3.BACK, -0.9) * Basis(Vector3.RIGHT, -0.5)
+	for i in volar.get_track_count():
+		if volar.track_get_type(i) == Animation.TYPE_ROTATION_3D and volar.track_get_path(i).get_concatenated_subnames() == "RightUpperLeg":
+			medio[i] = (padre.inverse() * extra * padre).get_rotation_quaternion() * (medio[i] as Quaternion)
+	var r := Clips.vacia_como(volar, 0.5)
+	var n: Animation = r[0]
+	for k in 16:
+		var t := 0.5 * k / 15.0
+		var p := Clips.mezclar(montada, medio, smoothstep(0.0, 0.2, t)) if t < 0.2 else Clips.mezclar(medio, cayendo, smoothstep(0.2, 0.5, t))
+		Clips.poner_pose(n, r[1], t, p)
+	return n
+
+
+func _poner_estado(estado: StringName) -> void:
+	match estado:
+		&"saltar_escoba": animador.estado("saltar_escoba")
+		&"saltar": animador.saltar()
+		&"caer": animador.caer()
+		&"pisar_suelo": animador.aterrizar("suelo")
+		_: animador.estado("suelo")
+
+
+func _animar_marchas(v: float) -> void:
+	marchas.actualizar(animador.arbol, "parameters/a_suelo/", v, -1.0 if _de_espaldas else 1.0)
+
+
+func _salto(_con_carrerilla: bool) -> Array:
+	return [&"saltar", SALTO_IMPULSO_S]
+
+
+func _salto_acabado() -> bool:
+	return _salto_t >= Control_.SALTO_FIN - 0.05
+
+
+func _duracion_aterrizaje() -> float:
+	return Control_.ATERRIZAJE_FIN - 0.18
+
+
+func _physics_process(delta: float) -> void:
+	_actualizar_punteria(delta)
+	if modo == Modo.A_PIE:
+		super(delta)
+	else:
+		apuntado = null
+		_modo_t += delta
+		match modo:
+			Modo.VOLANDO: _volar(delta)
+			Modo.POSANDOSE: _posarse(delta)
+			_: _quieta(delta)         # montando y desmontando: la animación lo hace todo
+		rapidez = Vector2(velocity.x, velocity.z).length()
+	Montaje.estela(montaje, velocity)     # el aire empuja la ropa al avanzar
+	_actualizar_tiro(delta)
+
+
+# la escoba del mapa acompaña a la de la animación al montar y al desmontar (los huesos se mueven fuera de la física)
+func _process(delta: float) -> void:
+	if escoba == null:
+		return
+	if modo in [Modo.MONTANDO, Modo.DESMONTANDO]:
+		_escoba_pose = _pose_escoba()
+	if modo == Modo.MONTANDO:
+		var k := smoothstep(0.18, 0.62, _modo_t)       # de donde estaba a la mano
+		escoba.cuerpo.global_transform = _escoba_desde.interpolate_with(_escoba_pose, k)
+		_cual_se_ve(k >= 1.0)
+	elif modo == Modo.DESMONTANDO:
+		var suelta := _modo_t > 0.7                    # ya no la toca: vuelve a ser la del mapa
+		escoba.cuerpo.global_transform = _escoba_pose
+		_cual_se_ve(not suelta)
+	elif modo != Modo.A_PIE:
+		_escoba_pose = _pose_escoba()
+
+
+func _cual_se_ve(la_montada: bool) -> void:
+	animador.mostrar_escoba(la_montada)
+	escoba.cuerpo.visible = not la_montada
+
+
+## El punto de giro de la escoba que lleva puesta, en el mundo.
+func _pose_escoba() -> Transform3D:
+	return (animador.escoba.global_transform * Transform3D(Basis.IDENTITY, Escoba.PIVOTE)).orthonormalized()
+
+
+# --- pociones ----------------------------------------------------------------------------------------------------
+
+func _actualizar_punteria(delta: float) -> void:
+	var puede := (modo == Modo.A_PIE and fase == Fase.SUELO) or modo == Modo.VOLANDO
+	var antes := apuntando
+	apuntando = controlable and puede and tiene(&"pociones") \
+		and (Input.is_action_pressed(&"accion_secundaria") or _tiro_t >= 0.0)
+	if not (puede and controlable) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
+		_tiro_t = -1.0
+		animador.cortar_tiro()
+	marcha_impuesta = &"andar" if apuntando else &""
+	if apuntando != antes:
+		animador.apuntar(apuntando)
+		if camara:
+			camara.apuntar(apuntando)
+	var suave := 1.0 - exp(-12.0 * delta)
+	if not apuntando:
+		_de_espaldas = false
+		_piernas = lerp_angle(_piernas, 0.0, suave)
+	torso.giro = -_piernas
+	var arriba := 0.0
+	if apuntando and camara:
+		arriba = clampf(asin(clampf(-camara.vista().global_basis.z.y, -1.0, 1.0)) * 0.5, -0.45, 0.45)
+	torso.inclinacion = lerpf(torso.inclinacion, arriba, suave)
+
+
+# hacia donde mira la cámara
+func _rumbo_punteria() -> float:
+	return camara.global_rotation.y + PI if camara else modelo.rotation.y
+
+
+func _encarar(dir: Vector3, delta: float) -> void:
+	if not apuntando:
+		super(dir, delta)
+		return
+	var rumbo := _rumbo_punteria()
+	var desvio := 0.0
+	_de_espaldas = false
+	if _hay_entrada:
+		desvio = angle_difference(rumbo, atan2(dir.x, dir.z))
+		if absf(desvio) > deg_to_rad(100.0):
+			_de_espaldas = true
+			desvio = wrapf(desvio - PI, -PI, PI)
+		desvio = clampf(desvio, -deg_to_rad(80.0), deg_to_rad(80.0))
+	_piernas = lerp_angle(_piernas, desvio, 1.0 - exp(-12.0 * delta))
+	modelo.rotation.y = lerp_angle(modelo.rotation.y, rumbo + _piernas, 1.0 - exp(-18.0 * delta))
+
+
+## Posición y velocidad con las que saldría la botella ahora mismo.
+func tiro() -> Array:
+	var vista: Camera3D = camara.vista() if camara else get_viewport().get_camera_3d()
+	var centro := get_viewport().get_visible_rect().size / 2.0
+	var desde := vista.project_ray_origin(centro)
+	var hacia := vista.project_ray_normal(centro)
+	var rayo := PhysicsRayQueryParameters3D.create(desde, desde + hacia * 60.0, 1, [get_rid()])
+	var choque := get_world_3d().direct_space_state.intersect_ray(rayo)
+	var mira: Vector3 = choque.position if not choque.is_empty() else desde + hacia * 25.0
+	var origen := modelo.global_transform * (SALIDA_VOLANDO if modo == Modo.VOLANDO else SALIDA)
+	var d := mira - origen
+	var rumbo := atan2(d.x, d.z) if Vector2(d.x, d.z).length() > 1.0 else _rumbo_punteria()
+	var alto := clampf(asin(clampf(hacia.y, -1.0, 1.0)) + elevacion_tiro, -1.4, 1.3)
+	var v := Vector3(sin(rumbo) * cos(alto), sin(alto), cos(rumbo) * cos(alto)) * fuerza_tiro
+	return [origen, v + velocity]
+
+
+func _actualizar_tiro(delta: float) -> void:
+	_recarga = maxf(_recarga - delta, 0.0)
+	if _tiro_t >= 0.0:
+		_tiro_t += delta
+		if not _soltada and _tiro_t >= SUELTA_S:
+			_soltar_pocion()
+		if _tiro_t >= TIRO_S:
+			_tiro_t = -1.0
+	var en_la_mano := apuntando and ((_tiro_t >= 0.0 and not _soltada) or (_tiro_t < 0.0 and _recarga <= 0.0))
+	animador.botellas.roja.nodo.visible = en_la_mano
+	if apuntando and camara:
+		var t := tiro()
+		trayectoria.mostrar(t[0], t[1], [get_rid()])
+	else:
+		trayectoria.ocultar()
+
+
+func _accion_pulsada(cual: StringName) -> void:
+	if cual == &"accion_principal" and apuntando and _recarga <= 0.0 and _tiro_t < 0.0:
+		_tiro_t = 0.0
+		_soltada = false
+		_recarga = espera_tiro
+		animador.tirar()
+
+
+func _soltar_pocion() -> void:
+	_soltada = true
+	var t := tiro()
+	var p := Pocion.new()
+	p.tipo = "roja"
+	p.suelo = -100.0
+	p.excluir = [get_rid()]
+	p.add_child((load(MODELO + "pocion_roja.glb") as PackedScene).instantiate())
+	get_parent().add_child(p)
+	p.global_position = t[0]
+	p.reset_physics_interpolation()
+	p.lanzar(t[1])
+	p.rota.connect(_estallido)
+
+
+# la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
+func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
+	pocion_rota.emit(donde, normal)
+	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
+		var rb := cuerpo as RigidBody3D
+		if rb == null:
+			continue
+		var d := rb.global_position - donde
+		var dist := d.length()
+		if dist < radio_estallido:
+			var f := (1.0 - dist / radio_estallido) * empuje_estallido
+			rb.apply_central_impulse(((d / maxf(dist, 0.01)) * f + Vector3.UP * f * 0.5) * rb.mass)
+	if donde.distance_to(global_position) < 8.0:
+		sacudida.emit(0.03, 0.3)
+	var disco := CylinderMesh.new()
+	disco.top_radius = 0.45
+	disco.bottom_radius = 0.45
+	disco.height = 0.01
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.8, 0.05, 0.08, 0.9)
+	disco.material = mat
+	var mancha := MeshInstance3D.new()
+	mancha.name = "Mancha"
+	mancha.mesh = disco
+	mancha.add_to_group(&"manchas")
+	get_parent().add_child(mancha)
+	mancha.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, normal.normalized())), donde + normal * 0.02)
+	var fundido := mancha.create_tween()
+	fundido.tween_interval(3.0)
+	fundido.tween_property(mat, "albedo_color:a", 0.0, 1.5)
+	fundido.tween_callback(mancha.queue_free)
+
+
+func esta_apuntando() -> bool:
+	return apuntando
+
+
+func recarga() -> float:
+	return _recarga / espera_tiro
+
+
+# --- subir -------------------------------------------------------------------------------------------------------
+
+func puede_montar() -> bool:
+	return modo == Modo.A_PIE and fase == Fase.SUELO and is_on_floor() and not apuntando
+
+
+func montar(cual: Escoba) -> void:
+	if not puede_montar():
+		return
+	escoba = cual
+	escoba.ocupar()
+	_escoba_desde = cual.cuerpo.global_transform
+	velocity = Vector3.ZERO
+	# la animación trae la escoba por su derecha: se pone de modo que la del mapa le quede a ese lado
+	var hacia := cual.cuerpo.global_position - global_position
+	hacia.y = 0.0
+	if hacia.length() > 0.05:
+		modelo.rotation.y = atan2(hacia.x, hacia.z) + PI / 2.0
+	_giro = modelo.rotation.y
+	_cambiar(Modo.MONTANDO)
+	estado_anim = &"suelo"
+	animador.estado("suelo")
+	animador.mostrar_escoba(false)
+	animador.subir()
+
+
+func _montada() -> void:
+	_cual_se_ve(true)
+	_cambiar(Modo.VOLANDO)
+	camara.alejar(1.3)
+
+
+func _cambiar(nuevo: Modo) -> void:
+	modo = nuevo
+	_modo_t = 0.0
+
+
+func _quieta(delta: float) -> void:
+	velocity = Vector3(0.0, velocity.y - gravedad * delta, 0.0)
+	move_and_slide()
+
+
+# --- vuelo -------------------------------------------------------------------------------------------------------
+
+func _volar(delta: float) -> void:
+	var entrada := Vector2.ZERO
+	var vertical := 0.0
+	var rapido := false
+	if controlable:
+		entrada = Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+		vertical = Input.get_action_strength(&"saltar") - Input.get_action_strength(&"descender")
+		rapido = Input.is_action_pressed(&"correr") or _correr_fijo
+	if entrada.length() < 0.01:
+		_correr_fijo = false
+	var dir := Vector3(entrada.x, 0.0, entrada.y)
+	if camara:
+		dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
+	if global_position.y >= TECHO:
+		vertical = minf(vertical, 0.0)
+	var objetivo := dir * (vuelo_rapido if rapido else vuelo) + Vector3.UP * vertical * vuelo_vertical
+	if apuntando:
+		objetivo = Vector3(objetivo.x * 0.5, objetivo.y, objetivo.z * 0.5)
+	var plano := Vector3(velocity.x, 0.0, velocity.z).move_toward(Vector3(objetivo.x, 0.0, objetivo.z), vuelo_aceleracion * delta)
+	velocity = Vector3(plano.x, move_toward(velocity.y, objetivo.y, vuelo_freno_vertical * delta), plano.z)
+	move_and_slide()
+	_empujar_cuerpos(delta)
+
+	# se encara hacia donde vuela, levanta o hunde el morro y se ladea en los giros
+	var antes := _giro
+	if apuntando:
+		_giro = lerp_angle(_giro, _rumbo_punteria(), 1.0 - exp(-14.0 * delta))
+		_piernas = 0.0
+	elif dir.length() > 0.1:
+		_giro = lerp_angle(_giro, atan2(dir.x, dir.z), 1.0 - exp(-4.0 * delta))
+	var gira := 0.0 if apuntando else angle_difference(antes, _giro) / delta
+	var suave := 1.0 - exp(-6.0 * delta)
+	_cabeceo = lerpf(_cabeceo, -clampf(velocity.y / vuelo_vertical, -1.0, 1.0) * cabeceo, suave)
+	_alabeo = lerpf(_alabeo, -clampf(gira / 2.5, -1.0, 1.0) * alabeo, suave)
+	_inclinar()
+
+	if controlable and escoba.gastar(delta):
+		_soltar_en_el_aire(true)
+
+
+# gira el modelo sobre el punto de giro de la escoba, no sobre los pies
+func _inclinar() -> void:
+	var b := Basis(Vector3.UP, _giro) * Basis(Vector3.RIGHT, _cabeceo) * Basis(Vector3.BACK, _alabeo)
+	var p := Escoba.PIVOTE
+	modelo.transform = Transform3D(b, Basis(Vector3.UP, _giro) * p - b * p)
+
+
+func _enderezar() -> void:
+	_cabeceo = 0.0
+	_alabeo = 0.0
+	modelo.transform = Transform3D(Basis(Vector3.UP, _giro), Vector3.ZERO)
+
+
+# --- bajar -------------------------------------------------------------------------------------------------------
+
+func _interactuar() -> void:
+	match modo:
+		Modo.A_PIE:
+			super()
+		Modo.VOLANDO:
+			if _altura() <= ALTURA_PARA_POSARSE:
+				_cambiar(Modo.POSANDOSE)
+			else:
+				_soltar_en_el_aire(false)
+
+
+## Metros que hay de los pies al suelo.
+func _altura() -> float:
+	var rayo := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3,
+		global_position + Vector3.DOWN * 100.0, 1, [get_rid()])
+	var suelo := get_world_3d().direct_space_state.intersect_ray(rayo)
+	return INF if suelo.is_empty() else global_position.y - suelo.position.y
+
+
+func _posarse(delta: float) -> void:
+	velocity = Vector3(0.0, -3.0, 0.0)
+	move_and_slide()
+	var suave := 1.0 - exp(-12.0 * delta)
+	_cabeceo = lerpf(_cabeceo, 0.0, suave)
+	_alabeo = lerpf(_alabeo, 0.0, suave)
+	_inclinar()
+	if is_on_floor() and animador.bajar():
+		velocity = Vector3.ZERO
+		_enderezar()
+		_cambiar(Modo.DESMONTANDO)
+		camara.alejar(0.0)
+	elif _modo_t > 1.5:               # no había suelo donde posarse
+		_soltar_en_el_aire(false)
+
+
+func _desmontada() -> void:
+	var dejada := escoba
+	_cual_se_ve(false)
+	_a_pie()
+	dejada.dejar(_escoba_pose)
+	animador.estado("suelo")
+
+
+## Salta de la escoba (o se le rompe) y cae. Entera, se queda flotando donde estaba.
+func _soltar_en_el_aire(rota: bool) -> void:
+	var dejada := escoba
+	var pose := _pose_escoba()
+	var derecha := Basis(Vector3.UP, _giro) * Vector3.LEFT
+	_enderezar()
+	animador.volar(false)
+	_a_pie()
+	if rota:
+		dejada.romper(pose.origin)
+	else:
+		dejada.dejar(pose, derecha * 1.8)    # se aparta para dejarle sitio
+	fase = Fase.AIRE
+	estado_anim = &"suelo"
+	_viajar(&"saltar_escoba")
+	_salto_t = Control_.SALTO_FIN - 0.5     # a los 0,45 s sigue con la de caer
+	_tiempo_en_aire = 1.0
+	_impulsado = true
+	var arriba := minf(velocity.y, 0.0) if rota else maxf(velocity.y, 0.0) + 2.5   # un saltito para salir de ella
+	velocity = Vector3(velocity.x * 0.5, arriba, velocity.z * 0.5)
+
+
+func _a_pie() -> void:
+	escoba = null
+	modo = Modo.A_PIE
+	fase = Fase.SUELO
+	animador.mostrar_escoba(true)
+	if camara:
+		camara.alejar(0.0)
+
+
+# --- HUD y cambios de golpe ---------------------------------------------------------------------------------------
+
+func aviso() -> String:
+	if apuntando:
+		return "Clic izq. / RT: lanzar"
+	match modo:
+		Modo.A_PIE: return super()
+		Modo.VOLANDO: return "Espacio / A: subir · Ctrl / B: bajar · E / X: bajarse · clic der. / LT: apuntar"
+	return ""
+
+
+func vehiculo_restante() -> float:
+	return escoba.durabilidad / escoba.duracion if escoba else -1.0
+
+
+func info() -> String:
+	var txt := super()
+	if escoba:
+		txt += "\nescoba: %s   %.1f s de vuelo   altura %.1f m" % [Modo.keys()[modo], escoba.durabilidad, global_position.y]
+	return txt
+
+
+func recolocar(donde: Transform3D) -> void:
+	if escoba:
+		var dejada := escoba
+		_enderezar()
+		animador.volar(false)
+		_a_pie()
+		dejada.devolver()
+		estado_anim = &""
+	super(donde)
+	montaje.fisica.reset()
+
+
+## Si el personaje desaparece montado (se elige otro), la escoba se queda donde estaba.
+func _exit_tree() -> void:
+	if escoba and is_instance_valid(escoba) and escoba.is_inside_tree():
+		escoba.dejar(Transform3D(Basis(Vector3.UP, _giro), global_position + Vector3.UP * Escoba.ALTURA))

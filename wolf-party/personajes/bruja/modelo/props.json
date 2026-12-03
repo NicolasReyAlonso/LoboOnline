@@ -1,0 +1,38 @@
+{
+ "coordenadas": "Blender (z arriba, mira a -y)",
+ "capsula_escoba": {
+  "a": [
+   0.0,
+   0.1,
+   0.765
+  ],
+  "b": [
+   0.0,
+   0.95,
+   0.75
+  ],
+  "radio": 0.055
+ },
+ "agarre_pocion": {
+  "hueso": "RightHand",
+  "punto": [
+   -0.744,
+   -0.006,
+   1.295
+  ],
+  "eje": [
+   0.0,
+   -1.0,
+   0.0
+  ]
+ },
+ "escoba": {
+  "triangulos": 8824
+ },
+ "pocion_roja": {
+  "triangulos": 1124
+ },
+ "pocion_azul": {
+  "triangulos": 1124
+ }
+}
