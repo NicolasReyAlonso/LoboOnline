@@ -50,8 +50,8 @@ func crear_arbol(reposo: StringName) -> AnimationNodeBlendTree:
 
 
 ## Mezcla y ritmo para la velocidad v (m/s). "ruta" es la del árbol de crear_arbol dentro del AnimationTree, acabada
-## en "/" (p. ej. "parameters/estados/suelo/").
-func actualizar(arbol: AnimationTree, ruta: String, v: float) -> void:
+## en "/" (p. ej. "parameters/estados/suelo/"). Con sentido -1 los ciclos van al revés: andar de espaldas.
+func actualizar(arbol: AnimationTree, ruta: String, v: float, sentido := 1.0) -> void:
 	var va := velocidad(&"andar")
 	var vt := velocidad(&"trotar")
 	var vc := velocidad(&"correr")
@@ -75,4 +75,4 @@ func actualizar(arbol: AnimationTree, ruta: String, v: float) -> void:
 	arbol.set(StringName(ruta + "en_marcha/blend_amount"), smoothstep(0.05, 0.7, v))
 	for m in NOMBRES:
 		# misma fase para las tres: cada una avanza "ritmo" ciclos por segundo
-		arbol.set(StringName(ruta + "ritmo_%s/scale" % m), ritmo * animaciones.get_animation(m).length)
+		arbol.set(StringName(ruta + "ritmo_%s/scale" % m), sentido * ritmo * animaciones.get_animation(m).length)

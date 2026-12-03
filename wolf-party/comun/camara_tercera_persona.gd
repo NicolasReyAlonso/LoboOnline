@@ -16,6 +16,14 @@ extends Node3D
 @export var giro_mando := 3.0             ## rad/s con el stick derecho a fondo
 @export var inclinacion_mando := 2.0      ## rad/s
 
+@export_group("Apuntando (al hombro)")
+@export var apuntar_distancia := 2.3
+@export var apuntar_lado := 0.7           ## m a la derecha: el personaje queda a la izquierda
+@export var apuntar_altura := 0.25        ## m de más sobre el punto que mira
+@export var apuntar_fov := 50.0
+@export var apuntar_sensibilidad := 0.65  ## fracción de la normal
+@export_range(0, 89) var apuntar_inclinacion_max := 60.0
+
 ## En los menús: no hace caso a la entrada y deja el ratón suelto.
 var bloqueada := false:
 	set(v):
@@ -35,6 +43,10 @@ var _pitch := deg_to_rad(-12.0)
 var _distancia_objetivo := 0.0
 var _sacudida := 0.0
 var _de_mas := 0.0
+var _quiere_apuntar := false
+var _apunta := 0.0       # 0 normal .. 1 al hombro
+var _largo := 0.0
+var _fov := 60.0
 var _sacudida_t := 0.0
 var _ignorar_raton_hasta := 0
 
@@ -43,6 +55,8 @@ func _ready() -> void:
 	top_level = true
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # se mueve en _process
 	_distancia_objetivo = distancia
+	_largo = distancia
+	_fov = _camara.fov
 	_brazo.spring_length = distancia
 	if objetivo:
 		seguir(objetivo, altura, distancia)
@@ -56,6 +70,9 @@ func seguir(nuevo: Node3D, sobre_los_pies: float, a_distancia: float) -> void:
 	distancia = a_distancia
 	_de_mas = 0.0
 	_distancia_objetivo = a_distancia
+	_largo = a_distancia
+	_quiere_apuntar = false
+	_apunta = 0.0
 	_brazo.spring_length = a_distancia
 	_brazo.clear_excluded_objects()
 	if objetivo is CollisionObject3D:
@@ -101,8 +118,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if Time.get_ticks_msec() < _ignorar_raton_hasta:
 			return  # al capturar, el sistema centra el puntero y llega un salto enorme
-		_yaw -= event.relative.x * sensibilidad
-		_pitch = clampf(_pitch - event.relative.y * sensibilidad, deg_to_rad(inclinacion_min), deg_to_rad(inclinacion_max))
+		var s := sensibilidad * lerpf(1.0, apuntar_sensibilidad, _apunta)
+		_yaw -= event.relative.x * s
+		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(inclinacion_min), _tope_arriba())
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_acercar(-0.6)
@@ -126,20 +144,25 @@ func _process(delta: float) -> void:
 		global_position = global_position.lerp(_punto_objetivo(), 1.0 - exp(-seguimiento * delta))
 	if not bloqueada:
 		var palanca := Input.get_vector(&"mirar_izquierda", &"mirar_derecha", &"mirar_arriba", &"mirar_abajo")
-		palanca *= palanca.length()       # fino cerca del centro, rápido a fondo
+		palanca *= palanca.length() * lerpf(1.0, apuntar_sensibilidad, _apunta)  # fino en el centro, rápido a fondo
 		_yaw -= palanca.x * giro_mando * delta
-		_pitch = clampf(_pitch - palanca.y * inclinacion_mando * delta, deg_to_rad(inclinacion_min),
-			deg_to_rad(inclinacion_max))
+		if palanca.y != 0.0:
+			_pitch = clampf(_pitch - palanca.y * inclinacion_mando * delta, deg_to_rad(inclinacion_min), _tope_arriba())
+	_apunta = lerpf(_apunta, 1.0 if _quiere_apuntar else 0.0, 1.0 - exp(-10.0 * delta))
+	if _pitch > _tope_arriba():           # al dejar de apuntar mirando muy arriba, baja sin salto
+		_pitch = lerpf(_pitch, _tope_arriba(), 1.0 - exp(-6.0 * delta))
 	rotation = Vector3(0.0, _yaw, 0.0)
 	_inclinacion.rotation = Vector3(_pitch, 0.0, 0.0)
-	_brazo.spring_length = lerpf(_brazo.spring_length, _distancia_objetivo + _de_mas, 1.0 - exp(-5.0 * delta))
+	_largo = lerpf(_largo, _distancia_objetivo + _de_mas, 1.0 - exp(-5.0 * delta))
+	_brazo.spring_length = lerpf(_largo, apuntar_distancia, _apunta)
+	_camara.fov = lerpf(_fov, apuntar_fov, _apunta)
 	if _sacudida_t > 0.0:
 		_sacudida_t -= delta
 		var k := _sacudida * clampf(_sacudida_t, 0.0, 1.0)
-		_camara.h_offset = desplazamiento + randf_range(-k, k)
+		_camara.h_offset = _lado() + randf_range(-k, k)
 		_camara.v_offset = randf_range(-k, k)
 	else:
-		_camara.h_offset = desplazamiento
+		_camara.h_offset = _lado()
 		_camara.v_offset = 0.0
 
 
@@ -150,7 +173,25 @@ func sacudir(intensidad: float, duracion: float) -> void:
 
 
 func _punto_objetivo() -> Vector3:
-	return objetivo.get_global_transform_interpolated().origin + Vector3.UP * altura
+	return objetivo.get_global_transform_interpolated().origin + Vector3.UP * (altura + apuntar_altura * _apunta)
+
+
+## La Camera3D con la que se ve (para apuntar por el centro de la pantalla).
+func vista() -> Camera3D:
+	return _camara
+
+
+## Al hombro (apuntando) o normal.
+func apuntar(si: bool) -> void:
+	_quiere_apuntar = si
+
+
+func _lado() -> float:
+	return lerpf(desplazamiento, apuntar_lado, _apunta)
+
+
+func _tope_arriba() -> float:
+	return deg_to_rad(apuntar_inclinacion_max if _quiere_apuntar else inclinacion_max)
 
 
 func _capturar(si: bool) -> void:

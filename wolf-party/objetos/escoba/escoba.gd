@@ -28,6 +28,7 @@ var _sitio: Transform3D
 var _t := 0.0
 var _flotando := 0.0
 var _falta := 0.0
+var _empuje := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -72,8 +73,9 @@ func ocupar() -> void:
 	disponible = false
 
 
-## Se queda donde la ha dejado el jinete; "donde" es la posición del punto de giro.
-func dejar(donde: Transform3D) -> void:
+## Se queda donde la ha dejado el jinete; "donde" es la posición del punto de giro y "empuje" (m/s) se va frenando.
+func dejar(donde: Transform3D, empuje := Vector3.ZERO) -> void:
+	_empuje = empuje
 	estado = Estado.LIBRE
 	disponible = true
 	var giro := donde.basis.get_euler().y
@@ -131,6 +133,8 @@ func _de_los_personajes() -> Array[RID]:
 # se mece en el sitio, se endereza y, si está en alto, acaba bajando
 func _flotar(delta: float) -> void:
 	_flotando += delta
+	global_position += _empuje * delta
+	_empuje *= exp(-3.0 * delta)
 	if _flotando > baja_despues_de:
 		var rayo := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * ALTURA,
 			global_position + Vector3.DOWN * 200.0, 1, _de_los_personajes())

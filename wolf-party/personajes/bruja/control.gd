@@ -11,7 +11,7 @@ signal pocion_rota(tipo: String, posicion: Vector3, normal: Vector3)
 
 const Montaje = preload("montaje.gd")
 const Pocion = preload("pocion.gd")
-const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo"]
+const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo", "saltar_escoba"]
 const VELOCIDADES = {"reposo": 0.0, "andar": 0.909, "trotar": 2.2, "correr": 3.8}      # m/s sin que patinen los pies
 # tiempos de las animaciones (s), de bruja/export/*/informe.json
 const SALTO_DESPEGUE = 0.28
@@ -31,6 +31,8 @@ var actual := "reposo"
 var arbol_suelo: AnimationNodeBlendTree
 var _se_puede_ver := true            # el juego puede enseñar en su lugar la escoba del mapa mientras se monta
 var _puesta := false
+var _apunta := false
+var _pesos := {"apunta": 0.0, "apunta_volando": 0.0}
 var arbol: AnimationTree
 var escoba: Node3D
 var capsula_escoba: SpringBoneCollisionCapsule3D
@@ -104,6 +106,35 @@ func _capsula(sk: Skeleton3D, c: Dictionary) -> void:
 			sim.set_collision_path(i, n, sim.get_path_to(capsula_escoba))
 
 
+# filtra un nodo de mezcla a las pistas de "Spine" y lo que cuelga de él
+func _de_cintura_arriba(nodo: AnimationNode, anim: Animation, sk: Skeleton3D) -> void:
+	nodo.filter_enabled = true
+	for i in anim.get_track_count():
+		var ruta := anim.track_get_path(i)
+		var hueso := sk.find_bone(ruta.get_concatenated_subnames())
+		while hueso >= 0:
+			if sk.get_bone_name(hueso) == "Spine":
+				nodo.set_filter_path(ruta, true)
+				break
+			hueso = sk.get_bone_parent(hueso)
+
+
+## Pone o quita la pose de apuntar (la del suelo o la de la escoba según el estado).
+func apuntar(si: bool) -> void:
+	_apunta = si
+
+
+## El tiro desde la pose de apuntar: la botella sale a los 0,15 s (la lanza quien llama).
+func tirar() -> void:
+	var nombre := "tira_volando" if actual == "volar" else "tira"
+	arbol.set("parameters/%s/request" % nombre, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func cortar_tiro() -> void:
+	for nombre in ["tira", "tira_volando"]:
+		arbol.set("parameters/%s/request" % nombre, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+
+
 # estados con fundido, y encima los lanzamientos (en el suelo y en la escoba) solo en los huesos de cintura para arriba
 func _arbol(sk: Skeleton3D) -> void:
 	var ap: AnimationPlayer = inst.find_children("*", "AnimationPlayer", true, false)[0]
@@ -116,7 +147,7 @@ func _arbol(sk: Skeleton3D) -> void:
 			raiz.add_node("a_suelo", arbol_suelo)
 			continue
 		var a := AnimationNodeAnimation.new()
-		a.animation = "reposo" if ESTADOS[i] == "suelo" else ESTADOS[i]
+		a.animation = {"suelo": "reposo", "saltar_escoba": "extra/saltar_escoba"}.get(ESTADOS[i], ESTADOS[i])
 		raiz.add_node("a_" + ESTADOS[i], a)
 	raiz.add_node("estado", cambio)
 	for i in ESTADOS.size():
@@ -130,19 +161,32 @@ func _arbol(sk: Skeleton3D) -> void:
 		encima.fadein_time = 0.12
 		encima.fadeout_time = 0.22
 		encima.filter_enabled = true
-		var anim := ap.get_animation(GESTOS[nombre])
-		for i in anim.get_track_count():
-			var ruta := anim.track_get_path(i)
-			var hueso := sk.find_bone(ruta.get_concatenated_subnames())
-			while hueso >= 0:
-				if sk.get_bone_name(hueso) == "Spine":
-					encima.set_filter_path(ruta, true)
-					break
-				hueso = sk.get_bone_parent(hueso)
+		_de_cintura_arriba(encima, ap.get_animation(GESTOS[nombre]), sk)
 		raiz.add_node(nombre, encima)
 		raiz.connect_node(nombre, 0, antes)
 		raiz.connect_node(nombre, 1, "a_" + GESTOS[nombre])
 		antes = nombre
+	# apuntando: la pose de apuntar y, encima, el tiro (clips que prepara bruja.gd)
+	for sufijo in ["", "_volando"]:
+		var pose := AnimationNodeAnimation.new()
+		pose.animation = "extra/apuntar" + sufijo
+		raiz.add_node("p_apunta" + sufijo, pose)
+		var capa := AnimationNodeBlend2.new()
+		_de_cintura_arriba(capa, ap.get_animation("extra/apuntar" + sufijo), sk)
+		raiz.add_node("apunta" + sufijo, capa)
+		raiz.connect_node("apunta" + sufijo, 0, antes)
+		raiz.connect_node("apunta" + sufijo, 1, "p_apunta" + sufijo)
+		var clip := AnimationNodeAnimation.new()
+		clip.animation = "extra/tirar" + sufijo
+		raiz.add_node("p_tira" + sufijo, clip)
+		var tiro := AnimationNodeOneShot.new()
+		tiro.fadein_time = 0.05
+		tiro.fadeout_time = 0.22
+		_de_cintura_arriba(tiro, ap.get_animation("extra/tirar" + sufijo), sk)
+		raiz.add_node("tira" + sufijo, tiro)
+		raiz.connect_node("tira" + sufijo, 0, "apunta" + sufijo)
+		raiz.connect_node("tira" + sufijo, 1, "p_tira" + sufijo)
+		antes = "tira" + sufijo
 	raiz.connect_node("output", 0, antes)
 	arbol = AnimationTree.new()
 	inst.add_child(arbol)
@@ -236,6 +280,10 @@ func _process(delta: float) -> void:
 	if arbol == null:
 		return
 	_t_estado += delta
+	for nombre in _pesos:
+		var quiere := 1.0 if _apunta and (actual == "volar") == (nombre == "apunta_volando") else 0.0
+		_pesos[nombre] = move_toward(_pesos[nombre], quiere, delta / 0.18)
+		arbol.set("parameters/%s/blend_amount" % nombre, smoothstep(0.0, 1.0, _pesos[nombre]))
 	if actual == "saltar":
 		if not _despegado and _t_estado >= SALTO_DESPEGUE:
 			_despegado = true

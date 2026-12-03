@@ -10,6 +10,7 @@ const VIDA = 5.0
 
 var tipo := "roja"
 var suelo := 0.0
+var excluir: Array[RID] = []         # contra quién no choca (quien la lanza)
 var velocidad := Vector3.ZERO
 var giro := Vector3.RIGHT
 var _t := 0.0
@@ -23,12 +24,19 @@ func lanzar_a(objetivo: Vector3) -> void:
 	giro = lado.normalized() if lado.length() > 0.01 else Vector3.RIGHT
 
 
+## Sale con esa velocidad (m/s): parábola.
+func lanzar(v: Vector3) -> void:
+	velocidad = v
+	var lado := Vector3(v.z, 0, -v.x)
+	giro = lado.normalized() if lado.length() > 0.01 else Vector3.RIGHT
+
+
 func _physics_process(delta: float) -> void:
 	_t += delta
 	var antes := global_position
 	velocidad.y -= GRAVEDAD * delta
 	var despues := antes + velocidad * delta + Vector3.UP * GRAVEDAD * delta * delta * 0.5     # parábola exacta
-	var rayo := PhysicsRayQueryParameters3D.create(antes, despues)
+	var rayo := PhysicsRayQueryParameters3D.create(antes, despues, 1, excluir)
 	var choque := get_world_3d().direct_space_state.intersect_ray(rayo)
 	if not choque.is_empty():
 		_romper(choque.position, choque.normal)

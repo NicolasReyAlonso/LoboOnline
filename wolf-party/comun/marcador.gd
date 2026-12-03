@@ -5,6 +5,7 @@ extends CanvasLayer
 var _mira: Panel
 var _aviso: Label
 var _barra: ProgressBar
+var _espera: ProgressBar
 
 
 func _init() -> void:
@@ -16,6 +17,11 @@ func _init() -> void:
 	punto.set_corner_radius_all(4)
 	_mira.add_theme_stylebox_override(&"panel", punto)
 	_centrar(_mira, 0.5, -3.0, 6.0, 6.0)
+	_espera = ProgressBar.new()
+	_espera.max_value = 1.0
+	_espera.step = 0.0
+	_espera.show_percentage = false
+	_centrar(_espera, 0.5, 16.0, 46.0, 5.0)
 	_aviso = Label.new()
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso.add_theme_font_size_override(&"font_size", 18)
@@ -47,6 +53,10 @@ func mostrar(quien: Personaje) -> void:
 	if quien == null:
 		return
 	_mira.visible = quien.tiene(&"escoba") or quien.apuntado != null
+	_mira.scale = Vector2.ONE * (1.6 if quien.esta_apuntando() else 1.0)
+	_mira.pivot_offset = Vector2(3, 3)
+	_espera.visible = quien.esta_apuntando() and quien.recarga() > 0.0
+	_espera.value = 1.0 - quien.recarga()
 	_aviso.text = quien.aviso()
 	var queda := quien.vehiculo_restante()
 	_barra.visible = queda >= 0.0

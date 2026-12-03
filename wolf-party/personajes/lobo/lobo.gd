@@ -85,82 +85,13 @@ func _ocultar_piel_cubierta() -> void:
 ##   saltar_carrera:  saltar desde SALTO_CARRERA_DESDE (con carrerilla no se agacha antes).
 func _crear_animaciones_extra() -> void:
 	var lib := AnimationLibrary.new()
-	lib.add_animation(&"reposo", _respiracion(anim_player.get_animation(&"rugir")))
-	lib.add_animation(&"saltar_carrera", _recortar(anim_player.get_animation(&"saltar"), SALTO_CARRERA_DESDE))
+	lib.add_animation(&"reposo", Clips.respirar(anim_player.get_animation(&"rugir"), 0.0, RESPIRAR_HASTA_S,
+		respiracion_periodo, respiracion_amplitud))
+	lib.add_animation(&"saltar_carrera", Clips.recortar(anim_player.get_animation(&"saltar"), SALTO_CARRERA_DESDE))
 	anim_player.add_animation_library(&"extra", lib)
 	for n in [&"saltar", &"caer", &"pisar_suelo"] + ACCIONES:
 		_duraciones[n] = anim_player.get_animation(n).length
 	_duraciones[&"saltar_carrera"] = lib.get_animation(&"saltar_carrera").length
-
-
-func _pose(a: Animation, t: float) -> Array:
-	var p := []
-	for i in a.get_track_count():
-		match a.track_get_type(i):
-			Animation.TYPE_POSITION_3D: p.append(a.position_track_interpolate(i, t))
-			Animation.TYPE_ROTATION_3D: p.append(a.rotation_track_interpolate(i, t))
-			Animation.TYPE_SCALE_3D: p.append(a.scale_track_interpolate(i, t))
-			_: p.append(null)
-	return p
-
-
-## Animación vacía con las mismas pistas de hueso que a. Devuelve [animación, índices de a que tienen pista].
-func _vacia_como(a: Animation, duracion: float) -> Array:
-	var n := Animation.new()
-	n.length = duracion
-	n.step = a.step
-	var indices := []
-	for i in a.get_track_count():
-		var tipo := a.track_get_type(i)
-		if tipo in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:
-			var j := n.add_track(tipo)
-			n.track_set_path(j, a.track_get_path(i))
-			n.track_set_interpolation_type(j, a.track_get_interpolation_type(i))
-			indices.append(i)
-	return [n, indices]
-
-
-func _poner_pose(n: Animation, indices: Array, t: float, pose: Array) -> void:
-	for j in indices.size():
-		var v = pose[indices[j]]
-		match n.track_get_type(j):
-			Animation.TYPE_POSITION_3D: n.position_track_insert_key(j, t, v)
-			Animation.TYPE_ROTATION_3D: n.rotation_track_insert_key(j, t, v)
-			Animation.TYPE_SCALE_3D: n.scale_track_insert_key(j, t, v)
-
-
-func _recortar(a: Animation, desde: float) -> Animation:
-	var duracion := a.length - desde
-	var r := _vacia_como(a, duracion)
-	var pasos := int(round(duracion / a.step))
-	for k in pasos + 1:
-		var t := minf(k * a.step, duracion)
-		_poner_pose(r[0], r[1], t, _pose(a, desde + t))
-	return r[0]
-
-
-func _respiracion(rugir: Animation) -> Animation:
-	var de_pie := _pose(rugir, 0.0)
-	var aire := _pose(rugir, RESPIRAR_HASTA_S)
-	var r := _vacia_como(rugir, respiracion_periodo)
-	var n: Animation = r[0]
-	n.loop_mode = Animation.LOOP_LINEAR
-	var pasos := 48
-	for k in pasos + 1:
-		var t := respiracion_periodo * k / pasos
-		var w := respiracion_amplitud * (0.5 - 0.5 * cos(TAU * k / pasos))
-		var pose := []
-		for i in de_pie.size():
-			var a = de_pie[i]
-			var b = aire[i]
-			if a is Quaternion:
-				pose.append((a as Quaternion).slerp(b, w))
-			elif a is Vector3:
-				pose.append((a as Vector3).lerp(b, w))
-			else:
-				pose.append(a)
-		_poner_pose(n, r[1], t, pose)
-	return n
 
 
 func _nodo_anim(nombre: StringName) -> AnimationNodeAnimation:

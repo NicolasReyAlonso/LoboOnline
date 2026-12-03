@@ -35,6 +35,7 @@ var controlable := true                  ## false: no hace caso a la entrada (me
 
 var marchas: Marchas
 var apuntado: Interactuable              ## lo que se tiene en la mira y se puede usar de cerca
+var marcha_impuesta: StringName = &""    ## si no es "", no deja ir en otra marcha (p. ej. apuntando)
 var fase := Fase.SUELO
 var estado_anim: StringName = &"suelo"
 var marcha: StringName = &"trotar"
@@ -136,6 +137,16 @@ func vehiculo_restante() -> float:
 	return -1.0
 
 
+## ¿Está apuntando algo que lanzar? (la cámara se pone al hombro y sale la mira)
+func esta_apuntando() -> bool:
+	return false
+
+
+## Fracción que falta para poder volver a lanzar; 0 si ya se puede.
+func recarga() -> float:
+	return 0.0
+
+
 ## Al volver al inicio o cambiar de sitio de golpe.
 func recolocar(donde: Transform3D) -> void:
 	global_transform = donde
@@ -208,6 +219,8 @@ func _physics_process(delta: float) -> void:
 		fuerza = minf(fuerza / STICK_ANDAR_PLENO, 1.0)
 	else:
 		marcha = &"trotar"
+	if marcha_impuesta != &"":
+		marcha = marcha_impuesta
 	var objetivo := Vector3.ZERO
 	if _hay_entrada:
 		objetivo = dir.normalized() * marchas.velocidad(marcha) * fuerza
@@ -241,14 +254,17 @@ func _physics_process(delta: float) -> void:
 	_empujar_cuerpos(delta)
 	var en_suelo := is_on_floor()
 
-	# encararse hacia donde se va (+Z del modelo = delante)
-	if _hay_entrada:
-		var yaw := atan2(dir.x, dir.z)
-		modelo.rotation.y = lerp_angle(modelo.rotation.y, yaw, 1.0 - exp(-velocidad_giro * delta))
+	_encarar(dir, delta)
 
 	rapidez = Vector2(velocity.x, velocity.z).length()
 	_actualizar_fase(delta, en_suelo)
 	_animar_marchas(rapidez)
+
+
+## Hacia dónde mira el modelo (+Z = delante): hacia donde se va.
+func _encarar(dir: Vector3, delta: float) -> void:
+	if _hay_entrada:
+		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-velocidad_giro * delta))
 
 
 func _empezar_salto(v: float) -> void:
