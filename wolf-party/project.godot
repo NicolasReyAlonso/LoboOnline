@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="WolfParty"
-run/main_scene="res://pruebas/entorno_lobo/entorno_lobo.tscn"
+run/main_scene="res://menu/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
 
 MCPRuntime="*uid://cwvptllbj4frg"
+ServidorLobo="*res://clasico/servidor_lobo.gd"
 
 [display]
 

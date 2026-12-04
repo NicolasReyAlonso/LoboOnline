@@ -1,6 +1,27 @@
-# WolfParty (Godot 4.7)
+# Lobo en Godot 4.7: Clásico y Wolf Party
 
-Escena de juego: `pruebas/entorno_lobo/entorno_lobo.tscn` (la principal). Al arrancar se elige personaje.
+Al arrancar sale el menú principal (`menu/menu_principal.tscn`), con dos modos:
+- **Clásico**: el juego del Lobo online. Es un cliente más del mismo servidor que la web (`Backend/`): una sala puede
+  tener jugadores de Godot y del navegador a la vez. Ver [Modo clásico](#modo-clásico).
+- **Wolf Party**: `pruebas/entorno_lobo/entorno_lobo.tscn`. Al entrar se elige personaje; desde ese menú (Esc / Start)
+  se vuelve al menú principal.
+
+## Modo clásico
+- `clasico/red/cliente_socketio.gd`: cliente de Socket.IO en GDScript sobre `WebSocketPeer` (Godot no trae uno). Habla
+  el mismo protocolo que `socket.io-client`: eventos, respuestas (acks), ping y reconexión.
+- `clasico/servidor_lobo.gd` (autoload `ServidorLobo`): lo que en la web hace `GameService`. Guarda el último
+  `room:state`, el chat y la sesión (en `user://clasico.cfg`) para volver a la sala si se corta o se cierra el juego.
+  Los eventos son los de `Backend/src/protocol.ts`: si se cambia el protocolo, hay que cambiarlo también aquí.
+- `clasico/inicio/`: nombre, crear sala o unirse con código, y la dirección del servidor (botón *Servidor…*; por
+  defecto el de Render).
+- `clasico/sala/`: la sala (de momento provisional: código, jugadores y salir).
+
+Para probar en local con el Backend arrancado (`npm run dev`, puerto 3000), y dos jugadores en el mismo ordenador:
+```bash
+godot --path . -- --servidor=http://localhost:3000             # no se guarda: solo esa vez
+godot --path . -- --servidor=http://localhost:3000 --perfil=2  # otro jugador (otra sesión guardada)
+```
+Al exportar para Android hay que marcar el permiso **INTERNET**.
 
 ## Estructura
 - `objetos/`: cosas del mapa que se usan (de momento, `escoba/`).
@@ -57,6 +78,9 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
 
 ## Pruebas
+```bash
+GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
+```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_juego.tscn -- /ruta/para/fotos
 ```

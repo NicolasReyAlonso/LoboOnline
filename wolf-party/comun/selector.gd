@@ -5,6 +5,7 @@ extends CanvasLayer
 
 signal resaltado(ficha: FichaPersonaje)
 signal elegido(ficha: FichaPersonaje)
+signal salir                 ## volver al menú principal
 
 var _botones := {}       # ficha -> Button
 var _lista: VBoxContainer
@@ -35,6 +36,14 @@ func _init() -> void:
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lista.add_theme_constant_override(&"separation", 8)
 	barra.add_child(_lista)
+	var menu := Button.new()
+	menu.text = "Menú principal"
+	menu.custom_minimum_size.y = 40
+	menu.add_theme_font_size_override(&"font_size", 16)
+	menu.mouse_entered.connect(menu.grab_focus)
+	menu.focus_entered.connect(func() -> void: _descripcion.text = "Salir de Wolf Party y volver a elegir modo de juego.")
+	menu.pressed.connect(func() -> void: salir.emit())
+	caja.add_child(menu)
 	_descripcion = _texto("", 16)
 	_descripcion.custom_minimum_size.y = 90
 	caja.add_child(_descripcion)

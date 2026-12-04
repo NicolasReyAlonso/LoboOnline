@@ -30,6 +30,7 @@ func _ready() -> void:
 	selector.preparar(fichas)
 	selector.resaltado.connect(_mostrar)
 	selector.elegido.connect(jugar)
+	selector.salir.connect(_al_menu_principal)
 	abrir_menu()
 
 
@@ -128,6 +129,11 @@ func _process(_delta: float) -> void:
 	marcador.mostrar(null if en_menu else personaje)
 	if hud.visible and personaje:
 		info.text = personaje.info() + ("\nCÁMARA LENTA x0,25" if Engine.time_scale < 1.0 else "")
+
+
+func _al_menu_principal() -> void:
+	Engine.time_scale = 1.0
+	get_tree().change_scene_to_file("res://menu/menu_principal.tscn")
 
 
 func _reiniciar() -> void:
