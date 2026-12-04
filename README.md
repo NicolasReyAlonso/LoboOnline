@@ -5,6 +5,7 @@ El lobo pero online
 | ------------------------ | -------------------------------------------------- |
 | [`Backend/`](Backend/)   | Servidor del juego (Node + TypeScript + Socket.IO) |
 | [`Frontend/`](Frontend/) | Web (Angular)                                      |
+| [`wolf-party/`](wolf-party/) | Juego en Godot: menú, modo Clásico (cliente del mismo servidor) y Wolf Party |
 
 ## Arrancar en local
 
