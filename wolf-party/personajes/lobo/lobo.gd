@@ -32,6 +32,10 @@ const FUNDIDO := {&"suelo": 0.3, &"saltar": 0.12, &"saltar_carrera": 0.15, &"cae
 const ACCION_FUNDIDO_ENTRADA := 0.15
 const ACCION_FUNDIDO_SALIDA := 0.3
 
+@export_group("Golpes")
+@export var danio_zarpazo := 45.0       ## el que más daño hace de todos
+@export var danio_rugido := 10.0        ## a quemarropa; menos cuanto más lejos (empuja mucho)
+
 @export_group("Animación")
 @export var respiracion_periodo := 3.4  ## s
 @export var respiracion_amplitud := 0.35 ## fracción de "coger aire" del rugido
@@ -267,6 +271,12 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 	var barrido := izquierda if brazo_derecho else -izquierda
 	var centro := global_position + frente * 1.1 + Vector3.UP * 1.2
 	golpe.emit(centro)
+	for par in golpeables_cerca(global_position, 3.0):
+		var n: Node3D = par[0]
+		var d := n.global_position - global_position
+		d.y = 0.0
+		if d.length() < 2.6 and d.normalized().dot(frente) > 0.2:
+			n.recibir_golpe(danio_zarpazo, frente * 9.0 + barrido * 4.0 + Vector3.UP * 4.5, self)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -280,6 +290,13 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 ## Rugido: onda que empuja lo que haya cerca, más cuanto más cerca.
 func _onda_rugido() -> void:
 	rugido.emit(global_position + Vector3.UP * 1.8)
+	for par in golpeables_cerca(global_position, 6.0):
+		var n: Node3D = par[0]
+		var d := n.global_position - global_position
+		d.y = 0.0
+		var dist := maxf(d.length(), 0.01)
+		var k := 1.0 - dist / 6.0
+		n.recibir_golpe(danio_rugido * k, d / dist * 9.0 * k + Vector3.UP * 3.0 * k, self)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:

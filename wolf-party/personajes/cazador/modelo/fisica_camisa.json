@@ -1,0 +1,232 @@
+{
+ "coordenadas": "Blender (z arriba, mira a -y)",
+ "colisiones": {
+  "pechoLeft": {
+   "hueso": "UpperChest",
+   "a": [
+    0.085,
+    -0.045,
+    1.485
+   ],
+   "b": [
+    0.075,
+    -0.04,
+    1.39
+   ],
+   "radio": 0.1329
+  },
+  "vientreLeft": {
+   "hueso": "Spine",
+   "a": [
+    0.085,
+    -0.045,
+    1.285
+   ],
+   "b": [
+    0.075,
+    -0.04,
+    1.14
+   ],
+   "radio": 0.1369
+  },
+  "pechoRight": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.085,
+    -0.045,
+    1.485
+   ],
+   "b": [
+    -0.075,
+    -0.04,
+    1.39
+   ],
+   "radio": 0.1334
+  },
+  "vientreRight": {
+   "hueso": "Spine",
+   "a": [
+    -0.085,
+    -0.045,
+    1.285
+   ],
+   "b": [
+    -0.075,
+    -0.04,
+    1.14
+   ],
+   "radio": 0.1372
+  },
+  "solapaLeft": {
+   "hueso": "UpperChest",
+   "a": [
+    0.0924,
+    -0.0341,
+    1.5821
+   ],
+   "b": [
+    0.1602,
+    -0.1007,
+    1.5078
+   ],
+   "radio": 0.0445
+  },
+  "solapaRight": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.0924,
+    -0.0341,
+    1.5821
+   ],
+   "b": [
+    -0.1602,
+    -0.1007,
+    1.5078
+   ],
+   "radio": 0.0445
+  }
+ },
+ "grupos": {
+  "faldon": {
+   "rigidez": 2.0,
+   "arrastre": 0.4,
+   "gravedad": 0.12,
+   "radio": 0.008,
+   "colisiones": [
+    "pechoLeft",
+    "pechoRight",
+    "vientreLeft",
+    "vientreRight"
+   ]
+  },
+  "cuello": {
+   "rigidez": 3.5,
+   "arrastre": 0.45,
+   "gravedad": 0.05,
+   "radio": 0.004,
+   "colisiones": [
+    "solapaLeft",
+    "solapaRight"
+   ]
+  }
+ },
+ "estela": 0.05,
+ "cadenas": [
+  {
+   "eje": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "nombre": "faldon_izq",
+   "grupo": "faldon",
+   "padre": "UpperChest",
+   "raiz": "faldon_izq_0",
+   "fin": "faldon_izq_fin",
+   "puntos": [
+    [
+     0.1214,
+     -0.1774,
+     1.5032
+    ],
+    [
+     0.1291,
+     -0.2064,
+     1.4043
+    ],
+    [
+     0.1329,
+     -0.1804,
+     1.3107
+    ],
+    [
+     0.1449,
+     -0.1888,
+     1.2172
+    ],
+    [
+     0.1552,
+     -0.1717,
+     1.123
+    ]
+   ]
+  },
+  {
+   "eje": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "nombre": "faldon_der",
+   "grupo": "faldon",
+   "padre": "UpperChest",
+   "raiz": "faldon_der_0",
+   "fin": "faldon_der_fin",
+   "puntos": [
+    [
+     -0.1231,
+     -0.1774,
+     1.5034
+    ],
+    [
+     -0.1254,
+     -0.2081,
+     1.4042
+    ],
+    [
+     -0.1346,
+     -0.1802,
+     1.3107
+    ],
+    [
+     -0.1459,
+     -0.1885,
+     1.2168
+    ],
+    [
+     -0.154,
+     -0.1722,
+     1.1229
+    ]
+   ]
+  },
+  {
+   "nombre": "cuello_izq",
+   "grupo": "cuello",
+   "padre": "UpperChest",
+   "raiz": "cuello_izq_0",
+   "fin": "cuello_izq_fin",
+   "puntos": [
+    [
+     0.1053,
+     -0.0679,
+     1.6166
+    ],
+    [
+     0.1731,
+     -0.1346,
+     1.5423
+    ]
+   ]
+  },
+  {
+   "nombre": "cuello_der",
+   "grupo": "cuello",
+   "padre": "UpperChest",
+   "raiz": "cuello_der_0",
+   "fin": "cuello_der_fin",
+   "puntos": [
+    [
+     -0.1053,
+     -0.0679,
+     1.6166
+    ],
+    [
+     -0.1731,
+     -0.1346,
+     1.5423
+    ]
+   ]
+  }
+ ]
+}

@@ -9,6 +9,7 @@ height = 2.1
 
 [node name="Lobo" type="CharacterBody3D"]
 script = ExtResource("1_lobo")
+peso = 1.8
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)

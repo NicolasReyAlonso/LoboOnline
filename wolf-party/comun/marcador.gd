@@ -1,11 +1,42 @@
 class_name Marcador
 extends CanvasLayer
-## Lo que se ve jugando sobre la escena: la mira, el aviso de lo que se puede hacer y la durabilidad del vehículo.
+## Lo que se ve jugando sobre la escena: la mira, el aviso de lo que se puede hacer, la durabilidad del vehículo, la
+## vida (barra con números, abajo a la izquierda) y la munición (abajo a la derecha).
+## La mira es el punto de siempre o la que pida el personaje (Personaje.mira()): una cruz fina o un círculo del
+## tamaño de la dispersión del arma.
 
 var _mira: Panel
+var _forma: Mira
 var _aviso: Label
 var _barra: ProgressBar
 var _espera: ProgressBar
+var _vida: ProgressBar
+var _vida_texto: Label
+var _municion: Label
+
+
+## Cruz o círculo dibujados (el centro del control es el de la pantalla).
+class Mira extends Control:
+	var forma: StringName = &""
+	var radio := 0.0          ## px: hueco de la cruz o radio del círculo
+
+	func _draw() -> void:
+		var c := size / 2.0
+		var borde := Color(0, 0, 0, 0.6)
+		var linea := Color(1, 1, 1, 0.95)
+		if forma == &"cruz":
+			var hueco := maxf(radio, 4.0)
+			var largo := 11.0
+			for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				draw_line(c + d * hueco, c + d * (hueco + largo), borde, 3.0)
+				draw_line(c + d * hueco, c + d * (hueco + largo), linea, 1.0)
+			draw_rect(Rect2(c - Vector2(1, 1), Vector2(2, 2)), linea)
+		elif forma == &"circulo":
+			draw_arc(c, radio, 0.0, TAU, 64, borde, 3.0, true)
+			draw_arc(c, radio, 0.0, TAU, 64, linea, 1.2, true)
+			for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				draw_line(c + d * (radio - 5.0), c + d * (radio + 5.0), linea, 1.2)
+			draw_circle(c, 1.6, linea)
 
 
 func _init() -> void:
@@ -17,6 +48,8 @@ func _init() -> void:
 	punto.set_corner_radius_all(4)
 	_mira.add_theme_stylebox_override(&"panel", punto)
 	_centrar(_mira, 0.5, -3.0, 6.0, 6.0)
+	_forma = Mira.new()
+	_centrar(_forma, 0.5, -200.0, 400.0, 400.0)
 	_espera = ProgressBar.new()
 	_espera.max_value = 1.0
 	_espera.step = 0.0
@@ -24,15 +57,43 @@ func _init() -> void:
 	_centrar(_espera, 0.5, 16.0, 46.0, 5.0)
 	_aviso = Label.new()
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_aviso.add_theme_font_size_override(&"font_size", 18)
-	_aviso.add_theme_constant_override(&"outline_size", 6)
-	_aviso.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
+	_contorno(_aviso, 18)
 	_centrar(_aviso, 0.82, 0.0, 800.0, 28.0)
 	_barra = ProgressBar.new()
 	_barra.max_value = 1.0
 	_barra.step = 0.0
 	_barra.show_percentage = false
 	_centrar(_barra, 0.9, 0.0, 320.0, 14.0)
+	# vida: barra roja con "75 / 100" encima
+	_vida = ProgressBar.new()
+	_vida.step = 0.0
+	_vida.show_percentage = false
+	var fondo := StyleBoxFlat.new()
+	fondo.bg_color = Color(0, 0, 0, 0.55)
+	fondo.border_color = Color(0, 0, 0, 0.8)
+	fondo.set_border_width_all(2)
+	fondo.set_corner_radius_all(3)
+	var lleno := StyleBoxFlat.new()
+	lleno.bg_color = Color(0.78, 0.13, 0.12)
+	lleno.set_corner_radius_all(3)
+	_vida.add_theme_stylebox_override(&"background", fondo)
+	_vida.add_theme_stylebox_override(&"fill", lleno)
+	_esquina(_vida, 0.0, 24.0, -46.0, 260.0, 20.0)
+	_vida_texto = Label.new()
+	_vida_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_vida_texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_contorno(_vida_texto, 15)
+	_esquina(_vida_texto, 0.0, 24.0, -48.0, 260.0, 24.0)
+	_municion = Label.new()
+	_municion.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_contorno(_municion, 26)
+	_esquina(_municion, 1.0, -324.0, -64.0, 300.0, 40.0)
+
+
+func _contorno(l: Label, tam: int) -> void:
+	l.add_theme_font_size_override(&"font_size", tam)
+	l.add_theme_constant_override(&"outline_size", 6)
+	l.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
 
 
 func _centrar(c: Control, alto: float, desvio: float, ancho: float, grosor: float) -> void:
@@ -48,11 +109,31 @@ func _centrar(c: Control, alto: float, desvio: float, ancho: float, grosor: floa
 	add_child(c)
 
 
+# abajo, pegado a la izquierda (lado 0) o a la derecha (lado 1)
+func _esquina(c: Control, lado: float, x: float, y: float, ancho: float, alto: float) -> void:
+	c.anchor_left = lado
+	c.anchor_right = lado
+	c.anchor_top = 1.0
+	c.anchor_bottom = 1.0
+	c.offset_left = x
+	c.offset_right = x + ancho
+	c.offset_top = y
+	c.offset_bottom = y + alto
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+
+
 func mostrar(quien: Personaje) -> void:
 	visible = quien != null
 	if quien == null:
 		return
-	_mira.visible = quien.tiene(&"escoba") or quien.apuntado != null
+	var m := quien.mira() if quien.esta_apuntando() else {}
+	_forma.visible = not m.is_empty()
+	if _forma.visible:
+		_forma.forma = m.forma
+		_forma.radio = _px(m.get("abertura", 0.0))
+		_forma.queue_redraw()
+	_mira.visible = m.is_empty() and (quien.tiene(&"escoba") or quien.apuntado != null or quien.esta_apuntando())
 	_mira.scale = Vector2.ONE * (1.6 if quien.esta_apuntando() else 1.0)
 	_mira.pivot_offset = Vector2(3, 3)
 	_espera.visible = quien.esta_apuntando() and quien.recarga() > 0.0
@@ -62,3 +143,16 @@ func mostrar(quien: Personaje) -> void:
 	_barra.visible = queda >= 0.0
 	_barra.value = queda
 	_barra.modulate = Color(1, 0.35, 0.3) if queda < 0.25 else Color.WHITE
+	_vida.max_value = quien.vida_maxima
+	_vida.value = quien.vida
+	_vida_texto.text = "%d / %d" % [ceili(quien.vida), ceili(quien.vida_maxima)]
+	_municion.text = quien.municion()
+
+
+# semiángulo (rad) -> px en pantalla con la cámara que se ve
+func _px(angulo: float) -> float:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or angulo <= 0.0:
+		return 0.0
+	var alto := get_viewport().get_visible_rect().size.y
+	return tan(angulo) / tan(deg_to_rad(cam.fov) / 2.0) * alto / 2.0

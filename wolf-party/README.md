@@ -27,8 +27,9 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
 - `objetos/`: cosas del mapa que se usan (de momento, `escoba/`).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
-  que patinen los pies), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X) y `marcador.gd`
-  (mira, avisos y durabilidad).
+  que patinen los pies), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
+  (mira, avisos, durabilidad, vida y munición), `torso.gd` (contragira el tronco al apuntar andando) y `diana.gd`
+  (muñeco de prácticas).
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
 ## Añadir un personaje
@@ -48,11 +49,13 @@ El selector lo encuentra solo; no hay que tocar la escena ni el menú.
 | Saltar | Espacio | A |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
+| Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
+| Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (montar) · bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
-| Zoom | rueda | cruceta arriba / abajo |
-| Reiniciar · cámara lenta · HUD | R · T · F1 | Back · – · – |
+| Zoom | rueda (no con el cazador) | cruceta arriba / abajo |
+| Reiniciar · cámara lenta · HUD | Retroceso · T · F1 | Back · – · – |
 
 ## La escoba
 Instancias de `objetos/escoba/escoba.tscn` puestas en el mapa (el nodo va a ras de suelo). Solo la monta quien tenga la
@@ -77,6 +80,44 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 - La pose de apuntar, el tiro corto y el salto desde la escoba se generan al cargar (`bruja.gd`,
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
 
+## Vida y golpes
+Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
+izquierda). `recibir_golpe(danio, empuje, autor)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
+1,8, cazador 1,3, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
+derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador con sus animaciones `caerse` y `levantarse`; los
+demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
+(`Personaje.golpeables_cerca`):
+
+| Golpe | Daño | Empuje |
+|---|---|---|
+| Lobo: zarpazo | 45 | fuerte, hacia delante y en el sentido del barrido |
+| Lobo: rugido | hasta 10 (según la distancia) | radial, fuerte |
+| Bruja: poción roja | hasta 25 (según la distancia) | radial |
+| Cazador: hachazo | 30 | hacia delante |
+| Cazador: escopeta | 5 por perdigón (8), menos de 8 m en adelante | poco por perdigón |
+| Cazador: rifle | 32 | poco |
+
+El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
+`Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle.
+
+## El cazador
+Shooter en tercera persona con tres armas; siempre lleva una en la mano. La rueda o la cruceta izquierda / derecha
+cambia de arma (la coge de la espalda: `coger_*`).
+- **Hacha**: clic izq. / RT, hachazo (sin apuntar).
+- **Escopeta** (2 cartuchos): apuntar con clic der. / LT pone la cámara al hombro (fov 50) y una mira ancha, un círculo
+  del tamaño de la dispersión; disparar suelta 8 perdigones (28 m de alcance).
+- **Rifle de palanca** (7 balas): mira fina (cruz) y la cámara cierra (fov 24) y se mueve más despacio; 220 m. Tras
+  cada tiro acciona la palanca.
+- Se dispara solo apuntando. Recargar: R / X (X solo si no hay nada que usar delante), o sola al vaciarse. La
+  escopeta abre la báscula y mete los dos; el rifle mete bala a bala y disparar o apuntar corta tras la que esté
+  metiendo.
+- Apuntando anda mirando al frente como la bruja (piernas hacia donde va, `torso.gd`) y además se inclina con la
+  cámara. Los tiros son rayos desde el centro de la pantalla; dejan una marca provisional y la señal
+  `disparo(origen, direccion, impactos)` para colgar efectos.
+- Modelo, armas y animaciones vienen de `lobo-characters` (`cazador/export/cazador_v84`); `montaje.gd`, `fisica.gd` y
+  `mirada.gd` son copias de `godot/prueba_rig` (cazador.gd, cazador_camisa.gd, mirada.gd). Animaciones: piernas (reposo
+  y marchas, saltos, caídas, caerse, levantarse) y, de cintura para arriba, lo que hace con el arma.
+
 ## Pruebas
 ```bash
 GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
@@ -93,6 +134,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_escoba.tscn -- /r
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_apuntar.tscn -- /ruta/para/fotos
 ```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 
 La segunda graba lo que hace el lobo fotograma a fotograma ante la misma partitura: se compara el JSON de antes y de
@@ -106,3 +150,6 @@ Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bru
 - Poción verde.
 - Efectos de la poción roja (ahora: empujón y mancha provisional).
 - Morir al caer de muy alto.
+- Animaciones de derribo del lobo y la bruja (ahora se tumba el modelo).
+- Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
+  salgan de la boca del arma si algo se cruza entre ella y la mira.
