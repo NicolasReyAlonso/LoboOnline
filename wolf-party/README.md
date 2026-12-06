@@ -41,6 +41,18 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
 
 El selector lo encuentra solo; no hay que tocar la escena ni el menú.
 
+## Skins
+Cualquier personaje puede tener skins, y se eligen en el selector de personaje: con el personaje resaltado sale la fila
+**◀ skin ▶** (cruceta o flechas izquierda / derecha, o clic en las flechas) y el modelo cambia en directo. Se juega con
+la elegida y el menú recuerda la de cada uno (también si se cambia jugando, como hace el lobo con la rueda / cruceta).
+
+Para darle skins a un personaje:
+1. En su `ficha.tres`, grupo *Skins*: `skins`, un diccionario `id -> nombre que se ve`, en orden; la primera es la de
+   por defecto. Con menos de dos no sale la fila.
+2. En su script, redefinir `_poner_skin(skin: StringName)` para enseñar la prenda o el modelo de ese id
+   (`lobo/lobo.gd` → `skins.gd` es el ejemplo). La propiedad `skin` de `Personaje` la llama al cambiar, también antes de
+   estar en la escena, y `cambiar_skin(±1)` pasa a la siguiente / anterior.
+
 ## Controles
 | Acción | Teclado y ratón | Mando Xbox |
 |---|---|---|
@@ -104,7 +116,7 @@ El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Poci
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle.
 
 ## El lobo
-Skins: calzoncillo, slip y suspensorio (rueda o cruceta; propiedad `skin` del nodo). El paquete tiene física propia
+Skins: calzoncillo, slip y suspensorio (en el selector, o jugando con la rueda o la cruceta; ver [Skins](#skins)). El paquete tiene física propia
 (`fisica_paquete.gd`, huesos `Package1` / `Package2`). Modelo, skins y física vienen de `lobo-characters`
 (`export/lobo_v39`; `skins.gd` y `fisica_paquete.gd` son copias de `godot/prueba_rig`).
 
@@ -165,6 +177,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- /
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

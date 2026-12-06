@@ -37,13 +37,6 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 @export var danio_zarpazo := 45.0       ## el que más daño hace de todos
 @export var danio_rugido := 10.0        ## a quemarropa; menos cuanto más lejos (empuja mucho)
 
-@export_group("Aspecto")
-@export_enum("calzon", "slip", "jockstrap") var skin := "calzon":
-	set(v):
-		skin = v
-		if modelo:
-			LoboSkins.poner(modelo, StringName(v))
-
 @export_group("Animación")
 @export var respiracion_periodo := 3.4  ## s
 @export var respiracion_amplitud := 0.35 ## fracción de "coger aire" del rugido
@@ -66,12 +59,16 @@ var _duraciones := {}
 
 func _preparar_modelo() -> void:
 	marchas = Marchas.new(anim_player, ZANCADA)
-	LoboSkins.poner(modelo, StringName(skin))
 	_montar_fisica()
 	_crear_animaciones_extra()
 	_crear_arbol()
 	golpe.connect(func(_p: Vector3) -> void: sacudida.emit(0.025, 0.25))
 	rugido.connect(func(_p: Vector3) -> void: sacudida.emit(0.06, 1.0))
+
+
+## Skins: las de la ficha (calzon, slip, jockstrap); sin ficha (o &""), el calzoncillo.
+func _poner_skin(s: StringName) -> void:
+	LoboSkins.poner(modelo, s if LoboSkins.SKINS.has(s) else &"calzon")
 
 
 # --- preparación -------------------------------------------------------------------------------------------------
@@ -90,8 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
 		if _recien_pulsada(event, par[0]):
-			var nombres := LoboSkins.SKINS.keys()
-			skin = String(nombres[posmod(nombres.find(StringName(skin)) + par[1], nombres.size())])
+			cambiar_skin(par[1])
 
 
 ## Dos animaciones que el .glb no trae, hechas con las suyas (biblioteca "extra" del AnimationPlayer):
