@@ -48,6 +48,7 @@ El selector lo encuentra solo; no hay que tocar la escena ni el menú.
 | Andar · trotar · correr | Ctrl · (nada) · Mayús | stick a medias · a fondo · pulsar stick izquierdo |
 | Saltar | Espacio | A |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
+| Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
@@ -101,6 +102,11 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador y la vi
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle.
+
+## El lobo
+Skins: calzoncillo, slip y suspensorio (rueda o cruceta; propiedad `skin` del nodo). El paquete tiene física propia
+(`fisica_paquete.gd`, huesos `Package1` / `Package2`). Modelo, skins y física vienen de `lobo-characters`
+(`export/lobo_v39`; `skins.gd` y `fisica_paquete.gd` son copias de `godot/prueba_rig`).
 
 ## El cazador
 Shooter en tercera persona con tres armas; siempre lleva una en la mano. La rueda o la cruceta izquierda / derecha
