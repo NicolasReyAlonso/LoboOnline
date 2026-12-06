@@ -1,0 +1,15 @@
+{
+ "tris": 4954,
+ "hueso": "Carta",
+ "agarre": [
+  -0.7918,
+  -0.0333,
+  1.3574
+ ],
+ "largo_hasta_punta_m": 0.1275,
+ "tamano_m": [
+  0.085,
+  0.15
+ ],
+ "glb": "carta.glb"
+}

@@ -51,6 +51,7 @@ El selector lo encuentra solo; no hay que tocar la escena ni el menú.
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
+| Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (montar) · bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
@@ -83,9 +84,9 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
 izquierda). `recibir_golpe(danio, empuje, autor)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
-1,8, cazador 1,3, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
-derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador con sus animaciones `caerse` y `levantarse`; los
-demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
+1,8, cazador 1,3, vidente 0,9, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
+derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador y la vidente con sus animaciones `caerse` y
+`levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):
 
 | Golpe | Daño | Empuje |
@@ -96,6 +97,7 @@ demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el g
 | Cazador: hachazo | 30 | hacia delante |
 | Cazador: escopeta | 5 por perdigón (8), menos de 8 m en adelante | poco por perdigón |
 | Cazador: rifle | 32 | poco |
+| Vidente: carta | 18 | poco |
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle.
@@ -118,6 +120,24 @@ cambia de arma (la coge de la espalda: `coger_*`).
   `mirada.gd` son copias de `godot/prueba_rig` (cazador.gd, cazador_camisa.gd, mirada.gd). Animaciones: piernas (reposo
   y marchas, saltos, caídas, caerse, levantarse) y, de cintura para arriba, lo que hace con el arma.
 
+## La vidente
+Lanza cartas: shooter en tercera persona, como el cazador.
+- Apuntar con clic der. / LT pone la cámara al hombro (fov 52) y la mira en cruz; aparece la carta en la mano, junto a
+  la mejilla. Clic izq. / RT la lanza recta (30 m/s, sin caída) al centro de la pantalla: 18 de daño, se clava donde da
+  y se queda pegada a lo que tiene clavado (8 s; como mucho 24 clavadas). Solo apuntando.
+- Cargador de 5 cartas que se repone solo, una cada 0,8 s (también mientras lanza). Una carta cada 0,42 s como mucho;
+  pulsar antes de tenerla en la mano la deja pedida.
+- Apuntando anda mirando al frente, como el cazador (`torso.gd`).
+- Ropa que casi flota (`montaje.gd`, `FLOTAR` y `SIMULADORES`): falda con sus paños y el cinto colgante, capa con las
+  caídas, capelina, bordes de la capucha y trenzas, con poca gravedad y poco arrastre; al correr la capa y las trenzas
+  vuelan y la falda y la capucha se mueven poco. Un plano en el suelo hace que no lo atraviesen al caerse.
+- La bola de cristal y la vela (para el poder especial, sin hacer) están montadas en las palmas y ocultas:
+  `accesorio("bola" | "vela", true)` y `punto_efecto(...)` (centro de la bola, mecha de la vela) para los efectos.
+- Señales `carta_lanzada(carta)` y `carta_clavada(posicion, normal, quien)` para colgar efectos.
+- Modelo, carta, bola, vela y animaciones vienen de `lobo-characters` (`vidente/export/vidente_v18` y
+  `vidente/export/accesorios`). Animaciones: piernas (reposo y marchas, salto, caída, caerse, levantarse) y, de cintura
+  para arriba, apuntar y lanzar la carta.
+
 ## Pruebas
 ```bash
 GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
@@ -137,6 +157,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_apuntar.tscn -- /
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 ```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 
 La segunda graba lo que hace el lobo fotograma a fotograma ante la misma partitura: se compara el JSON de antes y de
@@ -153,3 +176,4 @@ Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bru
 - Animaciones de derribo del lobo y la bruja (ahora se tumba el modelo).
 - Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
+- Vidente: el poder especial (bola de cristal y vela) y los efectos de las cartas.

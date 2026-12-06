@@ -1,0 +1,22 @@
+{
+ "mirada": {
+  "tope_lado": 26,
+  "tope_vertical": 18
+ },
+ "fisica": "fisica.json",
+ "piel_bajo": {
+  "Botas": "M_Piel_Bajo_Botas",
+  "Corpino": "M_Piel_Bajo_Corpino",
+  "Falda": "M_Piel_Bajo_Falda",
+  "Interior": "M_Piel_Bajo_Interior"
+ },
+ "pies": [
+  "Vidente_Pie_Izq",
+  "Vidente_Pie_Der"
+ ],
+ "accesorios": {
+  "bola": "Accesorio_Izq",
+  "vela": "Accesorio_Der"
+ },
+ "carta": "Carta"
+}
