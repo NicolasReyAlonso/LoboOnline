@@ -13,6 +13,7 @@ import {
   parse,
   rejoinSchema,
   settingsSchema,
+  visibilitySchema,
 } from './schemas.js';
 
 type NoEvents = Record<string, never>;
@@ -80,9 +81,10 @@ export function registerHandlers(io: LoboServer, rooms: RoomManager): void {
     };
 
     on(socket, 'room:create', true, (payload) => {
-      const { name } = parse(createSchema, payload);
+      const { name, isPublic } = parse(createSchema, payload);
       leaveCurrent();
       const room = rooms.create();
+      room.isPublic = isPublic ?? false;
       try {
         return enter(room, room.join(name, socket.id));
       } catch (err) {
@@ -137,6 +139,14 @@ export function registerHandlers(io: LoboServer, rooms: RoomManager): void {
       const { room, playerId } = session();
       room.updateSettings(playerId, patch);
     });
+
+    on(socket, 'room:visibility', true, (payload) => {
+      const { isPublic } = parse(visibilitySchema, payload);
+      const { room, playerId } = session();
+      room.setVisibility(playerId, isPublic);
+    });
+
+    on(socket, 'rooms:list', false, () => rooms.listPublic());
 
     on(socket, 'room:avatar', true, (payload) => {
       const { avatar } = parse(avatarSchema, payload);

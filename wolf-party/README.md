@@ -14,7 +14,12 @@ Al arrancar sale el menú principal (`menu/menu_principal.tscn`), con dos modos:
   Los eventos son los de `Backend/src/protocol.ts`: si se cambia el protocolo, hay que cambiarlo también aquí.
 - `clasico/inicio/`: nombre, crear sala o unirse con código, y la dirección del servidor (botón *Servidor…*; por
   defecto el de Render).
-- `clasico/sala/`: la sala (de momento provisional: código, jugadores y salir).
+- `clasico/buscar/`: **Buscar partidas**, las salas públicas que esperan jugadores (las mismas que ve la web). Se
+  actualiza sola cada 5 s; con la cruceta se elige y con A se entra.
+- `clasico/sala/`: la sala (de momento provisional: código, jugadores, pública / privada y salir).
+
+Una sala es privada (solo con el código) salvo que se cree con *Sala pública* marcada o el anfitrión la haga pública
+desde la sala; entonces sale en *Buscar partidas*, en Godot y en la web, mientras esté en el lobby y tenga sitio.
 
 Para probar en local con el Backend arrancado (`npm run dev`, puerto 3000), y dos jugadores en el mismo ordenador:
 ```bash

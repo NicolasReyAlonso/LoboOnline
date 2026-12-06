@@ -216,3 +216,52 @@ describe('Room', () => {
     room.sendChat(hunter.id, 'dead', 'ya está');
   });
 });
+
+describe('salas públicas', () => {
+  it('por defecto es privada y no sale en la lista', () => {
+    const { room } = makeRoom();
+    room.join('Ana', 's1');
+    expect(room.isPublic).toBe(false);
+    expect(room.publicSummary()).toBeNull();
+  });
+
+  it('solo el anfitrión la hace pública, y entonces sale con el anfitrión y los jugadores', () => {
+    const { room, sent } = makeRoom();
+    const a = room.join('Ana', 's1');
+    const b = room.join('Bea', 's2');
+    expect(() => room.setVisibility(b.id, true)).toThrow(expect.objectContaining({ code: 'not_host' }));
+    sent.length = 0;
+    room.setVisibility(a.id, true);
+    expect(sent.filter((m) => m.event === 'room:state')).toHaveLength(2);
+    expect(room.stateFor(b.id).isPublic).toBe(true);
+    expect(room.publicSummary()).toEqual({
+      code: 'ABCDE',
+      hostName: 'Ana',
+      hostAvatar: a.avatar,
+      players: 2,
+      minPlayers: expect.any(Number),
+      maxPlayers: MAX_PLAYERS,
+    });
+  });
+
+  it('no sale si está llena, en partida o sin nadie conectado', () => {
+    const { room } = makeRoom();
+    const players = ['Ana', 'Bea', 'Carla', 'Dani'].map((n, i) => room.join(n, `s${i}`));
+    room.setVisibility(players[0]!.id, true);
+    expect(room.publicSummary()).not.toBeNull();
+    room.start(players[0]!.id);
+    expect(room.publicSummary()).toBeNull();
+
+    const llena = makeRoom().room;
+    const host = llena.join('J0', 's0');
+    llena.setVisibility(host.id, true);
+    for (let i = 1; i < MAX_PLAYERS; i++) llena.join(`J${i}`, `s${i}`);
+    expect(llena.publicSummary()).toBeNull();
+
+    const sola = makeRoom().room;
+    const x = sola.join('Xia', 'sx');
+    sola.setVisibility(x.id, true);
+    sola.disconnect(x.id, 'sx');
+    expect(sola.publicSummary()).toBeNull();
+  });
+});

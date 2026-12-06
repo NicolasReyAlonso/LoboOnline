@@ -100,3 +100,38 @@
   font-size: 1.8rem;
   line-height: 1;
 }
+
+.public-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+  }
+
+  .avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.room-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

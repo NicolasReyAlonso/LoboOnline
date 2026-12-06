@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { GameError } from '../game/errors.js';
+import type { PublicRoomSummary } from '../protocol.js';
 import { Room, type RoomConfig, type Transport } from './Room.js';
 
 /** Sin caracteres que se confundan al dictarlos o leerlos (0/O, 1/I...). */
@@ -38,6 +39,16 @@ export class RoomManager {
 
   get(code: string): Room | undefined {
     return this.rooms.get(code.trim().toUpperCase());
+  }
+
+  /** Las salas públicas que aceptan jugadores: las más llenas primero y, a igualdad, las más antiguas. */
+  listPublic(limit = 50): PublicRoomSummary[] {
+    const list: PublicRoomSummary[] = [];
+    for (const room of this.rooms.values()) {
+      const summary = room.publicSummary();
+      if (summary) list.push(summary);
+    }
+    return list.sort((a, b) => b.players - a.players).slice(0, limit);
   }
 
   delete(code: string): void {

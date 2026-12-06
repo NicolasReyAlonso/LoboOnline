@@ -9,6 +9,7 @@ var _conexion: Label
 var _jugadores: VBoxContainer
 var _estado: Label
 var _salir: Button
+var _visibilidad: Button
 
 
 func _ready() -> void:
@@ -32,6 +33,9 @@ func _ready() -> void:
 	caja.add_child(_conexion)
 	_estado = TemaLobo.texto("", 16, TemaLobo.APAGADO)
 	caja.add_child(_estado)
+	_visibilidad = TemaLobo.boton("", 48)
+	_visibilidad.pressed.connect(_cambiar_visibilidad)
+	caja.add_child(_visibilidad)
 	_jugadores = VBoxContainer.new()
 	_jugadores.add_theme_constant_override(&"separation", 6)
 	caja.add_child(_jugadores)
@@ -53,6 +57,11 @@ func _pintar(sala: Dictionary) -> void:
 		return
 	_codigo.text = str(sala.code)
 	_conexion.text = "" if ServidorLobo.conectado() else "Reconectando…"
+	var publica: bool = sala.get("isPublic", false)
+	var anfitrion := ServidorLobo.soy_anfitrion()
+	_visibilidad.text = ("Pública: sale en «Buscar partidas»" if publica else "Privada: solo con el código") \
+		+ ("  (cambiar)" if anfitrion else "")
+	_visibilidad.disabled = not anfitrion
 	var limites: Dictionary = sala.get("limits", {})
 	var jugadores: Array = sala.get("players", [])
 	_estado.text = "%d jugadores (de %d a %d) · %s" % [jugadores.size(), limites.get("minPlayers", 0),
@@ -72,6 +81,14 @@ func _pintar(sala: Dictionary) -> void:
 
 
 func _al_cambiar_conexion(_e: ClienteSocketIO.Estado) -> void:
+	_pintar(ServidorLobo.sala)
+
+
+func _cambiar_visibilidad() -> void:
+	_visibilidad.disabled = true
+	var res := await ServidorLobo.cambiar_visibilidad(not ServidorLobo.sala.get("isPublic", false))
+	if not res.ok:
+		_conexion.text = res.error
 	_pintar(ServidorLobo.sala)
 
 

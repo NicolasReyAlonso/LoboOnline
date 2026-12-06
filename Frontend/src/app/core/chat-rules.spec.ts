@@ -16,6 +16,7 @@ function state(phase: Phase | null, role: Role = 'villager', alive = true, pendi
     hostId: 'me',
     youId: 'me',
     players: [],
+    isPublic: false,
     settings: DEFAULT_SETTINGS,
     limits: { minPlayers: 4, maxPlayers: 20 },
     rolePreview: null,

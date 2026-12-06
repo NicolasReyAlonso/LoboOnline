@@ -17,7 +17,8 @@ const roomCode = z
   .regex(/^[A-Z0-9]{5}$/, 'Código de sala no válido.');
 const playerId = z.string().min(1).max(64);
 
-export const createSchema = z.object({ name: playerName });
+export const createSchema = z.object({ name: playerName, isPublic: z.boolean().optional() });
+export const visibilitySchema = z.object({ isPublic: z.boolean() });
 export const joinSchema = z.object({ code: roomCode, name: playerName });
 export const rejoinSchema = z.object({ code: roomCode, token: z.string().min(1).max(128) });
 export const kickSchema = z.object({ playerId });

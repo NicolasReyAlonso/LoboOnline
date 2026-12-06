@@ -42,6 +42,16 @@ static func tema() -> Theme:
 	t.set_color(&"caret_color", &"LineEdit", ACENTO)
 
 	t.set_color(&"font_color", &"Label", TEXTO)
+	t.set_stylebox(&"normal", &"CheckBox", _caja(Color.TRANSPARENT, Color.TRANSPARENT, 0, 8, 8))
+	t.set_stylebox(&"hover", &"CheckBox", _caja(SUPERFICIE, Color.TRANSPARENT, 0, 8, 8))
+	t.set_stylebox(&"pressed", &"CheckBox", _caja(Color.TRANSPARENT, Color.TRANSPARENT, 0, 8, 8))
+	t.set_stylebox(&"hover_pressed", &"CheckBox", _caja(SUPERFICIE, Color.TRANSPARENT, 0, 8, 8))
+	t.set_stylebox(&"focus", &"CheckBox", _caja(Color.TRANSPARENT, ACENTO, 3, 8, 8))
+	for estado in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
+		t.set_color(estado, &"CheckBox", TEXTO)
+	t.set_icon(&"unchecked", &"CheckBox", _casilla(false))
+	t.set_icon(&"checked", &"CheckBox", _casilla(true))
+	t.set_constant(&"h_separation", &"CheckBox", 10)
 	t.set_stylebox(&"panel", &"PanelContainer", _caja(SUPERFICIE, BORDE, 1, 16, 24))
 	return t
 
@@ -85,6 +95,34 @@ void fragment() {
 	m.shader = sh
 	f.material = m
 	return f
+
+
+## Icono de casilla de 24 px: borde claro; marcada, rellena de dorado con la marca oscura.
+static func _casilla(marcada: bool) -> ImageTexture:
+	const N := 24
+	var img := Image.create_empty(N, N, false, Image.FORMAT_RGBA8)
+	var c := Vector2(N, N) / 2.0
+	for y in N:
+		for x in N:
+			# rectángulo redondeado (radio 5) con antialias barato
+			var q := (Vector2(x + 0.5, y + 0.5) - c).abs() - Vector2(N / 2.0 - 1.5 - 5.0, N / 2.0 - 1.5 - 5.0)
+			var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - 5.0
+			var dentro := clampf(0.5 - d, 0.0, 1.0)
+			var borde := clampf(0.5 - absf(d + 1.0) + 1.0, 0.0, 1.0)
+			var col := Color(ACENTO, dentro) if marcada else Color(TEXTO, borde * 0.75)
+			img.set_pixel(x, y, col)
+	if marcada:   # la marca: dos trazos gruesos
+		for punto in [[Vector2(6, 12.5), Vector2(10, 16.5)], [Vector2(10, 16.5), Vector2(18, 7.5)]]:
+			var p0: Vector2 = punto[0]
+			var p1: Vector2 = punto[1]
+			for y in N:
+				for x in N:
+					var v := Vector2(x + 0.5, y + 0.5)
+					var t := clampf((v - p0).dot(p1 - p0) / (p1 - p0).length_squared(), 0.0, 1.0)
+					var a := clampf(2.2 - v.distance_to(p0.lerp(p1, t)), 0.0, 1.0)
+					if a > 0.0:
+						img.set_pixel(x, y, img.get_pixel(x, y).lerp(TEXTO_ACENTO, a))
+	return ImageTexture.create_from_image(img)
 
 
 static func _caja(color: Color, borde: Color, ancho_borde := 1, radio := 12, margen := 14) -> StyleBoxFlat:
