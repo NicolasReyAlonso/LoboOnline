@@ -9,6 +9,7 @@ height = 1.75
 
 [node name="Bruja" type="CharacterBody3D"]
 script = ExtResource("1")
+peso = 0.8
 altura_salto = 0.9
 
 [node name="Colision" type="CollisionShape3D" parent="."]

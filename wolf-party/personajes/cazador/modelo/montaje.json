@@ -1,0 +1,21 @@
+{
+ "mirada": {
+  "tope_lado": 26,
+  "tope_vertical": 18
+ },
+ "fisicas": [
+  "fisica_camisa.json",
+  "fisica_pelo.json",
+  "fisica_equipo.json"
+ ],
+ "piel_bajo": [
+  "M_Piel_Bajo_Guantes",
+  "M_Piel_Bajo_Botas",
+  "M_Piel_Bajo_Pantalon",
+  "M_Piel_Bajo_Camisa"
+ ],
+ "pies": [
+  "Cazador_Pie_Izq",
+  "Cazador_Pie_Der"
+ ]
+}

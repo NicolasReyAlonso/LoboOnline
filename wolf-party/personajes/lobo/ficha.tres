@@ -9,6 +9,6 @@ nombre = "Lobo"
 descripcion = "Reno hipermusculado en calzoncillo. Pega zarpazos y ruge."
 escena = ExtResource("2")
 orden = 0
-controles = "Lobo: clic izq. / RT zarpazo · clic der. / LT rugir"
+controles = "Lobo: clic izq. / RT zarpazo · clic der. / LT rugir · rueda / cruceta ←→ cambiar skin"
 camara_altura = 1.75
 camara_distancia = 5.5

@@ -181,9 +181,9 @@ func _ready() -> void:
 	comprobar("el menú no gasta escoba", dur - e1.durabilidad < 0.8, dur - e1.durabilidad)
 
 	# reiniciar volando
-	await pulsar_tecla(KEY_R)
+	await pulsar_tecla(KEY_BACKSPACE)
 	await seg(0.8)
-	comprobar("R: a pie en el inicio y la escoba en su sitio", p.modo == Bruja.Modo.A_PIE and p.global_position.length() < 0.2
+	comprobar("Retroceso: a pie en el inicio y la escoba en su sitio", p.modo == Bruja.Modo.A_PIE and p.global_position.length() < 0.2
 		and e1.estado == Escoba.Estado.LIBRE and e1.durabilidad == e1.duracion, [p.modo, p.global_position, e1.estado])
 	await foto("reiniciada")
 

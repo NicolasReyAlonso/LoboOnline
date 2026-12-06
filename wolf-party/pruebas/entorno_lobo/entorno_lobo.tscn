@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://pruebas/entorno_lobo/entorno_lobo.gd" id="1_entorno"]
 [ext_resource type="Script" path="res://comun/selector.gd" id="2_selector"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://comun/camara_tercera_persona.gd" id="3_camara"]
 [ext_resource type="Shader" path="res://pruebas/entorno_lobo/cuadros.gdshader" id="4_cuadros"]
 [ext_resource type="PackedScene" path="res://pruebas/entorno_lobo/caja.tscn" id="5_caja"]
+[ext_resource type="Script" path="res://comun/diana.gd" id="7_diana"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.32, 0.48, 0.72, 1)
@@ -217,3 +218,17 @@ transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 
 
 [node name="Escoba3" parent="Escobas" instance=ExtResource("6_escoba")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 18)
+
+[node name="Dianas" type="Node3D" parent="."]
+
+[node name="Diana1" type="CharacterBody3D" parent="Dianas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -3)
+script = ExtResource("7_diana")
+
+[node name="Diana2" type="CharacterBody3D" parent="Dianas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, -1)
+script = ExtResource("7_diana")
+
+[node name="Diana3" type="CharacterBody3D" parent="Dianas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 38)
+script = ExtResource("7_diana")

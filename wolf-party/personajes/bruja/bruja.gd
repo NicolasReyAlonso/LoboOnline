@@ -14,7 +14,7 @@ extends Personaje
 
 const Montaje = preload("montaje.gd")
 const Control_ = preload("control.gd")
-const Torso = preload("torso.gd")
+const Torso = preload("res://comun/torso.gd")
 const Pocion = preload("pocion.gd")
 
 signal pocion_rota(posicion: Vector3, normal: Vector3)   ## para colgar efectos
@@ -49,6 +49,7 @@ enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
 @export var espera_tiro := 1.5       ## s entre pociones
 @export var radio_estallido := 3.5   ## m
 @export var empuje_estallido := 7.0
+@export var danio_estallido := 25.0  ## en el centro; menos cuanto más lejos
 
 var montaje: Dictionary
 var apuntando := false
@@ -309,6 +310,14 @@ func _soltar_pocion() -> void:
 # la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
 func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 	pocion_rota.emit(donde, normal)
+	for par in golpeables_cerca(donde, radio_estallido + 1.0):
+		var n: Node3D = par[0]
+		var d := n.global_position + Vector3.UP - donde
+		var dist := d.length()
+		if dist < radio_estallido:
+			var f := 1.0 - dist / radio_estallido
+			n.recibir_golpe(danio_estallido * f,
+				(d / maxf(dist, 0.01)) * empuje_estallido * f + Vector3.UP * empuje_estallido * f * 0.5, self)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -511,6 +520,15 @@ func _soltar_en_el_aire(rota: bool) -> void:
 	_impulsado = true
 	var arriba := minf(velocity.y, 0.0) if rota else maxf(velocity.y, 0.0) + 2.5   # un saltito para salir de ella
 	velocity = Vector3(velocity.x * 0.5, arriba, velocity.z * 0.5)
+
+
+func _derribar(si: bool) -> void:
+	if si:
+		_tiro_t = -1.0
+		animador.cortar_tiro()
+		if modo == Modo.VOLANDO or modo == Modo.POSANDOSE:
+			_soltar_en_el_aire(false)
+	super(si)
 
 
 func _a_pie() -> void:

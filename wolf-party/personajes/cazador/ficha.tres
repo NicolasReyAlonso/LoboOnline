@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/cazador/cazador.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Cazador"
+descripcion = "Leñador y cazador. Lleva hacha, escopeta de dos cañones y rifle de palanca: shooter en tercera persona."
+escena = ExtResource("2")
+orden = 2
+habilidades = Array[StringName]([&"armas"])
+controles = "Cazador: rueda / cruceta izq.-der. cambia de arma · hacha: clic izq. / RT hachazo · escopeta y rifle: clic der. / LT apuntar, clic izq. / RT disparar · R / X recargar"
+camara_altura = 1.6
+camara_distancia = 4.6

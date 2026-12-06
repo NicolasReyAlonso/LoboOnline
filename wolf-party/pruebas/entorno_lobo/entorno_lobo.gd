@@ -1,9 +1,10 @@
 extends Node3D
 ## Entorno de pruebas: suelo de cuadros de 1 m (para ver si los pies patinan), plataformas de 0,6 / 1 / 2 m (la de 2 m
-## con rampa, para caer desde alto), cajas que empujar, un HUD con el estado del personaje y el selector de personaje.
-## Esc / Start: elegir personaje · T: cámara lenta (x0,25) · R / Back: volver al inicio · F1: ocultar / mostrar el HUD
+## con rampa, para caer desde alto), cajas que empujar, tres dianas a las que pegar (a la derecha del inicio, una lejos
+## para el rifle), un HUD con el estado del personaje y el selector de personaje.
+## Esc / Start: elegir personaje · T: cámara lenta (x0,25) · Retroceso / Back: volver al inicio · F1: ocultar / mostrar el HUD
 
-const CONTROLES := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta: zoom · Esc / Start: personaje · T: cámara lenta · R / Back: reiniciar · F1: HUD"
+const CONTROLES := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Esc / Start: personaje · T: cámara lenta · Retroceso / Back: reiniciar · F1: HUD"
 
 @onready var camara: CamaraTerceraPersona = $Camara
 @onready var hud: CanvasLayer = $HUD

@@ -6,8 +6,14 @@ extends CharacterBody3D
 ##
 ## La escena de un personaje: raíz con su script, un CollisionShape3D y el modelo en un hijo "Modelo" que mira a +Z,
 ## con su AnimationPlayer.
+##
+## Vida: cada golpe (recibir_golpe) quita vida y empuja el cuerpo; a 0 queda derribado DERRIBADO_S segundos y se
+## levanta con la vida llena. Los ataques buscan lo que pueden golpear en el grupo "golpeables".
 
 signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
+signal vida_cambiada(vida: float, maxima: float)
+signal derribado
+signal levantado
 
 enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
 
@@ -26,6 +32,11 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 @export var altura_salto := 1.3         ## m
 @export var control_aire := 0.3         ## fracción de la aceleración que queda en el aire
 @export var empuje_cajas := 6.0
+
+@export_group("Vida")
+@export var vida_maxima := 100.0
+@export var peso := 1.0                 ## cuanto más, menos le mueven los golpes
+@export var derribado_s := 3.0          ## en el suelo antes de levantarse
 
 @onready var modelo: Node3D = $Modelo
 @onready var anim_player: AnimationPlayer = $Modelo/AnimationPlayer
@@ -52,10 +63,15 @@ var _tiempo_en_aire := 0.0
 var _aterriza_t := 0.0
 var _correr_fijo := false                ## con mando: pulsar el stick izquierdo deja puesto el correr hasta soltarlo
 var _pulsadas := {}
+var vida := 100.0
+var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
+var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 
 
 func _ready() -> void:
 	add_to_group(&"personajes")
+	add_to_group(&"golpeables")
+	vida = vida_maxima
 	floor_snap_length = 0.3
 	_preparar_modelo()
 	_animar_marchas(0.0)
@@ -94,7 +110,19 @@ func _duracion_aterrizaje() -> float:
 
 ## ¿Ahora mismo no se puede mover?
 func _bloqueado() -> bool:
-	return fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla
+	return esta_derribado() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla)
+
+
+## Caer al suelo (si) o levantarse (no) con la vida a 0. Por defecto se tumba el modelo de espaldas.
+func _derribar(si: bool) -> void:
+	var t := create_tween()
+	t.tween_property(modelo, "rotation:x", -PI / 2.0 if si else 0.0, 0.45 if si else 0.6) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if si else Tween.EASE_IN_OUT)
+
+
+## Lo que haga cada personaje al recibir un golpe (cortar lo que estuviera haciendo...).
+func _golpeado(_danio: float, _empuje: Vector3) -> void:
+	pass
 
 
 ## Al principio de cada paso de física, antes de leer la entrada.
@@ -147,8 +175,75 @@ func recarga() -> float:
 	return 0.0
 
 
+## La mira mientras apunta: {} para el punto de siempre, o {"forma": &"cruz" | &"circulo", "abertura": rad} (la
+## abertura, semiángulo del cono de dispersión: el círculo se dibuja de ese tamaño).
+func mira() -> Dictionary:
+	return {}
+
+
+## Texto de la munición para el marcador ("" si no lleva).
+func municion() -> String:
+	return ""
+
+
+## ¿Usa la rueda del ratón (y no la cámara para el zoom)?
+func usa_rueda() -> bool:
+	return false
+
+
+# --- vida ---------------------------------------------------------------------------------------------------------
+
+## Un golpe: quita "danio" de vida y empuja con "empuje" (m/s que se suman a la velocidad, divididos por el peso).
+func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null) -> void:
+	var dv := empuje / peso
+	velocity += dv
+	_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
+	if dv.y > 1.0 and fase != Fase.AIRE:            # lo levanta del suelo
+		fase = Fase.AIRE
+		_impulsado = true
+		_salto_t = 999.0
+		_tiempo_en_aire = 0.4
+		if not esta_derribado():
+			_viajar(&"caer")
+	if esta_derribado() or danio <= 0.0:
+		return
+	vida = maxf(vida - danio, 0.0)
+	vida_cambiada.emit(vida, vida_maxima)
+	_golpeado(danio, empuje)
+	if vida <= 0.0:
+		_derribado_t = 0.0
+		_derribar(true)
+		derribado.emit()
+
+
+func esta_derribado() -> bool:
+	return _derribado_t >= 0.0
+
+
+func _levantarse() -> void:
+	_derribado_t = -1.0
+	vida = vida_maxima
+	vida_cambiada.emit(vida, vida_maxima)
+	_derribar(false)
+	levantado.emit()
+
+
+## Lo que hay a menos de "radio" de "centro" que se puede golpear (sin uno mismo): [nodo, distancia].
+func golpeables_cerca(centro: Vector3, radio: float) -> Array:
+	var r := []
+	for n in get_tree().get_nodes_in_group(&"golpeables"):
+		if n == self or not n.has_method(&"recibir_golpe"):
+			continue
+		var d: float = (n as Node3D).global_position.distance_to(centro)
+		if d < radio:
+			r.append([n, d])
+	return r
+
+
 ## Al volver al inicio o cambiar de sitio de golpe.
 func recolocar(donde: Transform3D) -> void:
+	if esta_derribado():
+		_levantarse()
 	global_transform = donde
 	velocity = Vector3.ZERO
 	fase = Fase.SUELO
@@ -163,14 +258,15 @@ func info() -> String:
 		nombre_marcha = "correr"
 	elif mezcla_marchas > -0.5:
 		nombre_marcha = "trotar"
-	return "estado: %s   fase: %s\nvelocidad: %.2f m/s   pide: %s   marchas: %s (%+.2f)   ritmo: %.2f ciclos/s" \
-		% [estado_anim, Fase.keys()[fase], rapidez, marcha, nombre_marcha, mezcla_marchas, marchas.ritmo]
+	return "estado: %s   fase: %s   vida: %d / %d%s\nvelocidad: %.2f m/s   pide: %s   marchas: %s (%+.2f)   ritmo: %.2f ciclos/s" \
+		% [estado_anim, Fase.keys()[fase], ceili(vida), ceili(vida_maxima), "  DERRIBADO" if esta_derribado() else "",
+		rapidez, marcha, nombre_marcha, mezcla_marchas, marchas.ritmo]
 
 
 # --- bucle ---------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not controlable:
+	if not controlable or esta_derribado():
 		return
 	if event.is_action_pressed(&"interactuar"):
 		_interactuar()
@@ -194,6 +290,11 @@ func _recien_pulsada(event: InputEvent, accion: StringName) -> bool:
 
 func _physics_process(delta: float) -> void:
 	var estaba_en_suelo := is_on_floor()
+	if esta_derribado():
+		_derribado_t += delta
+		if _derribado_t >= derribado_s:
+			_levantarse()
+	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
 	apuntado = Interactuable.apuntado_por(self) if controlable else null
 	_antes_de_moverse(delta)
 
@@ -230,6 +331,8 @@ func _physics_process(delta: float) -> void:
 	var acel := aceleracion if objetivo.length_squared() >= hv.length_squared() else frenado
 	if not estaba_en_suelo:
 		acel *= control_aire
+	if _aturdido_t > 0.0:
+		acel *= 0.25
 	hv = hv.move_toward(objetivo, acel * delta)
 	velocity.x = hv.x
 	velocity.z = hv.z

@@ -1,7 +1,8 @@
 class_name CamaraTerceraPersona
 extends Node3D
 ## Cámara en tercera persona que sigue a "objetivo".
-## Ratón o stick derecho: orbitar · rueda, cruceta o dos dedos en el trackpad: acercar y alejar.
+## Ratón o stick derecho: orbitar · rueda, cruceta o dos dedos en el trackpad: acercar y alejar (la rueda no, si el
+## personaje la usa: Personaje.usa_rueda()).
 ## Estructura: este nodo (giro Y) > Inclinacion (giro X) > Brazo (SpringArm3D, no atraviesa paredes) > Camara.
 
 @export var objetivo: Node3D
@@ -49,6 +50,8 @@ var _largo := 0.0
 var _fov := 60.0
 var _sacudida_t := 0.0
 var _ignorar_raton_hasta := 0
+var _fov_apuntando := -1.0         # los de apuntar() si los da; si no, apuntar_fov y apuntar_sensibilidad
+var _sensibilidad_apuntando := -1.0
 
 
 func _ready() -> void:
@@ -111,6 +114,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if bloqueada:
 		return
+	if event is InputEventMouseButton and _rueda_ajena():
+		return
 	if event.is_action_pressed(&"zoom_acercar"):
 		_acercar(-0.6)
 	elif event.is_action_pressed(&"zoom_alejar"):
@@ -118,10 +123,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if Time.get_ticks_msec() < _ignorar_raton_hasta:
 			return  # al capturar, el sistema centra el puntero y llega un salto enorme
-		var s := sensibilidad * lerpf(1.0, apuntar_sensibilidad, _apunta)
+		var s := sensibilidad * lerpf(1.0, _sens_apuntando(), _apunta)
 		_yaw -= event.relative.x * s
 		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(inclinacion_min), _tope_arriba())
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and not _rueda_ajena():
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_acercar(-0.6)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -144,7 +149,7 @@ func _process(delta: float) -> void:
 		global_position = global_position.lerp(_punto_objetivo(), 1.0 - exp(-seguimiento * delta))
 	if not bloqueada:
 		var palanca := Input.get_vector(&"mirar_izquierda", &"mirar_derecha", &"mirar_arriba", &"mirar_abajo")
-		palanca *= palanca.length() * lerpf(1.0, apuntar_sensibilidad, _apunta)  # fino en el centro, rápido a fondo
+		palanca *= palanca.length() * lerpf(1.0, _sens_apuntando(), _apunta)  # fino en el centro, rápido a fondo
 		_yaw -= palanca.x * giro_mando * delta
 		if palanca.y != 0.0:
 			_pitch = clampf(_pitch - palanca.y * inclinacion_mando * delta, deg_to_rad(inclinacion_min), _tope_arriba())
@@ -155,7 +160,7 @@ func _process(delta: float) -> void:
 	_inclinacion.rotation = Vector3(_pitch, 0.0, 0.0)
 	_largo = lerpf(_largo, _distancia_objetivo + _de_mas, 1.0 - exp(-5.0 * delta))
 	_brazo.spring_length = lerpf(_largo, apuntar_distancia, _apunta)
-	_camara.fov = lerpf(_fov, apuntar_fov, _apunta)
+	_camara.fov = lerpf(_fov, _fov_apuntando if _fov_apuntando > 0.0 else apuntar_fov, _apunta)
 	if _sacudida_t > 0.0:
 		_sacudida_t -= delta
 		var k := _sacudida * clampf(_sacudida_t, 0.0, 1.0)
@@ -181,9 +186,21 @@ func vista() -> Camera3D:
 	return _camara
 
 
-## Al hombro (apuntando) o normal.
-func apuntar(si: bool) -> void:
+## Al hombro (apuntando) o normal. fov y sensibilidad (fracción de la normal), si se dan, en vez de los de apuntar_*
+## (p. ej. la mira del rifle, más cerrada y más fina).
+func apuntar(si: bool, fov := -1.0, sensibilidad_apuntando := -1.0) -> void:
 	_quiere_apuntar = si
+	if si:
+		_fov_apuntando = fov
+		_sensibilidad_apuntando = sensibilidad_apuntando
+
+
+func _sens_apuntando() -> float:
+	return _sensibilidad_apuntando if _sensibilidad_apuntando > 0.0 else apuntar_sensibilidad
+
+
+func _rueda_ajena() -> bool:
+	return objetivo is Personaje and (objetivo as Personaje).usa_rueda()
 
 
 func _lado() -> float:
