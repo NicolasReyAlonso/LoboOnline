@@ -272,3 +272,51 @@ describe('servidor', () => {
     expect(state.hostId).toBe(sessions[1]!.playerId);
   });
 });
+
+describe('buscar partidas', () => {
+  it('lista las salas públicas (las más llenas primero) y se puede entrar en ellas', async () => {
+    const privada = await lobbyWith(3);
+    const pequena = track(await client());
+    const s1 = ok(await pequena.emitWithAck('room:create', { name: 'Pía', isPublic: true }));
+    const grande = await lobbyWith(2);
+    ok(await grande.host.emitWithAck('room:visibility', { isPublic: true }));
+    const estado = await waitForState(grande.guests[0]!, (s) => s.isPublic);
+    expect(estado.isPublic).toBe(true);
+
+    const buscador = track(await client()); // no hace falta estar en una sala
+    const lista = ok(await buscador.emitWithAck('rooms:list'));
+    expect(lista.map((r) => r.code)).toEqual([grande.code, s1.code]);
+    expect(lista.map((r) => r.code)).not.toContain(privada.code);
+    expect(lista[1]).toMatchObject({ hostName: 'Pía', players: 1 });
+
+    ok(await buscador.emitWithAck('room:join', { code: lista[1]!.code, name: 'Bruno' }));
+    const dentro = await waitForState(pequena, (s) => s.players.length === 2);
+    expect(dentro.players.map((p) => p.name)).toEqual(['Pía', 'Bruno']);
+  });
+
+  it('solo el anfitrión cambia la visibilidad; al hacerla privada desaparece de la lista', async () => {
+    const { host, guests, code } = await lobbyWith(2);
+    expect(await guests[0]!.emitWithAck('room:visibility', { isPublic: true })).toMatchObject({
+      ok: false,
+      code: 'not_host',
+    });
+    expect(await guests[0]!.emitWithAck('room:visibility', { isPublic: 'sí' } as never)).toMatchObject({
+      ok: false,
+      code: 'invalid_payload',
+    });
+    ok(await host.emitWithAck('room:visibility', { isPublic: true }));
+    const c = await client();
+    expect(ok(await c.emitWithAck('rooms:list')).map((r) => r.code)).toEqual([code]);
+    ok(await host.emitWithAck('room:visibility', { isPublic: false }));
+    expect(ok(await c.emitWithAck('rooms:list'))).toEqual([]);
+  });
+
+  it('una sala pública deja de salir al empezar la partida', async () => {
+    const { host, code } = await lobbyWith(4);
+    ok(await host.emitWithAck('room:visibility', { isPublic: true }));
+    const c = await client();
+    expect(ok(await c.emitWithAck('rooms:list')).map((r) => r.code)).toEqual([code]);
+    ok(await host.emitWithAck('game:start'));
+    expect(ok(await c.emitWithAck('rooms:list'))).toEqual([]);
+  });
+});

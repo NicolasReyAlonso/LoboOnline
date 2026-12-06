@@ -23,7 +23,12 @@ while (!existsSync(ficheroCodigo) || !readFileSync(ficheroCodigo, 'utf8')) await
 const code = readFileSync(ficheroCodigo, 'utf8').trim();
 const s = io(url, { transports: ['websocket'] });
 const mensajes = [];
+const estados = [];
 s.on('chat:message', (m) => mensajes.push(m.text));
+s.on('room:state', (st) => estados.push(st));
+const lista = await s.timeout(5000).emitWithAck('rooms:list');
+const laVe = lista.ok && lista.data.some((r) => r.code === code && r.hostName === 'Godot');
+console.log(laVe ? 'WEB OK   ve la sala pública de Godot en la lista' : 'WEB MAL  no ve la sala de Godot: ' + JSON.stringify(lista));
 const res = await s.timeout(5000).emitWithAck('room:join', { code, name: 'Web' });
 if (!res.ok) { console.log('WEB MAL: no entra', res); process.exit(1); }
 await s.timeout(5000).emitWithAck('chat:send', { channel: 'general', text: 'hola desde la web' });
@@ -32,8 +37,18 @@ while (!(mensajes.includes('hola desde godot') && mensajes.includes('he vuelto')
   await new Promise((r) => setTimeout(r, 100));
 const ok = mensajes.includes('hola desde godot') && mensajes.includes('he vuelto');
 console.log(ok ? 'WEB OK   recibe los mensajes de Godot' : 'WEB MAL  no le llegan los mensajes: ' + mensajes);
+// Godot sale (la web pasa a ser anfitriona) y vuelve a entrar buscando la partida.
+const espera = async (cond, ms) => {
+  const fin = Date.now() + ms;
+  while (!cond() && Date.now() < fin) await new Promise((r) => setTimeout(r, 100));
+  return cond();
+};
+const ultimo = () => estados.at(-1);
+const sale = await espera(() => ultimo()?.players.length === 1, 15000);
+const vuelve = sale && (await espera(() => ultimo()?.players.length === 2 && ultimo().players.some((p) => p.name === 'Godot'), 20000));
+console.log(vuelve ? 'WEB OK   Godot sale y vuelve a entrar desde «Buscar partidas»' : 'WEB MAL  Godot no vuelve: ' + JSON.stringify(ultimo()?.players));
 s.close();
-process.exit(ok ? 0 : 1);
+process.exit(ok && laVe && vuelve ? 0 : 1);
 EOF
 
 BACKEND=$(cd "$BACKEND" && pwd) node "$TMP/web.mjs" "http://localhost:$PUERTO" "$TMP/codigo" &

@@ -39,6 +39,11 @@ export interface RoomState {
   /** Tu id de jugador. */
   youId: string;
   players: RoomPlayerView[];
+  /**
+   * Sala pública: sale en la lista de `rooms:list` mientras esté en el lobby y tenga sitio. Por defecto es privada
+   * (solo se entra con el código). La cambia el anfitrión con `room:visibility`.
+   */
+  isPublic: boolean;
   settings: GameSettings;
   limits: { minPlayers: number; maxPlayers: number };
   /** Lo que se repartiría si la partida empezase ahora (solo fuera de partida). */
@@ -55,6 +60,17 @@ export interface RoomState {
    * desfasado: usa `serverTime - Date.now()` para corregir las cuentas atrás.
    */
   serverTime: number;
+}
+
+/** Una sala pública que acepta jugadores (en el lobby y con sitio), tal como sale en `rooms:list`. */
+export interface PublicRoomSummary {
+  code: string;
+  hostName: string;
+  hostAvatar: AvatarId | null;
+  /** Jugadores que hay ahora. */
+  players: number;
+  minPlayers: number;
+  maxPlayers: number;
 }
 
 export interface ChatMessage {
@@ -89,7 +105,8 @@ export interface SettingsPatch {
 type Ack<T = undefined> = (res: AckResponse<T>) => void;
 
 export interface ClientToServerEvents {
-  'room:create': (payload: { name: string }, ack: Ack<Session>) => void;
+  /** `isPublic` (opcional, por defecto `false`): que la sala salga en la lista de partidas desde el principio. */
+  'room:create': (payload: { name: string; isPublic?: boolean }, ack: Ack<Session>) => void;
   'room:join': (payload: { code: string; name: string }, ack: Ack<Session>) => void;
   'room:rejoin': (payload: { code: string; token: string }, ack: Ack<Session>) => void;
   'room:leave': (ack: Ack) => void;
@@ -97,6 +114,13 @@ export interface ClientToServerEvents {
   'room:settings': (payload: SettingsPatch, ack: Ack) => void;
   /** Cambiar de avatar (fuera de partida). Falla si ya lo tiene otro jugador. */
   'room:avatar': (payload: { avatar: AvatarId }, ack: Ack) => void;
+  /** El anfitrión hace la sala pública (sale en `rooms:list`) o privada (solo con el código). */
+  'room:visibility': (payload: { isPublic: boolean }, ack: Ack) => void;
+  /**
+   * Buscar partidas: las salas públicas que aceptan jugadores, las más llenas primero. No hace falta estar en una
+   * sala. Para entrar en una, `room:join` con su código.
+   */
+  'rooms:list': (ack: Ack<PublicRoomSummary[]>) => void;
   /** Tras terminar una partida, el anfitrión vuelve al lobby para jugar otra. */
   'room:lobby': (ack: Ack) => void;
   'game:start': (ack: Ack) => void;

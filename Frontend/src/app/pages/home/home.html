@@ -30,6 +30,10 @@
     <button class="btn btn-primary btn-lg" [disabled]="!validName() || busy()" (click)="create()">
       Crear una sala
     </button>
+    <label class="check">
+      <input #publicBox type="checkbox" [checked]="isPublic()" (change)="isPublic.set(publicBox.checked)" />
+      Sala pública: cualquiera la puede encontrar en «Buscar partidas»
+    </label>
 
     <div class="divider"><span>o únete a una</span></div>
 
@@ -50,6 +54,59 @@
     </form>
     @if (!validName()) {
       <p class="muted small">Escribe tu nombre para crear o unirte a una sala.</p>
+    }
+  </section>
+
+  <section class="card stack" aria-labelledby="buscar-titulo">
+    <div class="card-title">
+      <h2 id="buscar-titulo">Buscar partidas</h2>
+      <button
+        class="icon-btn"
+        title="Actualizar"
+        aria-label="Actualizar la lista de partidas"
+        [disabled]="refreshing() || game.connection() !== 'online'"
+        (click)="refreshRooms()"
+      >
+        ↻
+      </button>
+    </div>
+    @if (game.connection() !== 'online') {
+      <p class="muted small">Conectando con el servidor…</p>
+    } @else if (publicRooms(); as rooms) {
+      @if (rooms.length === 0) {
+        <p class="muted small">Ahora mismo no hay partidas públicas esperando jugadores. ¡Crea una!</p>
+      } @else {
+        <ul class="public-rooms">
+          @for (room of rooms; track room.code) {
+            <li>
+              @if (room.hostAvatar; as avatar) {
+                <img class="avatar" [src]="avatarUrl(avatar)" [alt]="avatarName[avatar]" />
+              }
+              <div class="room-info">
+                <strong>Sala de {{ room.hostName }}</strong>
+                <span class="muted small">
+                  {{ room.players }} / {{ room.maxPlayers }} jugadores
+                  @if (room.players < room.minPlayers) {
+                    · faltan {{ room.minPlayers - room.players }} para empezar
+                  }
+                </span>
+              </div>
+              <button
+                class="btn"
+                [disabled]="!validName() || busy() || game.state()?.code === room.code"
+                (click)="enterRoom(room)"
+              >
+                Entrar
+              </button>
+            </li>
+          }
+        </ul>
+        @if (!validName()) {
+          <p class="muted small">Escribe tu nombre arriba para entrar.</p>
+        }
+      }
+    } @else {
+      <p class="muted small">Buscando partidas…</p>
     }
   </section>
 

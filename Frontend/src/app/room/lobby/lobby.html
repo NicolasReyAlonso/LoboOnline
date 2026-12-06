@@ -4,7 +4,21 @@
       <p class="eyebrow">Sala</p>
       <h1 class="code">{{ state().code }}</h1>
     </div>
-    <button class="btn" (click)="invite()">🔗 Invitar</button>
+    <div class="header-actions">
+      @if (game.isHost()) {
+        <button
+          class="btn"
+          [attr.aria-pressed]="state().isPublic"
+          [title]="state().isPublic ? 'Sale en «Buscar partidas». Pulsa para hacerla privada.' : 'Solo se entra con el código. Pulsa para que salga en «Buscar partidas».'"
+          (click)="game.setVisibility(!state().isPublic)"
+        >
+          {{ state().isPublic ? '🌍 Pública' : '🔒 Privada' }}
+        </button>
+      } @else {
+        <span class="visibility muted small">{{ state().isPublic ? '🌍 Pública' : '🔒 Privada' }}</span>
+      }
+      <button class="btn" (click)="invite()">🔗 Invitar</button>
+    </div>
   </header>
 
   <div class="layout">

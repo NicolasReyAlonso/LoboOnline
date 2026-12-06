@@ -140,18 +140,26 @@ Con socket.io-client ≥ 4.6 se puede usar `await socket.emitWithAck(evento, pay
 
 | Evento          | Payload                                    | Respuesta `data`                 | Quién             |
 | --------------- | ------------------------------------------ | -------------------------------- | ----------------- |
-| `room:create`   | `{ name }`                                 | `{ code, playerId, token }`      | cualquiera        |
+| `room:create`   | `{ name, isPublic? }`                      | `{ code, playerId, token }`      | cualquiera        |
 | `room:join`     | `{ code, name }`                           | `{ code, playerId, token }`      | cualquiera        |
 | `room:rejoin`   | `{ code, token }`                          | `{ code, playerId, token }`      | cualquiera        |
 | `room:leave`    | —                                          | —                                | jugador           |
 | `room:kick`     | `{ playerId }`                             | —                                | anfitrión (lobby) |
 | `room:settings` | `SettingsPatch` (ver abajo)                | —                                | anfitrión (lobby) |
 | `room:avatar`   | `{ avatar }` (uno de `AVATARS`)            | —                                | jugador (fuera de partida) |
+| `room:visibility` | `{ isPublic }`                           | —                                | anfitrión         |
+| `rooms:list`    | —                                          | `PublicRoomSummary[]` (ver abajo) | cualquiera (sin sala) |
 | `game:start`    | —                                          | —                                | anfitrión         |
 | `game:action`   | `GameAction` (ver abajo)                   | —                                | jugador           |
 | `room:lobby`    | —                                          | —                                | anfitrión (al acabar) |
 | `chat:send`     | `{ channel: 'general'\|'wolves'\|'dead', text }` | —                          | jugador           |
 | `chat:history`  | —                                          | `ChatMessage[]`                  | jugador           |
+
+**Buscar partidas.** Una sala es privada por defecto (solo se entra con el código). El anfitrión la hace pública con
+`room:visibility` (o al crearla, con `isPublic: true`), y entonces sale en `rooms:list` mientras esté en el lobby, tenga
+sitio y quede alguien conectado. `rooms:list` devuelve las más llenas primero (como mucho 50):
+`{ code, hostName, hostAvatar, players, minPlayers, maxPlayers }`. Para entrar, `room:join` con su código. La lista no
+se envía sola: el cliente la vuelve a pedir cada pocos segundos mientras se muestra.
 
 ### Servidor → cliente
 
@@ -170,6 +178,7 @@ Con socket.io-client ≥ 4.6 se puede usar `await socket.emitWithAck(evento, pay
   code: 'K7QMZ',
   status: 'lobby' | 'playing' | 'ended',
   hostId, youId,
+  isPublic: false,                                       // sale en rooms:list (lo cambia el anfitrión)
   players: [{ id, name, avatar, connected, isHost }],   // avatar: al entrar, uno libre al azar; no se repiten
   settings: { minWolves, maxWolves, roles, revealRoleOnDeath, deadSeeEverything, durations: {...} },
   limits: { minPlayers: 4, maxPlayers: 20 },

@@ -9,6 +9,7 @@ import type {
   ChatMessage,
   ClientToServerEvents,
   GameAction,
+  PublicRoomSummary,
   RoomState,
   ServerToClientEvents,
   Session,
@@ -125,8 +126,8 @@ export class GameService {
   // ---------------------------------------------------------------------------
 
   /** Devuelve el código de la sala, o `null` si ha fallado (ya se ha mostrado el error). */
-  createRoom(name: string): Promise<string | null> {
-    return this.enter('room:create', { name });
+  createRoom(name: string, isPublic = false): Promise<string | null> {
+    return this.enter('room:create', { name, isPublic });
   }
 
   joinRoom(code: string, name: string): Promise<string | null> {
@@ -140,6 +141,20 @@ export class GameService {
       // Da igual: nos vamos de todas formas.
     }
     this.reset();
+  }
+
+  /** Buscar partidas: las salas públicas que aceptan jugadores, o `null` si no se ha podido pedir (sin avisar). */
+  async listRooms(): Promise<PublicRoomSummary[] | null> {
+    try {
+      return await this.request<PublicRoomSummary[]>('rooms:list');
+    } catch {
+      return null;
+    }
+  }
+
+  /** El anfitrión hace la sala pública (sale en «Buscar partidas») o privada. */
+  setVisibility(isPublic: boolean): Promise<boolean> {
+    return this.run('room:visibility', { isPublic });
   }
 
   setAvatar(avatar: AvatarId): Promise<boolean> {

@@ -3,6 +3,7 @@ extends Control
 ## Como en la web, al volver a abrir el juego se recupera la sala en la que se estaba.
 
 const SALA := "res://clasico/sala/sala.tscn"
+const BUSCAR := "res://clasico/buscar/buscar_partidas.tscn"
 const MENU := "res://menu/menu_principal.tscn"
 
 var _estado: Label
@@ -10,6 +11,8 @@ var _nombre: LineEdit
 var _codigo: LineEdit
 var _crear: Button
 var _unirse: Button
+var _publica: CheckBox
+var _buscar: Button
 var _servidor: LineEdit
 var _caja_servidor: HBoxContainer
 var _ocupado := false
@@ -45,6 +48,14 @@ func _ready() -> void:
 	_crear = TemaLobo.boton("Crear sala")
 	_crear.pressed.connect(_crear_sala)
 	caja.add_child(_crear)
+	_publica = CheckBox.new()
+	_publica.text = "Sala pública (sale en «Buscar partidas»)"
+	_publica.add_theme_font_size_override(&"font_size", 16)
+	caja.add_child(_publica)
+
+	_buscar = TemaLobo.boton("Buscar partidas")
+	_buscar.pressed.connect(_buscar_partidas)
+	caja.add_child(_buscar)
 
 	caja.add_child(TemaLobo.texto("¿Te han pasado un código?", 16, TemaLobo.APAGADO))
 	var fila := HBoxContainer.new()
@@ -118,7 +129,7 @@ func _crear_sala() -> void:
 	if not _listo():
 		return
 	_ocupar(true)
-	var res := await ServidorLobo.crear_sala(_nombre.text.strip_edges())
+	var res := await ServidorLobo.crear_sala(_nombre.text.strip_edges(), _publica.button_pressed)
 	_ocupar(false)
 	if not res.ok:
 		_avisar(res.error)
@@ -136,6 +147,13 @@ func _unirse_a_sala() -> void:
 	_ocupar(false)
 	if not res.ok:
 		_avisar(res.error)
+
+
+func _buscar_partidas() -> void:
+	if not _listo():
+		return
+	ServidorLobo.recordar_nombre(_nombre.text)
+	get_tree().change_scene_to_file(BUSCAR)
 
 
 func _listo() -> bool:
@@ -190,6 +208,7 @@ func _actualizar() -> void:
 			_estado.add_theme_color_override(&"font_color", TemaLobo.PELIGRO)
 	_crear.disabled = _ocupado
 	_unirse.disabled = _ocupado
+	_buscar.disabled = _ocupado
 
 
 func _avisar(texto: String) -> void:

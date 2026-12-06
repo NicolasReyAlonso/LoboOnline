@@ -74,8 +74,9 @@ func cambiar_servidor(direccion: String) -> void:
 # Salas. Todas devuelven {ok: true, data?} o {ok: false, code, error}, como los acks del servidor. Usar con await.
 # ---------------------------------------------------------------------------------------------------------------------
 
-func crear_sala(con_nombre: String) -> Dictionary:
-	return await _entrar("room:create", {"name": con_nombre})
+## `publica`: que salga en «Buscar partidas» desde el principio.
+func crear_sala(con_nombre: String, publica := false) -> Dictionary:
+	return await _entrar("room:create", {"name": con_nombre, "isPublic": publica})
 
 
 func unirse(codigo: String, con_nombre: String) -> Dictionary:
@@ -85,6 +86,17 @@ func unirse(codigo: String, con_nombre: String) -> Dictionary:
 func salir_de_sala() -> void:
 	await pedir("room:leave")
 	_olvidar_sala()
+
+
+## Buscar partidas: {ok: true, data: [{code, hostName, hostAvatar, players, minPlayers, maxPlayers}, …]}, las más
+## llenas primero. No hace falta estar en una sala.
+func listar_salas() -> Dictionary:
+	return await pedir("rooms:list")
+
+
+## El anfitrión hace la sala pública (sale en «Buscar partidas») o privada (solo con el código).
+func cambiar_visibilidad(publica: bool) -> Dictionary:
+	return await pedir("room:visibility", {"isPublic": publica})
 
 
 func cambiar_avatar(avatar: String) -> Dictionary:
@@ -126,6 +138,12 @@ func pedir(evento: String, datos: Variant = null) -> Dictionary:
 # ---------------------------------------------------------------------------------------------------------------------
 # Consultas
 # ---------------------------------------------------------------------------------------------------------------------
+
+## Se guarda para no tener que escribirlo cada vez.
+func recordar_nombre(con_nombre: String) -> void:
+	nombre = con_nombre.strip_edges()
+	_guardar()
+
 
 func en_sala() -> bool:
 	return not sala.is_empty()

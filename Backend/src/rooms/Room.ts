@@ -10,6 +10,7 @@ import { isNightPhase, type GameAction, type GameSettings, type Season } from '.
 import type {
   ChatChannel,
   ChatMessage,
+  PublicRoomSummary,
   RoomState,
   RoomStatus,
   ServerToClientEvents,
@@ -55,6 +56,8 @@ const randomId = (bytes = 6): string => randomBytes(bytes).toString('base64url')
  */
 export class Room {
   hostId: string | null = null;
+  /** Sale en la lista de partidas (`rooms:list`). Por defecto, privada: solo con el código. */
+  isPublic = false;
   private settings: GameSettings = structuredClone(DEFAULT_SETTINGS);
   private game: Game | null = null;
   /** Temporada con la que empezó la partida en curso. */
@@ -194,6 +197,32 @@ export class Room {
   // Ajustes y partida
   // -------------------------------------------------------------------------
 
+  /** Pública (sale en la lista de partidas) o privada. Solo el anfitrión. */
+  setVisibility(byId: string, isPublic: boolean): void {
+    this.assertHost(byId);
+    if (this.isPublic === isPublic) return;
+    this.isPublic = isPublic;
+    this.broadcast();
+  }
+
+  /**
+   * Cómo sale en la lista de partidas, o `null` si no debe salir: privada, en partida, llena o sin nadie conectado
+   * (una sala abandonada que aún no se ha cerrado).
+   */
+  publicSummary(): PublicRoomSummary | null {
+    if (!this.isPublic || this.status !== 'lobby' || this.players.size >= MAX_PLAYERS) return null;
+    if (![...this.players.values()].some((p) => p.socketId)) return null;
+    const host = this.hostId ? this.players.get(this.hostId) : undefined;
+    return {
+      code: this.code,
+      hostName: host?.name ?? '',
+      hostAvatar: host?.avatar ?? null,
+      players: this.players.size,
+      minPlayers: MIN_PLAYERS,
+      maxPlayers: MAX_PLAYERS,
+    };
+  }
+
   updateSettings(byId: string, patch: SettingsPatch): void {
     this.assertHost(byId);
     if (this.status === 'playing') throw new GameError('game_in_progress', 'No se pueden cambiar los ajustes en partida.');
@@ -325,6 +354,7 @@ export class Room {
       status: this.status,
       hostId: this.hostId,
       youId: playerId,
+      isPublic: this.isPublic,
       players: [...this.players.values()].map((p) => ({
         id: p.id,
         name: p.name,
