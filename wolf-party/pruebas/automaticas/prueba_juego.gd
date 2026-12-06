@@ -16,7 +16,7 @@ func _ready() -> void:
 	juego = (load("res://pruebas/entorno_lobo/entorno_lobo.tscn") as PackedScene).instantiate()
 	add_child(juego)
 	await seg(1.5)
-	comprobar("hay tres fichas", juego.fichas.size() == 3, juego.fichas.map(func(f): return f.nombre))
+	comprobar("hay cuatro fichas", juego.fichas.size() == 4, juego.fichas.map(func(f): return f.nombre))
 	comprobar("arranca en el menú", juego.en_menu and not juego.personaje.controlable and juego.personaje is Lobo)
 	await foto("menu_lobo")
 	await boton(JOY_BUTTON_DPAD_DOWN)

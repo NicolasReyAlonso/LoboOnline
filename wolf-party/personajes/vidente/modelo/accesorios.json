@@ -1,0 +1,33 @@
+{
+ "Bola": {
+  "glb": "bola.glb",
+  "tris": 10344,
+  "alto_m": 0.185,
+  "ancho_m": 0.156,
+  "puntos_blender": {
+   "Bola_Efecto": [
+    0.0,
+    0.0,
+    0.107
+   ],
+   "Bola_Vision": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "Vela": {
+  "glb": "vela.glb",
+  "tris": 3564,
+  "alto_m": 0.1398,
+  "ancho_m": 0.1005,
+  "puntos_blender": {
+   "Vela_Efecto": [
+    0.003,
+    0.0,
+    0.142
+   ]
+  }
+ }
+}

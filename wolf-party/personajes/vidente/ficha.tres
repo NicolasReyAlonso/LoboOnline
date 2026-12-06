@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/vidente/vidente.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Vidente"
+descripcion = "Vidente de pelo gris con capa y capucha. Lanza cartas afiladas: rectas, rápidas, se clavan donde dan."
+escena = ExtResource("2")
+orden = 3
+habilidades = Array[StringName]([&"cartas"])
+controles = "Vidente: clic der. / LT apuntar, clic izq. / RT lanzar carta · 5 cartas, se reponen solas"
+camara_altura = 1.5
+camara_distancia = 4.2
