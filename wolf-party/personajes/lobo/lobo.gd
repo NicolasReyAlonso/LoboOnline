@@ -1,9 +1,10 @@
 class_name Lobo
 extends Personaje
-## El lobo (modelo de juego lobo_v35 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
+## El lobo (modelo de juego lobo_v39 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
 ## Personaje; aquí van sus animaciones, el zarpazo y el rugido.
 ##
 ##   accion_principal: zarpazo (alterna brazo derecho / izquierdo) · accion_secundaria: rugir
+##   arma_siguiente / arma_anterior (rueda, cruceta): cambiar de skin (calzoncillo, slip, suspensorio)
 ##
 ## Las animaciones del .glb son "en el sitio": el script mueve el cuerpo y el AnimationTree (montado en código en
 ## _crear_arbol) pone la pose. En el juego, el árbol se puede ver en Remoto > Lobo > AnimationTree.
@@ -17,7 +18,7 @@ signal golpe(posicion: Vector3)   ## un zarpazo llega a su punto de golpe
 signal rugido(posicion: Vector3)  ## el rugido llega a su punto más fuerte
 
 # Zancada (m por ciclo, dos pasos) de cada ciclo: pipeline/animaciones.py, GAITS. Velocidad = zancada / duración:
-# andar 1,04 m/s, trotar 2,31 m/s, correr 4,05 m/s (export/lobo_v35/informe.json).
+# andar 1,04 m/s, trotar 2,31 m/s, correr 4,05 m/s (export/lobo_v39/informe.json).
 const ZANCADA := {&"andar": 1.25, &"trotar": 1.85, &"correr": 2.70}
 const ACCIONES: Array[StringName] = [&"rugir", &"zarpazo_izq", &"zarpazo_der"]
 
@@ -36,11 +37,19 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 @export var danio_zarpazo := 45.0       ## el que más daño hace de todos
 @export var danio_rugido := 10.0        ## a quemarropa; menos cuanto más lejos (empuja mucho)
 
+@export_group("Aspecto")
+@export_enum("calzon", "slip", "jockstrap") var skin := "calzon":
+	set(v):
+		skin = v
+		if modelo:
+			LoboSkins.poner(modelo, StringName(v))
+
 @export_group("Animación")
 @export var respiracion_periodo := 3.4  ## s
 @export var respiracion_amplitud := 0.35 ## fracción de "coger aire" del rugido
 
 var arbol: AnimationTree
+var fisica_paquete: FisicaPaquete
 var reproduccion: AnimationNodeStateMachinePlayback
 var _accion_nodo: AnimationNodeOneShot
 
@@ -57,7 +66,8 @@ var _duraciones := {}
 
 func _preparar_modelo() -> void:
 	marchas = Marchas.new(anim_player, ZANCADA)
-	_ocultar_piel_cubierta()
+	LoboSkins.poner(modelo, StringName(skin))
+	_montar_fisica()
 	_crear_animaciones_extra()
 	_crear_arbol()
 	golpe.connect(func(_p: Vector3) -> void: sacudida.emit(0.025, 0.25))
@@ -66,21 +76,22 @@ func _preparar_modelo() -> void:
 
 # --- preparación -------------------------------------------------------------------------------------------------
 
-## El cuerpo lleva aparte (material M_Cuerpo_Cubierto) las caras tapadas por el calzoncillo: se ocultan para que la
-## piel no asome a través de la tela al moverse.
-func _ocultar_piel_cubierta() -> void:
-	var cuerpo := modelo.find_child("Lobo_Cuerpo", true, false) as MeshInstance3D
-	if cuerpo == null:
+## Física del paquete (fisica_paquete.gd): un modificador del esqueleto que va encima de las animaciones.
+func _montar_fisica() -> void:
+	var esqueleto := modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	fisica_paquete = FisicaPaquete.new()
+	fisica_paquete.name = "FisicaPaquete"
+	esqueleto.add_child(fisica_paquete)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super(event)
+	if not controlable:
 		return
-	var sombreador := Shader.new()
-	sombreador.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, depth_draw_never;\n" \
-		+ "void vertex() { POSITION = vec4(0.0, 0.0, -2.0, 1.0); }\nvoid fragment() { discard; }\n"
-	var oculto := ShaderMaterial.new()
-	oculto.shader = sombreador
-	for s in cuerpo.mesh.get_surface_count():
-		var m := cuerpo.mesh.surface_get_material(s)
-		if m and m.resource_name == "M_Cuerpo_Cubierto":
-			cuerpo.set_surface_override_material(s, oculto)
+	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
+		if _recien_pulsada(event, par[0]):
+			var nombres := LoboSkins.SKINS.keys()
+			skin = String(nombres[posmod(nombres.find(StringName(skin)) + par[1], nombres.size())])
 
 
 ## Dos animaciones que el .glb no trae, hechas con las suyas (biblioteca "extra" del AnimationPlayer):

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bsr5bc0fogihd"
-path="res://.godot/imported/lobo_v35.glb-bd630e84ee4dd8b92f4525597097b9f8.scn"
+uid="uid://bl4sp6hl5e1a1"
+path="res://.godot/imported/lobo_v39.glb-30669962b02086fce27fb005de24f336.scn"
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v35.glb"
-dest_files=["res://.godot/imported/lobo_v35.glb-bd630e84ee4dd8b92f4525597097b9f8.scn"]
+source_file="res://personajes/lobo/modelo/lobo_v39.glb"
+dest_files=["res://.godot/imported/lobo_v39.glb-30669962b02086fce27fb005de24f336.scn"]
 
 [params]
 
