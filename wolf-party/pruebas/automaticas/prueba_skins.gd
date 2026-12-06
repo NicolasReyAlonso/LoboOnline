@@ -1,0 +1,129 @@
+# Prueba de las skins en el selector de personaje, con mando, teclado y ratón: la fila ◀ skin ▶ sale solo con los
+# personajes que tienen skins, cambia el modelo en directo, se juega con la elegida y el menú recuerda la que se lleva
+# (también si se ha cambiado jugando). Guarda fotos y dice qué falla.
+#   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- <carpeta de fotos>
+extends Node
+
+var juego: Node3D
+var out := "user://prueba_skins"
+var fallos := 0
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	juego = (load("res://pruebas/entorno_lobo/entorno_lobo.tscn") as PackedScene).instantiate()
+	add_child(juego)
+	await seg(1.5)
+	var selector: SelectorPersonaje = juego.selector
+	var lobo: Personaje = juego.personaje
+	comprobar("arranca en el menú con el lobo", juego.en_menu and lobo is Lobo)
+	comprobar("el lobo empieza en calzoncillo", lobo.skin == &"calzon" and prenda(lobo) == "Lobo_Calzon", [lobo.skin, prenda(lobo)])
+	comprobar("sale la fila de skins", selector._fila_skin.visible and selector._nombre_skin.text.begins_with("Calzoncillo"),
+		selector._nombre_skin.text)
+	await foto("menu_calzon")
+
+	await boton(JOY_BUTTON_DPAD_RIGHT)
+	comprobar("cruceta derecha: slip", lobo.skin == &"slip" and prenda(lobo) == "Lobo_Slip", [lobo.skin, prenda(lobo)])
+	comprobar("cruceta derecha no cambia de personaje", juego.personaje == lobo)
+	comprobar("el menú pone Slip", selector._nombre_skin.text.begins_with("Slip"), selector._nombre_skin.text)
+	await foto("menu_slip")
+	await boton(JOY_BUTTON_DPAD_LEFT)
+	await boton(JOY_BUTTON_DPAD_LEFT)
+	comprobar("cruceta izquierda da la vuelta: suspensorio", lobo.skin == &"jockstrap" and prenda(lobo) == "Lobo_Jockstrap",
+		[lobo.skin, prenda(lobo)])
+	await foto("menu_suspensorio")
+
+	await boton(JOY_BUTTON_A)
+	await seg(0.5)
+	comprobar("A: juega con el suspensorio", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"jockstrap")
+
+	await boton(JOY_BUTTON_DPAD_RIGHT)   # jugando, la cruceta sigue cambiando la skin del lobo
+	comprobar("jugando, cruceta derecha: calzoncillo", lobo.skin == &"calzon", lobo.skin)
+	await boton(JOY_BUTTON_START)
+	await seg(0.5)
+	comprobar("el menú recuerda la que se lleva", juego.en_menu and selector._nombre_skin.text.begins_with("Calzoncillo"),
+		selector._nombre_skin.text)
+
+	await pulsar_tecla(KEY_RIGHT)
+	comprobar("flecha derecha del teclado: slip", lobo.skin == &"slip", lobo.skin)
+	await boton(JOY_BUTTON_DPAD_DOWN)
+	await seg(1.0)
+	var otro: Personaje = juego.personaje
+	comprobar("cruceta abajo: otro personaje, sin skins", not otro is Lobo and otro.skin == &"" and not selector._fila_skin.visible,
+		[otro.ficha.nombre, otro.skin])
+	await pulsar_tecla(KEY_RIGHT)
+	comprobar("sin skins, derecha no hace nada", juego.personaje == otro and otro.skin == &"")
+	await foto("menu_sin_skins")
+	await boton(JOY_BUTTON_DPAD_UP)
+	await seg(1.0)
+	comprobar("vuelve el mismo lobo, con el slip", juego.personaje == lobo and lobo.skin == &"slip" and prenda(lobo) == "Lobo_Slip",
+		[lobo.skin, prenda(lobo)])
+
+	var flecha_der: Button = selector._fila_skin.get_child(2)
+	flecha_der.pressed.emit()            # clic en ▶
+	comprobar("clic en ▶: suspensorio", lobo.skin == &"jockstrap", lobo.skin)
+	comprobar("la flecha no se queda el foco", flecha_der.focus_mode == Control.FOCUS_NONE)
+	await boton(JOY_BUTTON_B)
+	await seg(0.5)
+	comprobar("B: vuelve a jugar con el suspensorio", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"jockstrap")
+	await foto("jugando_suspensorio")
+
+	print("FALLOS %d" % fallos)
+	get_tree().quit(1 if fallos else 0)
+
+
+## La prenda que se ve ("" si ninguna).
+func prenda(p: Personaje) -> String:
+	for n in LoboSkins.SKINS.values():
+		var m := p.modelo.find_child(n, true, false) as MeshInstance3D
+		if m and m.visible:
+			return n
+	return ""
+
+
+func comprobar(que: String, ok: bool, detalle: Variant = "") -> void:
+	if ok:
+		print("OK   ", que)
+	else:
+		fallos += 1
+		print("MAL  ", que, "  ", detalle)
+
+
+func seg(s: float) -> void:
+	for i in maxi(1, roundi(s * 60.0)):
+		await get_tree().physics_frame
+
+
+func boton(i: int) -> void:
+	for si in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = i
+		e.pressed = si
+		Input.parse_input_event(e)
+		await seg(0.1)
+
+
+func tecla(k: Key, si: bool) -> void:
+	var e := InputEventKey.new()
+	e.device = InputEvent.DEVICE_ID_KEYBOARD
+	e.keycode = k
+	e.physical_keycode = k
+	e.pressed = si
+	Input.parse_input_event(e)
+
+
+func pulsar_tecla(k: Key) -> void:
+	tecla(k, true)
+	await seg(0.1)
+	tecla(k, false)
+	await seg(0.1)
+
+
+func foto(nombre: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out.path_join(nombre + ".png"))

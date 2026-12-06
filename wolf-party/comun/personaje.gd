@@ -43,6 +43,13 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 
 var ficha: FichaPersonaje
 var controlable := true                  ## false: no hace caso a la entrada (menús)
+## Skin puesta: un id de ficha.skins (&"" = la de por defecto). Se puede cambiar en cualquier momento, también antes
+## de meterlo en la escena; quien la pinta es _poner_skin.
+var skin: StringName = &"":
+	set(v):
+		skin = v
+		if is_node_ready():
+			_poner_skin(skin)
 
 var marchas: Marchas
 var apuntado: Interactuable              ## lo que se tiene en la mira y se puede usar de cerca
@@ -74,6 +81,9 @@ func _ready() -> void:
 	vida = vida_maxima
 	floor_snap_length = 0.3
 	_preparar_modelo()
+	if skin == &"" and ficha:
+		skin = ficha.skin_por_defecto()
+	_poner_skin(skin)
 	_animar_marchas(0.0)
 
 
@@ -81,6 +91,11 @@ func _ready() -> void:
 
 ## Montar el modelo y sus animaciones; tiene que dejar creado "marchas".
 func _preparar_modelo() -> void:
+	pass
+
+
+## Ponerse la skin (uno de los ids de ficha.skins). Solo los personajes que tienen skins lo redefinen.
+func _poner_skin(_skin: StringName) -> void:
 	pass
 
 
@@ -149,6 +164,12 @@ func montar(_escoba: Escoba) -> void:
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
 		apuntado.usar(self)
+
+
+## Pasar a la skin siguiente (paso 1) o a la anterior (-1) de las de su ficha.
+func cambiar_skin(paso: int) -> void:
+	if ficha and ficha.skins.size() > 1:
+		skin = ficha.skin_vecina(skin, paso)
 
 
 func tiene(habilidad: StringName) -> bool:

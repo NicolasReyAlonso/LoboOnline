@@ -32,6 +32,7 @@ func _ready() -> void:
 	selector.resaltado.connect(_mostrar)
 	selector.elegido.connect(jugar)
 	selector.salir.connect(_al_menu_principal)
+	selector.skin_cambiada.connect(_al_cambiar_skin)
 	abrir_menu()
 
 
@@ -48,6 +49,7 @@ func abrir_menu() -> void:
 			_sitio.origin.y = suelo.position.y   # volando, los demás se enseñan en el suelo
 		_giro = personaje.modelo.rotation.y
 		personaje.controlable = false
+		selector.poner_skin(personaje.ficha, personaje.skin)   # por si se ha cambiado jugando
 	camara.bloqueada = true
 	hud.visible = false
 	selector.abrir(jugando if jugando else fichas[0], jugando != null)
@@ -89,14 +91,22 @@ func _mostrar(ficha: FichaPersonaje) -> void:
 			personaje.ficha = ficha
 			personaje.camara = camara
 			personaje.controlable = false
+			personaje.skin = selector.skin_de(ficha)
 			personaje.transform = _sitio
 			add_child(personaje)
 			personaje.modelo.rotation.y = _giro
 			personaje.reset_physics_interpolation()
 			personaje.sacudida.connect(camara.sacudir)
 		camara.seguir(personaje, ficha.camara_altura, ficha.camara_distancia)
+	if personaje.skin != selector.skin_de(ficha):
+		personaje.skin = selector.skin_de(ficha)
 	if en_menu:
 		camara.de_frente(personaje.modelo.rotation.y)
+
+
+func _al_cambiar_skin(ficha: FichaPersonaje, skin: StringName) -> void:
+	if personaje and personaje.ficha == ficha:
+		personaje.skin = skin
 
 
 func _aparcar(quien: Personaje, si: bool) -> void:
