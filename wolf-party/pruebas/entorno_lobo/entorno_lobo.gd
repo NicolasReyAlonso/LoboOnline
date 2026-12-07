@@ -150,3 +150,4 @@ func _al_menu_principal() -> void:
 func _reiniciar() -> void:
 	personaje.recolocar(inicio.global_transform)
 	get_tree().call_group(&"escobas", &"devolver")
+	get_tree().call_group(&"azadas", &"devolver")

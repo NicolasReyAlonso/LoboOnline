@@ -99,7 +99,9 @@ func _actualizar() -> void:
 
 
 ## Como Personaje.recibir_golpe.
-func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null) -> void:
+func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
+	if aturde > 0.0 and has_method(&"aturdir"):
+		call(&"aturdir", aturde)
 	golpes += 1
 	velocity += empuje / peso
 	if _derribado_t >= 0.0:

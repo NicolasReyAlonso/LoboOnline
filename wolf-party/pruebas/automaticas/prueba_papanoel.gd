@@ -239,6 +239,42 @@ func _ready() -> void:
 	lobo.queue_free()
 	await seg(0.8)
 
+	# la azada del elfo no hace daño, pero también se para
+	v.vida = 100.0
+	var elfo: Elfo = (load("res://personajes/elfo/elfo.tscn") as PackedScene).instantiate()
+	elfo.controlable = false
+	juego.add_child(elfo)
+	elfo.recolocar(Transform3D(Basis.IDENTITY, v.global_position + Vector3(0, 0, 1.4)))
+	elfo.modelo.rotation.y = PI
+	elfo.azada = (load("res://objetos/azada/azada.tscn") as PackedScene).instantiate()
+	juego.add_child(elfo.azada)
+	elfo.azada.ocupar()
+	await seg(0.4)
+	elfo._dar()
+	comprobar("sin cubrirse, la azada lo aturde", v.esta_aturdido() and v.vida == 100.0, v.vida)
+	await seg(elfo.aturdimiento + 0.2)
+	raton(MOUSE_BUTTON_RIGHT, true)
+	await seg(0.5)
+	parados = 0
+	elfo._dar()
+	comprobar("cubierto, para el azadazo: ni aturdido ni daño", not v.esta_aturdido() and v.esta_cubierto() and parados == 1 and v.vida == 100.0,
+		[v.esta_aturdido(), parados, v.vida])
+	raton(MOUSE_BUTTON_RIGHT, false)
+	await seg(0.8)
+	elfo.global_position = v.global_position + Vector3(0, 0, 1.4)
+	elfo.modelo.rotation.y = PI
+	raton(MOUSE_BUTTON_RIGHT, true)
+	await seg(0.08)
+	elfo._dar()
+	comprobar("a tiempo, parry al azadazo: el aturdido es el elfo", parrys.size() == 2 and elfo.esta_aturdido() and not v.esta_aturdido(),
+		[parrys.size(), elfo.esta_aturdido(), v.esta_aturdido()])
+	raton(MOUSE_BUTTON_RIGHT, false)
+	parrys.clear()
+	parrys.append(null)
+	elfo.soltar_azada()
+	elfo.queue_free()
+	await seg(0.8)
+
 	# el muñeco que pega, con mando
 	v.vida = 100.0
 	colocar(sparring.global_position + Vector3(0, 0, -1.6), 0.0)

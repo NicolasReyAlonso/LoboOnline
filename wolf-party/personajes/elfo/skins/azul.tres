@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PaletaElfo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://personajes/elfo/paleta_elfo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gorro = Color(0.18, 0.29, 0.45, 1)
+gorro_remiendo = Color(0.24, 0.4, 0.56, 1)
+chaleco = Color(0.19, 0.3, 0.46, 1)
+faldon = Color(0.19, 0.3, 0.46, 1)
+pantalon = Color(0.25, 0.29, 0.37, 1)
+remiendo_1 = Color(0.5, 0.4, 0.18, 1)
+pelo = Color(0.52, 0.56, 0.62, 1)
+cejas = Color(0.4576, 0.4928, 0.5456, 1)
+iris = Color(0.24, 0.38, 0.52, 1)

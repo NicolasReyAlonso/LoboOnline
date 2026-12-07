@@ -14,7 +14,7 @@ signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cám
 signal vida_cambiada(vida: float, maxima: float)
 signal derribado
 signal levantado
-signal aturdido(segundos: float)      ## por un parry: ni se mueve ni actúa
+signal aturdido(segundos: float)      ## por un parry o un azadazo: ni se mueve ni actúa
 
 enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
 
@@ -162,6 +162,16 @@ func montar(_escoba: Escoba) -> void:
 	pass
 
 
+## ¿Puede coger ahora algo del mapa con las manos?
+func puede_coger() -> bool:
+	return false
+
+
+## Coger algo del mapa (solo quien tenga la habilidad que pida el objeto lo redefine).
+func coger(_cosa: Interactuable) -> void:
+	pass
+
+
 ## Pulsado &"interactuar". Por defecto, usar lo apuntado.
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
@@ -186,6 +196,11 @@ func aviso() -> String:
 ## Fracción de durabilidad del vehículo que se lleva; -1 si no se va en ninguno.
 func vehiculo_restante() -> float:
 	return -1.0
+
+
+## La barra de estamina del marcador: {} si no tiene, o {"queda": 0 a 1, "marca": fracción con una raya, "agotado": bool}.
+func barra_estamina() -> Dictionary:
+	return {}
 
 
 ## ¿Está apuntando algo que lanzar? (la cámara se pone al hombro y sale la mira)
@@ -217,7 +232,8 @@ func usa_rueda() -> bool:
 # --- vida ---------------------------------------------------------------------------------------------------------
 
 ## Un golpe: quita "danio" de vida y empuja con "empuje" (m/s que se suman a la velocidad, divididos por el peso).
-func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null) -> void:
+## "aturde" son los segundos que deja aturdido; quien para el golpe (la guardia de Papá Noel) tampoco queda aturdido.
+func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
 	var dv := empuje / peso
 	velocity += dv
 	_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
@@ -228,6 +244,8 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null) -> void:
 		_tiempo_en_aire = 0.4
 		if not esta_derribado():
 			_viajar(&"caer")
+	if aturde > 0.0:
+		aturdir(aturde)
 	if esta_derribado() or danio <= 0.0:
 		return
 	vida = maxf(vida - danio, 0.0)
@@ -243,7 +261,7 @@ func esta_derribado() -> bool:
 	return _derribado_t >= 0.0
 
 
-## Lo deja "s" segundos sin poder moverse ni actuar (le han hecho un parry).
+## Lo deja "s" segundos sin poder moverse ni actuar (un parry, un azadazo).
 func aturdir(s: float) -> void:
 	if esta_derribado():
 		return

@@ -29,11 +29,11 @@ godot --path . -- --servidor=http://localhost:3000 --perfil=2  # otro jugador (o
 Al exportar para Android hay que marcar el permiso **INTERNET**.
 
 ## Estructura
-- `objetos/`: cosas del mapa que se usan (de momento, `escoba/`).
+- `objetos/`: cosas del mapa que se usan (`escoba/` y `azada/`).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
-  (mira, avisos, durabilidad, vida y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
+  (mira, avisos, durabilidad, vida, estamina y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
   (muñeco de prácticas) y `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry).
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
@@ -72,6 +72,11 @@ Para darle skins a un personaje:
 | Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Papá Noel: puñetazos (combo de 3) · cubrirse (mantenido; a tiempo, parry) | clic izq. · der. | RT · LT |
 | Papá Noel: cambiar de skin | rueda | cruceta izquierda / derecha |
+| Elfo: esprintar (mantenido) | clic izq.; con azada, der. | RT; con azada, LT |
+| Elfo: azadazo (solo con azada) | clic izq. | RT |
+| Elfo: voltereta (doble salto) | Espacio en el aire | A en el aire |
+| Elfo: coger la azada apuntada · soltarla | E | X |
+| Elfo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (montar) · bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
@@ -86,6 +91,14 @@ habilidad `escoba`: apuntándola a menos de 3,5 m y con E / X, parado en el suel
 - Bajarse a menos de 1 m del suelo posa y desmonta con su animación; más arriba se salta de la escoba y se cae. La
   escoba se queda flotando donde estaba y, pasados 10 s, baja despacio hasta quedar al alcance.
 - Ajustes del vuelo (velocidades, inclinación) en `personajes/bruja/bruja.tscn`, grupo «Escoba».
+- Señales `rota` y `reaparecida` para colgar efectos.
+
+## La azada
+Instancias de `objetos/azada/azada.tscn` puestas en el mapa (el nodo va a ras de suelo; en el entorno hay dos). Solo la
+coge quien tenga la habilidad `azada`: apuntándola de cerca y con E / X, en el suelo. Con E / X otra vez la suelta y se
+queda clavada delante, con los golpes que le quedaban. También se le cae si lo derriban.
+- Aguanta 3 golpes (`golpes`); solo cuentan los que dan a alguien. Con el último se rompe y reaparece entera en su sitio a
+  los 30 s (`reaparece_en`). Reiniciar devuelve todas.
 - Señales `rota` y `reaparecida` para colgar efectos.
 
 ## Las pociones
@@ -103,9 +116,9 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
-izquierda). `recibir_golpe(danio, empuje, autor)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
-1,8, Papá Noel 1,6, cazador 1,3, vidente 0,9, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
-derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente y Papá Noel con sus animaciones
+izquierda). `recibir_golpe(danio, empuje, autor, aturde)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
+1,8, Papá Noel 1,6, cazador 1,3, vidente 0,9, bruja 0,8, elfo 0,7), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
+derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente, Papá Noel y el elfo con sus animaciones
 `caerse` y `levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):
 
@@ -119,9 +132,10 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vid
 | Cazador: rifle | 32 | poco |
 | Vidente: carta | 18 | poco |
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
+| Elfo: azadazo | 0; aturde 1,5 s | poco |
 
-`aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`); de momento
-solo lo usa el parry de Papá Noel.
+`aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
+parry de Papá Noel y el azadazo del elfo. Solo el elfo tiene animación de aturdido; los demás se quedan quietos.
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle, y un sparring
@@ -176,6 +190,7 @@ jugando con la rueda o la cruceta).
   paso adelante; en marcha, de cintura para arriba sin frenar.
 - **Guardia**: clic der. / LT, mantenido. De frente (75° a cada lado) pasa el 20 % del daño y el 35 % del empuje, y no lo
   levanta del suelo; por la espalda entra todo. Se anda hacia cualquier lado mirando al frente (`torso.gd`). No se gasta.
+  Lo para todo: tampoco lo aturde la azada del elfo.
 - **Parry**: si el golpe llega en los 0,2 s siguientes a cubrirse. No hace daño, y quien lo ha dado a menos de 3,2 m sale
   empujado y queda aturdido 0,9 s. Los tiros y las cartas solo se desvían. Machacar el botón no vale: tiene que haber
   0,5 s entre una pulsación y otra.
@@ -184,6 +199,37 @@ jugando con la rueda o la cruceta).
 - Física de la barba, la punta del gorro con el pompón y el faldón: `montaje.gd` con `modelo/fisica.json`. `AJUSTES` la
   retoca sin volver a exportar el modelo.
 - Modelo y animaciones vienen de `lobo-characters` (`papanoel/export/papanoel_v14`).
+
+## El elfo
+El más bajito (1,43 m sin el pelo; cápsula de 1,45 m) y el más rápido. No hace daño: corre, da volteretas y, si encuentra
+una azada, aturde. Todos los valores están en el inspector de `personajes/elfo/elfo.tscn` (`elfo.gd`):
+
+| Grupo | Qué se ajusta (valor de ahora) |
+|---|---|
+| Marchas | andar 0,96 · trotar 2,3 · correr 4,2 · esprintar 6,5 m/s. Los pies no patinan aunque se cambien |
+| Estamina | barra 100 · gasto al esprintar 22/s · recupera 16/s tras 0,8 s sin gastar · vaciada, no esprinta hasta el 20 % y parado jadea hasta el 50 % |
+| Doble salto | sube 1 m · pide el 25 % de la barra (`doble_salto_umbral`) · gasta el 25 % (`doble_salto_coste`) |
+| Azada | aturde 1,5 s (`aturdimiento`) · empuje 2,5 m/s · alcance 1,9 m · 45° a cada lado |
+
+- **Barra de estamina**: verde, encima de la vida, con una raya donde empieza a haber para la voltereta; naranja cuando se ha
+  quedado sin aliento. La enseña `marcador.gd` a quien redefina `barra_estamina()`.
+- **Voltereta**: una por salto, hacia delante. Puede cambiar de rumbo en el aire.
+- **Azadazo**: parado, de cuerpo entero con un paso adelante; en marcha, de cintura para arriba sin frenar.
+- **Colores**: no hay ninguna textura de color. Las texturas solo dicen qué zona es cada cosa (tela, remiendo, hilo, ojeras...),
+  el relieve y la rugosidad; los colores salen de un recurso `PaletaElfo`. Para hacer otro elfo: duplicar un `.tres` de
+  `personajes/elfo/skins/`, cambiar los colores en el inspector y apuntarlo en `skins` de `ficha.tres`. `materiales` cambia
+  un material entero y `rugosidad` su brillo. Desde código:
+  ```gdscript
+  elfo.paleta = load("res://personajes/elfo/skins/azul.tres")
+  elfo.paleta = elfo.paleta.duplicate(); elfo.paleta.chaleco = Color.RED; elfo.repintar()
+  elfo.poner_gorro(false)     # el pelo de la coronilla sale solo sin gorro
+  ```
+- **Física** del gorro con el cascabel, el faldón, los bajos del chaleco y los del pantalón: `montaje.gd` con
+  `modelo/fisica.json`. `AJUSTES` la retoca sin volver a exportar el modelo y `ESTELA` es el aire al correr.
+- Señales `azadazo_dado(posicion, alcanzados)`, `azada_cogida(azada)`, `azada_soltada`, `voltereta(posicion)` y `agotado`
+  para colgar efectos y sonidos.
+- Modelo, azada y animaciones vienen de `lobo-characters` (`elfo/export/elfo_v8`). Al reexportar:
+  `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `elfo/`.
 
 ## Pruebas
 ```bash
@@ -211,6 +257,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- /
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 ```
 ```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
@@ -230,3 +279,4 @@ Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bru
 - Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
 - Vidente: el poder especial (bola de cristal y vela) y los efectos de las cartas.
+- Animación de aturdido de los demás personajes, y efectos y sonidos del elfo y la azada.

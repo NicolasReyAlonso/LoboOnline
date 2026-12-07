@@ -1,0 +1,91 @@
+{
+ "fisica": "fisica.json",
+ "paleta": "paleta.json",
+ "prendas": {
+  "Gorro": [
+   "Elfo_Gorro"
+  ],
+  "Pelo_copa": [
+   "Elfo_Pelo_Copa"
+  ],
+  "Chaleco": [
+   "Elfo_Chaleco"
+  ],
+  "Pantalon": [
+   "Elfo_Pantalon"
+  ],
+  "Faldon": [
+   "Elfo_Faldon"
+  ],
+  "Cinturon": [
+   "Elfo_Cinturon"
+  ]
+ },
+ "piel_bajo": {
+  "Pantalon": [
+   "M_Piel_Bajo_Pantalon"
+  ],
+  "Chaleco": [
+   "M_Piel_Bajo_Chaleco"
+  ]
+ },
+ "atlas": {
+  "Piel": "cuerpo",
+  "Cabeza": "cabeza",
+  "Pantalon": "ropa",
+  "Chaleco": "ropa",
+  "Faldon": "ropa",
+  "Cinturon": "ropa",
+  "Hebilla": "ropa",
+  "Gorro": "gorro",
+  "Banda": "gorro",
+  "Cascabel": "gorro",
+  "Pelo": "gorro",
+  "Cejas": "gorro",
+  "Mango": "azada",
+  "Hoja": "azada"
+ },
+ "azada": {
+  "hueso": "Azada",
+  "agarre_m": 0.34
+ },
+ "velocidades": {
+  "andar": 0.964,
+  "trotar": 2.305,
+  "correr": 4.2,
+  "esprintar": 6.873
+ },
+ "tiempos": {
+  "saltar": {
+   "duracion_s": 0.567,
+   "despegue_s": 0.15,
+   "acaba_s": 0.56
+  },
+  "doble_salto": {
+   "duracion_s": 0.6,
+   "acaba_s": 0.6
+  },
+  "aterrizar": {
+   "duracion_s": 0.467,
+   "acaba_s": 0.46
+  },
+  "caerse": {
+   "duracion_s": 1.1,
+   "acaba_s": 1.1
+  },
+  "levantarse": {
+   "duracion_s": 1.45,
+   "acaba_s": 1.45
+  },
+  "azadazo": {
+   "duracion_s": 0.983,
+   "golpe_s": 0.34,
+   "acaba_s": 0.98
+  },
+  "coger_azada": {
+   "duracion_s": 0.8,
+   "en_mano_s": 0.26,
+   "acaba_s": 0.8
+  }
+ }
+}

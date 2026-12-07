@@ -4,7 +4,8 @@ extends Personaje
 ## aquí van su montaje (barba, gorro y faldón con física, skins), sus animaciones y la pelea, que es de boxeo:
 ##
 ##   clic izq. / RT   combo de tres puñetazos: izquierda, derecha y gancho de izquierda (pulsando seguido se encadenan)
-##   clic der. / LT   cubrirse (mantenido): los golpes que vienen de frente hacen mucho menos daño y casi no empujan.
+##   clic der. / LT   cubrirse (mantenido): los golpes que vienen de frente hacen mucho menos daño y casi no empujan,
+##                    y los que aturden (la azada del elfo) no lo aturden.
 ##                    Si el golpe llega nada más cubrirse (ventana_parry) es un parry: no hace nada y quien lo ha dado
 ##                    cuerpo a cuerpo sale empujado y se queda aturdido un momento
 ##   rueda / cruceta  cambiar de skin (sin camisa, chaqueta)
@@ -367,10 +368,10 @@ func _dar(cual: int) -> void:
 
 # --- guardia y parry ----------------------------------------------------------------------------------------------
 
-## Cubierto y de frente: parry si acaba de cubrirse; si no, encaja el golpe con la guardia.
-func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null) -> void:
-	if not esta_cubierto() or esta_derribado() or danio <= 0.0 or not _viene_de_frente(empuje, autor):
-		super(danio, empuje, autor)
+## Cubierto y de frente lo para todo: parry si acaba de cubrirse; si no, encaja el golpe con la guardia y nada lo aturde.
+func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null, aturde := 0.0) -> void:
+	if not esta_cubierto() or esta_derribado() or (danio <= 0.0 and aturde <= 0.0) or not _viene_de_frente(empuje, autor):
+		super(danio, empuje, autor, aturde)
 		return
 	var punto := global_position + _frente() * 0.5 + Vector3.UP * 1.7
 	if _vale_parry and _desde_guardia <= ventana_parry:
@@ -381,9 +382,7 @@ func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null) -> void:
 		if quien and quien.global_position.distance_to(global_position) < parry_cerca and quien.has_method(&"recibir_golpe"):
 			var atras := quien.global_position - global_position
 			atras.y = 0.0
-			quien.recibir_golpe(0.0, atras.normalized() * parry_empuje, self)
-			if quien.has_method(&"aturdir"):
-				quien.aturdir(parry_aturde)
+			quien.recibir_golpe(0.0, atras.normalized() * parry_empuje, self, parry_aturde)
 		return
 	super(danio * guardia_danio, empuje * Vector3(guardia_empuje, 0.0, guardia_empuje), autor)
 	if not esta_derribado():

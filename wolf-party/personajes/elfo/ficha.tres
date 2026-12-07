@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/elfo/elfo.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Elfo"
+descripcion = "Elfo agotado, el más bajito y el más rápido. Esprinta y da volteretas en el aire mientras le dure el aliento. Si encuentra una azada, aturde sin hacer daño."
+escena = ExtResource("2")
+orden = 5
+habilidades = Array[StringName]([&"azada"])
+controles = "Elfo: clic izq. / RT esprintar (con azada, azadazo; y esprintar con clic der. / LT) · Espacio / A en el aire: voltereta · E / X coger o soltar la azada · rueda / cruceta ←→ skin"
+skins = Dictionary[StringName, String]({
+&"verde": "Verde",
+&"sin_gorro": "Sin gorro",
+&"rojo": "Rojo",
+&"azul": "Azul",
+&"morado": "Morado"
+})
+camara_altura = 1.25
+camara_distancia = 4.4

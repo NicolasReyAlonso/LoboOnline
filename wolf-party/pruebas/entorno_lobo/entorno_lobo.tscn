@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://pruebas/entorno_lobo/entorno_lobo.gd" id="1_entorno"]
 [ext_resource type="Script" path="res://comun/selector.gd" id="2_selector"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://pruebas/entorno_lobo/caja.tscn" id="5_caja"]
 [ext_resource type="Script" path="res://comun/diana.gd" id="7_diana"]
 [ext_resource type="Script" path="res://comun/diana_que_pega.gd" id="8_pega"]
+[ext_resource type="PackedScene" path="res://objetos/azada/azada.tscn" id="9_azada"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cielo"]
 sky_top_color = Color(0.32, 0.48, 0.72, 1)
@@ -237,3 +238,11 @@ script = ExtResource("8_pega")
 [node name="Diana3" type="CharacterBody3D" parent="Dianas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 38)
 script = ExtResource("7_diana")
+
+[node name="Azadas" type="Node3D" parent="."]
+
+[node name="Azada1" parent="Azadas" instance=ExtResource("9_azada")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 8, 0, -5)
+
+[node name="Azada2" parent="Azadas" instance=ExtResource("9_azada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 6)
