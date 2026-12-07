@@ -27,6 +27,9 @@ const TIRO_S := 0.47
 const SALIDA := Vector3(-0.30, 1.50, 0.37)
 const SALIDA_VOLANDO := Vector3(-0.39, 1.46, 0.59)
 const MODELO := "res://personajes/bruja/modelo/"
+## Aturdida (ver Mareo): se lleva la mano derecha a la frente
+const MAREO := {"periodo": 1.8, "baja": 0.045, "abre": 0.02, "vaiven": 0.04, "encorva": 9.0, "tronco": 9.0, "cabeza": 14.0, "brazos": 14.0,
+	"mano": "Right"}
 
 const SALTO_IMPULSO_S := 0.28        ## saltar: los pies dejan el suelo
 const ALTURA_PARA_POSARSE := 1.0     ## por debajo, al bajarse se posa y desmonta; por encima, salta de la escoba
@@ -95,7 +98,7 @@ func _preparar_modelo() -> void:
 	animador.arbol.advance(0.0)       # pose de reposo desde el primer fotograma
 
 
-## Las que el .glb no trae (biblioteca "extra"): apuntar y tirar, sacadas de las de lanzar, y saltar de la escoba.
+## Las que el .glb no trae (biblioteca "extra"): apuntar y tirar, sacadas de las de lanzar, saltar de la escoba y aturdida.
 func _crear_animaciones_extra() -> void:
 	var lib := AnimationLibrary.new()
 	for sufijo in ["", "_volando"]:
@@ -103,6 +106,7 @@ func _crear_animaciones_extra() -> void:
 		lib.add_animation("apuntar" + sufijo, Clips.respirar(lanzar, ARMADO_S, ARMADO_S - 0.07, 3.0, 0.6))
 		lib.add_animation("tirar" + sufijo, Clips.recortar(lanzar, ARMADO_S, ARMADO_S + TIRO_S))
 	lib.add_animation(&"saltar_escoba", _saltar_de_la_escoba())
+	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), modelo.find_children("*", "Skeleton3D", true, false)[0], MAREO))
 	anim_player.add_animation_library(&"extra", lib)
 
 
@@ -139,6 +143,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar": animador.saltar()
 		&"caer": animador.caer()
 		&"pisar_suelo": animador.aterrizar("suelo")
+		&"aturdido": animador.estado("aturdido")
 		_: animador.estado("suelo")
 
 
@@ -164,6 +169,7 @@ func _physics_process(delta: float) -> void:
 		super(delta)
 	else:
 		apuntado = null
+		_parado_t = maxf(_parado_t - delta, 0.0)
 		_modo_t += delta
 		match modo:
 			Modo.VOLANDO: _volar(delta)
@@ -207,7 +213,7 @@ func _pose_escoba() -> Transform3D:
 func _actualizar_punteria(delta: float) -> void:
 	var puede := (modo == Modo.A_PIE and fase == Fase.SUELO) or modo == Modo.VOLANDO
 	var antes := apuntando
-	apuntando = controlable and puede and tiene(&"pociones") \
+	apuntando = controlable and puede and tiene(&"pociones") and not esta_aturdido() \
 		and (Input.is_action_pressed(&"accion_secundaria") or _tiro_t >= 0.0)
 	if not (puede and controlable) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
 		_tiro_t = -1.0
@@ -520,6 +526,18 @@ func _soltar_en_el_aire(rota: bool) -> void:
 	_impulsado = true
 	var arriba := minf(velocity.y, 0.0) if rota else maxf(velocity.y, 0.0) + 2.5   # un saltito para salir de ella
 	velocity = Vector3(velocity.x * 0.5, arriba, velocity.z * 0.5)
+
+
+## Se le va el tiro, y si iba en la escoba se cae de ella.
+func aturdir(s: float) -> void:
+	super(s)
+	if not esta_aturdido():
+		return
+	if _tiro_t >= 0.0:
+		_tiro_t = -1.0
+		animador.cortar_tiro()
+	if modo == Modo.VOLANDO or modo == Modo.POSANDOSE:
+		_soltar_en_el_aire(false)
 
 
 func _derribar(si: bool) -> void:

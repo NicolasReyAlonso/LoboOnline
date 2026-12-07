@@ -101,7 +101,7 @@ func _poner_skin(_skin: StringName) -> void:
 	pass
 
 
-## Poner la animación de un estado: &"suelo", &"caer", &"pisar_suelo" o lo que devuelva _empezar_animacion_salto.
+## Poner la animación de un estado: &"suelo", &"aturdido", &"caer", &"pisar_suelo" o lo que devuelva _empezar_animacion_salto.
 func _poner_estado(_estado: StringName) -> void:
 	pass
 
@@ -261,7 +261,8 @@ func esta_derribado() -> bool:
 	return _derribado_t >= 0.0
 
 
-## Lo deja "s" segundos sin poder moverse ni actuar (un parry, un azadazo).
+## Lo deja "s" segundos sin poder moverse ni actuar (un parry, un azadazo). Cada personaje lo amplía para cortar lo que
+## estuviera haciendo; la animación la pone el estado &"aturdido".
 func aturdir(s: float) -> void:
 	if esta_derribado():
 		return
@@ -440,7 +441,7 @@ func _actualizar_fase(delta: float, en_suelo: bool) -> void:
 		Fase.SUELO:
 			if en_suelo:
 				_tiempo_en_aire = 0.0
-				_viajar(&"suelo")
+				_viajar(&"aturdido" if esta_aturdido() and not esta_derribado() else &"suelo")
 			else:
 				_tiempo_en_aire += delta
 				if _tiempo_en_aire > 0.15:  # se ha caído de un borde (no por un bache)

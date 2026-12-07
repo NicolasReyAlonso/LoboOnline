@@ -41,11 +41,15 @@ const ENTRA_BALA_S := 0.50           ## recargar_rifle_cartucho: la bala dentro
 const LEVANTARSE_S := 1.3
 
 const ESTADOS := ["suelo", "saltar", "saltar_corriendo", "caer", "caer_corriendo", "aterrizar", "aterrizar_corriendo",
-	"caerse", "levantarse"]
+	"caerse", "levantarse", "aturdido"]
+## Aturdido (ver Mareo): sin soltar el arma; los brazos van con el tronco
+const MAREO := {"periodo": 1.8, "baja": 0.06, "abre": 0.03, "vaiven": 0.045, "cadera": 6.0, "encorva": 13.0, "tronco": 12.0, "cuelga": 4.0, "cabeza": 14.0,
+	"brazos": 0.0}
 const BRAZOS := ["guardia_hacha", "hachazo", "coger_hacha",
 	"porte_escopeta", "encarar_escopeta", "apuntar_escopeta", "disparar_escopeta", "coger_escopeta", "recargar_escopeta",
 	"porte_rifle", "encarar_rifle", "apuntar_rifle", "disparar_rifle", "coger_rifle",
-	"recargar_rifle_empieza", "recargar_rifle_cartucho", "recargar_rifle_cartucho_b", "recargar_rifle_acaba"]
+	"recargar_rifle_empieza", "recargar_rifle_cartucho", "recargar_rifle_cartucho_b", "recargar_rifle_acaba",
+	"aturdido_hacha", "aturdido_escopeta", "aturdido_rifle"]
 # las de una vez, y a qué pasan al acabar (las demás son bucles)
 const DESPUES := {"hachazo": "guardia_hacha", "coger_hacha": "guardia_hacha",
 	"coger_escopeta": "porte_escopeta", "encarar_escopeta": "apuntar_escopeta", "disparar_escopeta": "apuntar_escopeta",
@@ -92,6 +96,7 @@ func _preparar_modelo() -> void:
 	torso.name = "Torso"
 	montaje.esqueleto.add_child(torso)
 	montaje.esqueleto.move_child(torso, 0)          # antes que los ojos y las físicas
+	_crear_animaciones_extra()
 	_crear_arbol()
 	Montaje.arma(montaje, "Hacha")
 	balas = {&"escopeta": int(escopeta.cargador), &"rifle": int(rifle.cargador)}
@@ -113,7 +118,17 @@ func _de_cintura_arriba(nodo: AnimationNode, sk: Skeleton3D) -> void:
 
 
 func _anim(nombre: String) -> String:
+	if nombre.begins_with("aturdido"):
+		return "extra/" + nombre
 	return "recargar_rifle_cartucho" if nombre == "recargar_rifle_cartucho_b" else nombre
+
+
+# aturdido: las piernas, desde el reposo, y los brazos, desde cómo lleva cada arma
+func _crear_animaciones_extra() -> void:
+	var lib := AnimationLibrary.new()
+	for par in [["aturdido", "reposo"], ["aturdido_hacha", "guardia_hacha"], ["aturdido_escopeta", "porte_escopeta"], ["aturdido_rifle", "porte_rifle"]]:
+		lib.add_animation(par[0], Mareo.crear(anim_player.get_animation(par[1]), montaje.esqueleto, MAREO))
+	anim_player.add_animation_library(&"extra", lib)
 
 
 func _crear_arbol() -> void:
@@ -126,7 +141,7 @@ func _crear_arbol() -> void:
 			raiz.add_node("e_suelo", marchas.crear_arbol(&"reposo"))
 		else:
 			var a := AnimationNodeAnimation.new()
-			a.animation = {"caer": "caer"}.get(e, e)
+			a.animation = _anim(e)
 			raiz.add_node("e_" + e, a)
 	raiz.add_node("estados", estados)
 	for i in ESTADOS.size():
@@ -167,6 +182,7 @@ func _poner_estado(estado: StringName) -> void:
 	match estado:
 		&"saltar", &"saltar_corriendo": e = String(estado)
 		&"caer": e = "caer_corriendo" if _estado == "saltar_corriendo" else "caer"
+		&"aturdido": e = "aturdido"
 		&"pisar_suelo": e = "aterrizar_corriendo" if _estado == "caer_corriendo" else "aterrizar"
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)
@@ -212,6 +228,10 @@ func _poner_brazos(nombre: String) -> void:
 	Montaje.cartuchos(montaje, nombre.begins_with("recargar"))
 
 
+func _reposo_del_arma() -> String:
+	return "porte_" + String(arma) if _de_fuego() else "guardia_hacha"
+
+
 func _de_fuego() -> bool:
 	return arma != &"hacha"
 
@@ -240,6 +260,8 @@ func _actualizar_brazos(delta: float) -> void:
 	_arriba = move_toward(_arriba, quiere_arriba, delta / 0.2)
 	arbol.set("parameters/arriba/blend_amount", _arriba)
 	var a := String(arma)
+	if brazos.begins_with("aturdido") and not esta_aturdido():
+		_poner_brazos(_reposo_del_arma())
 
 	# lo que pasa en mitad de cada una
 	if not _hecho:
@@ -267,7 +289,7 @@ func _actualizar_brazos(delta: float) -> void:
 			_recargar()
 
 	# apuntar: con arma de fuego, en el suelo, sin estar cogiéndola ni recargando
-	var pide := controlable and not esta_derribado() and _de_fuego() and Input.is_action_pressed(&"accion_secundaria")
+	var pide := controlable and not esta_derribado() and not esta_aturdido() and _de_fuego() and Input.is_action_pressed(&"accion_secundaria")
 	if pide and _recargando():
 		_cortar_recarga = true
 	var puede := fase == Fase.SUELO or fase == Fase.ATERRIZA
@@ -294,7 +316,7 @@ func _actualizar_brazos(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	super(event)
-	if not controlable or esta_derribado() or _levantandose >= 0.0:
+	if not controlable or esta_derribado() or esta_aturdido() or _levantandose >= 0.0:
 		return
 	if event.is_action_pressed(&"arma_siguiente"):
 		_cambiar_arma(1)
@@ -464,6 +486,13 @@ func _golpeado(_danio: float, _empuje: Vector3) -> void:
 	if brazos.begins_with("disparar") or brazos == "hachazo":
 		return
 	_cortar_recarga = true
+
+
+## Corta lo que estuviera haciendo con el arma (el hachazo no llega, la recarga se queda en lo que haya metido).
+func aturdir(s: float) -> void:
+	super(s)
+	if esta_aturdido() and not brazos.begins_with("aturdido") and _levantandose < 0.0:
+		_poner_brazos("aturdido_" + String(arma))
 
 
 func _derribar(si: bool) -> void:

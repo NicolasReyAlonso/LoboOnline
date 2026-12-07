@@ -32,7 +32,7 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
 - `objetos/`: cosas del mapa que se usan (`escoba/` y `azada/`).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
-  que patinen los pies), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
+  que patinen los pies), `mareo.gd` (la animación de aturdido), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
   (mira, avisos, durabilidad, vida, estamina y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
   (muñeco de prácticas) y `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry).
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
@@ -42,6 +42,7 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
    modelo en un hijo `Modelo` (mirando a +Z, con `AnimationPlayer`).
 2. En el script, redefinir lo de «lo que pone cada personaje» de `personaje.gd` (como mínimo `_preparar_modelo`,
    `_poner_estado`, `_animar_marchas` y `_salto`). `bruja/bruja.gd` es el ejemplo corto.
+   Las animaciones que tiene que traer cualquiera, y cómo, están en `ANIMACIONES.md` del repo `lobo-characters`.
 3. `ficha.tres` (recurso `FichaPersonaje`): nombre, descripción, escena, orden, habilidades y cámara.
 
 El selector lo encuentra solo; no hay que tocar la escena ni el menú.
@@ -135,7 +136,9 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vid
 | Elfo: azadazo | 0; aturde 1,5 s | poco |
 
 `aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
-parry de Papá Noel y el azadazo del elfo. Solo el elfo tiene animación de aturdido; los demás se quedan quietos.
+parry de Papá Noel y el azadazo del elfo. Corta lo que estuviera haciendo (el golpe a medias no llega), y a la bruja la
+tira de la escoba. La animación es el estado `aturdido`: el elfo la trae en su modelo y a los demás se la hace
+`comun/mareo.gd` al cargar, a partir de su reposo, con el estilo de la constante `MAREO` de cada uno.
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle, y un sparring
@@ -260,6 +263,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 ```
 ```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- /ruta/para/fotos   # todos los personajes
+```
+```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
@@ -279,4 +285,4 @@ Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bru
 - Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
 - Vidente: el poder especial (bola de cristal y vela) y los efectos de las cartas.
-- Animación de aturdido de los demás personajes, y efectos y sonidos del elfo y la azada.
+- Efectos y sonidos del elfo, de la azada y del aturdimiento.

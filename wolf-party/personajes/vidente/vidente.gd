@@ -37,7 +37,10 @@ const REPUESTA_S := 0.42             ## lanzar_carta: la siguiente ya está en l
 const ENCARADA_S := 0.2              ## encarar_carta: ya se puede lanzar
 const LEVANTARSE_S := 1.3
 
-const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse"]
+const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
+## Aturdida (ver Mareo): se lleva la mano izquierda a la sien
+const MAREO := {"periodo": 2.0, "baja": 0.045, "abre": 0.02, "vaiven": 0.035, "encorva": 10.0, "tronco": 8.0, "cuelga": 12.0,
+	"cabeza": 13.0, "brazos": 12.0, "mano": "Left"}
 const BRAZOS := ["encarar_carta", "apuntar_carta", "lanzar_carta"]
 const DESPUES := {"encarar_carta": "apuntar_carta", "lanzar_carta": "apuntar_carta"}
 
@@ -78,6 +81,9 @@ func _preparar_modelo() -> void:
 	torso.name = "Torso"
 	montaje.esqueleto.add_child(torso)
 	montaje.esqueleto.move_child(torso, 0)          # antes que los ojos y las físicas
+	var lib := AnimationLibrary.new()
+	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), montaje.esqueleto, MAREO))
+	anim_player.add_animation_library(&"extra", lib)
 	_crear_arbol()
 	cartas = cargador
 
@@ -107,7 +113,7 @@ func _crear_arbol() -> void:
 			raiz.add_node("e_suelo", marchas.crear_arbol(&"reposo"))
 		else:
 			var a := AnimationNodeAnimation.new()
-			a.animation = e
+			a.animation = "extra/aturdido" if e == "aturdido" else e
 			raiz.add_node("e_" + e, a)
 	raiz.add_node("estados", estados)
 	for i in ESTADOS.size():
@@ -154,6 +160,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar", &"saltar_corriendo": e = "saltar"
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
+		&"aturdido": e = "aturdido"
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)
 
@@ -222,8 +229,8 @@ func _actualizar_brazos(delta: float) -> void:
 	if DESPUES.has(brazos) and _brazos_t >= anim_player.get_animation(brazos).length:
 		_poner_brazos(DESPUES[brazos])
 
-	# apuntar: en el suelo, sin estar derribada ni levantándose
-	var pide := controlable and not esta_derribado() and _levantandose < 0.0 \
+	# apuntar: en el suelo, sin estar derribada, aturdida ni levantándose
+	var pide := controlable and not esta_derribado() and not esta_aturdido() and _levantandose < 0.0 \
 		and Input.is_action_pressed(&"accion_secundaria")
 	var puede := fase == Fase.SUELO or fase == Fase.ATERRIZA
 	if pide and puede and brazos == "":
@@ -341,6 +348,14 @@ func punto_efecto(cual: String) -> Node3D:
 
 
 # --- golpes y derribo ---------------------------------------------------------------------------------------------
+
+## Deja de apuntar; si tenía una carta a medio lanzar, no sale.
+func aturdir(s: float) -> void:
+	super(s)
+	if esta_aturdido():
+		_pendiente = false
+		_poner_brazos("")
+
 
 func _derribar(si: bool) -> void:
 	if si:

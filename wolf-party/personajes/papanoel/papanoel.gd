@@ -40,7 +40,10 @@ const DESPUES := {"golpe_1": "recoger", "golpe_2": "recoger", "golpe_3": "recoge
 	"guardia_entrar": "guardia", "guardia_golpe": "guardia", "parry": "guardia", "guardia_salir": ""}
 const EN_GUARDIA := ["guardia_entrar", "guardia", "guardia_golpe", "parry"]
 
-const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse"]
+const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
+## Aturdido (ver Mareo): grogui, como un boxeador tocado
+const MAREO := {"periodo": 1.9, "baja": 0.075, "abre": 0.045, "vaiven": 0.05, "cadera": 6.0, "encorva": 14.0, "tronco": 11.0,
+	"cabeza": 16.0, "brazos": 12.0, "separa": -9.0, "codos": 16.0}
 const PELEA := ["golpe_1", "golpe_2", "golpe_3", "recoger", "guardia_entrar", "guardia", "guardia_golpe", "guardia_salir", "parry"]
 
 @export_group("Golpes")
@@ -94,6 +97,9 @@ func _preparar_modelo() -> void:
 	torso.name = "Torso"
 	montaje.esqueleto.add_child(torso)
 	montaje.esqueleto.move_child(torso, 0)          # antes que los ojos y las físicas
+	var lib := AnimationLibrary.new()
+	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), montaje.esqueleto, MAREO))
+	anim_player.add_animation_library(&"extra", lib)
 	_crear_arbol()
 
 
@@ -140,7 +146,7 @@ func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Arra
 			raiz.add_node(prefijo + e, marchas.crear_arbol(&"reposo"))
 		else:
 			var a := AnimationNodeAnimation.new()
-			a.animation = e
+			a.animation = "extra/aturdido" if e == "aturdido" else e
 			raiz.add_node(prefijo + e, a)
 	raiz.add_node(nombre, cambio)
 	for i in animaciones.size():
@@ -193,6 +199,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar": e = "saltar"
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
+		&"aturdido": e = "aturdido"
 	arbol.set("parameters/estados/transition_request", e)
 
 
@@ -434,7 +441,7 @@ func aturdir(s: float) -> void:
 	super(s)
 	if esta_aturdido() and pelea != "":
 		_pendiente = 0.0
-		_poner_pelea("recoger")
+		_poner_pelea("")
 
 
 func info() -> String:

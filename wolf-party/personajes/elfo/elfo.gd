@@ -87,7 +87,6 @@ var _desde_gasto := INF
 var _jadea := false
 var _doble_usado := false
 var _levantandose := -1.0
-var _mareado := false                    # puesta la animación de aturdido
 var _azada_desde := Transform3D.IDENTITY
 var _arriba := 0.0
 var _abajo := 0.0
@@ -208,10 +207,10 @@ func _pedir_estado(e: String) -> void:
 
 
 func _poner_estado(estado: StringName) -> void:
-	if esta_derribado() or _levantandose >= 0.0 or _mareado:
+	if esta_derribado() or _levantandose >= 0.0:
 		return
 	match estado:
-		&"saltar", &"saltar_doble", &"caer": _pedir_estado(estado)
+		&"saltar", &"saltar_doble", &"caer", &"aturdido": _pedir_estado(estado)
 		&"pisar_suelo": _pedir_estado("aterrizar")
 		_: _pedir_estado("suelo")
 
@@ -247,7 +246,6 @@ func _antes_de_moverse(delta: float) -> void:
 		if _levantandose >= LEVANTARSE_S:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
-	_actualizar_mareo()
 	_actualizar_estamina(delta)
 	if fase == Fase.SUELO or fase == Fase.ATERRIZA:
 		_doble_usado = false
@@ -454,18 +452,6 @@ func _dar() -> void:
 
 # --- golpes que recibe, aturdido y derribo --------------------------------------------------------------------------
 
-# la animación de aturdido, solo con los pies en el suelo
-func _actualizar_mareo() -> void:
-	var si := esta_aturdido() and not esta_derribado() and _levantandose < 0.0 and (fase == Fase.SUELO or fase == Fase.ATERRIZA)
-	if si == _mareado:
-		return
-	_mareado = si
-	if si:
-		_pedir_estado("aturdido")
-	else:
-		_poner_estado(estado_anim)
-
-
 func aturdir(s: float) -> void:
 	super(s)
 	if esta_aturdido():
@@ -484,7 +470,6 @@ func _cortar() -> void:
 
 
 func _derribar(si: bool) -> void:
-	_mareado = false
 	_pedir_estado("caerse" if si else "levantarse")
 	if si:
 		_cortar()
@@ -511,7 +496,6 @@ func recolocar(donde: Transform3D) -> void:
 		a.devolver()
 	super(donde)
 	_levantandose = -1.0
-	_mareado = false
 	_poner_accion("")
 	estamina = estamina_maxima
 	sin_aliento = false

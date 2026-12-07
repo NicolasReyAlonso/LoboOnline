@@ -11,7 +11,7 @@ extends Personaje
 ##
 ##   output <- accion (OneShot) <- estados (máquina de estados)
 ##                     ^ shot: accion_tipo (rugir | zarpazo_izq | zarpazo_der)
-##   estados:  suelo (ver Marchas) · saltar · saltar_carrera · caer (bucle) · pisar_suelo
+##   estados:  suelo (ver Marchas) · saltar · saltar_carrera · caer (bucle) · pisar_suelo · aturdido (bucle)
 ## Acciones: quieto, de cuerpo entero (y no te mueves hasta que acaban); moviéndote, solo de cintura para arriba.
 
 signal golpe(posicion: Vector3)   ## un zarpazo llega a su punto de golpe
@@ -28,8 +28,12 @@ const ZARPAZO_GOLPE_S := 0.5        # zarpazo_*: las garras cruzan por delante (
 const RUGIDO_FUERTE_S := 0.6        # rugir: boca abierta del todo
 const RESPIRAR_HASTA_S := 1.0 / 3.0 # rugir: fin de "coger aire" (fotograma 10); el reposo respira hacia esa pose
 
+# Aturdido (ver Mareo): pesado, con los brazos colgando, la boca abierta y las orejas gachas
+const MAREO := {"periodo": 2.1, "baja": 0.07, "abre": 0.05, "vaiven": 0.05, "encorva": 16.0, "tronco": 8.0, "cabeza": 15.0,
+	"brazos": 14.0, "separa": 4.0, "codos": 10.0, "boca": 9.0, "orejas": 24.0}
+
 # Fundido al entrar en cada estado de la máquina de estados (s)
-const FUNDIDO := {&"suelo": 0.3, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06}
+const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06}
 const ACCION_FUNDIDO_ENTRADA := 0.15
 const ACCION_FUNDIDO_SALIDA := 0.3
 
@@ -90,15 +94,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			cambiar_skin(par[1])
 
 
-## Dos animaciones que el .glb no trae, hechas con las suyas (biblioteca "extra" del AnimationPlayer):
+## Tres animaciones que el .glb no trae, hechas con las suyas (biblioteca "extra" del AnimationPlayer):
 ##   reposo:          la pose de pie con la que empiezan todas las acciones, respirando (va y viene hacia el
 ##                    "coger aire" del rugido).
 ##   saltar_carrera:  saltar desde SALTO_CARRERA_DESDE (con carrerilla no se agacha antes).
+##   aturdido:        la de reposo, tambaleándose (ver Mareo).
 func _crear_animaciones_extra() -> void:
 	var lib := AnimationLibrary.new()
 	lib.add_animation(&"reposo", Clips.respirar(anim_player.get_animation(&"rugir"), 0.0, RESPIRAR_HASTA_S,
 		respiracion_periodo, respiracion_amplitud))
 	lib.add_animation(&"saltar_carrera", Clips.recortar(anim_player.get_animation(&"saltar"), SALTO_CARRERA_DESDE))
+	lib.add_animation(&"aturdido", Mareo.crear(lib.get_animation(&"reposo"),
+		modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D, MAREO))
 	anim_player.add_animation_library(&"extra", lib)
 	for n in [&"saltar", &"caer", &"pisar_suelo"] + ACCIONES:
 		_duraciones[n] = anim_player.get_animation(n).length
@@ -121,7 +128,8 @@ func _crear_arbol() -> void:
 	estados.add_node(&"saltar_carrera", _nodo_anim(&"extra/saltar_carrera"), Vector2(600, 200))
 	estados.add_node(&"caer", _nodo_anim(&"caer"), Vector2(900, 100))
 	estados.add_node(&"pisar_suelo", _nodo_anim(&"pisar_suelo"), Vector2(600, 350))
-	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo"]
+	estados.add_node(&"aturdido", _nodo_anim(&"extra/aturdido"), Vector2(300, 350))
+	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo", &"aturdido"]
 	for a in nombres:
 		for b in nombres:
 			if a == b:
@@ -269,6 +277,16 @@ func _actualizar_accion(delta: float) -> void:
 		elif _puede_empezar_accion():
 			_empezar_accion(_accion_pendiente)
 			_accion_pendiente = &""
+
+
+## Corta el zarpazo o el rugido que estuviera dando.
+func aturdir(s: float) -> void:
+	super(s)
+	if esta_aturdido():
+		_accion_pendiente = &""
+		if accion != &"":
+			accion = &""
+			arbol.set(&"parameters/accion/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
 ## Zarpazo: empuja lo que haya delante, en el sentido del barrido (el brazo derecho cruza hacia la izquierda).
