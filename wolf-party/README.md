@@ -33,8 +33,8 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
-  (mira, avisos, durabilidad, vida y munición), `torso.gd` (contragira el tronco al apuntar andando) y `diana.gd`
-  (muñeco de prácticas).
+  (mira, avisos, durabilidad, vida y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
+  (muñeco de prácticas) y `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry).
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
 ## Añadir un personaje
@@ -70,6 +70,8 @@ Para darle skins a un personaje:
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
 | Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
+| Papá Noel: puñetazos (combo de 3) · cubrirse (mantenido; a tiempo, parry) | clic izq. · der. | RT · LT |
+| Papá Noel: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (montar) · bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
@@ -102,9 +104,9 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
 izquierda). `recibir_golpe(danio, empuje, autor)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
-1,8, cazador 1,3, vidente 0,9, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
-derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador y la vidente con sus animaciones `caerse` y
-`levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
+1,8, Papá Noel 1,6, cazador 1,3, vidente 0,9, bruja 0,8), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
+derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente y Papá Noel con sus animaciones
+`caerse` y `levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):
 
 | Golpe | Daño | Empuje |
@@ -116,9 +118,14 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador y la vi
 | Cazador: escopeta | 5 por perdigón (8), menos de 8 m en adelante | poco por perdigón |
 | Cazador: rifle | 32 | poco |
 | Vidente: carta | 18 | poco |
+| Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
+
+`aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`); de momento
+solo lo usa el parry de Papá Noel.
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
-`Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle.
+`Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle, y un sparring
+(`comun/diana_que_pega.gd`) que se enciende 0,55 s antes de pegar 20 de daño a quien tenga al lado, cada 2 s.
 
 ## El lobo
 Skins: calzoncillo, slip y suspensorio (en el selector, o jugando con la rueda o la cruceta; ver [Skins](#skins)). El paquete tiene física propia
@@ -161,6 +168,23 @@ Lanza cartas: shooter en tercera persona, como el cazador.
   `vidente/export/accesorios`). Animaciones: piernas (reposo y marchas, salto, caída, caerse, levantarse) y, de cintura
   para arriba, apuntar y lanzar la carta.
 
+## Papá Noel
+Boxeador, cuerpo a cuerpo. El segundo más grande después del lobo. Skins: sin camisa y con chaqueta (en el selector, o
+jugando con la rueda o la cruceta).
+- **Combo**: clic izq. / RT. Directo de izquierda, directo de derecha y gancho de izquierda, que es el que manda lejos.
+  Pulsando seguido se encadenan; si se para, el siguiente vuelve a ser el primero. Parado pega de cuerpo entero y da un
+  paso adelante; en marcha, de cintura para arriba sin frenar.
+- **Guardia**: clic der. / LT, mantenido. De frente (75° a cada lado) pasa el 20 % del daño y el 35 % del empuje, y no lo
+  levanta del suelo; por la espalda entra todo. Se anda hacia cualquier lado mirando al frente (`torso.gd`). No se gasta.
+- **Parry**: si el golpe llega en los 0,2 s siguientes a cubrirse. No hace daño, y quien lo ha dado a menos de 3,2 m sale
+  empujado y queda aturdido 0,9 s. Los tiros y las cartas solo se desvían. Machacar el botón no vale: tiene que haber
+  0,5 s entre una pulsación y otra.
+- Valores en `papanoel.gd`, grupos «Golpes» y «Guardia». Señales `punetazo(cual, posicion, alcanzados)`,
+  `golpe_parado(posicion, autor)` y `parry_hecho(posicion, autor)` para colgar efectos y sonidos.
+- Física de la barba, la punta del gorro con el pompón y el faldón: `montaje.gd` con `modelo/fisica.json`. `AJUSTES` la
+  retoca sin volver a exportar el modelo.
+- Modelo y animaciones vienen de `lobo-characters` (`papanoel/export/papanoel_v14`).
+
 ## Pruebas
 ```bash
 GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
@@ -182,6 +206,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- /
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos

@@ -1,0 +1,97 @@
+{
+ "mirada": {
+  "tope_lado": 24,
+  "tope_vertical": 16
+ },
+ "fisica": "fisica.json",
+ "pies": [
+  "PapaNoel_Pie_Izq",
+  "PapaNoel_Pie_Der"
+ ],
+ "prendas": {
+  "Gorro": [
+   "PapaNoel_Gorro",
+   "PapaNoel_Ribete_Gorro",
+   "PapaNoel_Pompon"
+  ],
+  "Tirantes": [
+   "PapaNoel_Tirantes",
+   "PapaNoel_Herrajes"
+  ],
+  "Vendas": [
+   "PapaNoel_Venda_Izq",
+   "PapaNoel_Venda_Der"
+  ],
+  "Faldon": [
+   "PapaNoel_Faldon",
+   "PapaNoel_Piel_Faldon"
+  ],
+  "Chaqueta": [
+   "PapaNoel_Chaqueta",
+   "PapaNoel_Piel_Chaqueta",
+   "PapaNoel_Puno_Izq",
+   "PapaNoel_Puno_Der"
+  ],
+  "Faldon_Chaqueta": [
+   "PapaNoel_Faldon_Chaqueta",
+   "PapaNoel_Piel_Faldon_Chaqueta"
+  ],
+  "Cinturon": [
+   "PapaNoel_Cinturon",
+   "PapaNoel_Hebilla",
+   "PapaNoel_Trabillas"
+  ],
+  "Pantalon": [
+   "PapaNoel_Pantalon",
+   "PapaNoel_Piel_Pernera_Izq",
+   "PapaNoel_Piel_Pernera_Der"
+  ],
+  "Guantes": [
+   "PapaNoel_Guante_Izq",
+   "PapaNoel_Guante_Der"
+  ],
+  "Botas": [
+   "PapaNoel_Bota_Izq",
+   "PapaNoel_Bota_Der",
+   "PapaNoel_Suela_Izq",
+   "PapaNoel_Suela_Der",
+   "PapaNoel_Cordones_Izq",
+   "PapaNoel_Cordones_Der",
+   "PapaNoel_Ojales_Izq",
+   "PapaNoel_Ojales_Der"
+  ]
+ },
+ "skins": {
+  "base": [
+   "Gorro",
+   "Tirantes",
+   "Vendas",
+   "Faldon",
+   "Cinturon",
+   "Pantalon",
+   "Guantes",
+   "Botas"
+  ],
+  "chaqueta": [
+   "Gorro",
+   "Chaqueta",
+   "Faldon_Chaqueta",
+   "Cinturon",
+   "Pantalon",
+   "Guantes",
+   "Botas"
+  ]
+ },
+ "piel_bajo": {
+  "Pantalon": [
+   "M_Piel_Bajo_Pantalon"
+  ],
+  "Chaqueta": [
+   "M_Piel_Bajo_Chaqueta",
+   "M_Piel_Bajo_Chaqueta_Vello"
+  ],
+  "Guantes": [
+   "M_Piel_Bajo_Guantes"
+  ]
+ }
+}

@@ -14,6 +14,7 @@ signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cám
 signal vida_cambiada(vida: float, maxima: float)
 signal derribado
 signal levantado
+signal aturdido(segundos: float)      ## por un parry: ni se mueve ni actúa
 
 enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
 
@@ -73,6 +74,7 @@ var _pulsadas := {}
 var vida := 100.0
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
+var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
 
 
 func _ready() -> void:
@@ -125,7 +127,7 @@ func _duracion_aterrizaje() -> float:
 
 ## ¿Ahora mismo no se puede mover?
 func _bloqueado() -> bool:
-	return esta_derribado() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla)
+	return esta_derribado() or esta_aturdido() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla)
 
 
 ## Caer al suelo (si) o levantarse (no) con la vida a 0. Por defecto se tumba el modelo de espaldas.
@@ -241,6 +243,18 @@ func esta_derribado() -> bool:
 	return _derribado_t >= 0.0
 
 
+## Lo deja "s" segundos sin poder moverse ni actuar (le han hecho un parry).
+func aturdir(s: float) -> void:
+	if esta_derribado():
+		return
+	_parado_t = maxf(_parado_t, s)
+	aturdido.emit(s)
+
+
+func esta_aturdido() -> bool:
+	return _parado_t > 0.0
+
+
 func _levantarse() -> void:
 	_derribado_t = -1.0
 	vida = vida_maxima
@@ -267,6 +281,7 @@ func recolocar(donde: Transform3D) -> void:
 		_levantarse()
 	global_transform = donde
 	velocity = Vector3.ZERO
+	_parado_t = 0.0
 	fase = Fase.SUELO
 	_viajar(&"suelo")
 	reset_physics_interpolation()
@@ -280,14 +295,14 @@ func info() -> String:
 	elif mezcla_marchas > -0.5:
 		nombre_marcha = "trotar"
 	return "estado: %s   fase: %s   vida: %d / %d%s\nvelocidad: %.2f m/s   pide: %s   marchas: %s (%+.2f)   ritmo: %.2f ciclos/s" \
-		% [estado_anim, Fase.keys()[fase], ceili(vida), ceili(vida_maxima), "  DERRIBADO" if esta_derribado() else "",
+		% [estado_anim, Fase.keys()[fase], ceili(vida), ceili(vida_maxima), "  DERRIBADO" if esta_derribado() else "  ATURDIDO" if esta_aturdido() else "",
 		rapidez, marcha, nombre_marcha, mezcla_marchas, marchas.ritmo]
 
 
 # --- bucle ---------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not controlable or esta_derribado():
+	if not controlable or esta_derribado() or esta_aturdido():
 		return
 	if event.is_action_pressed(&"interactuar"):
 		_interactuar()
@@ -316,6 +331,7 @@ func _physics_process(delta: float) -> void:
 		if _derribado_t >= derribado_s:
 			_levantarse()
 	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
+	_parado_t = maxf(_parado_t - delta, 0.0)
 	apuntado = Interactuable.apuntado_por(self) if controlable else null
 	_antes_de_moverse(delta)
 

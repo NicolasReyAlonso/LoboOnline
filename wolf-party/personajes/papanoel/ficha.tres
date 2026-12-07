@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/papanoel/papanoel.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Papá Noel"
+descripcion = "Papá Noel hipermusculado, en tirantes o con chaqueta. Boxea: combo de tres puñetazos, guardia y parry."
+escena = ExtResource("2")
+orden = 4
+habilidades = Array[StringName]([&"boxeo"])
+controles = "Papá Noel: clic izq. / RT puñetazos (combo de 3) · clic der. / LT cubrirse (justo antes del golpe: parry) · rueda / cruceta ←→ cambiar skin"
+skins = Dictionary[StringName, String]({
+&"base": "Sin camisa",
+&"chaqueta": "Chaqueta"
+})
+camara_altura = 1.7
+camara_distancia = 5.2

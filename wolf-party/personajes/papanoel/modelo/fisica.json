@@ -1,0 +1,410 @@
+{
+ "coordenadas": "Blender (z arriba, mira a -y)",
+ "colisiones": {
+  "cadera": {
+   "hueso": "Hips",
+   "a": [
+    -0.085,
+    -0.02,
+    0.985
+   ],
+   "b": [
+    0.085,
+    -0.02,
+    0.985
+   ],
+   "radio": 0.13
+  },
+  "pecho": {
+   "hueso": "UpperChest",
+   "a": [
+    0.0,
+    -0.085,
+    1.5
+   ],
+   "b": [
+    0.0,
+    -0.095,
+    1.36
+   ],
+   "radio": 0.113
+  },
+  "hombros": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.19,
+    0.06,
+    1.61
+   ],
+   "b": [
+    0.19,
+    0.06,
+    1.61
+   ],
+   "radio": 0.085
+  },
+  "cuello": {
+   "hueso": "Neck",
+   "a": [
+    0.0,
+    0.03,
+    1.65
+   ],
+   "b": [
+    0.0,
+    0.005,
+    1.78
+   ],
+   "radio": 0.085
+  },
+  "craneo": {
+   "hueso": "Head",
+   "a": [
+    0.0,
+    -0.02,
+    1.885
+   ],
+   "b": [
+    0.0,
+    0.035,
+    1.885
+   ],
+   "radio": 0.0999
+  },
+  "nuca": {
+   "hueso": "Head",
+   "a": [
+    0.0,
+    0.045,
+    1.84
+   ],
+   "b": [
+    0.0,
+    0.045,
+    1.79
+   ],
+   "radio": 0.075
+  },
+  "chal_a": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.12,
+    0.12,
+    1.735
+   ],
+   "b": [
+    0.12,
+    0.12,
+    1.735
+   ],
+   "radio": 0.05,
+   "solo": "chaqueta"
+  },
+  "chal_d": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.165,
+    0.06,
+    1.715
+   ],
+   "b": [
+    -0.12,
+    -0.15,
+    1.6
+   ],
+   "radio": 0.0268,
+   "solo": "chaqueta"
+  },
+  "chal_i": {
+   "hueso": "UpperChest",
+   "a": [
+    0.165,
+    0.06,
+    1.715
+   ],
+   "b": [
+    0.12,
+    -0.15,
+    1.6
+   ],
+   "radio": 0.0268,
+   "solo": "chaqueta"
+  },
+  "pechoLeft": {
+   "hueso": "UpperChest",
+   "a": [
+    0.06,
+    -0.12,
+    1.53
+   ],
+   "b": [
+    0.13,
+    -0.11,
+    1.44
+   ],
+   "radio": 0.0603
+  },
+  "musloLeft": {
+   "hueso": "LeftUpperLeg",
+   "a": [
+    0.1268,
+    0.0036,
+    0.9224
+   ],
+   "b": [
+    0.1506,
+    0.0022,
+    0.7698
+   ],
+   "radio": 0.1205
+  },
+  "muslo2Left": {
+   "hueso": "LeftUpperLeg",
+   "a": [
+    0.1506,
+    0.0022,
+    0.7698
+   ],
+   "b": [
+    0.1744,
+    0.0008,
+    0.6172
+   ],
+   "radio": 0.112
+  },
+  "guanteLeft": {
+   "hueso": "LeftHand",
+   "a": [
+    0.952,
+    0.052,
+    1.63
+   ],
+   "b": [
+    1.06515,
+    0.02334,
+    1.6709
+   ],
+   "radio": 0.05
+  },
+  "pechoRight": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.06,
+    -0.12,
+    1.53
+   ],
+   "b": [
+    -0.13,
+    -0.11,
+    1.44
+   ],
+   "radio": 0.0603
+  },
+  "musloRight": {
+   "hueso": "RightUpperLeg",
+   "a": [
+    -0.1268,
+    0.0036,
+    0.9224
+   ],
+   "b": [
+    -0.1506,
+    0.0022,
+    0.7698
+   ],
+   "radio": 0.1205
+  },
+  "muslo2Right": {
+   "hueso": "RightUpperLeg",
+   "a": [
+    -0.1506,
+    0.0022,
+    0.7698
+   ],
+   "b": [
+    -0.1744,
+    0.0008,
+    0.6172
+   ],
+   "radio": 0.112
+  },
+  "guanteRight": {
+   "hueso": "RightHand",
+   "a": [
+    -0.952,
+    0.052,
+    1.63
+   ],
+   "b": [
+    -1.06515,
+    0.02334,
+    1.6709
+   ],
+   "radio": 0.05
+  }
+ },
+ "grupos": {
+  "faldon": {
+   "rigidez": 5.0,
+   "arrastre": 0.5,
+   "gravedad": 0.05,
+   "radio": 0.022,
+   "colisiones": [
+    "cadera",
+    "musloLeft",
+    "musloRight",
+    "muslo2Left",
+    "muslo2Right"
+   ]
+  },
+  "barba": {
+   "rigidez": 2.6,
+   "arrastre": 0.5,
+   "gravedad": 0.08,
+   "radio": 0.018,
+   "colisiones": [
+    "pecho",
+    "pechoLeft",
+    "pechoRight",
+    "cuello",
+    "guanteLeft",
+    "guanteRight",
+    "chal_d",
+    "chal_i"
+   ]
+  },
+  "gorro": {
+   "rigidez": 1.1,
+   "arrastre": 0.36,
+   "gravedad": 0.12,
+   "radio": 0.03,
+   "colisiones": [
+    "craneo",
+    "nuca",
+    "cuello",
+    "hombros",
+    "chal_a",
+    "chal_d"
+   ]
+  }
+ },
+ "estela": {
+  "faldon": 0.08,
+  "barba": 0.14,
+  "gorro": 0.22
+ },
+ "cadenas": [
+  {
+   "nombre": "Faldon_00",
+   "grupo": "faldon",
+   "raiz": "Faldon_00_0",
+   "fin": "Faldon_00_fin"
+  },
+  {
+   "nombre": "Faldon_01",
+   "grupo": "faldon",
+   "raiz": "Faldon_01_0",
+   "fin": "Faldon_01_fin"
+  },
+  {
+   "nombre": "Faldon_02",
+   "grupo": "faldon",
+   "raiz": "Faldon_02_0",
+   "fin": "Faldon_02_fin"
+  },
+  {
+   "nombre": "Faldon_03",
+   "grupo": "faldon",
+   "raiz": "Faldon_03_0",
+   "fin": "Faldon_03_fin"
+  },
+  {
+   "nombre": "Faldon_04",
+   "grupo": "faldon",
+   "raiz": "Faldon_04_0",
+   "fin": "Faldon_04_fin"
+  },
+  {
+   "nombre": "Faldon_05",
+   "grupo": "faldon",
+   "raiz": "Faldon_05_0",
+   "fin": "Faldon_05_fin"
+  },
+  {
+   "nombre": "Faldon_06",
+   "grupo": "faldon",
+   "raiz": "Faldon_06_0",
+   "fin": "Faldon_06_fin"
+  },
+  {
+   "nombre": "Faldon_07",
+   "grupo": "faldon",
+   "raiz": "Faldon_07_0",
+   "fin": "Faldon_07_fin"
+  },
+  {
+   "nombre": "Faldon_08",
+   "grupo": "faldon",
+   "raiz": "Faldon_08_0",
+   "fin": "Faldon_08_fin"
+  },
+  {
+   "nombre": "Faldon_09",
+   "grupo": "faldon",
+   "raiz": "Faldon_09_0",
+   "fin": "Faldon_09_fin"
+  },
+  {
+   "nombre": "Faldon_10",
+   "grupo": "faldon",
+   "raiz": "Faldon_10_0",
+   "fin": "Faldon_10_fin"
+  },
+  {
+   "nombre": "Faldon_11",
+   "grupo": "faldon",
+   "raiz": "Faldon_11_0",
+   "fin": "Faldon_11_fin"
+  },
+  {
+   "nombre": "Barba_RF",
+   "grupo": "barba",
+   "raiz": "Barba_RF_0",
+   "fin": "Barba_RF_fin"
+  },
+  {
+   "nombre": "Barba_RM",
+   "grupo": "barba",
+   "raiz": "Barba_RM_0",
+   "fin": "Barba_RM_fin"
+  },
+  {
+   "nombre": "Barba_LF",
+   "grupo": "barba",
+   "raiz": "Barba_LF_0",
+   "fin": "Barba_LF_fin"
+  },
+  {
+   "nombre": "Barba_LM",
+   "grupo": "barba",
+   "raiz": "Barba_LM_0",
+   "fin": "Barba_LM_fin"
+  },
+  {
+   "nombre": "Barba_C",
+   "grupo": "barba",
+   "raiz": "Barba_C_0",
+   "fin": "Barba_C_fin"
+  },
+  {
+   "nombre": "Gorro",
+   "grupo": "gorro",
+   "raiz": "Gorro_0",
+   "fin": "Gorro_fin"
+  }
+ ],
+ "mirada": {
+  "tope_lado": 24,
+  "tope_vertical": 16
+ }
+}
