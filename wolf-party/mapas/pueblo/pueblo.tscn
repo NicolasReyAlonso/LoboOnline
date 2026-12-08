@@ -59,6 +59,7 @@
 [ext_resource type="Script" path="res://comun/selector.gd" id="r57"]
 [ext_resource type="Script" path="res://mapas/pueblo/ciclo_dia.gd" id="r58"]
 [ext_resource type="Script" path="res://mapas/pueblo/nubes.gd" id="r59"]
+[ext_resource type="Script" path="res://mapas/pueblo/reloj_torre.gd" id="r60"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.42, 0.54, 0.70, 1)
@@ -271,9 +272,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.45, 0, 14.9)
 
 [node name="TorreReloj" parent="Adornos" instance=ExtResource("r14")]
 transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, 18.384, 0.16, -39.424)
+script = ExtResource("r60")
 
 [node name="TorreReloj2" parent="Adornos" instance=ExtResource("r14")]
 transform = Transform3D(0.6088, 0, -0.7934, 0, 1, 0, 0.7934, 0, 0.6088, 20.786, 0.146, -15.95)
+script = ExtResource("r60")
 
 [node name="Torreon" parent="Adornos" instance=ExtResource("r15")]
 transform = Transform3D(0.5764, 0, 0.8171, 0, 1, 0, -0.8171, 0, 0.5764, -36.363, -0.02, -25.651)
