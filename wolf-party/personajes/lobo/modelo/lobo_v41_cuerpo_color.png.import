@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fr7tmbc2mvlw"
-path.s3tc="res://.godot/imported/lobo_v40_slip_normal.png-21467cbe0c40707f610fe975400abc64.s3tc.ctex"
+uid="uid://di2cmwlha0lir"
+path.s3tc="res://.godot/imported/lobo_v41_cuerpo_color.png-8cd7df4f134ca62969bf4c41683f95af.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "9559049c549c12257a18f3299ed1ac70"
+"md5": "6968b9931df6e22d48cac62a545a3c1e"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v40_slip_normal.png"
-dest_files=["res://.godot/imported/lobo_v40_slip_normal.png-21467cbe0c40707f610fe975400abc64.s3tc.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_cuerpo_color.png"
+dest_files=["res://.godot/imported/lobo_v41_cuerpo_color.png-8cd7df4f134ca62969bf4c41683f95af.s3tc.ctex"]
 
 [params]
 
@@ -25,12 +25,12 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=1
-roughness/src_normal="res://personajes/lobo/modelo/lobo_v40_slip_normal.png"
+roughness/mode=0
+roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

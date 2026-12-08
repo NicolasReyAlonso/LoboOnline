@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccal4gtfrbnfc"
-path.s3tc="res://.godot/imported/lobo_v40_largo_color.png-d5dd0a9c0446e93e9f13d567c0215f89.s3tc.ctex"
+uid="uid://br28l2t0rkpup"
+path.s3tc="res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "a910fa81e3ebbc3eb287508315ffd0cd"
+"md5": "4ef15ab3a0ec85ffc6bac3744c676d81"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v40_largo_color.png"
-dest_files=["res://.godot/imported/lobo_v40_largo_color.png-d5dd0a9c0446e93e9f13d567c0215f89.s3tc.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_jockstrap_color.png"
+dest_files=["res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.s3tc.ctex"]
 
 [params]
 

@@ -1,20 +1,22 @@
 class_name FisicaCarne
 extends SkeletonModifier3D
-## Física sutil de las nalgas del Lobo (huesos LeftGlute / RightGlute, lobo_v40). Cada una es una masa con un muelle
-## amortiguado: con cada paso baja un poco, rebota una vez y se para. Solo traslada la carne (y la gira una pizca), como
-## mucho poco más de un centímetro. La prenda que lleva encima se mueve con ella: comparte los mismos huesos.
+## Física de las nalgas del Lobo (huesos LeftGlute / RightGlute, lobo_v40). Cada una es una masa con un muelle amortiguado:
+## con cada paso baja, rebota y, al parar, se queda temblando dos o tres veces. Traslada la carne (y la gira un poco). La
+## prenda que lleva encima se mueve con ella: comparte los mismos huesos.
+## (v41) Más marcada: unos 2 cm al andar, 3 al trotar y 4 al correr (v40: 4, 6 y 10 mm). Más blanda que esto (3,5 Hz con 0,16)
+## entra en resonancia con la carrera (3,3 pasos por segundo), se queda pegada a los topes y se ve a golpes.
 ## Va como hijo del Skeleton3D, igual que FisicaPaquete.
 
 const HUESOS: Array[StringName] = [&"LeftGlute", &"RightGlute"]
 const PASO := 1.0 / 120.0
 
-@export_range(0.0, 2.0) var intensidad := 0.45      ## cuánto del movimiento del muelle llega a la carne (0 = quieta)
-@export var frecuencia := 4.6                       ## Hz
-@export_range(0.0, 1.0) var amortiguacion := 0.28
+@export_range(0.0, 2.0) var intensidad := 1.6       ## cuánto del movimiento del muelle llega a la carne (0 = quieta)
+@export var frecuencia := 4.0                       ## Hz
+@export_range(0.0, 1.0) var amortiguacion := 0.21
 @export_group("Recorrido máximo (m)")
-@export var vertical := 0.012
-@export var lateral := 0.006
-@export var fondo := 0.007
+@export var vertical := 0.042
+@export var lateral := 0.020
+@export var fondo := 0.024
 
 var desplazamiento: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      ## en los ejes de la cadera (m), para medir
 

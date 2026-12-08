@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcoj0ilbopwi2"
-path.s3tc="res://.godot/imported/lobo_v40_hilo_color.png-ade3eed5fb4d9402aa22f13b9c4a2a44.s3tc.ctex"
+path.s3tc="res://.godot/imported/lobo_v41_hilo_color.png-2e89500b40e5d9f5f64834367747ba60.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v40_hilo_color.png"
-dest_files=["res://.godot/imported/lobo_v40_hilo_color.png-ade3eed5fb4d9402aa22f13b9c4a2a44.s3tc.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_hilo_color.png"
+dest_files=["res://.godot/imported/lobo_v41_hilo_color.png-2e89500b40e5d9f5f64834367747ba60.s3tc.ctex"]
 
 [params]
 

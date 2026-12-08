@@ -1,6 +1,6 @@
 class_name Lobo
 extends Personaje
-## El lobo (modelo de juego lobo_v40 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
+## El lobo (modelo de juego lobo_v41 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
 ## Personaje; aquí van sus animaciones, el zarpazo y el rugido.
 ##
 ##   accion_principal: zarpazo (alterna brazo derecho / izquierdo) · accion_secundaria: rugir
@@ -18,7 +18,7 @@ signal golpe(posicion: Vector3)   ## un zarpazo llega a su punto de golpe
 signal rugido(posicion: Vector3)  ## el rugido llega a su punto más fuerte
 
 # Zancada (m por ciclo, dos pasos) de cada ciclo: pipeline/animaciones.py, GAITS. Velocidad = zancada / duración:
-# andar 1,55 m/s, trotar 3,6 m/s, correr 6 m/s (export/lobo_v40/informe.json).
+# andar 1,55 m/s, trotar 3,6 m/s, correr 6 m/s (export/lobo_v41/informe.json).
 const ZANCADA := {&"andar": 1.55, &"trotar": 2.40, &"correr": 3.60}
 const ACCIONES: Array[StringName] = [&"rugir", &"zarpazo_izq", &"zarpazo_der"]
 

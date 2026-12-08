@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxyvsboc1oqto"
-path.s3tc="res://.godot/imported/lobo_v40_cuerno_rampa.png-b94d1cdbf4d545991dd09b04112de4fa.s3tc.ctex"
+uid="uid://bcihacrs8l7gi"
+path.s3tc="res://.godot/imported/lobo_v41_slip_color.png-346d4e6b529cd11bcffb0081e61a5ad1.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "41f277101fa6d7f5ef3871508cf7f3d0"
+"md5": "d037798749fd690b6152f7c5bf7f079d"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v40_cuerno_rampa.png"
-dest_files=["res://.godot/imported/lobo_v40_cuerno_rampa.png-b94d1cdbf4d545991dd09b04112de4fa.s3tc.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_slip_color.png"
+dest_files=["res://.godot/imported/lobo_v41_slip_color.png-346d4e6b529cd11bcffb0081e61a5ad1.s3tc.ctex"]
 
 [params]
 

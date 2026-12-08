@@ -208,9 +208,9 @@ y largo, bikini, tanga e hilo, cada una de un color y con estampa navideña (en 
 cruceta; ver [Skins](#skins)).
 - Anda a 1,55 m/s, trota a 3,6 y corre a 6 (la velocidad sale de la zancada de cada animación: `ZANCADA`). Al saltar frena
   hasta `velocidad_salto` (4,2 m/s): sin ese tope cruzaba el canal del pueblo, que solo debe cruzar el elfo.
-- Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas, sutil (`fisica_carne.gd`) y patas del
-  bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
-- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v40`; `skins.gd` y `fisica_*.gd` son copias de
+- Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas (`fisica_carne.gd`; para más o menos,
+  `intensidad`) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
+- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v41`; `skins.gd` y `fisica_*.gd` son copias de
   `godot/prueba_rig`).
 
 ## El cazador
