@@ -44,6 +44,16 @@ func _ready() -> void:
 	comprobar("hachazo: la diana sale empujada", d1.global_position.distance_to(antes) > 0.5,
 		d1.global_position.distance_to(antes))
 	await seg(0.3)
+	# encadenados: cada uno vuelve a mover el brazo entero (pedir el mismo estado no reiniciaba la animación)
+	var recorridos := []
+	for k in 3:
+		raton(MOUSE_BUTTON_LEFT, true)
+		recorridos.append(await recorrido_mano(1.05))
+		raton(MOUSE_BUTTON_LEFT, false)
+		await get_tree().physics_frame
+	comprobar("hachazos encadenados: el brazo se mueve en todos", recorridos.min() > 1.5, recorridos)
+	await seg(1.5)
+	comprobar("y vuelve a la guardia", c.brazos == "guardia_hacha", c.brazos)
 
 	# --- escopeta ------------------------------------------------------------------------------------------------
 	raton(MOUSE_BUTTON_WHEEL_DOWN, true)
@@ -177,6 +187,20 @@ func _ready() -> void:
 
 	print("FALLOS ", fallos)
 	get_tree().quit()
+
+
+## Metros que recorre la mano derecha en "s" segundos, respecto al cuerpo.
+func recorrido_mano(s: float) -> float:
+	var sk: Skeleton3D = c.montaje.esqueleto
+	var mano := sk.find_bone("RightHand")
+	var antes := sk.get_bone_global_pose(mano).origin
+	var total := 0.0
+	for k in roundi(s * 60.0):
+		await get_tree().physics_frame
+		var ahora := sk.get_bone_global_pose(mano).origin
+		total += ahora.distance_to(antes)
+		antes = ahora
+	return total
 
 
 func colocar(donde: Vector3, giro: float) -> void:

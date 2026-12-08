@@ -148,6 +148,7 @@ func _crear_arbol() -> void:
 		raiz.connect_node("estados", i, "e_" + ESTADOS[i])
 	var cambio := AnimationNodeTransition.new()
 	cambio.xfade_time = 0.14
+	cambio.allow_transition_to_self = true           # un hachazo tras otro
 	for b in BRAZOS:
 		cambio.add_input(b)
 		var a := AnimationNodeAnimation.new()
