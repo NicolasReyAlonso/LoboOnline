@@ -28,6 +28,7 @@ func _ready() -> void:
 	_cuerpo = (load(d.modelo) as PackedScene).instantiate() as Node3D
 	_cuerpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_cuerpo.scale = Vector3.ONE * d.escala
+	Toon.vestir(_cuerpo)
 	add_child(_cuerpo)
 	var forma := CollisionShape3D.new()
 	var bola := SphereShape3D.new()

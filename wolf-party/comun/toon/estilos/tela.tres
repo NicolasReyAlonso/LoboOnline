@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EstiloToon" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://comun/toon/estilo_toon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sombra = Color(0.36, 0.37, 0.48, 1)
+relieve = 0.5
+simple = 0.6
+filo = 0.12
+filo_ancho = 0.22

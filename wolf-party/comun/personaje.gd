@@ -97,6 +97,7 @@ func _ready() -> void:
 	vida = vida_maxima
 	floor_snap_length = 0.3
 	_preparar_modelo()
+	Toon.vestir(modelo)
 	if skin == &"" and ficha:
 		skin = ficha.skin_por_defecto()
 	_poner_skin(skin)

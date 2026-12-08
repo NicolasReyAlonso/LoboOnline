@@ -42,6 +42,7 @@ func _ready() -> void:
 	add_child(cuerpo)
 	var malla := (load("res://objetos/escoba/escoba.glb") as PackedScene).instantiate() as Node3D
 	malla.position = -PIVOTE
+	Toon.vestir(malla)
 	cuerpo.add_child(malla)
 	# la forma de un Area3D tiene que ser hija directa: sigue al cuerpo en _process
 	var forma := CollisionShape3D.new()

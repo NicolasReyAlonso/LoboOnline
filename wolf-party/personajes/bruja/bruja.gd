@@ -328,6 +328,7 @@ func _soltar_pocion() -> void:
 	p.suelo = -100.0
 	p.excluir = [get_rid()]
 	p.add_child((load(MODELO + "pocion_%s.glb" % pocion) as PackedScene).instantiate())
+	Toon.vestir(p)
 	get_parent().add_child(p)
 	p.global_position = t[0]
 	p.reset_physics_interpolation()

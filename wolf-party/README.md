@@ -35,7 +35,8 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `mareo.gd` (la animación de aturdido), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
   (mira, avisos, durabilidad, vida, estamina y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
-  (muñeco de prácticas) y `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry).
+  (muñeco de prácticas), `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry) y `toon/` (el
+  sombreado de los personajes, ver [El toon](#el-toon-de-los-personajes)).
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
 ## Añadir un personaje
@@ -59,6 +60,26 @@ Para darle skins a un personaje:
 2. En su script, redefinir `_poner_skin(skin: StringName)` para enseñar la prenda o el modelo de ese id
    (`lobo/lobo.gd` → `skins.gd` es el ejemplo). La propiedad `skin` de `Personaje` la llama al cambiar, también antes de
    estar en la escena, y `cambiar_skin(±1)` pasa a la siguiente / anterior.
+
+## El toon de los personajes
+Los personajes, su ropa y sus herramientas llevan un sombreado toon; el mapa no. La luz va en bandas (sombra, luz y un poco
+más clara), y el contorno no es negro: es el color de al lado, más oscuro por la sombra y más claro por donde da la luz.
+
+`Personaje` lo pone solo (`Toon.vestir(modelo)`, en `comun/toon/toon.gd`): cambia los materiales del `.glb` por su versión toon con
+las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, pociones, cartas, hallazgos) lo piden ellos.
+
+- **Qué es cada cosa**: `Toon.REGLAS`, una lista de `malla/material` (con comodines) → estilo; manda la primera que encaje y
+  lo que no encaja es tela. El metal no hace falta decirlo: sale de la textura, y una hebilla brilla aunque esté en un cinturón de cuero.
+- **Cómo es cada material**: un `EstiloToon` por material en `comun/toon/estilos/` (piel, tela, terciopelo, seda, cuero, metal, pelo,
+  borrego, madera, vidrio...). Se retocan en el inspector: dónde corta la sombra y de qué tono es, el brillo, el contraluz y el
+  contorno (`borde` es el ancho, `borde_oscuro` y `borde_claro` el tono por cada lado; con `borde` a 0 no hay).
+- **Material nuevo**: duplicar un `.tres` de `estilos/`, cambiarlo y apuntarlo en `REGLAS`. Un personaje nuevo suele valer tal
+  cual si sus materiales se llaman `M_Piel`, `M_Botas`, `M_Pelo`...; lo demás, con sus reglas.
+- **Sombreadores**: `toon_luz.gdshaderinc` (la luz) y `toon_borde.gdshaderinc` (el contorno) son de todos; `toon.gdshaderinc` y
+  `toon_contorno.gdshaderinc` los usan con las texturas de los `.glb`, y `personajes/elfo/elfo_toon.gdshader` y `elfo_borde.gdshader`
+  con las del elfo (su estilo de cada zona está en `ESTILOS`, en `pintura.gd`). Ojo: dentro de `light()` una variable no se
+  puede llamar como un uniform, aunque esté en otro archivo; Godot usa el uniform sin avisar.
+- `Toon.activo = false`, antes de cargar los personajes, los deja como estaban.
 
 ## Controles
 | Acción | Teclado y ratón | Mando Xbox |
@@ -324,6 +345,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ru
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- /ruta/para/fotos   # el mapa entero; solo=camas,tejados para una parte
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_toon.tscn -- /ruta/para/fotos   # todos, de día, al ocaso y de noche; "antes" sin toon, solo=lobo,bruja, horas=10,0
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

@@ -27,6 +27,7 @@ var _modelo: Node3D
 
 func _ready() -> void:
 	_modelo = MODELO.instantiate()
+	Toon.vestir(_modelo)
 	add_child(_modelo)
 
 
