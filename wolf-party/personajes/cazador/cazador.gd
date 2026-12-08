@@ -200,6 +200,10 @@ func _salto_acabado() -> bool:
 	return _salto_t >= (SALTO_C_FIN if _salto_con_carrerilla else SALTO_FIN) - 0.03
 
 
+func _grueso() -> float:
+	return 0.11
+
+
 func _duracion_aterrizaje() -> float:
 	return ATERRIZAJE_C_FIN - 0.08 if _estado == "aterrizar_corriendo" else ATERRIZAJE_FIN - 0.18
 
@@ -256,7 +260,7 @@ func _actualizar_brazos(delta: float) -> void:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 			_coger(arma)
-	var quiere_arriba := 0.0 if esta_derribado() or _levantandose >= 0.0 else 1.0
+	var quiere_arriba := 0.0 if esta_derribado() or _levantandose >= 0.0 or cama else 1.0
 	_arriba = move_toward(_arriba, quiere_arriba, delta / 0.2)
 	arbol.set("parameters/arriba/blend_amount", _arriba)
 	var a := String(arma)

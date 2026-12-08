@@ -1,7 +1,8 @@
 class_name Marcador
 extends CanvasLayer
 ## Lo que se ve jugando sobre la escena: la mira, el aviso de lo que se puede hacer, la durabilidad del vehículo, la
-## vida (barra con números, abajo a la izquierda), la estamina de quien la tenga y la munición (abajo a la derecha).
+## vida (barra con números, abajo a la izquierda), la estamina de quien la tenga, la munición y los objetos que se llevan
+## (abajo a la derecha).
 ## La mira es el punto de siempre o la que pida el personaje (Personaje.mira()): una cruz fina o un círculo del
 ## tamaño de la dispersión del arma.
 
@@ -13,6 +14,7 @@ var _espera: ProgressBar
 var _vida: ProgressBar
 var _vida_texto: Label
 var _municion: Label
+var _objetos: Label
 var _estamina: ProgressBar
 var _estamina_lleno: StyleBoxFlat
 var _estamina_marca: ColorRect
@@ -106,6 +108,11 @@ func _init() -> void:
 	_municion.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_contorno(_municion, 26)
 	_esquina(_municion, 1.0, -324.0, -64.0, 300.0, 40.0)
+	_objetos = Label.new()
+	_objetos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objetos.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_contorno(_objetos, 18)
+	_esquina(_objetos, 1.0, -524.0, -124.0, 500.0, 56.0)
 
 
 func _contorno(l: Label, tam: int) -> void:
@@ -165,6 +172,7 @@ func mostrar(quien: Personaje) -> void:
 	_vida.value = quien.vida
 	_vida_texto.text = "%d / %d" % [ceili(quien.vida), ceili(quien.vida_maxima)]
 	_municion.text = quien.municion()
+	_objetos.text = quien.objetos()
 	var e := quien.barra_estamina()
 	_estamina.visible = not e.is_empty()
 	if _estamina.visible:

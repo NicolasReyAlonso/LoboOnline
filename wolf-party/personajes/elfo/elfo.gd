@@ -227,6 +227,10 @@ func _salto_acabado() -> bool:
 	return _salto_t >= (VOLTERETA_FIN if estado_anim == &"saltar_doble" else SALTO_FIN) - 0.03
 
 
+func _grueso() -> float:
+	return 0.09
+
+
 func _duracion_aterrizaje() -> float:
 	return ATERRIZAJE_FIN - 0.12
 
@@ -340,7 +344,9 @@ func coger(cosa: Interactuable) -> void:
 
 
 func _interactuar() -> void:
-	if azada:
+	if apuntado and apuntado.usable(self):          # una puerta o una cama, también con la azada en la mano
+		super()
+	elif azada:
 		if accion == "" or _t >= GOLPE_LIBRE_S:
 			soltar_azada()
 	else:

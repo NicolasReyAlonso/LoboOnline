@@ -3,7 +3,7 @@
 Al arrancar sale el menú principal (`menu/menu_principal.tscn`), con dos modos:
 - **Clásico**: el juego del Lobo online. Es un cliente más del mismo servidor que la web (`Backend/`): una sala puede
   tener jugadores de Godot y del navegador a la vez. Ver [Modo clásico](#modo-clásico).
-- **Wolf Party**: `pruebas/entorno_lobo/entorno_lobo.tscn`. Al entrar se elige personaje; desde ese menú (Esc / Start)
+- **Wolf Party**: el pueblo de Navidad (`mapas/pueblo/pueblo.tscn`, ver [El pueblo](#el-pueblo)). Al entrar se elige personaje; desde ese menú (Esc / Start)
   se vuelve al menú principal.
 
 ## Modo clásico
@@ -29,7 +29,8 @@ godot --path . -- --servidor=http://localhost:3000 --perfil=2  # otro jugador (o
 Al exportar para Android hay que marcar el permiso **INTERNET**.
 
 ## Estructura
-- `objetos/`: cosas del mapa que se usan (`escoba/` y `azada/`).
+- `mapas/pueblo/`: el mapa. `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
+- `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `mareo.gd` (la animación de aturdido), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
@@ -68,6 +69,7 @@ Para darle skins a un personaje:
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
+| Bruja: elegir poción (roja / vitalidad) · beber la de vitalidad | rueda · R | cruceta izquierda / derecha · X |
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
 | Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -79,10 +81,35 @@ Para darle skins a un personaje:
 | Elfo: coger la azada apuntada · soltarla | E | X |
 | Elfo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
-| Usar lo apuntado (montar) · bajarse | E | X |
+| Usar lo apuntado (puerta, cama, recoger, montar) · levantarse o bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
 | Zoom | rueda (no con el cazador) | cruceta arriba / abajo |
 | Reiniciar · cámara lenta · HUD | Retroceso · T · F1 | Back · – · – |
+
+## El pueblo
+Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo genera `lobo-characters/mapa/pueblo` (leer su
+`NOTAS.md`): **`pueblo.tscn` y `casas/` se reescriben al volver a generarlo**. Se aparece en la entrada del sur.
+- **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
+- **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X y recupera 8 de vida por segundo
+  (`cura_por_s`), sin poder defenderse. Se levanta al moverse, al saltar o con E / X; un golpe lo tira de la cama.
+- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 3 azadas, la bola de cristal y la vela, en
+  mesas, estantes y suelos de las casas, distintos cada partida (`semilla` para repetir uno). Las escobas no: están fuera.
+  - *Poción de vitalidad* (la bruja, hasta 3): la bebe (+50) o la lanza, y cura 50 a todos los que pille a 3 m, también a
+    ella. Vuelve a salir en otro sitio a los 60 s de recogerla.
+  - *Bola de cristal y vela* (la vidente): de momento solo se recogen y salen en el marcador.
+- **Hielo**: el canal resbala (`agarre_hielo` de `Personaje`).
+- **Retroceso / Back** vuelve a la entrada, cierra las puertas, repone los obstáculos y reparte otra vez.
+
+| Obstáculo | Dónde | Quién |
+|---|---|---|
+| Muralla de 1,75 m con un agujero | cabaña, rumbo 247° | el elfo, con la voltereta o por el agujero; la bruja, volando. Se sale por unos regalos |
+| Barricada de tablas (90 de vida; vuelve a los 45 s) | cabaña, 112° | quien pegue de cerca; de lejos llega la cuarta parte del daño |
+| Reja con campana (20 s abierta) | cabaña, 103° | quien le dé a la campana: bala, carta, poción o rugido |
+| Canal helado de 4 m | alrededor de la plaza | el elfo lo salta; los demás, por los puentes o las rampas |
+| Tejados: regalo, toldo, cumbrera y pasarela | tienda, 72° | el elfo, hasta el mirador de la torre del reloj |
+| Regalos de 0,8 · 1,2 · 1,75 m | plaza y calles | cualquiera · el lobo y el elfo · el elfo |
+
+Por dentro, la barricada y la reja se abren solas: nadie se queda encerrado.
 
 ## La escoba
 Instancias de `objetos/escoba/escoba.tscn` puestas en el mapa (el nodo va a ras de suelo). Solo la monta quien tenga la
@@ -103,9 +130,9 @@ queda clavada delante, con los golpes que le quedaban. También se le cae si lo 
 - Señales `rota` y `reaparecida` para colgar efectos.
 
 ## Las pociones
-Solo quien tenga la habilidad `pociones`, a pie (parado o andando) o volando. Mantener apuntar acerca la cámara al hombro
+Solo quien tenga la habilidad `pociones`, a pie (parado o andando) o volando. La azul, de vitalidad, está en [El pueblo](#el-pueblo). Mantener apuntar acerca la cámara al hombro
 y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
-- Infinitas, con 1,5 s de espera (la barrita bajo la mira). De momento solo la roja.
+- La roja es infinita, con 1,5 s de espera (la barrita bajo la mira).
 - Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde se va (de espaldas si es
   hacia atrás) y `torso.gd` contragira el tronco. No hay animaciones propias de andar de lado.
 - Al romperse empuja las cajas (grupo `empujable`) y deja una mancha provisional. Los efectos de verdad se cuelgan de la
@@ -268,6 +295,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- 
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos
 ```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- /ruta/para/fotos   # el mapa entero; solo=camas,tejados para una parte
+```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 
 La segunda graba lo que hace el lobo fotograma a fotograma ante la misma partitura: se compara el JSON de antes y de
@@ -278,11 +308,4 @@ Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bru
 `mirada.gd` y `pocion.gd` son copias de `godot/prueba_rig`, y la versión del juego es esta.
 
 ## Pendiente
-- Poción verde.
-- Efectos de la poción roja (ahora: empujón y mancha provisional).
-- Morir al caer de muy alto.
-- Animaciones de derribo del lobo y la bruja (ahora se tumba el modelo).
-- Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
-  salgan de la boca del arma si algo se cruza entre ella y la mira.
-- Vidente: el poder especial (bola de cristal y vela) y los efectos de las cartas.
-- Efectos y sonidos del elfo, de la azada y del aturdimiento.
+En [TODO.md](TODO.md).

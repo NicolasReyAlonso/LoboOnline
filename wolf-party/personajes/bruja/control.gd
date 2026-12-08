@@ -130,6 +130,11 @@ func tirar() -> void:
 	arbol.set("parameters/%s/request" % nombre, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 
+## Beberse la que tiene en la mano (clip que prepara bruja.gd). Solo de cintura para arriba: se puede andar.
+func beber(si := true) -> void:
+	arbol.set("parameters/beber/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE if si else AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+
+
 func cortar_tiro() -> void:
 	for nombre in ["tira", "tira_volando"]:
 		arbol.set("parameters/%s/request" % nombre, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
@@ -187,7 +192,17 @@ func _arbol(sk: Skeleton3D) -> void:
 		raiz.connect_node("tira" + sufijo, 0, "apunta" + sufijo)
 		raiz.connect_node("tira" + sufijo, 1, "p_tira" + sufijo)
 		antes = "tira" + sufijo
-	raiz.connect_node("output", 0, antes)
+	var trago := AnimationNodeAnimation.new()
+	trago.animation = "extra/beber"
+	raiz.add_node("p_beber", trago)
+	var bebe := AnimationNodeOneShot.new()
+	bebe.fadein_time = 0.12
+	bebe.fadeout_time = 0.2
+	_de_cintura_arriba(bebe, ap.get_animation("extra/beber"), sk)
+	raiz.add_node("beber", bebe)
+	raiz.connect_node("beber", 0, antes)
+	raiz.connect_node("beber", 1, "p_beber")
+	raiz.connect_node("output", 0, "beber")
 	arbol = AnimationTree.new()
 	inst.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(ap)

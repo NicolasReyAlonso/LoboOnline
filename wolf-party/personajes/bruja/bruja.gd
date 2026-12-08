@@ -11,13 +11,19 @@ extends Personaje
 ## Pociones (a pie o volando): accion_secundaria mantenida apunta (cámara al hombro, se ve la parábola) y
 ## accion_principal lanza. Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde
 ## se va (o al revés, de espaldas) y el tronco se contragira (torso.gd).
+##
+## La roja (daño) no se gasta. Las azules, de vitalidad, se encuentran por las casas y guarda hasta "max_vitalidad": con la
+## rueda elige cuál lanza, y la azul cura a todos los que pille al romperse, ella incluida; con R se la bebe.
 
 const Montaje = preload("montaje.gd")
 const Control_ = preload("control.gd")
 const Torso = preload("res://comun/torso.gd")
 const Pocion = preload("pocion.gd")
+const Beber = preload("beber.gd")
 
 signal pocion_rota(posicion: Vector3, normal: Vector3)   ## para colgar efectos
+signal vitalidad_bebida
+signal vitalidad_rota(posicion: Vector3, curados: Array)
 
 # tiempos dentro de las animaciones de lanzar (s): el brazo armado atrás, la suelta y la vuelta
 const ARMADO_S := 0.43
@@ -53,11 +59,17 @@ enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
 @export var radio_estallido := 3.5   ## m
 @export var empuje_estallido := 7.0
 @export var danio_estallido := 25.0  ## en el centro; menos cuanto más lejos
+@export var max_vitalidad := 3       ## pociones azules que puede llevar
+@export var cura_vitalidad := 50.0
+@export var radio_vitalidad := 3.0   ## m: cura igual en todo el radio
 
 var montaje: Dictionary
 var apuntando := false
 var trayectoria := Trayectoria.new()
 var torso := Torso.new()
+var vitalidades := 0                 ## pociones azules que lleva
+var pocion := "roja"                 ## la que va a lanzar: "roja" o "azul"
+var _bebe_t := -1.0
 var _recarga := 0.0
 var _tiro_t := -1.0
 var _soltada := false
@@ -107,6 +119,9 @@ func _crear_animaciones_extra() -> void:
 		lib.add_animation("tirar" + sufijo, Clips.recortar(lanzar, ARMADO_S, ARMADO_S + TIRO_S))
 	lib.add_animation(&"saltar_escoba", _saltar_de_la_escoba())
 	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), modelo.find_children("*", "Skeleton3D", true, false)[0], MAREO))
+	var agarre: Dictionary = Montaje.leer(MODELO + "props.json").agarre_pocion
+	lib.add_animation(&"beber", Beber.hacer(anim_player.get_animation(&"reposo"), anim_player.get_animation(&"lanzar"), ARMADO_S,
+		modelo.find_children("*", "Skeleton3D", true, false)[0], Montaje.g(agarre.punto), Montaje.g(agarre.eje)))
 	anim_player.add_animation_library(&"extra", lib)
 
 
@@ -157,6 +172,10 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= Control_.SALTO_FIN - 0.05
+
+
+func _grueso() -> float:
+	return 0.12
 
 
 func _duracion_aterrizaje() -> float:
@@ -213,7 +232,7 @@ func _pose_escoba() -> Transform3D:
 func _actualizar_punteria(delta: float) -> void:
 	var puede := (modo == Modo.A_PIE and fase == Fase.SUELO) or modo == Modo.VOLANDO
 	var antes := apuntando
-	apuntando = controlable and puede and tiene(&"pociones") and not esta_aturdido() \
+	apuntando = controlable and puede and tiene(&"pociones") and not esta_aturdido() and _bebe_t < 0.0 \
 		and (Input.is_action_pressed(&"accion_secundaria") or _tiro_t >= 0.0)
 	if not (puede and controlable) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
 		_tiro_t = -1.0
@@ -282,7 +301,10 @@ func _actualizar_tiro(delta: float) -> void:
 		if _tiro_t >= TIRO_S:
 			_tiro_t = -1.0
 	var en_la_mano := apuntando and ((_tiro_t >= 0.0 and not _soltada) or (_tiro_t < 0.0 and _recarga <= 0.0))
-	animador.botellas.roja.nodo.visible = en_la_mano
+	if _bebe_t >= 0.0:
+		_tragar(delta)
+	for cual: String in animador.botellas:
+		animador.botellas[cual].nodo.visible = (en_la_mano and cual == pocion) or (cual == "azul" and _bebe_t > 0.12 and _bebe_t < Beber.DURA - 0.15)
 	if apuntando and camara:
 		var t := tiro()
 		trayectoria.mostrar(t[0], t[1], [get_rid()])
@@ -302,15 +324,17 @@ func _soltar_pocion() -> void:
 	_soltada = true
 	var t := tiro()
 	var p := Pocion.new()
-	p.tipo = "roja"
+	p.tipo = pocion
 	p.suelo = -100.0
 	p.excluir = [get_rid()]
-	p.add_child((load(MODELO + "pocion_roja.glb") as PackedScene).instantiate())
+	p.add_child((load(MODELO + "pocion_%s.glb" % pocion) as PackedScene).instantiate())
 	get_parent().add_child(p)
 	p.global_position = t[0]
 	p.reset_physics_interpolation()
 	p.lanzar(t[1])
-	p.rota.connect(_estallido)
+	p.rota.connect(_estallido if pocion == "roja" else _estallido_azul)
+	if pocion == "azul":
+		_gastar_vitalidad()
 
 
 # la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
@@ -335,14 +359,29 @@ func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 			rb.apply_central_impulse(((d / maxf(dist, 0.01)) * f + Vector3.UP * f * 0.5) * rb.mass)
 	if donde.distance_to(global_position) < 8.0:
 		sacudida.emit(0.03, 0.3)
+	_mancha(donde, normal, Color(0.8, 0.05, 0.08, 0.9), 0.45)
+
+
+# la azul cura a todos los que estén cerca, también a ella
+func _estallido_azul(_tipo: String, donde: Vector3, normal: Vector3) -> void:
+	var curados := []
+	for n: Node3D in get_tree().get_nodes_in_group(&"golpeables"):
+		if n.has_method(&"curar") and (n.global_position + Vector3.UP).distance_to(donde) < radio_vitalidad:
+			n.curar(cura_vitalidad)
+			curados.append(n)
+	vitalidad_rota.emit(donde, curados)
+	_mancha(donde, normal, Color(0.15, 0.45, 1.0, 0.75), 1.1)
+
+
+func _mancha(donde: Vector3, normal: Vector3, color: Color, radio: float) -> void:
 	var disco := CylinderMesh.new()
-	disco.top_radius = 0.45
-	disco.bottom_radius = 0.45
+	disco.top_radius = radio
+	disco.bottom_radius = radio
 	disco.height = 0.01
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.8, 0.05, 0.08, 0.9)
+	mat.albedo_color = color
 	disco.material = mat
 	var mancha := MeshInstance3D.new()
 	mancha.name = "Mancha"
@@ -364,10 +403,80 @@ func recarga() -> float:
 	return _recarga / espera_tiro
 
 
+# --- pociones de vitalidad ----------------------------------------------------------------------------------------
+
+func puede_recoger(que: StringName) -> bool:
+	return que == &"vitalidad" and vitalidades < max_vitalidad
+
+
+func recoger(que: StringName) -> bool:
+	if not puede_recoger(que):
+		return false
+	vitalidades += 1
+	return true
+
+
+func puede_beber() -> bool:
+	return vitalidades > 0 and vida < vida_maxima and _bebe_t < 0.0 and _tiro_t < 0.0 and modo == Modo.A_PIE \
+		and fase == Fase.SUELO and not _bloqueado()
+
+
+func beber() -> void:
+	if not puede_beber():
+		return
+	_bebe_t = 0.0
+	animador.beber()
+
+
+# la vida sube al empinarla; si le pegan antes, no se gasta
+func _tragar(delta: float) -> void:
+	var antes := _bebe_t
+	_bebe_t += delta
+	if esta_derribado() or esta_aturdido() or modo != Modo.A_PIE or fase == Fase.AIRE:
+		_bebe_t = -1.0
+		animador.beber(false)
+	elif antes < Beber.LLEGA + 0.35 and _bebe_t >= Beber.LLEGA + 0.35:
+		_gastar_vitalidad()
+		curar(cura_vitalidad)
+		vitalidad_bebida.emit()
+	elif _bebe_t >= Beber.DURA:
+		_bebe_t = -1.0
+
+
+func _gastar_vitalidad() -> void:
+	vitalidades -= 1
+	if vitalidades <= 0:
+		pocion = "roja"
+
+
+func usa_rueda() -> bool:
+	return vitalidades > 0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super(event)
+	if not controlable or esta_derribado() or esta_aturdido():
+		return
+	if vitalidades > 0 and _tiro_t < 0.0 and (event.is_action_pressed(&"arma_siguiente") or event.is_action_pressed(&"arma_anterior")):
+		pocion = "azul" if pocion == "roja" else "roja"
+	elif event.is_action_pressed(&"recargar"):
+		beber()
+
+
+func municion() -> String:
+	if vitalidades <= 0:
+		return ""
+	return "Poción de vitalidad" if pocion == "azul" else "Poción roja"
+
+
+func objetos() -> String:
+	return "Vitalidad  %d / %d%s" % [vitalidades, max_vitalidad, "   R / X: beber" if puede_beber() else ""] if vitalidades > 0 else ""
+
+
 # --- subir -------------------------------------------------------------------------------------------------------
 
 func puede_montar() -> bool:
-	return modo == Modo.A_PIE and fase == Fase.SUELO and is_on_floor() and not apuntando
+	return modo == Modo.A_PIE and fase == Fase.SUELO and is_on_floor() and not apuntando and _bebe_t < 0.0
 
 
 func montar(cual: Escoba) -> void:
@@ -466,7 +575,10 @@ func _enderezar() -> void:
 func _interactuar() -> void:
 	match modo:
 		Modo.A_PIE:
-			super()
+			if apuntado and apuntado.usable(self):
+				super()
+			else:
+				beber()
 		Modo.VOLANDO:
 			if _altura() <= ALTURA_PARA_POSARSE:
 				_cambiar(Modo.POSANDOSE)
@@ -589,6 +701,8 @@ func recolocar(donde: Transform3D) -> void:
 		dejada.devolver()
 		estado_anim = &""
 	super(donde)
+	vitalidades = 0
+	pocion = "roja"
 	montaje.fisica.reset()
 
 

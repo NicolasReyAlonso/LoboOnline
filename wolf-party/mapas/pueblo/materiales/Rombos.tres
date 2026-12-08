@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/rombos.png" id="rombos"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/rombos_n.png" id="rombos_n"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/rombos_r.png" id="rombos_r"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("rombos")
+roughness = 1.0
+roughness_texture = ExtResource("rombos_r")
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("rombos_n")

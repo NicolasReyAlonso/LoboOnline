@@ -27,6 +27,12 @@ var _aparcado: Personaje                 # el que se estaba jugando, mientras en
 func _ready() -> void:
 	_sitio = inicio.global_transform
 	add_child(marcador)
+	# la ayuda parte las líneas al ancho de la ventana, y el estado va siempre justo debajo
+	ayuda.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	ayuda.offset_left = 14.0
+	ayuda.offset_right = -14.0
+	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ayuda.resized.connect(_colocar_info)
 	fichas = FichaPersonaje.todas()
 	selector.preparar(fichas)
 	selector.resaltado.connect(_mostrar)
@@ -36,11 +42,16 @@ func _ready() -> void:
 	abrir_menu()
 
 
+func _colocar_info() -> void:
+	info.position.y = ayuda.position.y + ayuda.get_combined_minimum_size().y + 10.0
+
+
 func abrir_menu() -> void:
 	if en_menu:
 		return
 	en_menu = true
 	if personaje:
+		personaje.salir_de_la_cama()
 		_sitio = personaje.global_transform
 		var rayo := PhysicsRayQueryParameters3D.create(_sitio.origin + Vector3.UP * 0.3, _sitio.origin + Vector3.DOWN * 100.0,
 			1, [personaje.get_rid()])
@@ -66,6 +77,7 @@ func jugar(ficha: FichaPersonaje) -> void:
 	selector.cerrar()
 	hud.visible = _hud_visible
 	ayuda.text = CONTROLES + "\n" + ficha.controles
+	_colocar_info.call_deferred()
 	camara.bloqueada = false
 	camara.detras(personaje.modelo.rotation.y)
 	camara.alejar(1.3 if personaje.vehiculo_restante() >= 0.0 else 0.0)

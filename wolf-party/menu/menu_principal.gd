@@ -4,7 +4,7 @@ extends Control
 ##  - Wolf Party: el modo nuevo, en desarrollo.
 
 const CLASICO := "res://clasico/inicio/inicio_clasico.tscn"
-const WOLF_PARTY := "res://pruebas/entorno_lobo/entorno_lobo.tscn"
+const WOLF_PARTY := "res://mapas/pueblo/pueblo.tscn"
 
 var _descripcion: Label
 var _primero: Button

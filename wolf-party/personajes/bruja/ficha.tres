@@ -10,6 +10,6 @@ descripcion = "Bruja gótica. Lanza pociones y es la única que sabe volar en es
 escena = ExtResource("2")
 orden = 1
 habilidades = Array[StringName]([&"escoba", &"pociones"])
-controles = "Bruja: clic der. / LT apuntar, clic izq. / RT lanzar · escoba: mírala de cerca y E / X · volando: Espacio / A sube, Ctrl / B baja"
+controles = "Bruja: clic der. / LT apuntar, clic izq. / RT lanzar · pociones de vitalidad (por las casas, E / X recoger): rueda / cruceta ←→ elegir la que se lanza, R / X beber · escoba: mírala de cerca y E / X · volando: Espacio / A sube, Ctrl / B baja"
 camara_altura = 1.4
 camara_distancia = 4.2

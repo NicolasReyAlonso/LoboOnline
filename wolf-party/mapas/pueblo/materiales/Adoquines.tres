@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/adoquines.png" id="adoquines"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/adoquines_n.png" id="adoquines_n"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("adoquines")
+roughness = 0.8
+normal_enabled = true
+normal_scale = 1.0
+normal_texture = ExtResource("adoquines_n")

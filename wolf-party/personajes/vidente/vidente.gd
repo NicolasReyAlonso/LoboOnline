@@ -20,6 +20,7 @@ extends Personaje
 ## Sin apuntar, "arriba" está a 0 y manda la animación entera (los brazos de andar o correr).
 
 signal carta_lanzada(carta: Node3D)                                       ## para colgar efectos
+signal objeto_recogido(que: StringName)
 signal carta_clavada(posicion: Vector3, normal: Vector3, quien: Node)
 
 const Montaje = preload("montaje.gd")
@@ -58,6 +59,7 @@ var montaje: Dictionary
 var torso := Torso.new()
 var arbol: AnimationTree
 var cartas := 5
+var recogidos: Array[StringName] = []  ## &"bola" y &"vela", si las ha encontrado
 var brazos := ""                     ## "" (nada: manda la animación de las piernas) o una de BRAZOS
 var apuntando := false
 
@@ -175,6 +177,10 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= SALTO_FIN - 0.03
+
+
+func _grueso() -> float:
+	return 0.12
 
 
 func _duracion_aterrizaje() -> float:
@@ -393,6 +399,29 @@ func municion() -> String:
 	return "Cartas  %d / %d" % [cartas, cargador]
 
 
+# --- la bola de cristal y la vela, que se encuentran por las casas. De momento solo las lleva ------------------------
+
+func puede_recoger(que: StringName) -> bool:
+	return que in [&"bola", &"vela"] and not recogidos.has(que)
+
+
+func recoger(que: StringName) -> bool:
+	if not puede_recoger(que):
+		return false
+	recogidos.append(que)
+	objeto_recogido.emit(que)
+	return true
+
+
+func objetos() -> String:
+	var t := PackedStringArray()
+	if recogidos.has(&"bola"):
+		t.append("Bola de cristal")
+	if recogidos.has(&"vela"):
+		t.append("Vela")
+	return " · ".join(t)
+
+
 func aviso() -> String:
 	if apuntando and cartas <= 0:
 		return "Sin cartas: se reponen solas"
@@ -406,6 +435,7 @@ func info() -> String:
 
 func recolocar(donde: Transform3D) -> void:
 	super(donde)
+	recogidos.clear()
 	_levantandose = -1.0
 	_estado = "suelo"
 	arbol.set("parameters/estados/transition_request", "suelo")

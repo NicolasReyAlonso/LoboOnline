@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/rama_verde.png" id="rama_verde"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 0
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.45, 1.35, 1.1, 1)
+albedo_texture = ExtResource("rama_verde")
+roughness = 0.75

@@ -10,6 +10,6 @@ descripcion = "Vidente de pelo gris con capa y capucha. Lanza cartas afiladas: r
 escena = ExtResource("2")
 orden = 3
 habilidades = Array[StringName]([&"cartas"])
-controles = "Vidente: clic der. / LT apuntar, clic izq. / RT lanzar carta · 5 cartas, se reponen solas"
+controles = "Vidente: clic der. / LT apuntar, clic izq. / RT lanzar carta · 5 cartas, se reponen solas · E / X recoger la bola de cristal y la vela, que están por las casas"
 camara_altura = 1.5
 camara_distancia = 4.2

@@ -1,0 +1,95 @@
+class_name Hallazgo
+extends Interactuable
+## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
+## habilidad &"pociones": la bruja) y la bola de cristal y la vela (&"cartas": la vidente). Quien lo recoge decide si le cabe
+## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
+
+signal recogido(cual: Hallazgo, quien: Personaje)
+
+const TIPOS := {
+	&"vitalidad": {"nombre": "poción de vitalidad", "habilidad": &"pociones", "de": "la bruja", "color": Color(0.25, 0.55, 1.0),
+		"modelo": "res://personajes/bruja/modelo/pocion_azul.glb", "alto": 0.05, "escala": 1.6},
+	&"bola": {"nombre": "bola de cristal", "habilidad": &"cartas", "de": "la vidente", "color": Color(0.70, 0.40, 1.0),
+		"modelo": "res://personajes/vidente/modelo/bola.glb", "alto": 0.01, "escala": 1.4},
+	&"vela": {"nombre": "vela", "habilidad": &"cartas", "de": "la vidente", "color": Color(1.0, 0.65, 0.25),
+		"modelo": "res://personajes/vidente/modelo/vela.glb", "alto": 0.0, "escala": 1.6},
+}
+
+@export var tipo: StringName = &"vitalidad"
+
+var _cuerpo: Node3D
+var _t := randf() * TAU
+
+
+func _ready() -> void:
+	add_to_group(&"hallazgos")
+	cerca = 1.9
+	var d: Dictionary = TIPOS[tipo]
+	_cuerpo = (load(d.modelo) as PackedScene).instantiate() as Node3D
+	_cuerpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_cuerpo.scale = Vector3.ONE * d.escala
+	add_child(_cuerpo)
+	var forma := CollisionShape3D.new()
+	var bola := SphereShape3D.new()
+	bola.radius = 0.28
+	forma.shape = bola
+	forma.position.y = 0.15
+	add_child(forma)
+	add_child(_halo(d.color))
+
+
+# un brillo suave de cara a la cámara, para que se vea desde la puerta
+func _halo(color: Color) -> MeshInstance3D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(color, 0.55), Color(color, 0.16), Color(color, 0.0)])
+	g.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.albedo_texture = tex
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 0.75
+	q.material = m
+	var n := MeshInstance3D.new()
+	n.mesh = q
+	n.position.y = 0.15
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_cuerpo.position.y = TIPOS[tipo].alto * TIPOS[tipo].escala + 0.05 + 0.03 * sin(_t * 2.0)
+	_cuerpo.rotation.y = _t * 0.8
+
+
+func texto_de_uso(quien: Personaje) -> String:
+	var d: Dictionary = TIPOS[tipo]
+	if not quien.tiene(d.habilidad):
+		return "%s (solo la recoge %s)" % [String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1), d.de]
+	if not quien.puede_recoger(tipo):
+		return "No caben más pociones" if tipo == &"vitalidad" else "Ya la llevas"
+	return "E / X: recoger la " + d.nombre
+
+
+func usable(quien: Personaje) -> bool:
+	return quien.tiene(TIPOS[tipo].habilidad) and quien.puede_recoger(tipo)
+
+
+func usar(quien: Personaje) -> void:
+	if quien.recoger(tipo):
+		recogido.emit(self, quien)
+		queue_free()
+
+
+func punto_de_uso() -> Vector3:
+	return global_position + Vector3.UP * 0.2

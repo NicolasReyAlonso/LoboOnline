@@ -8,7 +8,8 @@ extends CharacterBody3D
 ## con su AnimationPlayer.
 ##
 ## Vida: cada golpe (recibir_golpe) quita vida y empuja el cuerpo; a 0 queda derribado DERRIBADO_S segundos y se
-## levanta con la vida llena. Los ataques buscan lo que pueden golpear en el grupo "golpeables".
+## levanta con la vida llena. Los ataques buscan lo que pueden golpear en el grupo "golpeables". La recuperan las
+## pociones de vitalidad (curar) y las camas: acostarse() lo tumba en una, y mientras está en ella no es controlable.
 
 signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
 signal vida_cambiada(vida: float, maxima: float)
@@ -33,6 +34,7 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 @export var altura_salto := 1.3         ## m
 @export var control_aire := 0.3         ## fracción de la aceleración que queda en el aire
 @export var empuje_cajas := 6.0
+@export_range(0.0, 1.0) var agarre_hielo := 0.2    ## fracción de aceleración y de frenado que queda sobre el hielo
 
 @export_group("Vida")
 @export var vida_maxima := 100.0
@@ -43,7 +45,11 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 @onready var anim_player: AnimationPlayer = $Modelo/AnimationPlayer
 
 var ficha: FichaPersonaje
-var controlable := true                  ## false: no hace caso a la entrada (menús)
+## false: no hace caso a la entrada (en los menús, o tumbado en una cama)
+var controlable: bool:
+	get: return _mandado and cama == null
+	set(v): _mandado = v
+var cama: Cama                           ## en la que está tumbado
 ## Skin puesta: un id de ficha.skins (&"" = la de por defecto). Se puede cambiar en cualquier momento, también antes
 ## de meterlo en la escena; quien la pinta es _poner_skin.
 var skin: StringName = &"":
@@ -75,6 +81,13 @@ var vida := 100.0
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
+var _mandado := true
+var _cama_t := 0.0                       # 0 de pie .. 1 tumbado
+var _cama_desde := Vector3.ZERO          # dónde estaba de pie, y hacia dónde miraba
+var _cama_giro := 0.0
+var _saliendo := false
+var _forma_de_pie: Transform3D
+var _en_hielo := false
 
 
 func _ready() -> void:
@@ -172,6 +185,21 @@ func coger(_cosa: Interactuable) -> void:
 	pass
 
 
+## ¿Le cabe un objeto de los que aparecen por las casas (Hallazgo.TIPOS)? Solo se pregunta a quien tiene su habilidad.
+func puede_recoger(_que: StringName) -> bool:
+	return false
+
+
+## Quedárselo. Devuelve si lo ha cogido.
+func recoger(_que: StringName) -> bool:
+	return false
+
+
+## Lo que lleva encima, para el marcador ("" si nada).
+func objetos() -> String:
+	return ""
+
+
 ## Pulsado &"interactuar". Por defecto, usar lo apuntado.
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
@@ -190,6 +218,8 @@ func tiene(habilidad: StringName) -> bool:
 
 ## Texto de ayuda en el centro de la pantalla.
 func aviso() -> String:
+	if cama:
+		return "Descansando: muévete para levantarte"
 	return apuntado.texto_de_uso(self) if apuntado else ""
 
 
@@ -234,6 +264,8 @@ func usa_rueda() -> bool:
 ## Un golpe: quita "danio" de vida y empuja con "empuje" (m/s que se suman a la velocidad, divididos por el peso).
 ## "aturde" son los segundos que deja aturdido; quien para el golpe (la guardia de Papá Noel) tampoco queda aturdido.
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
+	if cama:
+		salir_de_la_cama()
 	var dv := empuje / peso
 	velocity += dv
 	_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
@@ -255,6 +287,14 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 		_derribado_t = 0.0
 		_derribar(true)
 		derribado.emit()
+
+
+## Recupera vida. Derribado no: ya se levanta con la vida llena.
+func curar(cuanto: float) -> void:
+	if esta_derribado() or vida >= vida_maxima:
+		return
+	vida = minf(vida + cuanto, vida_maxima)
+	vida_cambiada.emit(vida, vida_maxima)
 
 
 func esta_derribado() -> bool:
@@ -282,6 +322,77 @@ func _levantarse() -> void:
 	levantado.emit()
 
 
+# --- camas --------------------------------------------------------------------------------------------------------
+
+const TUMBARSE_S := 0.7                  ## lo que tarda en tumbarse, y en levantarse
+
+## ¿Está como para tumbarse? (en el suelo, sin hacer nada más y sin ir montado)
+func puede_acostarse() -> bool:
+	return cama == null and fase == Fase.SUELO and not _bloqueado() and not esta_apuntando() and vehiculo_restante() < 0.0
+
+
+func acostarse(en: Cama) -> void:
+	if not puede_acostarse():
+		return
+	cama = en
+	en.ocupante = self
+	_cama_t = 0.0
+	_saliendo = false
+	_cama_desde = global_position
+	_cama_giro = modelo.rotation.y
+	_forma_de_pie = _forma().transform
+	velocity = Vector3.ZERO
+	apuntado = null
+	_viajar(&"suelo")
+
+
+## Se levanta de golpe, donde estaba antes de tumbarse.
+func salir_de_la_cama() -> void:
+	if cama == null:
+		return
+	cama.ocupante = null
+	cama = null
+	global_position = _cama_desde
+	modelo.rotation = Vector3(0.0, _cama_giro, 0.0)
+	_forma().transform = _forma_de_pie
+	reset_physics_interpolation()
+
+
+func _forma() -> CollisionShape3D:
+	return find_children("*", "CollisionShape3D", false, false)[0] as CollisionShape3D
+
+
+func _en_la_cama(delta: float) -> void:
+	var capsula := _forma().shape as CapsuleShape3D
+	if _cama_t >= 1.0 and not _saliendo:
+		curar(cama.cura_por_s * delta)
+		_saliendo = _mandado and (Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras").length() > 0.3
+			or Input.is_action_just_pressed(&"saltar") or Input.is_action_just_pressed(&"interactuar"))
+	_cama_t = clampf(_cama_t + (-delta if _saliendo else delta) / TUMBARSE_S, 0.0, 1.0)
+	if _saliendo and _cama_t <= 0.0:
+		_cama_giro = cama.global_rotation.y + (PI / 2.0 if cama.to_local(_cama_desde).x > 0.0 else -PI / 2.0)
+		salir_de_la_cama()
+		return
+	# se sienta en el borde y se echa hacia atrás: primero gira y se acerca, y luego se tumba
+	var k := smoothstep(0.0, 1.0, _cama_t)
+	var giro := cama.global_rotation.y - global_rotation.y
+	global_position = _cama_desde.lerp(cama.sitio(capsula.height * _alto_tumbado(), _grueso()), k) + Vector3.UP * 0.35 * sin(PI * k)
+	modelo.rotation = Vector3(-PI / 2.0 * smoothstep(0.25, 1.0, _cama_t), lerp_angle(_cama_giro, giro, smoothstep(0.0, 0.7, _cama_t)), 0.0)
+	_forma().transform = Transform3D(Basis(Vector3.UP, giro), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -capsula.height / 2.0)) \
+		if k > 0.5 else _forma_de_pie
+	rapidez = 0.0
+	_animar_marchas(0.0)
+
+
+## Lo que mide hasta la coronilla (fracción de la cápsula) y lo que hay del eje a la espalda (m): para tumbarlo.
+func _alto_tumbado() -> float:
+	return 1.0
+
+
+func _grueso() -> float:
+	return 0.15
+
+
 ## Lo que hay a menos de "radio" de "centro" que se puede golpear (sin uno mismo): [nodo, distancia].
 func golpeables_cerca(centro: Vector3, radio: float) -> Array:
 	var r := []
@@ -296,6 +407,7 @@ func golpeables_cerca(centro: Vector3, radio: float) -> Array:
 
 ## Al volver al inicio o cambiar de sitio de golpe.
 func recolocar(donde: Transform3D) -> void:
+	salir_de_la_cama()
 	if esta_derribado():
 		_levantarse()
 	global_transform = donde
@@ -344,6 +456,9 @@ func _recien_pulsada(event: InputEvent, accion: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if cama:
+		_en_la_cama(delta)
+		return
 	var estaba_en_suelo := is_on_floor()
 	if esta_derribado():
 		_derribado_t += delta
@@ -389,6 +504,8 @@ func _physics_process(delta: float) -> void:
 		acel *= control_aire
 	if _aturdido_t > 0.0:
 		acel *= 0.25
+	elif _en_hielo and estaba_en_suelo:
+		acel *= agarre_hielo * (1.0 if _hay_entrada else 0.5)
 	hv = hv.move_toward(objetivo, acel * delta)
 	velocity.x = hv.x
 	velocity.z = hv.z
@@ -411,6 +528,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_empujar_cuerpos(delta)
+	_mirar_si_hay_hielo()
 	var en_suelo := is_on_floor()
 
 	_encarar(dir, delta)
@@ -477,6 +595,15 @@ func _viajar(estado: StringName) -> void:
 		return
 	estado_anim = estado
 	_poner_estado(estado)
+
+
+# el suelo del grupo "hielo" resbala
+func _mirar_si_hay_hielo() -> void:
+	if not is_on_floor():
+		return                       # en el aire da igual, y al caer se vuelve a mirar
+	var rayo := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.2, global_position + Vector3.DOWN * 0.25, 1, [get_rid()])
+	var suelo := get_world_3d().direct_space_state.intersect_ray(rayo)
+	_en_hielo = not suelo.is_empty() and (suelo.collider as Node).is_in_group(&"hielo")
 
 
 ## Las cajas no se mueven solas al chocar con un CharacterBody3D: se empujan aquí.

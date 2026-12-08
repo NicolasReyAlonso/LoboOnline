@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/galleta_n.png" id="galleta_n"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.22, 0.14, 0.09, 1)
+roughness = 0.95
+normal_enabled = true
+normal_scale = 1.4
+normal_texture = ExtResource("galleta_n")

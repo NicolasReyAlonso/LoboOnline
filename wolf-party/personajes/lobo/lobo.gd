@@ -204,6 +204,10 @@ func _duracion_aterrizaje() -> float:
 	return _duraciones[&"pisar_suelo"] - FUNDIDO[&"suelo"]
 
 
+func _grueso() -> float:
+	return 0.20
+
+
 func _bloqueado() -> bool:
 	if accion != &"" and accion_cuerpo_entero and _accion_t < _accion_duracion - ACCION_FUNDIDO_SALIDA:
 		return true

@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/hielo.png" id="hielo"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/hielo_n.png" id="hielo_n"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/hielo_r.png" id="hielo_r"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.25, 1.12, 0.98, 1)
+albedo_texture = ExtResource("hielo")
+roughness = 1.0
+roughness_texture = ExtResource("hielo_r")
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = ExtResource("hielo_n")

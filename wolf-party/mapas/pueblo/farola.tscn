@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mapas/pueblo/modelos/e_farola.glb" id="r1"]
+
+[node name="Farola" type="Node3D"]
+
+[node name="Modelo" parent="." instance=ExtResource("r1")]
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+light_color = Color(1, 0.79, 0.55, 1)
+light_energy = 1.6
+light_specular = 0.3
+light_cull_mask = 4294967293
+distance_fade_enabled = true
+distance_fade_begin = 26.0
+distance_fade_length = 10.0
+omni_range = 7.5
+omni_attenuation = 1.2

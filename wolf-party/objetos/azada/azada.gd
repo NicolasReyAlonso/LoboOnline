@@ -23,14 +23,14 @@ var estado := Estado.LIBRE
 var quedan := 0
 var cuerpo: Node3D
 
-var _sitio: Transform3D
+var sitio: Transform3D               ## donde reaparece
 var _falta := 0.0
 var _posar := false                  # buscar el suelo en el próximo paso de física
 
 
 func _ready() -> void:
 	add_to_group(&"azadas")
-	_sitio = global_transform
+	sitio = global_transform
 	quedan = golpes
 	cuerpo = (load("res://objetos/azada/azada.glb") as PackedScene).instantiate() as Node3D
 	cuerpo.name = "Cuerpo"
@@ -99,10 +99,16 @@ func romper(donde: Vector3) -> void:
 	rota.emit(donde)
 
 
+## Cambia de sitio en el mapa (entera), también para cuando reaparezca.
+func mudar(a: Transform3D) -> void:
+	sitio = a
+	devolver()
+
+
 ## Vuelve entera a su sitio.
 func devolver() -> void:
-	dejar(_sitio.origin, 0.0)
-	global_transform = _sitio
+	dejar(sitio.origin, 0.0)
+	global_transform = sitio
 	_posar = false
 	quedan = golpes
 
@@ -126,7 +132,7 @@ func _bajar_al_suelo() -> void:
 	var rayo := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.8, global_position + Vector3.DOWN * 200.0, 1, fuera)
 	var suelo := get_world_3d().direct_space_state.intersect_ray(rayo)
 	if suelo.is_empty():
-		global_position = _sitio.origin
+		global_position = sitio.origin
 	else:
 		global_position.y = suelo.position.y
 	reset_physics_interpolation()

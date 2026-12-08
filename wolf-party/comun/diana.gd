@@ -113,6 +113,13 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 		create_tween().tween_property(_cuerpo, "rotation:x", -PI / 2.0, 0.4).set_ease(Tween.EASE_OUT)
 
 
+## Como Personaje.curar.
+func curar(cuanto: float) -> void:
+	if _derribado_t < 0.0:
+		vida = minf(vida + cuanto, vida_maxima)
+		_actualizar()
+
+
 func esta_derribado() -> bool:
 	return _derribado_t >= 0.0
 

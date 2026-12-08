@@ -215,6 +215,10 @@ func _salto_acabado() -> bool:
 	return _salto_t >= SALTO_FIN - 0.03
 
 
+func _grueso() -> float:
+	return 0.13
+
+
 func _duracion_aterrizaje() -> float:
 	return ATERRIZAJE_FIN - 0.22
 

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mapas/pueblo/terreno.gdshader" id="s"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/terreno.png" id="terreno"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/adoquines.png" id="adoquines"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/adoquines_n.png" id="adoquines_n"]
+[ext_resource type="Texture2D" path="res://mapas/pueblo/texturas/nieve_n.png" id="nieve_n"]
+
+[resource]
+shader = ExtResource("s")
+shader_parameter/mapa = ExtResource("terreno")
+shader_parameter/adoquines = ExtResource("adoquines")
+shader_parameter/adoquines_n = ExtResource("adoquines_n")
+shader_parameter/nieve_n = ExtResource("nieve_n")
