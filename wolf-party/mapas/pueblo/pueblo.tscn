@@ -57,6 +57,8 @@
 [ext_resource type="Script" path="res://mapas/pueblo/nevada.gd" id="r55"]
 [ext_resource type="Script" path="res://comun/camara_tercera_persona.gd" id="r56"]
 [ext_resource type="Script" path="res://comun/selector.gd" id="r57"]
+[ext_resource type="Script" path="res://mapas/pueblo/ciclo_dia.gd" id="r58"]
+[ext_resource type="Script" path="res://mapas/pueblo/nubes.gd" id="r59"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.42, 0.54, 0.70, 1)
@@ -994,6 +996,12 @@ cast_shadow = 0
 visibility_aabb = AABB(-20, -20, -20, 40, 40, 40)
 draw_pass_1 = SubResource("QuadMesh_7")
 process_material = SubResource("ParticleProcessMaterial_8")
+
+[node name="CicloDia" type="Node" parent="."]
+script = ExtResource("r58")
+
+[node name="Nubes" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("r59")
 
 [node name="Camara" type="Node3D" parent="."]
 script = ExtResource("r56")

@@ -97,6 +97,7 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
   - *Poción de vitalidad* (la bruja, hasta 3): la bebe (+50) o la lanza, y cura 50 a todos los que pille a 3 m, también a
     ella. Vuelve a salir en otro sitio a los 60 s de recogerla.
   - *Bola de cristal y vela* (la vidente): de momento solo se recogen y salen en el marcador.
+- **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. Un día dura `duracion_dia` s (300); `hora` es la de partida y `avanza` la para. **Nubes** (`nubes.gd`, nodo `Nubes`): manchas que se llevan el viento y se tiñen con la luz de cada hora. Los dos nodos están añadidos a mano en `pueblo.tscn`: si se vuelve a generar, hay que volver a ponerlos.
 - **Hielo**: el canal resbala (`agarre_hielo` de `Personaje`).
 - **Retroceso / Back** vuelve a la entrada, cierra las puertas, repone los obstáculos y reparte otra vez.
 
