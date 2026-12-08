@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cforfm0kwak5w"
-path="res://.godot/imported/bruja_v30_capelina_orm.png-bda9decd001940805c5b41a96001226d.ctex"
+path.s3tc="res://.godot/imported/bruja_v30_capelina_orm.png-bda9decd001940805c5b41a96001226d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "25a7598810e82fa3a83f00212b82a8be"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_capelina_orm.png"
-dest_files=["res://.godot/imported/bruja_v30_capelina_orm.png-bda9decd001940805c5b41a96001226d.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_capelina_orm.png-bda9decd001940805c5b41a96001226d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

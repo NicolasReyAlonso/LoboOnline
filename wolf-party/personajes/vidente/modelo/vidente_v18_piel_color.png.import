@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8onk3jk40x2f"
-path="res://.godot/imported/vidente_v18_piel_color.png-1ee71de844508c006e5ce0c6a7713df1.ctex"
+path.s3tc="res://.godot/imported/vidente_v18_piel_color.png-1ee71de844508c006e5ce0c6a7713df1.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b547bb1dd4ca3d266fc4bd5cba734249"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_piel_color.png"
-dest_files=["res://.godot/imported/vidente_v18_piel_color.png-1ee71de844508c006e5ce0c6a7713df1.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_piel_color.png-1ee71de844508c006e5ce0c6a7713df1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

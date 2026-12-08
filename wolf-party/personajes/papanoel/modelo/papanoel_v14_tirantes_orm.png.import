@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by3kcsrdy4yif"
-path="res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.ctex"
+path.s3tc="res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d3f4240761ea225dce0951a084127f1f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_tirantes_orm.png"
-dest_files=["res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

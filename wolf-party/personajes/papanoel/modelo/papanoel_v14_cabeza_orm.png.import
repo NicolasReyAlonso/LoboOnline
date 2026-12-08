@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbs12nhlmluc6"
-path="res://.godot/imported/papanoel_v14_cabeza_orm.png-06c174da97205a5d4c8434bc1403720b.ctex"
+path.s3tc="res://.godot/imported/papanoel_v14_cabeza_orm.png-06c174da97205a5d4c8434bc1403720b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eb26ae5d753efe2d77abfcaa980c11d8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_cabeza_orm.png"
-dest_files=["res://.godot/imported/papanoel_v14_cabeza_orm.png-06c174da97205a5d4c8434bc1403720b.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_cabeza_orm.png-06c174da97205a5d4c8434bc1403720b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

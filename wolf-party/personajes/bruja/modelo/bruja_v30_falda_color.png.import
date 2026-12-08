@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bi5nq2vca0p3u"
-path="res://.godot/imported/bruja_v30_falda_color.png-2286d6028caac1d8ce4131f59950fa61.ctex"
+path.s3tc="res://.godot/imported/bruja_v30_falda_color.png-2286d6028caac1d8ce4131f59950fa61.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d35646939669064f053d2368ddf8a0bf"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_falda_color.png"
-dest_files=["res://.godot/imported/bruja_v30_falda_color.png-2286d6028caac1d8ce4131f59950fa61.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_falda_color.png-2286d6028caac1d8ce4131f59950fa61.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk8jvv1w4kkkb"
-path="res://.godot/imported/cazador_v84_piel_color.png-7bf5259faeae6b4051f7b248f0aa6d02.ctex"
+path.s3tc="res://.godot/imported/cazador_v84_piel_color.png-7bf5259faeae6b4051f7b248f0aa6d02.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "119045d3bbf65fc6af98271536d49d16"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cazador/modelo/cazador_v84_piel_color.png"
-dest_files=["res://.godot/imported/cazador_v84_piel_color.png-7bf5259faeae6b4051f7b248f0aa6d02.ctex"]
+dest_files=["res://.godot/imported/cazador_v84_piel_color.png-7bf5259faeae6b4051f7b248f0aa6d02.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

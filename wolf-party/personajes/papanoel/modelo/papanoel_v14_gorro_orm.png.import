@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf2hrfjc1pln8"
-path="res://.godot/imported/papanoel_v14_gorro_orm.png-5482913ca0d48fa1f7c1e75568ad8469.ctex"
+path.s3tc="res://.godot/imported/papanoel_v14_gorro_orm.png-5482913ca0d48fa1f7c1e75568ad8469.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8d71e1345232c4e44dabd86a2dfd6d76"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_gorro_orm.png"
-dest_files=["res://.godot/imported/papanoel_v14_gorro_orm.png-5482913ca0d48fa1f7c1e75568ad8469.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_gorro_orm.png-5482913ca0d48fa1f7c1e75568ad8469.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

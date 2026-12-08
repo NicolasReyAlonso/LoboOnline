@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://42jvh1sye0rk"
-path="res://.godot/imported/cazador_v84_camisa_color.png-7d0d699bfacce3a954c2ed12f9c459f7.ctex"
+path.s3tc="res://.godot/imported/cazador_v84_camisa_color.png-7d0d699bfacce3a954c2ed12f9c459f7.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "475d7448b21905442d613133ee051f0f"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cazador/modelo/cazador_v84_camisa_color.png"
-dest_files=["res://.godot/imported/cazador_v84_camisa_color.png-7d0d699bfacce3a954c2ed12f9c459f7.ctex"]
+dest_files=["res://.godot/imported/cazador_v84_camisa_color.png-7d0d699bfacce3a954c2ed12f9c459f7.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://boupbqavevueb"
-path="res://.godot/imported/vidente_v18_carta_marco_orm.png-831d61c73be908cc9d1bfd0d7128132b.ctex"
+path.s3tc="res://.godot/imported/vidente_v18_carta_marco_orm.png-831d61c73be908cc9d1bfd0d7128132b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1f4a2abdf56bd1bb228c36eb45a5bd4a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_carta_marco_orm.png"
-dest_files=["res://.godot/imported/vidente_v18_carta_marco_orm.png-831d61c73be908cc9d1bfd0d7128132b.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_carta_marco_orm.png-831d61c73be908cc9d1bfd0d7128132b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

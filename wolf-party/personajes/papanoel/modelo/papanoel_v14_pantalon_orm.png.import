@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbkjo6u8kdrrg"
-path="res://.godot/imported/papanoel_v14_pantalon_orm.png-478590199497ecfef68f876d50d4e037.ctex"
+path.s3tc="res://.godot/imported/papanoel_v14_pantalon_orm.png-478590199497ecfef68f876d50d4e037.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e585eb842bd2a88b85e83374bdfb1cf4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_pantalon_orm.png"
-dest_files=["res://.godot/imported/papanoel_v14_pantalon_orm.png-478590199497ecfef68f876d50d4e037.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_pantalon_orm.png-478590199497ecfef68f876d50d4e037.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

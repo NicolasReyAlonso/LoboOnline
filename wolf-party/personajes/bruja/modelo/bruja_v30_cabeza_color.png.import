@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbtmo1v5v3nhn"
-path="res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.ctex"
+path.s3tc="res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5d3bb18aa970cac3c7624c14bb294d96"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_cabeza_color.png"
-dest_files=["res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
