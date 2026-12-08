@@ -1,0 +1,60 @@
+{
+ "fisica": "fisica.json",
+ "prendas": {
+  "Regio": [
+   "Baltasar_Corona",
+   "Baltasar_Velo"
+  ],
+  "Pelo": [
+   "Baltasar_Pelo"
+  ]
+ },
+ "baston": {
+  "hueso": "Baston",
+  "agarre_m": 1.0
+ },
+ "velocidades": {
+  "andar": 0.997,
+  "trotar": 2.3,
+  "correr": 4.0
+ },
+ "tiempos": {
+  "saltar": {
+   "duracion_s": 0.6,
+   "despegue_s": 0.2,
+   "acaba_s": 0.6
+  },
+  "aterrizar": {
+   "duracion_s": 0.5,
+   "acaba_s": 0.5
+  },
+  "caerse": {
+   "duracion_s": 1.2,
+   "acaba_s": 1.2
+  },
+  "levantarse": {
+   "duracion_s": 1.55,
+   "acaba_s": 1.55
+  },
+  "bastonazo": {
+   "duracion_s": 1.05,
+   "golpe_s": 0.36,
+   "encadena_s": 0.45,
+   "acaba_s": 1.05
+  },
+  "bastonazo_vuelta": {
+   "duracion_s": 0.917,
+   "golpe_s": 0.24,
+   "acaba_s": 0.92
+  },
+  "encarar_escudo": {
+   "duracion_s": 0.367,
+   "acaba_s": 0.36
+  },
+  "lanzar_escudo": {
+   "duracion_s": 0.75,
+   "suelta_s": 0.28,
+   "acaba_s": 0.75
+  }
+ }
+}

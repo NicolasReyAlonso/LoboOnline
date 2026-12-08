@@ -80,6 +80,9 @@ Para darle skins a un personaje:
 | Elfo: voltereta (doble salto) | Espacio en el aire | A en el aire |
 | Elfo: coger la azada apuntada · soltarla | E | X |
 | Elfo: cambiar de skin | rueda | cruceta izquierda / derecha |
+| Baltasar: bastonazo (combo de 2) · apuntar el escudo (mantenido) | clic izq. · der. | RT · LT |
+| Baltasar: poner el escudo, apuntando (al aliado señalado o a sí mismo) | clic izq. | RT |
+| Baltasar: quitarse la corona | rueda | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (puerta, cama, recoger, montar) · levantarse o bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |
@@ -146,8 +149,8 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
 izquierda). `recibir_golpe(danio, empuje, autor, aturde)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
-1,8, Papá Noel 1,6, cazador 1,3, vidente 0,9, bruja 0,8, elfo 0,7), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
-derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente, Papá Noel y el elfo con sus animaciones
+1,8, Papá Noel 1,6, Baltasar 1,4, cazador 1,3, vidente 0,9, bruja 0,8, elfo 0,7), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
+derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente, Papá Noel, el elfo y Baltasar con sus animaciones
 `caerse` y `levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):
 
@@ -162,11 +165,17 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vid
 | Vidente: carta | 18 | poco |
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
 | Elfo: azadazo | 0; aturde 1,5 s | poco |
+| Baltasar: bastonazo · de vuelta | 16 · 22 (38 el combo) | poco · fuerte, aparta a todos los que tiene delante |
 
 `aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
 parry de Papá Noel y el azadazo del elfo. Corta lo que estuviera haciendo (el golpe a medias no llega), y a la bruja la
-tira de la escoba. La animación es el estado `aturdido`: el elfo la trae en su modelo y a los demás se la hace
+tira de la escoba. La animación es el estado `aturdido`: el elfo y Baltasar la traen en su modelo y a los demás se la hace
 `comun/mareo.gd` al cargar, a partir de su reposo, con el estilo de la constante `MAREO` de cada uno.
+
+Un **escudo** (`comun/escudo.gd`) para el daño hasta gastarse: `Escudo.poner(a_quien, cuanto, segundos, autor)`. Lo puede llevar
+cualquier `Personaje` y también las dianas (variable `escudo`). Mientras aguanta no entra daño ni aturdimiento, y del empuje solo
+el 25 %; el golpe que lo rompe deja pasar lo que sobra. Poner otro quita el anterior. Señales `golpeado(danio)` y `acabado(roto)`.
+En el marcador es la barrita dorada de encima de la vida.
 
 El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Pociones» de cada personaje y «Vida» de
 `Personaje`. En el entorno hay tres dianas (`comun/diana.gd`) a la derecha del inicio, una a 40 m para el rifle, y un sparring
@@ -262,6 +271,20 @@ una azada, aturde. Todos los valores están en el inspector de `personajes/elfo/
 - Modelo, azada y animaciones vienen de `lobo-characters` (`elfo/export/elfo_v8`). Al reexportar:
   `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `elfo/`.
 
+## Baltasar
+El protector de la temporada navideña. Skins: con corona y sin corona (la corona y el velo se quitan juntos).
+- **Bastonazo**: clic izq. / RT. Barre de lado a lado y da a todos los que tenga delante (2,7 m, 80° a cada lado). Pulsando seguido
+  encadena el de vuelta, que es el que los aparta. Parado pega de cuerpo entero; en marcha, de cintura para arriba sin frenar.
+- **Escudo**: clic der. / LT, mantenido, para apuntar (cámara al hombro); el aliado que está más cerca de la mira, a menos de 18 m
+  y sin nada en medio, queda señalado con un aro dorado. Clic izq. / RT se lo pone; si no hay nadie señalado, se lo pone él.
+  Aguanta 60 de daño, dura 6 s y tarda 10 s en recargarse. De momento no hay equipos: «aliado» es cualquiera.
+- Valores en el inspector de `personajes/baltasar/baltasar.tscn` (`baltasar.gd`). Señales `bastonazo_dado(cual, posicion, alcanzados)`,
+  `escudo_lanzado(a)` y `escudo_puesto(escudo)` para colgar efectos y sonidos.
+- **Física** de las faldas (12 cadenas) y la capa (9): `montaje.gd` con `modelo/fisica.json`. `AJUSTES` la retoca sin volver a
+  exportar el modelo y `ESTELA` es el aire al correr. La falda va rígida a propósito: más suelta, asoma la rodilla al correr.
+- Modelo, bastón y animaciones vienen de `lobo-characters` (`baltasar/export/baltasar_v5`). Al reexportar:
+  `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `baltasar/`.
+
 ## Pruebas
 ```bash
 GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
@@ -289,6 +312,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- /ruta/para/fotos   # todos los personajes

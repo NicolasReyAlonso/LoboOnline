@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/baltasar/baltasar.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Baltasar"
+descripcion = "El rey mago, protector del pueblo. Pone un escudo a un aliado o a sí mismo y aparta a los enemigos a bastonazos."
+escena = ExtResource("2")
+orden = 6
+habilidades = Array[StringName]([&"escudo"])
+controles = "Baltasar: clic izq. / RT bastonazo (combo de 2) · clic der. / LT apuntar el escudo (mantenido) y clic izq. / RT ponerlo, al aliado que señales o a ti · rueda / cruceta ←→ quitarse la corona"
+skins = Dictionary[StringName, String]({
+&"base": "Con corona",
+&"sin_corona": "Sin corona"
+})
+camara_altura = 1.6
+camara_distancia = 4.9

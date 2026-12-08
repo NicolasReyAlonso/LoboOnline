@@ -9,6 +9,7 @@ extends CharacterBody3D
 @export var color := Color(0.62, 0.50, 0.30)
 
 var vida := 100.0
+var escudo: Escudo                   ## como Personaje.escudo
 var golpes := 0                      ## los que ha recibido (para las pruebas)
 var _cuerpo: Node3D
 var _lleno: MeshInstance3D
@@ -100,6 +101,10 @@ func _actualizar() -> void:
 
 ## Como Personaje.recibir_golpe.
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
+	if escudo:
+		danio = escudo.absorber(danio, empuje)
+		empuje *= Escudo.EMPUJE
+		aturde = 0.0
 	if aturde > 0.0 and has_method(&"aturdir"):
 		call(&"aturdir", aturde)
 	golpes += 1

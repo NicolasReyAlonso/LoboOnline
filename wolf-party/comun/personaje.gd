@@ -78,6 +78,7 @@ var _aterriza_t := 0.0
 var _correr_fijo := false                ## con mando: pulsar el stick izquierdo deja puesto el correr hasta soltarlo
 var _pulsadas := {}
 var vida := 100.0
+var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -262,10 +263,15 @@ func usa_rueda() -> bool:
 # --- vida ---------------------------------------------------------------------------------------------------------
 
 ## Un golpe: quita "danio" de vida y empuja con "empuje" (m/s que se suman a la velocidad, divididos por el peso).
+## Con un escudo puesto, el daño se lo queda él (ver Escudo).
 ## "aturde" son los segundos que deja aturdido; quien para el golpe (la guardia de Papá Noel) tampoco queda aturdido.
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
 	if cama:
 		salir_de_la_cama()
+	if escudo:
+		danio = escudo.absorber(danio, empuje)
+		empuje *= Escudo.EMPUJE
+		aturde = 0.0
 	var dv := empuje / peso
 	velocity += dv
 	_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
@@ -408,6 +414,8 @@ func golpeables_cerca(centro: Vector3, radio: float) -> Array:
 ## Al volver al inicio o cambiar de sitio de golpe.
 func recolocar(donde: Transform3D) -> void:
 	salir_de_la_cama()
+	if escudo:
+		escudo.quitar()
 	if esta_derribado():
 		_levantarse()
 	global_transform = donde

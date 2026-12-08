@@ -1,7 +1,7 @@
 class_name Marcador
 extends CanvasLayer
 ## Lo que se ve jugando sobre la escena: la mira, el aviso de lo que se puede hacer, la durabilidad del vehículo, la
-## vida (barra con números, abajo a la izquierda), la estamina de quien la tenga, la munición y los objetos que se llevan
+## vida (barra con números, abajo a la izquierda) con el escudo encima en dorado, la estamina de quien la tenga, la munición y los objetos que se llevan
 ## (abajo a la derecha).
 ## La mira es el punto de siempre o la que pida el personaje (Personaje.mira()): una cruz fina o un círculo del
 ## tamaño de la dispersión del arma.
@@ -13,6 +13,7 @@ var _barra: ProgressBar
 var _espera: ProgressBar
 var _vida: ProgressBar
 var _vida_texto: Label
+var _escudo: ProgressBar
 var _municion: Label
 var _objetos: Label
 var _estamina: ProgressBar
@@ -89,6 +90,16 @@ func _init() -> void:
 	_vida_texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_contorno(_vida_texto, 15)
 	_esquina(_vida_texto, 0.0, 24.0, -48.0, 260.0, 24.0)
+	# escudo: raya dorada justo encima de la vida, mientras lo lleve
+	_escudo = ProgressBar.new()
+	_escudo.max_value = 1.0
+	_escudo.step = 0.0
+	_escudo.show_percentage = false
+	var dorado := StyleBoxFlat.new()
+	dorado.bg_color = Color(1.0, 0.76, 0.22)
+	_escudo.add_theme_stylebox_override(&"background", fondo)
+	_escudo.add_theme_stylebox_override(&"fill", dorado)
+	_esquina(_escudo, 0.0, 24.0, -53.0, 260.0, 7.0)
 	# estamina (solo quien la tenga): barra verde encima de la vida, con una raya en lo que pide el doble salto
 	_estamina = ProgressBar.new()
 	_estamina.max_value = 1.0
@@ -171,6 +182,9 @@ func mostrar(quien: Personaje) -> void:
 	_vida.max_value = quien.vida_maxima
 	_vida.value = quien.vida
 	_vida_texto.text = "%d / %d" % [ceili(quien.vida), ceili(quien.vida_maxima)]
+	_escudo.visible = quien.escudo != null
+	if quien.escudo:
+		_escudo.value = quien.escudo.queda / quien.escudo.aguanta
 	_municion.text = quien.municion()
 	_objetos.text = quien.objetos()
 	var e := quien.barra_estamina()
