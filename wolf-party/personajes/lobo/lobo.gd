@@ -76,11 +76,14 @@ func _preparar_modelo() -> void:
 func _poner_skin(s: StringName) -> void:
 	var cual := s if LoboSkins.SKINS.has(s) else &"calzon"
 	LoboSkins.poner(modelo, cual)
-	_activar_perneras(cual)
+	_ajustar_fisica(cual)
 
 
-## La física de las patas anchas solo trabaja con las prendas que las tienen.
-func _activar_perneras(cual: StringName) -> void:
+## La física de las patas anchas solo trabaja con las prendas que las tienen, y las nalgas van más sueltas con las que las
+## dejan al aire.
+func _ajustar_fisica(cual: StringName) -> void:
+	if fisica_carne:
+		fisica_carne.soltura = LoboSkins.SOLTURA.get(cual, 1.0)
 	if fisica_perneras:
 		fisica_perneras.active = LoboSkins.PERNERAS.has(cual)
 		fisica_perneras.reiniciar()
@@ -101,7 +104,7 @@ func _montar_fisica() -> void:
 	fisica_perneras = FisicaPerneras.new()
 	fisica_perneras.name = "FisicaPerneras"
 	esqueleto.add_child(fisica_perneras)
-	_activar_perneras(skin)
+	_ajustar_fisica(skin)
 
 
 func _unhandled_input(event: InputEvent) -> void:
