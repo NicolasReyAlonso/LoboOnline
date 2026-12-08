@@ -7,6 +7,8 @@ const SKINS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"jockstrap": "L
 	&"boxer": "Lobo_Boxer", &"ajustado": "Lobo_Ajustado", &"largo": "Lobo_Largo",
 	&"bikini": "Lobo_Bikini", &"tanga": "Lobo_Tanga", &"hilo": "Lobo_Hilo"}
 const PERNERAS: Array[StringName] = [&"boxer"]          ## las que llevan las patas anchas (FisicaPerneras)
+## Cuánto más se mueven las nalgas (FisicaCarne.soltura) con las prendas que las dejan al aire; las demás, 1.
+const SOLTURA := {&"jockstrap": 1.7, &"tanga": 1.7, &"hilo": 1.7}
 
 static var _oculto: ShaderMaterial
 

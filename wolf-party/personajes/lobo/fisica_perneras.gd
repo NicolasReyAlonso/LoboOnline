@@ -57,7 +57,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		return
 	if _tiras.is_empty():
 		_preparar(sk)
-	var mundo := sk.global_transform
+	var mundo := sk.get_global_transform_interpolated()      # la que se ve: con la de la física vibra a más de 60 fps
 	var esc := mundo.basis.get_scale().x
 	var giro_mundo := mundo.basis.orthonormalized()
 	var dt := minf(delta, 0.05)
