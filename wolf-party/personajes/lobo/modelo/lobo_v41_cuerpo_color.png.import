@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bils8fe7pe0vx"
-path="res://.godot/imported/lobo_v39_cuerno_rampa.png-c341dffe6fec6070f55caed330f191ab.ctex"
+uid="uid://di2cmwlha0lir"
+path.s3tc="res://.godot/imported/lobo_v41_cuerpo_color.png-8cd7df4f134ca62969bf4c41683f95af.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "41f277101fa6d7f5ef3871508cf7f3d0"
+"md5": "6968b9931df6e22d48cac62a545a3c1e"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v39_cuerno_rampa.png"
-dest_files=["res://.godot/imported/lobo_v39_cuerno_rampa.png-c341dffe6fec6070f55caed330f191ab.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_cuerpo_color.png"
+dest_files=["res://.godot/imported/lobo_v41_cuerpo_color.png-8cd7df4f134ca62969bf4c41683f95af.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

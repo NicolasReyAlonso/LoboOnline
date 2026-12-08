@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddp87py04v81u"
-path="res://.godot/imported/lobo_v39_cuerpo_normal.png-92cb6b725e79c51843b0e3e69381c483.ctex"
+uid="uid://dcoj0ilbopwi2"
+path.s3tc="res://.godot/imported/lobo_v41_hilo_color.png-2e89500b40e5d9f5f64834367747ba60.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "cb734b90396d5eb24da3d36a87adcead"
+"md5": "9a09b06ab804a35c64feaddf7a1f674c"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v39_cuerpo_normal.png"
-dest_files=["res://.godot/imported/lobo_v39_cuerpo_normal.png-92cb6b725e79c51843b0e3e69381c483.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_hilo_color.png"
+dest_files=["res://.godot/imported/lobo_v41_hilo_color.png-2e89500b40e5d9f5f64834367747ba60.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

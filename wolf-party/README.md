@@ -203,9 +203,15 @@ El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Poci
 (`comun/diana_que_pega.gd`) que se enciende 0,55 s antes de pegar 20 de daño a quien tenga al lado, cada 2 s.
 
 ## El lobo
-Skins: calzoncillo, slip y suspensorio (en el selector, o jugando con la rueda o la cruceta; ver [Skins](#skins)). El paquete tiene física propia
-(`fisica_paquete.gd`, huesos `Package1` / `Package2`). Modelo, skins y física vienen de `lobo-characters`
-(`export/lobo_v39`; `skins.gd` y `fisica_paquete.gd` son copias de `godot/prueba_rig`).
+Nueve skins, para que en una partida de 20 cada lobo lleve la suya: calzoncillo, slip, suspensorio, bóxer ancho, ajustado
+y largo, bikini, tanga e hilo, cada una de un color y con estampa navideña (en el selector, o jugando con la rueda o la
+cruceta; ver [Skins](#skins)).
+- Anda a 1,55 m/s, trota a 3,6 y corre a 6 (la velocidad sale de la zancada de cada animación: `ZANCADA`). Al saltar frena
+  hasta `velocidad_salto` (4,2 m/s): sin ese tope cruzaba el canal del pueblo, que solo debe cruzar el elfo.
+- Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas (`fisica_carne.gd`; para más o menos,
+  `intensidad`) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
+- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v41`; `skins.gd` y `fisica_*.gd` son copias de
+  `godot/prueba_rig`).
 
 ## El cazador
 Shooter en tercera persona con tres armas; siempre lleva una en la mano. La rueda o la cruceta izquierda / derecha

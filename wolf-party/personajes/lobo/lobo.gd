@@ -1,10 +1,10 @@
 class_name Lobo
 extends Personaje
-## El lobo (modelo de juego lobo_v39 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
+## El lobo (modelo de juego lobo_v41 del repo Lobo, con sus 9 animaciones). El movimiento y el salto son los de
 ## Personaje; aquí van sus animaciones, el zarpazo y el rugido.
 ##
 ##   accion_principal: zarpazo (alterna brazo derecho / izquierdo) · accion_secundaria: rugir
-##   arma_siguiente / arma_anterior (rueda, cruceta): cambiar de skin (calzoncillo, slip, suspensorio)
+##   arma_siguiente / arma_anterior (rueda, cruceta): cambiar de skin (nueve prendas, ver skins.gd)
 ##
 ## Las animaciones del .glb son "en el sitio": el script mueve el cuerpo y el AnimationTree (montado en código en
 ## _crear_arbol) pone la pose. En el juego, el árbol se puede ver en Remoto > Lobo > AnimationTree.
@@ -18,8 +18,8 @@ signal golpe(posicion: Vector3)   ## un zarpazo llega a su punto de golpe
 signal rugido(posicion: Vector3)  ## el rugido llega a su punto más fuerte
 
 # Zancada (m por ciclo, dos pasos) de cada ciclo: pipeline/animaciones.py, GAITS. Velocidad = zancada / duración:
-# andar 1,04 m/s, trotar 2,31 m/s, correr 4,05 m/s (export/lobo_v39/informe.json).
-const ZANCADA := {&"andar": 1.25, &"trotar": 1.85, &"correr": 2.70}
+# andar 1,55 m/s, trotar 3,6 m/s, correr 6 m/s (export/lobo_v41/informe.json).
+const ZANCADA := {&"andar": 1.55, &"trotar": 2.40, &"correr": 3.60}
 const ACCIONES: Array[StringName] = [&"rugir", &"zarpazo_izq", &"zarpazo_der"]
 
 const SALTO_IMPULSO_S := 0.4        # saltar: los cascos dejan el suelo (informe.json, impulso_s)
@@ -47,6 +47,8 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 
 var arbol: AnimationTree
 var fisica_paquete: FisicaPaquete
+var fisica_carne: FisicaCarne
+var fisica_perneras: FisicaPerneras
 var reproduccion: AnimationNodeStateMachinePlayback
 var _accion_nodo: AnimationNodeOneShot
 
@@ -70,19 +72,36 @@ func _preparar_modelo() -> void:
 	rugido.connect(func(_p: Vector3) -> void: sacudida.emit(0.06, 1.0))
 
 
-## Skins: las de la ficha (calzon, slip, jockstrap); sin ficha (o &""), el calzoncillo.
+## Skins: las de la ficha (las de LoboSkins); sin ficha (o &""), el calzoncillo.
 func _poner_skin(s: StringName) -> void:
-	LoboSkins.poner(modelo, s if LoboSkins.SKINS.has(s) else &"calzon")
+	var cual := s if LoboSkins.SKINS.has(s) else &"calzon"
+	LoboSkins.poner(modelo, cual)
+	_activar_perneras(cual)
+
+
+## La física de las patas anchas solo trabaja con las prendas que las tienen.
+func _activar_perneras(cual: StringName) -> void:
+	if fisica_perneras:
+		fisica_perneras.active = LoboSkins.PERNERAS.has(cual)
+		fisica_perneras.reiniciar()
 
 
 # --- preparación -------------------------------------------------------------------------------------------------
 
-## Física del paquete (fisica_paquete.gd): un modificador del esqueleto que va encima de las animaciones.
+## Física del paquete, de las nalgas y de las patas anchas del bóxer (fisica_*.gd): modificadores del esqueleto que van
+## encima de las animaciones.
 func _montar_fisica() -> void:
 	var esqueleto := modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	fisica_paquete = FisicaPaquete.new()
 	fisica_paquete.name = "FisicaPaquete"
 	esqueleto.add_child(fisica_paquete)
+	fisica_carne = FisicaCarne.new()
+	fisica_carne.name = "FisicaCarne"
+	esqueleto.add_child(fisica_carne)
+	fisica_perneras = FisicaPerneras.new()
+	fisica_perneras.name = "FisicaPerneras"
+	esqueleto.add_child(fisica_perneras)
+	_activar_perneras(skin)
 
 
 func _unhandled_input(event: InputEvent) -> void:

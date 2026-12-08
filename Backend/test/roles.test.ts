@@ -35,6 +35,12 @@ describe('reparto de roles', () => {
     expect(plan(6, 3, ALL_POWERS).wolves.max).toBe(1);
   });
 
+  it('con la sala llena caben 9 lobos', () => {
+    const composition = plan(MAX_PLAYERS, MAX_WOLVES, null, MAX_WOLVES);
+    expect(composition.wolves).toEqual({ min: 9, max: 9 });
+    expect(countRoles(dealRoles(MAX_PLAYERS, composition)).werewolf).toBe(9);
+  });
+
   it('cualquier combinación permitida da un reparto válido', () => {
     for (let n = MIN_PLAYERS; n <= MAX_PLAYERS; n++) {
       for (let max = 1; max <= MAX_WOLVES; max++) {

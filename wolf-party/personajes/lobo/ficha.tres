@@ -13,7 +13,13 @@ controles = "Lobo: clic izq. / RT zarpazo · clic der. / LT rugir · rueda / cru
 skins = Dictionary[StringName, String]({
 &"calzon": "Calzoncillo",
 &"slip": "Slip",
-&"jockstrap": "Suspensorio"
+&"jockstrap": "Suspensorio",
+&"boxer": "Bóxer ancho",
+&"ajustado": "Bóxer ajustado",
+&"largo": "Bóxer largo",
+&"bikini": "Bikini",
+&"tanga": "Tanga",
+&"hilo": "Hilo"
 })
 camara_altura = 1.75
 camara_distancia = 5.5

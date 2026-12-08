@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://personajes/lobo/lobo.gd" id="1_lobo"]
-[ext_resource type="PackedScene" path="res://personajes/lobo/modelo/lobo_v39.glb" id="2_modelo"]
+[ext_resource type="PackedScene" path="res://personajes/lobo/modelo/lobo_v41.glb" id="2_modelo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lobo"]
 radius = 0.5
@@ -9,6 +9,10 @@ height = 2.1
 
 [node name="Lobo" type="CharacterBody3D"]
 script = ExtResource("1_lobo")
+aceleracion = 11.0
+frenado = 14.0
+gravedad = 22.0
+velocidad_salto = 4.2
 peso = 1.8
 
 [node name="Colision" type="CollisionShape3D" parent="."]

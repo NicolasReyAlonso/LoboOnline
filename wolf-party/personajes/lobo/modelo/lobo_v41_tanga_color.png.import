@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv3wthm8rkehr"
-path="res://.godot/imported/lobo_v39_cuerpo_color.png-882e7689d340bc0415f5c4b64b6b855a.ctex"
+uid="uid://d2f3rs6kasqha"
+path.s3tc="res://.godot/imported/lobo_v41_tanga_color.png-ef2efac5c4753379c9c0c4c234d56f6c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "99a6a50ada4c8ee011999e195f251a09"
+"md5": "194a51e34f0eaaf959ca2fca63f052d4"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v39_cuerpo_color.png"
-dest_files=["res://.godot/imported/lobo_v39_cuerpo_color.png-882e7689d340bc0415f5c4b64b6b855a.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v41_tanga_color.png"
+dest_files=["res://.godot/imported/lobo_v41_tanga_color.png-ef2efac5c4753379c9c0c4c234d56f6c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

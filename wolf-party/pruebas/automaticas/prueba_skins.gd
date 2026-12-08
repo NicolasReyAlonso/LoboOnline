@@ -32,13 +32,23 @@ func _ready() -> void:
 	await foto("menu_slip")
 	await boton(JOY_BUTTON_DPAD_LEFT)
 	await boton(JOY_BUTTON_DPAD_LEFT)
-	comprobar("cruceta izquierda da la vuelta: suspensorio", lobo.skin == &"jockstrap" and prenda(lobo) == "Lobo_Jockstrap",
+	comprobar("cruceta izquierda da la vuelta: hilo", lobo.skin == &"hilo" and prenda(lobo) == "Lobo_Hilo",
 		[lobo.skin, prenda(lobo)])
-	await foto("menu_suspensorio")
+	await foto("menu_hilo")
+
+	# las nueve, en orden: se ve solo su prenda, la física de las patas anchas solo va con el bóxer ancho
+	comprobar("el lobo tiene nueve skins", lobo.ficha.skins.size() == 9 and LoboSkins.SKINS.size() == 9, lobo.ficha.skins.keys())
+	for id in lobo.ficha.skins:
+		await boton(JOY_BUTTON_DPAD_RIGHT)
+		comprobar("skin %s" % id, lobo.skin == id and LoboSkins.SKINS.has(id) and visibles(lobo) == [LoboSkins.SKINS[id]]
+			and selector._nombre_skin.text.begins_with(lobo.ficha.skins[id]), [lobo.skin, visibles(lobo), selector._nombre_skin.text])
+		comprobar("  patas anchas %s" % ("sí" if id == &"boxer" else "no"), (lobo as Lobo).fisica_perneras.active == (id == &"boxer"))
+		await seg(0.5)
+		await foto("skin_%s" % id)
 
 	await boton(JOY_BUTTON_A)
 	await seg(0.5)
-	comprobar("A: juega con el suspensorio", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"jockstrap")
+	comprobar("A: juega con el hilo", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"hilo")
 
 	await boton(JOY_BUTTON_DPAD_RIGHT)   # jugando, la cruceta sigue cambiando la skin del lobo
 	comprobar("jugando, cruceta derecha: calzoncillo", lobo.skin == &"calzon", lobo.skin)
@@ -73,6 +83,13 @@ func _ready() -> void:
 
 	print("FALLOS %d" % fallos)
 	get_tree().quit(1 if fallos else 0)
+
+
+## Las prendas que se ven (tiene que ser una).
+func visibles(p: Personaje) -> Array:
+	return LoboSkins.SKINS.values().filter(func(n: String) -> bool:
+		var m := p.modelo.find_child(n, true, false) as MeshInstance3D
+		return m != null and m.visible)
 
 
 ## La prenda que se ve ("" si ninguna).

@@ -33,6 +33,7 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 @export var gravedad := 18.0
 @export var altura_salto := 1.3         ## m
 @export var control_aire := 0.3         ## fracción de la aceleración que queda en el aire
+@export var velocidad_salto := 0.0      ## m/s: tope al saltar, frena en la batida (0 = salta a la velocidad que lleve)
 @export var empuje_cajas := 6.0
 @export_range(0.0, 1.0) var agarre_hielo := 0.2    ## fracción de aceleración y de frenado que queda sobre el hielo
 
@@ -505,6 +506,8 @@ func _physics_process(delta: float) -> void:
 	var objetivo := Vector3.ZERO
 	if _hay_entrada:
 		objetivo = dir.normalized() * marchas.velocidad(marcha) * fuerza
+	if velocidad_salto > 0.0 and (fase == Fase.PREPARA_SALTO or fase == Fase.AIRE):
+		objetivo = objetivo.limit_length(velocidad_salto)
 
 	# velocidad horizontal
 	var hv := Vector3(velocity.x, 0.0, velocity.z)
