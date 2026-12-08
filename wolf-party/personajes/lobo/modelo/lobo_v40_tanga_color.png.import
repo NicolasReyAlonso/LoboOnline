@@ -2,23 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs4yx5q5440bc"
-path="res://.godot/imported/lobo_v39_calzon_color.png-11c9398722ad9129d3eff315aa761713.ctex"
+uid="uid://d2f3rs6kasqha"
+path.s3tc="res://.godot/imported/lobo_v40_tanga_color.png-67b475aedbe90e34bd19f59b5807b3e0.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "ff9fb6ed2406bea20c1fa319a6067bd9"
+"md5": "194a51e34f0eaaf959ca2fca63f052d4"
 }
 
 [deps]
 
-source_file="res://personajes/lobo/modelo/lobo_v39_calzon_color.png"
-dest_files=["res://.godot/imported/lobo_v39_calzon_color.png-11c9398722ad9129d3eff315aa761713.ctex"]
+source_file="res://personajes/lobo/modelo/lobo_v40_tanga_color.png"
+dest_files=["res://.godot/imported/lobo_v40_tanga_color.png-67b475aedbe90e34bd19f59b5807b3e0.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

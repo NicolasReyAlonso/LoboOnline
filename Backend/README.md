@@ -64,7 +64,7 @@ Le puede tocar varias veces la misma persona. Si el anfitrión lo eligió y la t
 simplemente no se reparte.
 
 **Lobos secretos:** el anfitrión elige el **mínimo** y el **máximo** de lobos (`minWolves` y `maxWolves`, de 1 a
-6, por defecto 1 y 2; el mínimo no puede pasar del máximo). Al empezar cada partida se sortea cuántos hay, entre esos
+9, por defecto 1 y 2; el mínimo no puede pasar del máximo). Al empezar cada partida se sortea cuántos hay, entre esos
 dos números. El máximo se recorta solo si no cabe: siempre tiene que haber menos lobos que no-lobos, y sitio para los
 personajes con poderes. Si el mínimo no cabe, baja hasta ese máximo recortado. Todo el mundo ve "entre M y N lobos",
 pero nunca el número exacto (salvo que el mínimo y el máximo coincidan). Por eso tampoco se publica cuántos aldeanos
@@ -195,8 +195,8 @@ Envía solo lo que cambie:
 
 ```ts
 {
-  minWolves?: 1..6,                   // tiene que quedar minWolves <= maxWolves
-  maxWolves?: 1..6,
+  minWolves?: 1..9,                   // tiene que quedar minWolves <= maxWolves
+  maxWolves?: 1..9,
   roles?: { seer?: 0|1, witch?: 0|1, hunter?: 0|1, cupid?: 0|1, protector?: 0|1, santa?: 0|1 } | null,  // null = automático
   revealRoleOnDeath?: boolean,
   deadSeeEverything?: boolean,

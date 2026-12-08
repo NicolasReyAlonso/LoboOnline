@@ -1,9 +1,12 @@
 class_name LoboSkins
-## Skins del Lobo (lobo_v39): calzoncillo, slip y suspensorio. Muestra la prenda elegida y oculta la piel que tapa: el
-## cuerpo la trae en superficies aparte, M_Cuerpo_Cubierto (tapada por las tres) y M_Cuerpo_Cubierto_<skin>[_<skin>].
+## Skins del Lobo (lobo_v40): nueve prendas. Muestra la elegida y oculta la piel que tapa: el cuerpo la trae en superficies
+## aparte, M_Cuerpo_Cubierto (tapada por todas) y M_Cuerpo_Cubierto_<skin>[_<skin>...].
 ## Con "ninguna" no se oculta nada.
 
-const SKINS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"jockstrap": "Lobo_Jockstrap"}
+const SKINS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"jockstrap": "Lobo_Jockstrap",
+	&"boxer": "Lobo_Boxer", &"ajustado": "Lobo_Ajustado", &"largo": "Lobo_Largo",
+	&"bikini": "Lobo_Bikini", &"tanga": "Lobo_Tanga", &"hilo": "Lobo_Hilo"}
+const PERNERAS: Array[StringName] = [&"boxer"]          ## las que llevan las patas anchas (FisicaPerneras)
 
 static var _oculto: ShaderMaterial
 

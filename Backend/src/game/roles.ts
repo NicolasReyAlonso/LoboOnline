@@ -12,7 +12,7 @@ import {
 
 export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 20;
-export const MAX_WOLVES = 6;
+export const MAX_WOLVES = 9;
 
 export interface RoleInfo {
   name: string;
