@@ -5,6 +5,7 @@ extends Personaje
 ##
 ##   accion_principal: zarpazo (alterna brazo derecho / izquierdo) · accion_secundaria: rugir
 ##   arma_siguiente / arma_anterior (rueda, cruceta): cambiar de skin (nueve prendas, ver skins.gd)
+## El Lobo albino (personajes/lobo_albino) es esta misma escena con pelaje = albino (pelaje.gd).
 ##
 ## Las animaciones del .glb son "en el sitio": el script mueve el cuerpo y el AnimationTree (montado en código en
 ## _crear_arbol) pone la pose. En el juego, el árbol se puede ver en Remoto > Lobo > AnimationTree.
@@ -41,6 +42,14 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 @export var danio_zarpazo := 45.0       ## el que más daño hace de todos
 @export var danio_rugido := 10.0        ## a quemarropa; menos cuanto más lejos (empuja mucho)
 
+@export_group("Aspecto")
+## Colores del pelo, la piel y los ojos (LoboPelaje.PELAJES): "normal" o "albino" (el Lobo albino, su propio personaje).
+@export var pelaje: StringName = &"normal":
+	set(v):
+		pelaje = v
+		if is_node_ready():
+			_poner_skin(skin)
+
 @export_group("Animación")
 @export var respiracion_periodo := 3.4  ## s
 @export var respiracion_amplitud := 0.35 ## fracción de "coger aire" del rugido
@@ -72,10 +81,10 @@ func _preparar_modelo() -> void:
 	rugido.connect(func(_p: Vector3) -> void: sacudida.emit(0.06, 1.0))
 
 
-## Skins: las de la ficha (las de LoboSkins); sin ficha (o &""), el calzoncillo.
+## Skins: las de la ficha (las de LoboSkins); sin ficha (o &""), el calzoncillo. Con el pelaje del Lobo (LoboPelaje).
 func _poner_skin(s: StringName) -> void:
 	var cual := s if LoboSkins.SKINS.has(s) else &"calzon"
-	LoboSkins.poner(modelo, cual)
+	LoboSkins.poner(modelo, cual, pelaje)
 	_ajustar_fisica(cual)
 
 

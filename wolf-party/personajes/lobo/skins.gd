@@ -1,7 +1,7 @@
 class_name LoboSkins
 ## Skins del Lobo (lobo_v40): nueve prendas. Muestra la elegida y oculta la piel que tapa: el cuerpo la trae en superficies
 ## aparte, M_Cuerpo_Cubierto (tapada por todas) y M_Cuerpo_Cubierto_<skin>[_<skin>...].
-## Con "ninguna" no se oculta nada.
+## Con "ninguna" no se oculta nada. El cuerpo que se ve lo pinta con el pelaje (LoboPelaje: el Lobo albino).
 
 const SKINS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"jockstrap": "Lobo_Jockstrap",
 	&"boxer": "Lobo_Boxer", &"ajustado": "Lobo_Ajustado", &"largo": "Lobo_Largo",
@@ -13,7 +13,8 @@ const SOLTURA := {&"jockstrap": 1.7, &"tanga": 1.7, &"hilo": 1.7}
 static var _oculto: ShaderMaterial
 
 
-static func poner(modelo: Node, skin: StringName) -> void:
+static func poner(modelo: Node, skin: StringName, pelaje: StringName = &"normal") -> void:
+	LoboPelaje.poner_piezas(modelo, pelaje)
 	for k in SKINS:
 		var m := modelo.find_child(SKINS[k], true, false) as MeshInstance3D
 		if m:
@@ -34,4 +35,4 @@ static func poner(modelo: Node, skin: StringName) -> void:
 		if SKINS.has(skin) and n.begins_with("M_Cuerpo_Cubierto"):
 			var partes := n.trim_prefix("M_Cuerpo_Cubierto").split("_", false)
 			tapada = partes.is_empty() or partes.has(String(skin))
-		cuerpo.set_surface_override_material(i, _oculto if tapada else null)
+		cuerpo.set_surface_override_material(i, _oculto if tapada else LoboPelaje.material_cuerpo(mat, pelaje))

@@ -45,7 +45,8 @@ func _probar(f: FichaPersonaje) -> void:
 		await _tambalea(p, f.nombre)
 
 	# a medio golpe: no llega a darlo
-	var golpes := {"Lobo": func() -> void: (p as Lobo)._pedir_accion(&"zarpazo_der"), "Papá Noel": func() -> void: (p as PapaNoel)._pegar(),
+	var golpes := {"Lobo": func() -> void: (p as Lobo)._pedir_accion(&"zarpazo_der"),
+		"Lobo albino": func() -> void: (p as Lobo)._pedir_accion(&"zarpazo_der"), "Papá Noel": func() -> void: (p as PapaNoel)._pegar(),
 		"Cazador": func() -> void: p._accion_pulsada(&"accion_principal"), "Vidente": func() -> void: (p as Vidente)._lanzar(),
 		"Baltasar": func() -> void: (p as Baltasar)._pegar()}
 	if golpes.has(f.nombre):
