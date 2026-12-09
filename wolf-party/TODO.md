@@ -17,5 +17,8 @@ Ninguno apuntado.
 - [ ] Elfo: efectos y sonidos, también los de la azada y el aturdimiento.
 - [ ] Baltasar: sonidos, y los efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional).
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
+- [ ] Lobo albino: su rol en el Backend. Es un lobo del bando del poblado (`team: 'village'`), pero no existe ese rol
+  (`Backend/src/game/types.ts`: solo `werewolf` y los del poblado). Falta decidir si tiene poder y cuántos puede haber por
+  partida. En Godot ya es su propio personaje (`personajes/lobo_albino`).
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
