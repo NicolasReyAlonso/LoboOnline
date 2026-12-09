@@ -11,7 +11,8 @@ extends Personaje
 ##                    nadie, también. Lleva hasta "max_flechas" en el carcaj, empieza sin ninguna y las encuentra de dos
 ##                    en dos por las casas (Hallazgo &"flechas", con E / X). No las pierde al caer
 ##   Espacio / A      saltar; otra vez en el aire, un aletazo (doble salto), con al menos "doble_salto_umbral" de estamina
-##   Espacio mantenido, en el aire y bajando: planear con las alas, que gasta estamina
+##   Espacio mantenido, en el aire y bajando: planear con las alas, que gasta estamina (planeando también apunta y
+##                    dispara; las alas siguen abiertas)
 ##
 ## La estamina solo se recupera con los pies en el suelo.
 ##
@@ -79,6 +80,8 @@ var flechas := 0
 var estamina := 100.0
 var agotado_ := false                   ## vaciada: no planea ni da el aletazo hasta recuperar "doble_salto_umbral"
 var planeando := false
+var _alas: Array[NodePath] = []          # las pistas de las alas en la capa "arriba"
+var _alas_planeo := false
 var primera: Node3D                     ## el primero de la pareja, esperando la segunda flecha
 
 var _t := 0.0                           # s dentro de "accion"
@@ -130,6 +133,8 @@ func _filtrar(nodo: AnimationNode, de_cintura_arriba: bool) -> void:
 				hueso = sk.get_bone_parent(hueso)
 			if arriba == de_cintura_arriba:
 				nodo.set_filter_path(ruta, true)
+				if de_cintura_arriba and ruta.get_concatenated_subnames().begins_with("Ala") and not ruta in _alas:
+					_alas.append(ruta)
 
 
 func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Dictionary, fundido: float, prefijo: String) -> void:
@@ -302,7 +307,7 @@ func _doble_salto() -> void:
 ## Con el salto mantenido, bajando: abre las alas y cae despacio mientras le dure la estamina.
 func _actualizar_planeo(delta: float) -> void:
 	var pide := controlable and _libre_en_el_aire() and Input.is_action_pressed(&"saltar") and velocity.y < 0.0 \
-		and estamina > 0.0 and not agotado_ and accion == ""
+		and estamina > 0.0 and not agotado_ and (accion == "" or accion in ARCO)      # planeando también dispara
 	if pide != planeando:
 		_planear(pide)
 	if planeando:
@@ -351,9 +356,10 @@ func _actualizar_accion(delta: float) -> void:
 
 	if accion == "disparar_arco" and not _hecho and _t >= SUELTA_S:
 		_hecho = true
-		_soltar()
+		if not es_copia():            # sale hacia donde apunta su dueño; a las copias les llega por dónde (en_todos)
+			_soltar()
 
-	var pide := controlable and _puede() and Input.is_action_pressed(&"accion_secundaria") and not planeando
+	var pide := _puede() and pide(&"accion_secundaria")
 	if DESPUES.has(accion) and _t >= anim_player.get_animation(accion).length - 0.01:
 		_poner_accion(DESPUES[accion])
 	if not pide and (accion in ["encarar_arco", "apuntar_arco"] or (accion == "disparar_arco" and _hecho)):
@@ -363,8 +369,9 @@ func _actualizar_accion(delta: float) -> void:
 	if _pendiente > 0.0 and _puede() and (accion == "apuntar_arco" or (accion == "encarar_arco" and _t >= ENCARADO_S)):
 		_pendiente = 0.0
 		if flechas > 0:
-			_poner_accion("disparar_arco")
+			en_todos(&"_poner_accion", ["disparar_arco"])
 
+	_alas_abiertas(estado_anim == &"planear")
 	var antes := apuntando
 	apuntando = accion in ARCO
 	marcha_impuesta = &"andar" if apuntando else &"trotar" if planeando else &""
@@ -389,6 +396,16 @@ func _actualizar_accion(delta: float) -> void:
 	torso.inclinacion = lerpf(torso.inclinacion, sube, suave)
 
 
+# planeando, las alas son las de planear aunque los brazos apunten el arco (se quitan del filtro de "arriba")
+func _alas_abiertas(si: bool) -> void:
+	if si == _alas_planeo:
+		return
+	_alas_planeo = si
+	var arriba := (arbol.tree_root as AnimationNodeBlendTree).get_node(&"arriba")
+	for ruta in _alas:
+		arriba.set_filter_path(ruta, not si)
+
+
 func _flecha_en_la_cuerda() -> bool:
 	if flechas <= 0 or not MONTADA.has(accion) and accion != "apuntar_arco":
 		return false
@@ -400,12 +417,32 @@ func _frente() -> Vector3:
 	return Vector3(0, 0, 1).rotated(Vector3.UP, modelo.global_rotation.y - _piernas)
 
 
+func metodos_red() -> Array[StringName]:
+	return [&"_poner_accion", &"_lanzar_flecha", &"_clavada"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_poner_accion", &"_lanzar_flecha"]
+
+
+func usando_habilidad() -> bool:
+	return planeando or estado_anim == &"saltar_doble"
+
+
+## Hacia dónde van las piernas apuntando (las decide el dueño en _encarar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas"]
+
+
+func info_red() -> String:
+	return "accion=%s flechas=%d primera=%s" % [accion, flechas, primera.name if primera else "-"]
+
+
 ## Sale la flecha de la cuerda hacia lo que haya en el centro de la pantalla.
 func _soltar() -> void:
 	if flechas <= 0:
 		return
-	flechas -= 1
-	Montaje.carcaj(montaje, flechas)
 	var cola: Vector3 = Montaje.montada_en(montaje).origin
 	var objetivo := cola + _frente() * alcance_flecha
 	var vista: Camera3D = camara.vista() if camara else get_viewport().get_camera_3d()
@@ -415,18 +452,38 @@ func _soltar() -> void:
 		var hacia := desde + vista.project_ray_normal(centro) * alcance_flecha
 		var choque := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(desde, hacia, 1, [get_rid()]))
 		objetivo = choque.position if not choque.is_empty() else hacia
+	en_todos(&"_lanzar_flecha", [cola, (objetivo - cola).normalized() * rapidez_flecha])
+
+
+## La flecha sale de "cola" con velocidad "vel" (las que ha calculado su dueño).
+func _lanzar_flecha(cola: Vector3, vel: Vector3) -> void:
+	if flechas <= 0 and not es_copia():          # las copias se fían de su dueño, aunque no le lleven bien la cuenta
+		return
+	flechas = maxi(flechas - 1, 0)
+	Montaje.carcaj(montaje, flechas)
 	var f := Flecha.new()
 	f.name = "Flecha"
 	f.alcance = alcance_flecha
 	f.largo = montaje.largo_flecha
 	get_parent().add_child(f)
-	f.preparar(montaje.flecha, self, cola, (objetivo - cola).normalized() * rapidez_flecha)
-	f.clavada.connect(_clavada)
+	f.preparar(montaje.flecha, self, cola, vel)
+	f.clavada.connect(_flecha_clavada)
 	sacudida.emit(0.006, 0.1)
 	flecha_disparada.emit(f)
 
 
-func _clavada(quien: Node3D, punto: Vector3) -> void:
+# solo cuenta la flecha de su dueño, que dice a todos a quién ha dado; las de las copias son de adorno
+func _flecha_clavada(quien: Node3D, punto: Vector3) -> void:
+	if es_copia():
+		return
+	var ruta := quien.get_path() if quien and quien.is_inside_tree() else NodePath()
+	en_todos(&"_clavada", [ruta, punto])
+
+
+## La flecha ha dado a "ruta" (vacía: a nada): la primera señala a uno, y la segunda, a otro, los enamora. Pasa igual en
+## todos los equipos, en el mismo orden, así que todos tienen el mismo vínculo (el daño lo comparte el del servidor).
+func _clavada(ruta: NodePath, punto: Vector3) -> void:
+	var quien := get_node_or_null(ruta) as Node3D if not ruta.is_empty() else null
 	if quien == null or quien == self or not Vinculo.vale_para(quien):
 		flecha_clavada.emit(null, punto)
 		return
@@ -455,7 +512,7 @@ func _crear_marca() -> void:
 
 
 func _poner_marca() -> void:
-	_marca.visible = primera != null and (_primera_t > 1.5 or fmod(_primera_t, 0.3) > 0.12)
+	_marca.visible = primera != null and not es_copia() and (_primera_t > 1.5 or fmod(_primera_t, 0.3) > 0.12)
 	if primera:
 		_marca.global_position = primera.global_position + Vector3.UP * 2.0
 		_marca.scale = Vector3.ONE * (1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.01))
@@ -552,8 +609,8 @@ func aviso() -> String:
 
 
 func _nombre(n: Node3D) -> String:
-	if n is Personaje and (n as Personaje).ficha:
-		return (n as Personaje).ficha.nombre
+	if n is Personaje:
+		return ReglasPartida.nombre_de(n)
 	return "la diana" if n is Diana else String(n.name)
 
 

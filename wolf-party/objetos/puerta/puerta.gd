@@ -49,6 +49,10 @@ func usable(_quien: Personaje) -> bool:
 	return _giro == null or not _giro.is_running()
 
 
+func libre_en_red(quien: Personaje) -> bool:
+	return usable(quien)
+
+
 func usar(quien: Personaje) -> void:
 	if abierta:
 		cerrar()

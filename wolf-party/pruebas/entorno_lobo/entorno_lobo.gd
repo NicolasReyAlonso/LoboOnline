@@ -3,8 +3,12 @@ extends Node3D
 ## con rampa, para caer desde alto), cajas que empujar, tres dianas a las que pegar (a la derecha del inicio, una lejos
 ## para el rifle) y otra que pega (Sparring), un HUD con el estado del personaje y el selector de personaje.
 ## Esc / Start: elegir personaje · T: cámara lenta (x0,25) · Retroceso / Back: volver al inicio · F1: ocultar / mostrar el HUD
+##
+## En una partida en red (Red.en_partida) no hay selector: los personajes los pone PartidaRed, se juega con el que toca
+## (jugar_en_red) y Esc / Start abre un menú para salir de la partida.
 
 const CONTROLES := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Esc / Start: personaje · T: cámara lenta · Retroceso / Back: reiniciar · F1: HUD"
+const CONTROLES_RED := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Esc / Start: menú · F1: HUD"
 
 @onready var camara: CamaraTerceraPersona = $Camara
 @onready var hud: CanvasLayer = $HUD
@@ -22,6 +26,8 @@ var _sitio: Transform3D                  # dónde aparece el que se enseñe en e
 var _giro := 0.0                         # y hacia dónde mira
 var _hud_visible := true
 var _aparcado: Personaje                 # el que se estaba jugando, mientras en el menú se enseña otro
+var partida_red: PartidaRed              ## en una partida en red
+var _menu_red: CanvasLayer
 
 
 func _ready() -> void:
@@ -33,6 +39,9 @@ func _ready() -> void:
 	ayuda.offset_right = -14.0
 	ayuda.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ayuda.resized.connect(_colocar_info)
+	if Red.en_partida:
+		_empezar_en_red()
+		return
 	fichas = FichaPersonaje.todas()
 	selector.preparar(fichas)
 	selector.resaltado.connect(_mostrar)
@@ -129,6 +138,9 @@ func _aparcar(quien: Personaje, si: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if partida_red:
+		_entrada_en_red(event)
+		return
 	if event.is_action_pressed(&"menu"):
 		if not en_menu:
 			abrir_menu()
@@ -147,6 +159,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if personaje and (not is_instance_valid(personaje) or not personaje.is_inside_tree()):
+		personaje = null              # en red, al cerrarse la partida se va antes que la escena
 	if personaje and personaje.global_position.y < -20.0:
 		_reiniciar()
 	marcador.mostrar(null if en_menu else personaje)
@@ -160,6 +174,81 @@ func _al_menu_principal() -> void:
 
 
 func _reiniciar() -> void:
+	if partida_red:                      # en red solo se vuelve uno mismo al inicio (si se ha caído del mapa)
+		personaje.global_transform = inicio.global_transform
+		personaje.velocity = Vector3.ZERO
+		personaje.reset_physics_interpolation()
+		return
 	personaje.recolocar(inicio.global_transform)
 	get_tree().call_group(&"escobas", &"devolver")
 	get_tree().call_group(&"azadas", &"devolver")
+
+
+# --- en red ------------------------------------------------------------------------------------------------------
+
+func _empezar_en_red() -> void:
+	selector.visible = false
+	hud.visible = false
+	camara.bloqueada = true
+	var dianas := get_node_or_null(^"Dianas")
+	if dianas:                           # son de practicar: en la partida no están (fuera ya, que no las cuente nadie)
+		remove_child(dianas)
+		dianas.queue_free()
+	partida_red = PartidaRed.new()
+	partida_red.entorno = self
+	add_child(partida_red)
+
+
+## PartidaRed: ya está aquí el personaje de este jugador.
+func jugar_en_red(p: Personaje) -> void:
+	personaje = p
+	jugando = p.ficha
+	p.camara = camara
+	p.sacudida.connect(camara.sacudir)
+	camara.seguir(p, p.ficha.camara_altura, p.ficha.camara_distancia)
+	camara.bloqueada = false
+	camara.detras(p.modelo.rotation.y)
+	p.controlable = true
+	hud.visible = _hud_visible
+	ayuda.text = CONTROLES_RED + "\n" + p.ficha.controles
+	_colocar_info.call_deferred()
+
+
+func _entrada_en_red(event: InputEvent) -> void:
+	if event.is_action_pressed(&"menu") or (_menu_red and (event.is_action_pressed(&"menu_volver") or event.is_action_pressed(&"ui_cancel"))):
+		_abrir_menu_red(_menu_red == null)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+		_hud_visible = not _hud_visible
+		hud.visible = _hud_visible and personaje != null
+
+
+# el menú de la partida en red: seguir o salir (la partida no se para)
+func _abrir_menu_red(si: bool) -> void:
+	if personaje:
+		personaje.controlable = not si
+	camara.bloqueada = si or personaje == null
+	if not si:
+		_menu_red.queue_free()
+		_menu_red = null
+		return
+	_menu_red = CanvasLayer.new()
+	_menu_red.layer = 3
+	add_child(_menu_red)
+	var centro := CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.theme = TemaLobo.tema()
+	_menu_red.add_child(centro)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 360
+	centro.add_child(panel)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override(&"separation", 12)
+	panel.add_child(caja)
+	caja.add_child(TemaLobo.texto("Partida en red", 26, TemaLobo.ACENTO))
+	var seguir := TemaLobo.boton("Seguir jugando")
+	seguir.pressed.connect(_abrir_menu_red.bind(false))
+	caja.add_child(seguir)
+	var fuera := TemaLobo.boton("Salir de la partida")
+	fuera.pressed.connect(Red.salir)
+	caja.add_child(fuera)
+	seguir.grab_focus.call_deferred()

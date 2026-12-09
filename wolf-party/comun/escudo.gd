@@ -68,10 +68,24 @@ func _ready() -> void:
 	create_tween().tween_property(_material, "shader_parameter/aparece", 1.0, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 
-## Para un golpe: devuelve el daño que pasa.
+## Para un golpe: devuelve el daño que pasa. En red solo lo para el del servidor; los de las copias, reflejar().
 func absorber(danio: float, empuje: Vector3) -> float:
 	var para := minf(danio, queda)
 	queda -= para
+	_parado(para, empuje)
+	return danio - para
+
+
+## En red, en las copias: el escudo del servidor ha parado un golpe y le queda "cuanto".
+func reflejar(cuanto: float, empuje: Vector3) -> void:
+	if _fuera:
+		return
+	var para := maxf(queda - cuanto, 0.0)
+	queda = cuanto
+	_parado(para, empuje)
+
+
+func _parado(para: float, empuje: Vector3) -> void:
 	var de := global_basis.inverse() * -empuje
 	_material.set_shader_parameter(&"golpe_dir", de.normalized() if de.length() > 0.1 else Vector3.BACK)
 	_material.set_shader_parameter(&"golpe", 1.0)
@@ -80,7 +94,6 @@ func absorber(danio: float, empuje: Vector3) -> float:
 	golpeado.emit(para)
 	if queda <= 0.0:
 		_acabar(true)
-	return danio - para
 
 
 ## Lo quita sin más (al volver al inicio, o al poner otro).

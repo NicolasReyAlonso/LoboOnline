@@ -170,6 +170,7 @@ func _crear_arbol() -> void:
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 1.0)
+	arbol.set("parameters/estados/transition_request", "suelo")   # sin esto no hay marchas hasta el primer salto
 	_poner_brazos("guardia_hacha")
 	arbol.advance(0.0)
 
@@ -294,7 +295,7 @@ func _actualizar_brazos(delta: float) -> void:
 			_recargar()
 
 	# apuntar: con arma de fuego, en el suelo, sin estar cogiéndola ni recargando
-	var pide := controlable and not esta_derribado() and not esta_aturdido() and _de_fuego() and Input.is_action_pressed(&"accion_secundaria")
+	var pide := pide(&"accion_secundaria") and not esta_derribado() and not esta_aturdido() and _de_fuego()
 	if pide and _recargando():
 		_cortar_recarga = true
 	var puede := fase == Fase.SUELO or fase == Fase.ATERRIZA
@@ -328,7 +329,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"arma_anterior"):
 		_cambiar_arma(-1)
 	elif event.is_action_pressed(&"recargar"):
-		_recargar()
+		en_todos(&"_recargar")
 
 
 func _accion_pulsada(cual: StringName) -> void:
@@ -336,14 +337,14 @@ func _accion_pulsada(cual: StringName) -> void:
 		return
 	if arma == &"hacha":
 		if brazos == "guardia_hacha" or (brazos == "hachazo" and _brazos_t >= 1.0):
-			_poner_brazos("hachazo")
+			en_todos(&"_poner_brazos", ["hachazo"])
 	elif _recargando():
-		_cortar_recarga = true
+		en_todos(&"_cortar_la_recarga")
 	elif brazos == "apuntar_" + String(arma):
 		if balas[arma] > 0:
 			_disparar()
 		else:
-			_recargar()
+			en_todos(&"_recargar")
 
 
 ## Pulsado interactuar (E / X): usar lo que se tenga delante y, si no hay nada, recargar.
@@ -351,12 +352,34 @@ func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
 		super()
 	else:
-		_recargar()
+		en_todos(&"_recargar")
 
 
 func _cambiar_arma(paso: int) -> void:
 	var i := (ARMAS.find(arma) + paso + ARMAS.size()) % ARMAS.size()
-	_coger(ARMAS[i])
+	en_todos(&"_coger", [ARMAS[i]])
+
+
+func _cortar_la_recarga() -> void:
+	_cortar_recarga = true
+
+
+func metodos_red() -> Array[StringName]:
+	return [&"_poner_brazos", &"_coger", &"_recargar", &"_cortar_la_recarga", &"_tiro_hecho"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_poner_brazos", &"_recargar", &"_tiro_hecho"]
+
+
+## Hacia dónde van las piernas apuntando (las decide el dueño en _encarar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas"]
+
+
+func info_red() -> String:
+	return "arma=%s brazos=%s balas=%d/%d" % [arma, brazos, balas[&"escopeta"], balas[&"rifle"]]
 
 
 ## Coge "cual" de la espalda (la que llevaba desaparece: no hay animación de guardarla).
@@ -374,11 +397,10 @@ func _recargar() -> void:
 	_poner_brazos("recargar_escopeta" if arma == &"escopeta" else "recargar_rifle_empieza")
 
 
-## Rayos desde el centro de la pantalla: cada perdigón, con su desvío dentro de la abertura.
+## Rayos desde el centro de la pantalla: cada perdigón, con su desvío dentro de la abertura. Los tira el dueño; en todos
+## (también en las copias) se dispara con lo que ha dado (_tiro_hecho).
 func _disparar() -> void:
 	var d := _datos()
-	balas[arma] -= 1
-	_poner_brazos("disparar_" + String(arma))
 	var vista: Camera3D = camara.vista() if camara else get_viewport().get_camera_3d()
 	var centro := get_viewport().get_visible_rect().size / 2.0
 	var desde := vista.project_ray_origin(centro)
@@ -391,18 +413,28 @@ func _disparar() -> void:
 		var choque := espacio.intersect_ray(rayo)
 		if choque.is_empty():
 			continue
-		impactos.append(choque.position)
+		impactos.append([choque.position, choque.normal])
 		var lejos: float = global_position.distance_to(choque.position)
 		var k := clampf(1.0 - maxf(lejos - d.caida, 0.0) / maxf(d.alcance - d.caida, 0.01), 0.2, 1.0)
 		var quien: Object = choque.collider
 		if quien.has_method(&"recibir_golpe"):
-			quien.recibir_golpe(d.danio * k, (dir + Vector3.UP * 0.15) * d.empuje * k, self)
+			golpear(quien, d.danio * k, (dir + Vector3.UP * 0.15) * d.empuje * k)
 		elif quien is RigidBody3D:
 			var rb := quien as RigidBody3D
-			rb.apply_impulse(dir * d.empuje * k * minf(rb.mass, 30.0), choque.position - rb.global_position)
-		_marca(choque.position, choque.normal)
-	disparo.emit(desde, hacia, impactos)
+			empujar(rb, dir * d.empuje * k * minf(rb.mass, 30.0), choque.position - rb.global_position)
+	en_todos(&"_tiro_hecho", [arma, desde, hacia, impactos])
 	sacudida.emit(d.sacudida, 0.15)
+
+
+## El tiro ya hecho, con lo que ha dado (pares [posición, normal]): animación, bala menos y marcas.
+func _tiro_hecho(con: StringName, desde: Vector3, hacia: Vector3, impactos: Array) -> void:
+	if con != arma:
+		_coger(con)
+	balas[arma] = maxi(balas[arma] - 1, 0)
+	_poner_brazos("disparar_" + String(arma))
+	for i in impactos:
+		_marca(i[0], i[1])
+	disparo.emit(desde, hacia, impactos.map(func(i: Array) -> Vector3: return i[0]))
 
 
 func _dispersar(dir: Vector3, abertura: float) -> Vector3:
@@ -427,7 +459,7 @@ func _golpe_hacha() -> void:
 		var hacia := n.global_position - global_position
 		hacia.y = 0.0
 		if hacia.length() < alcance_hacha and hacia.normalized().dot(frente) > 0.25:
-			n.recibir_golpe(danio_hacha, frente * empuje_hacha + Vector3.UP * 2.0, self)
+			golpear(n, danio_hacha, frente * empuje_hacha + Vector3.UP * 2.0)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -435,7 +467,7 @@ func _golpe_hacha() -> void:
 		var hacia := rb.global_position - global_position
 		hacia.y = 0.0
 		if hacia.length() < alcance_hacha and hacia.normalized().dot(frente) > 0.25:
-			rb.apply_central_impulse((frente * 4.0 + Vector3.UP * 2.0) * rb.mass)
+			empujar(rb, (frente * 4.0 + Vector3.UP * 2.0) * rb.mass)
 
 
 # marca provisional del impacto (hasta que tenga sus efectos)

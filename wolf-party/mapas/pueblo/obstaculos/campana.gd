@@ -27,7 +27,15 @@ func _ready() -> void:
 	add_child(_cuerpo)
 
 
+## En red solo le llegan al servidor (Red.golpe), que avisa a los demás.
 func recibir_golpe(_danio: float, _empuje: Vector3, _autor: Node = null, _aturde := 0.0) -> void:
+	if Red.activa() and multiplayer.is_server():
+		_tocar.rpc()
+	_tocar()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _tocar() -> void:
 	toques += 1
 	_vaiven = 0.8
 	_t = 0.0

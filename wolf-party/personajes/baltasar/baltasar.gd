@@ -3,11 +3,13 @@ extends Personaje
 ## El Rey Baltasar, el protector (modelo de juego baltasar_v5 del repo lobo-characters). El movimiento y el salto son los de
 ## Personaje; aquí van su montaje (faldas y capa con física, bastón, corona), sus animaciones y lo que sabe hacer:
 ##
-##   clic izq. / RT   bastonazo: un barrido a dos manos que pega a todos los que haya delante y los aparta. Pulsando otra
-##                    vez, el de vuelta, que empuja más
+##   clic izq. / RT   bastonazo: un barrido a dos manos que no hace daño pero aparta a todos los que haya delante y los
+##                    deja aturdidos ATURDE_BASTON s. Pulsando otra vez, el de vuelta, que empuja más
 ##   clic der. / LT   apuntar el escudo (mantenido, cámara al hombro). Señala al aliado que esté en la mira
 ##   y clic izq./ RT  se lo pone a ese aliado; si no hay ninguno señalado, a sí mismo. El escudo (comun/escudo.gd) se queda
-##                    con el daño unos segundos. Después hay que esperar a que se recargue
+##                    con el daño unos segundos. Gasta maná: "mana_propio" el suyo, "mana_otro" el de otro
+##   R / X            beberse una poción de vitalidad (las recoge por las casas; ver Bebedor): le da "mana_pocion" de maná
+##                    (no le cura). Mientras bebe guarda el bastón
 ##   rueda / cruceta  quitarse o ponerse la corona y el velo
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente: las piernas van hacia donde se va (o de espaldas) y el tronco
@@ -41,10 +43,11 @@ const ESCUDO := ["encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
 const ACCIONES := ["bastonazo", "bastonazo_vuelta", "encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
+const ATURDE_BASTON := 0.5              ## s que deja aturdido el bastonazo
 
 @export_group("Bastonazo")
-@export var danio_1 := 16.0
-@export var danio_2 := 22.0             ## el de vuelta
+@export var danio_1 := 0.0              ## el bastonazo no hace daño: aparta y aturde
+@export var danio_2 := 0.0              ## el de vuelta
 @export var empuje_1 := 2.5             ## m/s
 @export var empuje_2 := 8.5
 @export var alcance_baston := 2.7       ## m, de centro a centro
@@ -53,12 +56,18 @@ const ACCIONES := ["bastonazo", "bastonazo_vuelta", "encarar_escudo", "apuntar_e
 @export_group("Escudo")
 @export var escudo_aguanta := 60.0      ## daño que para antes de romperse
 @export var escudo_dura := 6.0          ## s
-@export var escudo_recarga := 10.0      ## s desde que lo lanza hasta el siguiente
+@export var escudo_recarga := 1.5       ## s desde que lo lanza hasta el siguiente (además, gasta maná)
 @export var escudo_alcance := 18.0      ## m a los que llega a un aliado
 @export var escudo_angulo := 7.0        ## grados que puede desviarse la mira del aliado
 @export var escudo_rapidez := 26.0      ## m/s a los que va hasta él
 @export var fov_apuntar := 54.0
 @export var sensibilidad_apuntar := 0.7
+
+@export_group("Maná")
+@export var mana_maximo := 100.0
+@export var mana_propio := 30.0         ## lo que gasta ponerse el escudo a sí mismo
+@export var mana_otro := 40.0           ## y dárselo a otro
+@export var mana_pocion := 50.0         ## lo que le da una poción de vitalidad (no le cura)
 
 var montaje: Dictionary
 var torso := Torso.new()
@@ -66,6 +75,8 @@ var arbol: AnimationTree
 var accion := ""                        ## "" o la animación de ACCIONES en curso
 var apuntando := false
 var senalado: Node3D                    ## el aliado al que iría ahora el escudo (null: a sí mismo)
+var mana := 100.0
+var bebedor := Bebedor.new()            ## las pociones de vitalidad que lleva, y beberlas
 
 var _t := 0.0                           # s dentro de "accion"
 var _hecho := false                     # el golpe o el lanzamiento en curso ya ha llegado
@@ -90,6 +101,7 @@ func _preparar_modelo() -> void:
 	torso.name = "Torso"
 	montaje.esqueleto.add_child(torso)
 	montaje.esqueleto.move_child(torso, 0)          # antes que las físicas
+	bebedor.preparar(anim_player, montaje.esqueleto, &"reposo", 0.0, 1.15)    # la mano derecha agarra el bastón
 	_crear_arbol()
 	_crear_marca()
 
@@ -106,6 +118,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
 		if _recien_pulsada(event, par[0]):
 			cambiar_skin(par[1])
+	if event.is_action_pressed(&"recargar") and puede_beber():
+		en_todos(&"_empezar_a_beber")
 
 
 # --- árbol de animación -------------------------------------------------------------------------------------------
@@ -159,7 +173,7 @@ func _crear_arbol() -> void:
 	raiz.add_node("arriba", arriba)
 	raiz.connect_node("arriba", 0, "piernas")
 	raiz.connect_node("arriba", 1, "accion_arriba")
-	raiz.connect_node("output", 0, "arriba")
+	raiz.connect_node("output", 0, bebedor.meter(raiz, "arriba", _filtrar.bind(true)))
 	arbol = AnimationTree.new()
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
@@ -237,23 +251,102 @@ func _accion_pulsada(cual: StringName) -> void:
 
 
 func _puede() -> bool:
-	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido()
+	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo()
 
 
-func _pegar() -> void:
+## Bastonazo (o el de vuelta, si acaba de dar uno), parado (de cuerpo entero) o no. En red lo decide el dueño y se da
+## igual en todos (en_todos), con lo que él ha decidido.
+func _pegar(cuerpo_entero := false, nombre := "") -> void:
+	if nombre == "":
+		cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
+		nombre = "bastonazo_vuelta" if accion == "bastonazo" else "bastonazo"
 	_pendiente = 0.0
-	_cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
-	_poner_accion("bastonazo_vuelta" if accion == "bastonazo" else "bastonazo")
+	_cuerpo_entero = cuerpo_entero
+	_poner_accion(nombre)
 
 
-func _lanzar() -> void:
+## Lanza el escudo a "para" (vacío: a sí mismo).
+func _lanzar(para := NodePath()) -> void:
 	_pendiente = 0.0
-	_para = senalado if senalado else self
+	_para = get_node_or_null(para) as Node3D if not para.is_empty() else null
+	if _para == null:
+		_para = self
+	mana = maxf(mana - coste_escudo(_para), 0.0)
 	_espera = escudo_recarga
 	_poner_accion("lanzar_escudo")
 
 
+func metodos_red() -> Array[StringName]:
+	return [&"_pegar", &"_lanzar", &"_poner_escudo_en", &"_empezar_a_beber", &"_sumar_mana"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_pegar", &"_lanzar", &"_empezar_a_beber"]
+
+
+## Hacia dónde van las piernas apuntando (las decide el dueño en _encarar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas"]
+
+
+func info_red() -> String:
+	return "accion=%s escudo=%s mana=%d pociones=%d%s" % [accion, "si" if escudo else "no", roundi(mana), bebedor.cuantas,
+		" BEBE" if bebedor.bebiendo() else ""]
+
+
+# --- maná y pociones -------------------------------------------------------------------------------------------------
+
+## El maná que cuesta ponerle el escudo a "a" (null o él mismo: a sí mismo).
+func coste_escudo(a: Node3D) -> float:
+	return mana_propio if a == null or a == self else mana_otro
+
+
+## (servidor) Le dan maná (la poción azul de la bruja: Red.dar_mana); se suma en todos los equipos.
+func recibir_mana(cuanto: float) -> void:
+	del_servidor(&"_sumar_mana", [cuanto])
+
+
+func _sumar_mana(cuanto: float) -> void:
+	mana = minf(mana + cuanto, mana_maximo)
+
+
+func puede_recoger(que: StringName) -> bool:
+	return que == &"vitalidad" and bebedor.cuantas < bebedor.maximo
+
+
+func recoger(que: StringName) -> bool:
+	if not puede_recoger(que):
+		return false
+	bebedor.cuantas += 1
+	return true
+
+
+func puede_beber() -> bool:
+	return bebedor.puede(self, mana < mana_maximo) and accion == "" and _levantandose < 0.0
+
+
+func _empezar_a_beber() -> void:
+	_pendiente = 0.0
+	bebedor.empezar(arbol)
+
+
+func objetos() -> String:
+	if bebedor.cuantas <= 0:
+		return ""
+	return "Vitalidad  %d / %d%s" % [bebedor.cuantas, bebedor.maximo, "   R / X: beber (maná)" if puede_beber() else ""]
+
+
+## La barra del marcador (como la estamina de Cupido), en azul: el maná, con la marca de lo que cuesta su escudo.
+func barra_estamina() -> Dictionary:
+	return {"queda": mana / mana_maximo, "marca": mana_propio / mana_maximo, "agotado": mana < mana_propio,
+		"color": Color(0.26, 0.48, 0.95)}
+
+
 func _actualizar_accion(delta: float) -> void:
+	if bebedor.pasar(self, delta):
+		mana = minf(mana + mana_pocion, mana_maximo)
+	montaje.baston.visible = not bebedor.bebiendo()
 	_t += delta
 	_pendiente = maxf(_pendiente - delta, 0.0)
 	_espera = maxf(_espera - delta, 0.0)
@@ -270,7 +363,7 @@ func _actualizar_accion(delta: float) -> void:
 		_hecho = true
 		_soltar_escudo()
 
-	var pide := controlable and _puede() and Input.is_action_pressed(&"accion_secundaria") and (fase == Fase.SUELO or fase == Fase.ATERRIZA)
+	var pide := _puede() and pide(&"accion_secundaria") and (fase == Fase.SUELO or fase == Fase.ATERRIZA)
 	if DESPUES.has(accion) and _t >= anim_player.get_animation(accion).length - 0.01:
 		_poner_accion(DESPUES[accion])
 	if accion in ["encarar_escudo", "apuntar_escudo"] and not pide:
@@ -279,10 +372,11 @@ func _actualizar_accion(delta: float) -> void:
 		_poner_accion("encarar_escudo")
 	if _pendiente > 0.0 and _puede():
 		if accion == "apuntar_escudo" or (accion == "encarar_escudo" and _t >= ENCARADO_S):
-			if _espera <= 0.0:
-				_lanzar()
+			if _espera <= 0.0 and mana >= coste_escudo(senalado):
+				en_todos(&"_lanzar", [senalado.get_path() if senalado else NodePath()])
 		elif not pide and (accion == "" or (accion in GOLPES and _t >= ENCADENA[accion])):
-			_pegar()
+			en_todos(&"_pegar", [fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8,
+				"bastonazo_vuelta" if accion == "bastonazo" else "bastonazo"])
 
 	var antes := apuntando
 	apuntando = accion in ESCUDO
@@ -333,10 +427,10 @@ func _dar(cual: int) -> void:
 		var empuje := (fuera + barrido * 0.4).normalized() * fuerza + Vector3.UP * fuerza * 0.25
 		if n.has_method(&"recibir_golpe"):
 			alcanzados.append(n)
-			n.recibir_golpe(danio_1 if cual == 1 else danio_2, empuje, self)
+			golpear(n, danio_1 if cual == 1 else danio_2, empuje, ATURDE_BASTON)
 		elif n is RigidBody3D:
 			alcanzados.append(n)
-			n.apply_central_impulse(empuje * n.mass * 0.5)
+			empujar(n, empuje * n.mass * 0.5)
 	if not alcanzados.is_empty():
 		sacudida.emit(0.014 if cual == 1 else 0.028, 0.15 if cual == 1 else 0.22)
 	bastonazo_dado.emit(cual, global_position + frente * 1.6 + Vector3.UP * 1.1, alcanzados)
@@ -374,7 +468,7 @@ func _a_la_vista(n: Node3D, punto: Vector3) -> bool:
 
 
 func _senalar() -> void:
-	senalado = _buscar_aliado() if apuntando and _espera <= 0.0 else null
+	senalado = _buscar_aliado() if apuntando and _espera <= 0.0 and not es_copia() else null
 	_marca.visible = senalado != null
 	if senalado:
 		_marca.global_position = senalado.global_position + Vector3.UP * 0.06
@@ -437,8 +531,18 @@ func _soltar_escudo() -> void:
 		chispa.queue_free())
 
 
+## Le pone el escudo a "a". En red lo pone el servidor, en todos a la vez (los demás solo ven la luz que va hasta él).
 func _poner_escudo(a: Node3D) -> void:
-	escudo_puesto.emit(Escudo.poner(a, escudo_aguanta, escudo_dura, self))
+	if not Red.activa():
+		escudo_puesto.emit(Escudo.poner(a, escudo_aguanta, escudo_dura, self))
+	elif multiplayer.is_server():
+		del_servidor(&"_poner_escudo_en", [a.get_path()])
+
+
+func _poner_escudo_en(ruta: NodePath) -> void:
+	var a := get_node_or_null(ruta) as Node3D
+	if a and Escudo.vale_para(a):
+		escudo_puesto.emit(Escudo.poner(a, escudo_aguanta, escudo_dura, self))
 
 
 ## Apuntando, mira hacia donde la cámara y las piernas van hacia donde se va.
@@ -485,6 +589,8 @@ func recolocar(donde: Transform3D) -> void:
 	super(donde)
 	_levantandose = -1.0
 	_espera = 0.0
+	mana = mana_maximo
+	bebedor.cortar()
 	_dejarlo()
 	arbol.set("parameters/estados/transition_request", "suelo")
 	Montaje.reiniciar(montaje)
@@ -501,17 +607,18 @@ func recarga() -> float:
 
 
 func municion() -> String:
-	return "Escudo  listo" if _espera <= 0.0 else "Escudo  %d s" % ceili(_espera)
+	return "Maná  %d / %d" % [floori(mana), roundi(mana_maximo)] + ("" if _espera <= 0.0 else "   Escudo  %d s" % ceili(_espera))
 
 
 func aviso() -> String:
 	if apuntando and accion != "lanzar_escudo":
 		if _espera > 0.0:
 			return "El escudo se está recargando"
+		if mana < coste_escudo(senalado):
+			return "Te falta maná: el escudo cuesta %d (para ti) o %d (para otro)" % [roundi(mana_propio), roundi(mana_otro)]
 		if senalado == null:
 			return "Escudo para ti (señala a un aliado para dárselo)"
-		var f: FichaPersonaje = (senalado as Personaje).ficha if senalado is Personaje else null
-		return "Escudo para %s" % (f.nombre if f else "el aliado")
+		return "Escudo para %s" % (ReglasPartida.nombre_de(senalado) if senalado is Personaje else "el aliado")
 	return super()
 
 

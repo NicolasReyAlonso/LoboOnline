@@ -4,7 +4,7 @@
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- <carpeta de fotos> [solo=camas,bruja]
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
 
-const SECCIONES := ["entrada", "puertas", "camas", "reparto", "bruja", "vidente", "murallas", "barricada", "campana", "canal", "tejados", "cajas"]
+const SECCIONES := ["entrada", "puertas", "camas", "reparto", "lobos", "bruja", "vidente", "murallas", "barricada", "campana", "canal", "tejados", "cajas"]
 
 var v: Personaje
 var casas: Array
@@ -179,7 +179,8 @@ func _camas() -> void:
 		await raton_y_nada()
 		var vida := v.vida
 		await seg(1.0)
-		comprobar("%s se tumba y recupera vida" % quien, tumbado and texto.contains("tumbarse") and v.vida > vida + 6.0 and vida > 45.0, [texto, vida, v.vida])
+		comprobar("%s se tumba y no recupera vida (las camas no curan)" % quien, tumbado and texto.contains("tumbarse") and v.vida == 40.0
+			and vida == 40.0, [texto, vida, v.vida])
 		if f.nombre.to_lower().contains("lobo"):
 			await foto("cama_camara")
 			v.recibir_golpe(10.0, Vector3(0, 0, 3), self)
@@ -211,11 +212,13 @@ func _reparto() -> void:
 	var r: Reparto = juego.reparto
 	var sitios := {}
 	var mal := []
+	var ayer := {}                        # qué -> casas del reparto anterior (cada día nuevo, en otras)
 	for k in 60:
 		r.repartir()
 		await get_tree().physics_frame
 		var n := {}
 		var casa_tiene := {}
+		var hoy := {}
 		for s: Marker3D in r._ocupados:
 			var que: StringName = r._ocupados[s][0]
 			var casa: Node = s.owner
@@ -224,20 +227,83 @@ func _reparto() -> void:
 			if casa_tiene.has([casa, que]):
 				mal.append("dos %s en %s" % [que, casa.name])
 			casa_tiene[[casa, que]] = true
+			if que in [&"bola", &"vela"] and casa in ayer.get(que, []):
+				mal.append("%s en %s, como el día anterior" % [que, casa.name])
+			hoy[que] = hoy.get(que, []) + [casa]
 			if que in [&"bola", &"vela"] and casa.get_meta(&"dificil", false):
 				mal.append("%s en %s, que es difícil" % [que, casa.name])
 			if que == &"azada" and s.get_meta(&"clase") != &"suelo":
 				mal.append("azada encima de un mueble")
 			if (r._ocupados[s][1] as Node3D).global_position.distance_to(s.global_position) > 0.3:
 				mal.append("%s fuera de su sitio" % que)
-		if n != {&"bola": 1, &"vela": 1, &"vitalidad": r.pociones, &"azada": r.azadas}:
+		if n != {&"bola": 1, &"vela": 1, &"vitalidad": r.pociones, &"flechas": r.flechas, &"azada": r.azadas}:
 			mal.append(n)
-	comprobar("60 repartos: las cosas justas, sin repetir en una casa, la bola y la vela donde entra cualquiera", mal.is_empty(), mal.slice(0, 4))
+		ayer = hoy
+	comprobar("60 repartos (días): las cosas justas, sin repetir en una casa, la bola y la vela donde entra cualquiera y cada día en otra casa",
+		mal.is_empty(), mal.slice(0, 4))
 	var distintos := sitios.keys().filter(func(x): return x[1] == &"bola").size()
 	comprobar("y cada vez en un sitio", distintos > 25, distintos)
 	await get_tree().physics_frame
-	comprobar("no sobra nada de los repartos anteriores", get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + 2
+	comprobar("no sobra nada de los repartos anteriores", get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + 2 + r.flechas
 		and get_tree().get_nodes_in_group(&"azadas").size() == r.azadas, get_tree().get_nodes_in_group(&"hallazgos").size())
+
+	# lo recogido no vuelve hasta el amanecer (CicloDia), y entonces se reparte todo otra vez
+	var ciclo: Node = r.get_parent().get_node("CicloDia")
+	var una: Hallazgo = de_tipo(&"vitalidad")[0]
+	r._recogido(una, null)
+	una.queue_free()
+	await seg(1.0)
+	comprobar("lo recogido no vuelve al rato", de_tipo(&"vitalidad").size() == r.pociones - 1, de_tipo(&"vitalidad").size())
+	var dias := r.dias
+	var antes: float = ciclo.hora
+	var avanzaba: bool = ciclo.avanza
+	ciclo.hora = ciclo.AMANECE - 0.02
+	ciclo.avanza = true
+	await seg(0.6)
+	await get_tree().physics_frame
+	comprobar("al amanecer se reparte otra vez, con todo", r.dias == dias + 1 and de_tipo(&"vitalidad").size() == r.pociones
+		and get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + 2 + r.flechas, [r.dias - dias, de_tipo(&"vitalidad").size()])
+	ciclo.hora = antes
+	ciclo.avanza = avanzaba
+
+
+# los lobos no recogen nada, pero rompen de un zarpazo lo que se reparte (hasta el día siguiente); los demás, no
+func _lobos() -> void:
+	var r: Reparto = juego.reparto
+	r.repartir()
+	await seg(0.2)
+	var rotas := []
+	r.cosa_rota.connect(func(n: Node3D) -> void: rotas.append(String(n.name)))
+	await con("papanoel")
+	var h: Hallazgo = de_tipo(&"bola")[0]
+	await ir_a(h)
+	await zarpazo()
+	comprobar("Papá Noel no rompe lo que no es suyo", is_instance_valid(h) and not h.is_queued_for_deletion() and rotas.is_empty())
+	await con("lobo")
+	await ir_a(h)
+	comprobar("el lobo no la recoge", not h.usable(v) and h.texto_de_uso(v).contains("zarpazo"), h.texto_de_uso(v))
+	await e()
+	await seg(0.3)
+	comprobar("ni con E", is_instance_valid(h) and not h.is_queued_for_deletion())
+	await foto("lobo_bola")
+	await zarpazo()
+	comprobar("de un zarpazo, la rompe", (not is_instance_valid(h) or h.is_queued_for_deletion()) and rotas.size() == 1, rotas)
+	var a: Azada = get_tree().get_nodes_in_group(&"azadas")[0]
+	await ir_a(a)
+	comprobar("la azada tampoco la coge", not a.usable(v) and a.texto_de_uso(v).contains("zarpazo"), a.texto_de_uso(v))
+	await zarpazo()
+	await seg(1.0)
+	comprobar("y la rompe hasta el día siguiente", a.estado == Azada.Estado.ROTA and rotas.size() == 2, [a.estado, rotas])
+	r.repartir()
+	await seg(0.2)
+	comprobar("al día siguiente vuelve todo", a.estado == Azada.Estado.LIBRE and de_tipo(&"bola").size() == 1)
+
+
+func zarpazo() -> void:
+	raton(MOUSE_BUTTON_LEFT, true)
+	await seg(0.1)
+	raton(MOUSE_BUTTON_LEFT, false)
+	await seg(1.1)
 
 
 func ir_a(h: Node3D) -> void:
@@ -375,7 +441,10 @@ func _vidente() -> void:
 	await foto("marcador_vidente")
 	await con("lobo")
 	await seg(0.3)
-	comprobar("si se va, vuelven a salir", de_tipo(&"bola").size() == 1 and de_tipo(&"vela").size() == 1)
+	comprobar("si se va, no vuelven hasta el día siguiente", de_tipo(&"bola").is_empty() and de_tipo(&"vela").is_empty())
+	juego.reparto.repartir()                # lo que hace el amanecer
+	await seg(0.2)
+	comprobar("y al día siguiente, sí", de_tipo(&"bola").size() == 1 and de_tipo(&"vela").size() == 1)
 
 
 ## Corre hacia "hasta" saltando en el momento justo (y otra vez en lo alto, si es el elfo). Devuelve si ha llegado.

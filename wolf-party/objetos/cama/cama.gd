@@ -1,14 +1,12 @@
 class_name Cama
 extends Interactuable
-## Cama en la que se tumba cualquiera con E / X para recuperar vida poco a poco. Tumbado no se puede defender; se levanta
+## Cama en la que se tumba cualquiera con E / X para dormir (no cura). Tumbado no se puede defender; se levanta
 ## al moverse, al saltar o con E / X, y un golpe lo tira de la cama. Quien mueve al personaje es Personaje.acostarse().
 ##
 ## El nodo está en el suelo, en el centro de la cama; el cabecero queda hacia -Z.
 
 const COLCHON := 0.72                ## altura a la que queda la espalda
 const ALMOHADA := -0.78              ## z de la cabeza
-
-@export var cura_por_s := 8.0
 
 var ocupante: Personaje
 
@@ -25,7 +23,7 @@ func _ready() -> void:
 
 
 func texto_de_uso(_quien: Personaje) -> String:
-	return "La cama está ocupada" if ocupada() else "E / X: tumbarse y recuperar vida"
+	return "La cama está ocupada" if ocupada() else "E / X: tumbarse a dormir"
 
 
 func ocupada() -> bool:
@@ -38,6 +36,10 @@ func usable(quien: Personaje) -> bool:
 
 func usar(quien: Personaje) -> void:
 	quien.acostarse(self)
+
+
+func libre_en_red(_quien: Personaje) -> bool:
+	return not ocupada()
 
 
 func punto_de_uso() -> Vector3:

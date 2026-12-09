@@ -8,6 +8,7 @@ extends Personaje
 ##                    y los que aturden (la azada del elfo) no lo aturden.
 ##                    Si el golpe llega nada más cubrirse (ventana_parry) es un parry: no hace nada y quien lo ha dado
 ##                    cuerpo a cuerpo sale empujado y se queda aturdido un momento
+##   R / X            beberse una poción de vitalidad (las recoge por las casas, como la bruja; ver Bebedor)
 ##   rueda / cruceta  cambiar de skin (sin camisa, chaqueta)
 ##
 ## Cubierto se anda hacia cualquier lado mirando hacia donde mira la cámara: las piernas van hacia donde se va (o de
@@ -69,6 +70,8 @@ const PELEA := ["golpe_1", "golpe_2", "golpe_3", "recoger", "guardia_entrar", "g
 
 var montaje: Dictionary
 var torso := Torso.new()
+var bebedor := Bebedor.new()            ## las pociones de vitalidad que lleva, y beberlas
+var vela := false                       ## ha recogido una vela (lo salva de noche fuera de la cama: Fase 3)
 var arbol: AnimationTree
 var pelea := ""                         ## "" o la animación de PELEA en curso
 var golpe_n := 0                        ## el último golpe del combo (0: ninguno)
@@ -100,6 +103,7 @@ func _preparar_modelo() -> void:
 	var lib := AnimationLibrary.new()
 	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), montaje.esqueleto, MAREO))
 	anim_player.add_animation_library(&"extra", lib)
+	bebedor.preparar(anim_player, montaje.esqueleto, &"golpe_2", IMPACTO["golpe_2"], 1.2)   # con el puño derecho cerrado
 	_crear_arbol()
 
 
@@ -115,6 +119,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
 		if _recien_pulsada(event, par[0]):
 			cambiar_skin(par[1])
+	if event.is_action_pressed(&"recargar") and puede_beber():
+		en_todos(&"_empezar_a_beber")
 
 
 # --- árbol de animación -------------------------------------------------------------------------------------------
@@ -168,7 +174,7 @@ func _crear_arbol() -> void:
 	raiz.add_node("arriba", arriba)
 	raiz.connect_node("arriba", 0, "piernas")
 	raiz.connect_node("arriba", 1, "pelea_arriba")
-	raiz.connect_node("output", 0, "arriba")
+	raiz.connect_node("output", 0, bebedor.meter(raiz, "arriba", _filtrar.bind(true)))
 	arbol = AnimationTree.new()
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
@@ -255,15 +261,81 @@ func _accion_pulsada(cual: StringName) -> void:
 
 # ¿puede salir ya un golpe?
 func _puede_pegar() -> bool:
-	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() \
+	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo() \
 		and (pelea == "" or pelea in ["recoger", "guardia_salir", "guardia_entrar", "guardia"]
 		or (pelea in GOLPES and _t >= ENCADENA[pelea]) or (pelea in ["parry", "guardia_golpe"] and _t >= 0.2))
 
 
-func _pegar() -> void:
+func metodos_red() -> Array[StringName]:
+	return [&"_pegar", &"_parada", &"_empezar_a_beber"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_pegar", &"_empezar_a_beber"]
+
+
+func usando_habilidad() -> bool:
+	return esta_cubierto()
+
+
+## Hacia dónde van las piernas cubriéndose (las decide el dueño en _encarar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas"]
+
+
+func info_red() -> String:
+	return "pelea=%s combo=%d pociones=%d%s%s" % [pelea, golpe_n, bebedor.cuantas, " BEBE" if bebedor.bebiendo() else "",
+		" VELA" if vela else ""]
+
+
+# --- pociones de vitalidad -----------------------------------------------------------------------------------------
+
+func puede_recoger(que: StringName) -> bool:
+	return (que == &"vitalidad" and bebedor.cuantas < bebedor.maximo) or (que == &"vela" and not vela)
+
+
+func recoger(que: StringName) -> bool:
+	if not puede_recoger(que):
+		return false
+	if que == &"vela":
+		vela = true
+	else:
+		bebedor.cuantas += 1
+	return true
+
+
+func tiene_vela() -> bool:
+	return vela
+
+
+func puede_beber() -> bool:
+	return bebedor.puede(self, vida < vida_maxima) and pelea == "" and _levantandose < 0.0
+
+
+func _empezar_a_beber() -> void:
 	_pendiente = 0.0
-	golpe_n = golpe_n % 3 + 1 if pelea in GOLPES or pelea == "recoger" else 1
-	_cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
+	bebedor.empezar(arbol)
+
+
+func objetos() -> String:
+	var t := PackedStringArray()
+	if bebedor.cuantas > 0:
+		t.append("Vitalidad  %d / %d%s" % [bebedor.cuantas, bebedor.maximo, "   R / X: beber" if puede_beber() else ""])
+	if vela:
+		t.append("Vela")
+	return " · ".join(t)
+
+
+## Pega el golpe "n" del combo (1 a 3; -1: el que toca), parado (de cuerpo entero) o no. Lo decide el dueño y se pega
+## igual en todos (en_todos).
+func _pegar(n := -1, cuerpo_entero := false) -> void:
+	if n < 0:
+		n = golpe_n % 3 + 1 if pelea in GOLPES or pelea == "recoger" else 1
+		cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
+	_pendiente = 0.0
+	golpe_n = n
+	_cuerpo_entero = cuerpo_entero
 	_golpeado_ya = false
 	_poner_pelea(GOLPES[golpe_n - 1])
 	if _cuerpo_entero:
@@ -271,6 +343,8 @@ func _pegar() -> void:
 
 
 func _actualizar_pelea(delta: float) -> void:
+	if bebedor.pasar(self, delta):
+		curar(bebedor.cura)
 	_t += delta
 	_pendiente = maxf(_pendiente - delta, 0.0)
 	_desde_guardia += delta
@@ -285,15 +359,16 @@ func _actualizar_pelea(delta: float) -> void:
 		_dar(golpe_n)
 
 	# cubrirse: en el suelo, y pegando solo cuando el golpe ya ha llegado
-	var puede := controlable and not esta_derribado() and not esta_aturdido() and _levantandose < 0.0
-	var pide := puede and Input.is_action_pressed(&"accion_secundaria")
+	var puede := not esta_derribado() and not esta_aturdido() and _levantandose < 0.0 and not bebedor.bebiendo()
+	var pide := puede and pide(&"accion_secundaria")
 	var en_suelo := fase == Fase.SUELO or fase == Fase.ATERRIZA
 	if pide and not _cubrirse_antes:                # recién pulsado: empieza la ventana del parry
 		_vale_parry = _desde_guardia >= espera_parry
 		_desde_guardia = 0.0
 	_cubrirse_antes = pide
-	if _pendiente > 0.0 and puede and _puede_pegar():
-		_pegar()
+	if _pendiente > 0.0 and puede and controlable and _puede_pegar():
+		en_todos(&"_pegar", [golpe_n % 3 + 1 if pelea in GOLPES or pelea == "recoger" else 1,
+			fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8])
 	elif pide and en_suelo and not esta_cubierto() and (not pelea in GOLPES or _t >= ENCADENA[pelea]):
 		_poner_pelea("guardia_entrar")
 	elif esta_cubierto() and (not pide or not en_suelo) and not (pelea == "parry" and _t < 0.3):
@@ -366,12 +441,12 @@ func _dar(cual: int) -> void:
 	for par in golpeables_cerca(global_position, alcance + 1.0):
 		if delante.call(par[0]):
 			alcanzados.append(par[0])
-			par[0].recibir_golpe([danio_1, danio_2, danio_3][cual - 1], empuje, self)
+			golpear(par[0], [danio_1, danio_2, danio_3][cual - 1], empuje)
 	for n in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := n as RigidBody3D
 		if rb and delante.call(rb):
 			alcanzados.append(rb)
-			rb.apply_central_impulse(empuje * rb.mass * 0.6)
+			empujar(rb, empuje * rb.mass * 0.6)
 	if not alcanzados.is_empty():
 		sacudida.emit([0.012, 0.016, 0.035][cual - 1], 0.12 if cual < 3 else 0.25)
 	punetazo.emit(cual, global_position + frente * 1.1 + Vector3.UP * 1.6, alcanzados)
@@ -380,15 +455,16 @@ func _dar(cual: int) -> void:
 # --- guardia y parry ----------------------------------------------------------------------------------------------
 
 ## Cubierto y de frente lo para todo: parry si acaba de cubrirse; si no, encaja el golpe con la guardia y nada lo aturde.
+## Lo decide el servidor (como todos los golpes) y avisa a todos de cómo lo ha parado (_parada).
 func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null, aturde := 0.0) -> void:
+	if not multiplayer.is_server():
+		return
 	if not esta_cubierto() or esta_derribado() or (danio <= 0.0 and aturde <= 0.0) or not _viene_de_frente(empuje, autor):
 		super(danio, empuje, autor, aturde)
 		return
-	var punto := global_position + _frente() * 0.5 + Vector3.UP * 1.7
+	var de := autor.get_path() if autor and autor.is_inside_tree() else NodePath()
 	if _vale_parry and _desde_guardia <= ventana_parry:
-		_poner_pelea("parry")
-		sacudida.emit(0.02, 0.15)
-		parry_hecho.emit(punto, autor)
+		del_servidor(&"_parada", [true, de])
 		var quien := autor as Node3D
 		if quien and quien.global_position.distance_to(global_position) < parry_cerca and quien.has_method(&"recibir_golpe"):
 			var atras := quien.global_position - global_position
@@ -397,6 +473,18 @@ func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null, aturde := 
 		return
 	super(danio * guardia_danio, empuje * Vector3(guardia_empuje, 0.0, guardia_empuje), autor)
 	if not esta_derribado():
+		del_servidor(&"_parada", [false, de])
+
+
+## Ha parado un golpe de "de": con parry (parry) o con la guardia.
+func _parada(parry: bool, de: NodePath) -> void:
+	var autor := get_node_or_null(de) if not de.is_empty() else null
+	var punto := global_position + _frente() * 0.5 + Vector3.UP * 1.7
+	if parry:
+		_poner_pelea("parry")
+		sacudida.emit(0.02, 0.15)
+		parry_hecho.emit(punto, autor)
+	elif not esta_derribado():
 		_poner_pelea("guardia_golpe")
 		golpe_parado.emit(punto, autor)
 
@@ -455,6 +543,8 @@ func info() -> String:
 
 func recolocar(donde: Transform3D) -> void:
 	super(donde)
+	bebedor.cortar()
+	vela = false
 	_levantandose = -1.0
 	_poner_pelea("")
 	arbol.set("parameters/estados/transition_request", "suelo")

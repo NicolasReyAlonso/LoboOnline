@@ -5,6 +5,7 @@ extends Control
 
 const CLASICO := "res://clasico/inicio/inicio_clasico.tscn"
 const WOLF_PARTY := "res://mapas/pueblo/pueblo.tscn"
+const WOLF_PARTY_RED := "res://red/sala_red.tscn"
 
 var _descripcion: Label
 var _primero: Button
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_primero = _opcion(caja, "Clásico", "El juego del Lobo de siempre, online. Puedes jugar en la misma sala que quien entre desde la web.",
 		_ir.bind(CLASICO))
 	_opcion(caja, "Wolf Party", "El modo nuevo, en 3D. Todavía en desarrollo.", _ir.bind(WOLF_PARTY))
+	_opcion(caja, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
+		_ir.bind(WOLF_PARTY_RED))
 	if OS.get_name() != "Web":
 		_opcion(caja, "Salir", "Cerrar el juego.", get_tree().quit)
 
@@ -52,7 +55,9 @@ func _ready() -> void:
 	ayuda.offset_bottom = -16
 	add_child(ayuda)
 
-	_primero.grab_focus.call_deferred()
+	(func() -> void:                     # si se entra directo en red (--wp-crear...), ya no está
+		if _primero.is_inside_tree():
+			_primero.grab_focus()).call_deferred()
 
 
 func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar: Callable) -> Button:

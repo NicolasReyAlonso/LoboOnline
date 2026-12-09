@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 MCPRuntime="*uid://cwvptllbj4frg"
 ServidorLobo="*res://clasico/servidor_lobo.gd"
+Red="*res://red/red.gd"
 
 [display]
 

@@ -3,6 +3,8 @@ extends StaticBody3D
 ## Tablas que cierran un paso. Se rompen a golpes: los de cerca (zarpazos, puñetazos, hachazos) le hacen todo el daño y lo
 ## que llega de lejos (balas, cartas, pociones), una cuarta parte. Por dentro, quien se acerque la tira sola, para que nadie
 ## se quede encerrado. Al rato se vuelve a montar. Por fuera mira a +Z.
+## En red decide el servidor (le llegan los golpes, y mira quién se acerca) y avisa a los demás de cuándo se rompe y se
+## vuelve a montar.
 
 signal rota
 
@@ -47,6 +49,13 @@ func recibir_golpe(danio: float, _empuje: Vector3, autor: Node = null, _aturde :
 	if vida <= 0.0:
 		romper()
 		return
+	if Red.activa() and multiplayer.is_server():
+		_temblar.rpc()
+	_temblar()
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _temblar() -> void:
 	if _tiembla:
 		_tiembla.kill()
 	_tiembla = create_tween()
@@ -57,6 +66,8 @@ func recibir_golpe(danio: float, _empuje: Vector3, autor: Node = null, _aturde :
 func romper() -> void:
 	if esta_rota():
 		return
+	if Red.activa() and multiplayer.is_server():
+		_romper_red.rpc()
 	_falta = reaparece_en
 	_cuerpo.visible = false
 	_forma.set_deferred(&"disabled", true)
@@ -65,7 +76,19 @@ func romper() -> void:
 	rota.emit()
 
 
+@rpc("authority", "call_remote", "reliable")
+func _romper_red() -> void:
+	romper()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _reponer_red() -> void:
+	reponer()
+
+
 func reponer() -> void:
+	if Red.activa() and multiplayer.is_server():
+		_reponer_red.rpc()
 	_falta = 0.0
 	vida = vida_maxima
 	_cuerpo.visible = true
@@ -76,6 +99,8 @@ func reponer() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if Red.activa() and not multiplayer.is_server():
+		return                        # lo decide el servidor (_romper_red, _reponer_red)
 	if not esta_rota():
 		for p: Node3D in get_tree().get_nodes_in_group(&"personajes"):
 			var d := to_local(p.global_position)

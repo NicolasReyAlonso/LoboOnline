@@ -16,6 +16,8 @@ func jugar(ficha: FichaPersonaje) -> void:
 
 func _reiniciar() -> void:
 	super()
+	if partida_red:
+		return
 	personaje.modelo.rotation.y = PI
 	camara.detras(PI)
 	get_tree().call_group(&"puertas", &"reponer")

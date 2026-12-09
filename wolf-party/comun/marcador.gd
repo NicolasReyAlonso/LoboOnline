@@ -191,7 +191,10 @@ func mostrar(quien: Personaje) -> void:
 	_estamina.visible = not e.is_empty()
 	if _estamina.visible:
 		_estamina.value = e.queda
-		_estamina_lleno.bg_color = Color(0.75, 0.42, 0.12) if e.agotado else Color(0.30, 0.68, 0.24)
+		if e.has("color"):            # otra barra con la misma forma (el maná de Baltasar)
+			_estamina_lleno.bg_color = (e.color as Color).darkened(0.45) if e.agotado else e.color
+		else:
+			_estamina_lleno.bg_color = Color(0.75, 0.42, 0.12) if e.agotado else Color(0.30, 0.68, 0.24)
 		_estamina_marca.position.x = e.marca * 260.0 - 1.0
 
 

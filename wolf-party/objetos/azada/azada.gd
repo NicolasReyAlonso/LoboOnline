@@ -30,6 +30,7 @@ var _posar := false                  # buscar el suelo en el próximo paso de f�
 
 func _ready() -> void:
 	add_to_group(&"azadas")
+	add_to_group(&"rompibles")             # un zarpazo de lobo la rompe hasta el día siguiente (Reparto)
 	sitio = global_transform
 	quedan = golpes
 	cuerpo = (load("res://objetos/azada/azada.glb") as PackedScene).instantiate() as Node3D
@@ -55,6 +56,8 @@ func _clavar() -> void:
 
 
 func texto_de_uso(quien: Personaje) -> String:
+	if quien is Lobo:
+		return "Azada (de un zarpazo, se rompe)"
 	if not quien.tiene(&"azada"):
 		return "Azada (solo la usa el elfo)"
 	return "E / X: coger la azada (%d golpe%s)" % [quedan, "" if quedan == 1 else "s"]
@@ -66,6 +69,14 @@ func usable(quien: Personaje) -> bool:
 
 func usar(quien: Personaje) -> void:
 	quien.coger(self)
+
+
+func libre_en_red(_quien: Personaje) -> bool:
+	return estado == Estado.LIBRE
+
+
+func es_habilidad(_quien: Personaje) -> bool:
+	return true
 
 
 ## Alguien la coge: deja de estar en el mapa para los demás.
@@ -91,12 +102,19 @@ func gastar() -> bool:
 	return quedan == 0
 
 
-func romper(donde: Vector3) -> void:
+## Se rompe: vuelve a salir al rato (en otro sitio: Reparto), o con "hasta_manana" en el reparto del día siguiente.
+func romper(donde: Vector3, hasta_manana := false) -> void:
 	estado = Estado.ROTA
 	disponible = false
 	cuerpo.visible = false
-	_falta = reaparece_en
+	_falta = INF if hasta_manana else reaparece_en
 	rota.emit(donde)
+
+
+## Un zarpazo de un lobo la rompe si está por ahí (lo decide el servidor: Red.golpe); los golpes de los demás, no.
+func recibir_golpe(_danio: float, _empuje: Vector3, autor: Node = null, _aturde := 0.0) -> void:
+	if autor is Lobo and estado == Estado.LIBRE and get_parent() is Reparto:
+		(get_parent() as Reparto).romper_cosa(self)
 
 
 ## Cambia de sitio en el mapa (entera), también para cuando reaparezca.

@@ -1,18 +1,21 @@
 class_name Hallazgo
 extends Interactuable
 ## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
-## habilidad &"pociones": la bruja), la bola de cristal y la vela (&"cartas": la vidente) y el par de flechas (&"flechas":
-## Cupido). Quien lo recoge decide si le cabe
+## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la bola de cristal (&"cartas": la vidente), la vela
+## (&"cartas" o &"vela": la vidente y Papá Noel) y el par de flechas (&"flechas": Cupido). Los lobos no recogen nada,
+## pero los rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
 
 signal recogido(cual: Hallazgo, quien: Personaje)
 
 const TIPOS := {
-	&"vitalidad": {"nombre": "poción de vitalidad", "habilidad": &"pociones", "de": "la bruja", "color": Color(0.25, 0.55, 1.0),
+	&"vitalidad": {"nombre": "poción de vitalidad", "habilidad": [&"pociones", &"beber"], "de": "la bruja, Papá Noel y Baltasar",
+		"solo": "solo la recogen", "color": Color(0.25, 0.55, 1.0),
 		"modelo": "res://personajes/bruja/modelo/pocion_azul.glb", "alto": 0.05, "escala": 1.6},
 	&"bola": {"nombre": "bola de cristal", "habilidad": &"cartas", "de": "la vidente", "color": Color(0.70, 0.40, 1.0),
 		"modelo": "res://personajes/vidente/modelo/bola.glb", "alto": 0.01, "escala": 1.4},
-	&"vela": {"nombre": "vela", "habilidad": &"cartas", "de": "la vidente", "color": Color(1.0, 0.65, 0.25),
+	&"vela": {"nombre": "vela", "habilidad": [&"cartas", &"vela"], "de": "la vidente y Papá Noel", "solo": "solo la recogen",
+		"color": Color(1.0, 0.65, 0.25),
 		"modelo": "res://personajes/vidente/modelo/vela.glb", "alto": 0.0, "escala": 1.6},
 	&"flechas": {"nombre": "par de flechas", "habilidad": &"flechas", "de": "Cupido", "color": Color(1.0, 0.40, 0.65),
 		"modelo": "res://personajes/cupido/modelo/flecha.glb", "alto": 0.12, "escala": 1.0, "copias": 2, "largo": 0.566,
@@ -27,6 +30,7 @@ var _t := randf() * TAU
 
 func _ready() -> void:
 	add_to_group(&"hallazgos")
+	add_to_group(&"rompibles")             # los lobos no los recogen, pero los rompen de un zarpazo (Reparto)
 	cerca = 1.9
 	var d: Dictionary = TIPOS[tipo]
 	_cuerpo = _modelo(d)
@@ -93,7 +97,9 @@ func _process(delta: float) -> void:
 
 func texto_de_uso(quien: Personaje) -> String:
 	var d: Dictionary = TIPOS[tipo]
-	if not quien.tiene(d.habilidad):
+	if quien is Lobo:
+		return "%s (de un zarpazo, se rompe)" % (String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1))
+	if not _es_de(quien):
 		return "%s (%s %s)" % [String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1), d.get("solo", "solo la recoge"), d.de]
 	if not quien.puede_recoger(tipo):
 		return d.get("lleno", "No caben más pociones" if tipo == &"vitalidad" else "Ya la llevas")
@@ -101,7 +107,13 @@ func texto_de_uso(quien: Personaje) -> String:
 
 
 func usable(quien: Personaje) -> bool:
-	return quien.tiene(TIPOS[tipo].habilidad) and quien.puede_recoger(tipo)
+	return _es_de(quien) and quien.puede_recoger(tipo)
+
+
+# ¿tiene la habilidad (o una de las habilidades) para recogerlo?
+func _es_de(quien: Personaje) -> bool:
+	var h: Variant = TIPOS[tipo].habilidad
+	return (h as Array).any(quien.tiene) if h is Array else quien.tiene(h)
 
 
 func usar(quien: Personaje) -> void:
@@ -110,5 +122,47 @@ func usar(quien: Personaje) -> void:
 		queue_free()
 
 
+func libre_en_red(quien: Personaje) -> bool:
+	return not is_queued_for_deletion() and quien.puede_recoger(tipo)
+
+
+## Todo lo que se recoge es de un rol (TIPOS: "habilidad").
+func es_habilidad(_quien: Personaje) -> bool:
+	return true
+
+
 func punto_de_uso() -> Vector3:
 	return global_position + Vector3.UP * 0.2
+
+
+## Un zarpazo de un lobo lo rompe (lo decide el servidor: Red.golpe); los golpes de los demás no le hacen nada.
+func recibir_golpe(_danio: float, _empuje: Vector3, autor: Node = null, _aturde := 0.0) -> void:
+	if autor is Lobo and get_parent() is Reparto:
+		(get_parent() as Reparto).romper_cosa(self)
+
+
+## Se hace añicos: unas chispas de su color donde estaba.
+func estallar() -> void:
+	var chispas := CPUParticles3D.new()
+	chispas.one_shot = true
+	chispas.emitting = true
+	chispas.amount = 24
+	chispas.lifetime = 0.7
+	chispas.explosiveness = 1.0
+	chispas.direction = Vector3.UP
+	chispas.spread = 80.0
+	chispas.initial_velocity_min = 1.5
+	chispas.initial_velocity_max = 3.5
+	chispas.gravity = Vector3(0, -6.0, 0)
+	chispas.scale_amount_min = 0.5
+	chispas.scale_amount_max = 1.0
+	var malla := BoxMesh.new()
+	malla.size = Vector3.ONE * 0.05
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = TIPOS[tipo].color
+	malla.material = mat
+	chispas.mesh = malla
+	get_parent().add_child(chispas)
+	chispas.global_position = global_position + Vector3.UP * 0.15
+	chispas.finished.connect(chispas.queue_free)

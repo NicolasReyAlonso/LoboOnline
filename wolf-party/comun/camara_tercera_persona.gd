@@ -145,7 +145,7 @@ func _acercar(cuanto: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if objetivo:
+	if is_instance_valid(objetivo) and objetivo.is_inside_tree():     # en red, el de un jugador que se va desaparece
 		global_position = global_position.lerp(_punto_objetivo(), 1.0 - exp(-seguimiento * delta))
 	if not bloqueada:
 		var palanca := Input.get_vector(&"mirar_izquierda", &"mirar_derecha", &"mirar_arriba", &"mirar_abajo")

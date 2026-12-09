@@ -1,6 +1,7 @@
 # Prueba de Baltasar en la escena de juego, con ratón, teclado y mando: montaje (físicas, bastón, corona), marchas y salto,
-# los dos bastonazos (daño, aparta, encadenar, en marcha), apuntar el escudo (señalar, ponérselo a un aliado o a sí mismo,
-# recarga), lo que para el escudo (daño, aturdir, empujón, romperse, caducar) y el derribo. Guarda fotos y secuencias
+# los dos bastonazos (sin daño, aparta y aturde, encadenar, en marcha), apuntar el escudo (señalar, ponérselo a un aliado
+# o a sí mismo, maná), lo que para el escudo (daño, aturdir, empujón, romperse, caducar), beber pociones (maná) y el
+# derribo. Guarda fotos y secuencias
 # (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar.tscn -- <carpeta de fotos>
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
@@ -111,7 +112,7 @@ func _ready() -> void:
 	await seg(0.25)
 	comprobar("aún no ha llegado", is_equal_approx(d1.vida, 100.0), d1.vida)
 	await seg(0.2)
-	comprobar("le da: 16 de daño", is_equal_approx(d1.vida, 84.0), d1.vida)
+	comprobar("le da, pero no hace daño", is_equal_approx(d1.vida, 100.0) and dados.size() == 1 and dados[0][1].has(d1), [d1.vida, dados])
 	await foto("bastonazo_camara")
 	await seg(1.2)
 	comprobar("sin encadenar vuelve al reposo", v.accion == "" and dados.size() == 1, [v.accion, dados])
@@ -179,10 +180,16 @@ func _ready() -> void:
 	comprobar("el lobo tiene el escudo", puestos == [lobo] and lobo.escudo != null and v.escudo == null, puestos)
 	await seg(0.4)
 	await foto("lobo_con_escudo")
-	comprobar("recargando: no hay otro", v.recarga() > 0.8 and v.senalado == null, v.recarga())
+	comprobar("dárselo a otro gasta 40 de maná", is_equal_approx(v.mana, 60.0) and v.municion().begins_with("Maná  60"), v.municion())
+	await seg(1.2)
+	v.mana = 25.0
+	mirar_a(lobo)
+	await seg(0.3)
+	comprobar("sin maná bastante, avisa", v.aviso().contains("maná"), v.aviso())
 	await boton_raton(MOUSE_BUTTON_LEFT)
 	await seg(0.5)
-	comprobar("y el clic no hace nada", puestos.size() == 1 and v.accion == "apuntar_escudo", v.accion)
+	comprobar("y el clic no hace nada", puestos.size() == 1 and v.accion == "apuntar_escudo" and v.mana == 25.0, [v.accion, v.mana])
+	v.mana = 100.0
 	var rumbo: float = juego.camara.global_rotation.y + PI
 	for caso in [["derecha", KEY_D, -80.0, false], ["atras", KEY_S, 0.0, true], ["adelante", KEY_W, 0.0, false]]:
 		tecla(caso[1], true)
@@ -212,7 +219,7 @@ func _ready() -> void:
 	eje(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	await grabar_lado("escudo_propio", 0.9)
 	eje(JOY_AXIS_TRIGGER_LEFT, 0.0)
-	comprobar("RT: se lo pone él", v.escudo != null and puestos.size() == 2, v.escudo)
+	comprobar("RT: se lo pone él, por 30 de maná", v.escudo != null and puestos.size() == 2 and is_equal_approx(v.mana, 70.0), [v.escudo, v.mana])
 	await seg(0.6)
 	await foto("escudo_propio_camara")
 	await retrato_de("escudo_propio_34", Vector3(-2.6, 1.5, 2.8))
@@ -229,6 +236,37 @@ func _ready() -> void:
 	Escudo.poner(d1, 60.0, 6.0, v)
 	d1.recibir_golpe(20.0, Vector3.ZERO, v)
 	comprobar("las dianas también lo llevan", d1.vida == 100.0 and is_equal_approx(d1.escudo.queda, 40.0), d1.vida)
+
+	# --- el bastonazo aturde sin hacer daño; las pociones le dan maná ------------------------------------------------
+	await seg(0.6)
+	lobo.recolocar(Transform3D(Basis(Vector3.UP, PI), v.global_position + v.modelo.global_basis.z * 1.6))
+	lobo.vida = 100.0
+	await seg(0.6)
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	await seg(0.6)
+	comprobar("el bastonazo deja al lobo aturdido, sin quitarle vida", lobo.esta_aturdido() and lobo.vida == 100.0, [lobo.vida, lobo._aturdido_t])
+	await seg(0.6)
+	comprobar("medio segundo, más o menos", not lobo.esta_aturdido())
+	await seg(0.8)
+	v.mana = 20.0
+	comprobar("recoge pociones de vitalidad", v.recoger(&"vitalidad") and v.bebedor.cuantas == 1)
+	await pulsar_tecla(KEY_R)
+	comprobar("R: se la bebe y guarda el bastón", v.bebedor.bebiendo())
+	await seg(0.4)
+	comprobar("sin el bastón en la mano, con la botella", not v.montaje.baston.visible and v.bebedor.botella.visible)
+	await retrato_de("bebe", Vector3(-0.9, 1.6, 2.0))
+	await seg(1.8)
+	comprobar("le da 50 de maná y no le cura", is_equal_approx(v.mana, 70.0) and is_equal_approx(v.vida, 60.0) and v.bebedor.cuantas == 0
+		and v.montaje.baston.visible, [v.mana, v.vida])
+	var bruja := (load("res://personajes/bruja/bruja.tscn") as PackedScene).instantiate() as Personaje
+	juego.add_child(bruja)
+	bruja.controlable = false
+	bruja.recolocar(Transform3D(Basis.IDENTITY, v.global_position + Vector3(6, 0, 0)))
+	await seg(0.3)
+	bruja.call(&"_estallido_azul", "azul", v.global_position + Vector3.UP * 0.5, Vector3.UP)
+	await seg(0.1)
+	comprobar("la poción azul de la bruja le da 30 de maná (y le cura)", is_equal_approx(v.mana, 100.0) and v.vida > 60.0, [v.mana, v.vida])
+	bruja.queue_free()
 	lobo.queue_free()
 
 	# --- cortar lo que hace y derribo --------------------------------------------------------------------------------

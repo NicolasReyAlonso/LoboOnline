@@ -39,6 +39,18 @@ func usar(_quien: Personaje) -> void:
 	pass
 
 
+## En red, en el servidor: ¿lo puede usar "quien" ahora? Solo lo que depende del objeto (que siga libre); lo que
+## depende del personaje ya lo ha mirado su dueño con usable().
+func libre_en_red(_quien: Personaje) -> bool:
+	return disponible
+
+
+## ¿Es algo que solo puede usar su rol (la azada, la escoba, lo que se recoge)? Usarlo a la vista de otro jugador lo
+## delata, como una habilidad (ver ReglasPartida).
+func es_habilidad(_quien: Personaje) -> bool:
+	return false
+
+
 ## El punto que tiene que quedar cerca y delante de quien lo use.
 func punto_de_uso() -> Vector3:
 	return global_position

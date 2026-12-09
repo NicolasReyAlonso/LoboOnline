@@ -10,6 +10,9 @@ extends Node
 ## Con false el reloj se para (para pruebas o para fijar la hora).
 @export var avanza := true
 
+## Al pasar por esta hora empieza un día nuevo (amanecer): se vuelven a repartir los objetos (Reparto) y se llama a
+## nuevo_dia() de los del grupo "nuevo_dia" (la bola de la vidente).
+const AMANECE := 7.0
 const ENERGIA_SOL := 0.42
 const ENERGIA_LUNA := 0.3
 
@@ -23,6 +26,8 @@ const NIEBLA := [Color(0.05, 0.07, 0.15), Color(0.76, 0.56, 0.55), Color(0.62, 0
 const COLOR_SOL := [Color(1.0, 0.6, 0.35), Color(1.0, 0.62, 0.38), Color(1.0, 0.90, 0.80)]
 const COLOR_NUBES := [Color(0.20, 0.23, 0.38), Color(1.0, 0.68, 0.58), Color(1.0, 1.0, 1.0)]
 const ESTRELLAS := 900
+
+signal amanecer                       ## ha llegado la hora AMANECE: un día nuevo
 
 ## Cuánto de noche es (0 de día, 1 de noche cerrada); lo leen las nubes y las estrellas.
 var noche := 0.0
@@ -60,7 +65,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if avanza:
+		var antes := hora
 		hora = fposmod(hora + delta * 24.0 / duracion_dia, 24.0)
+		if (antes < AMANECE and hora >= AMANECE) or (hora < antes and (antes < AMANECE or hora >= AMANECE)):
+			amanecer.emit()
+			get_tree().call_group(&"nuevo_dia", &"nuevo_dia")
 	_aplicar()
 	var cam := get_viewport().get_camera_3d()
 	if cam:

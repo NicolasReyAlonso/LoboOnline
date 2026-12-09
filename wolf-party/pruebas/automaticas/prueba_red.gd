@@ -1,0 +1,371 @@
+extends Node
+## Prueba de la partida en red: la pone PartidaRed si se arranca con --wp-prueba=GUION (ver red/red.gd). Cuando aparece
+## el personaje propio, lo mueve con teclas simuladas según el guion y cada REGISTRO_S escribe una línea por personaje,
+## tal como lo ve este equipo:
+##   RED <yo> t=<s> <id> <copia|mio> pos=(x,y,z) estado=<estado_anim> vida=<v> extra=<lo que diga info_red()>
+## Comparando la del dueño con la de su copia en otro equipo se ve si la red los mantiene iguales. Al acabar, cierra.
+##
+##   godot --path . -- --wp-crear --nick=Ana --personaje=lobo --wp-empezar=2 --wp-prueba=quieto
+##   godot --path . -- --wp-unirse=127.0.0.1 --nick=Bea --personaje=cazador --wp-prueba=andar
+##
+## Guiones: "quieto" (no se mueve), "andar" (anda, corre, salta, gira y ataca), "atacar" (va hacia el otro y le pega),
+## "pegado" (se queda quieto pero mirando a quien tenga más cerca) y "disparar" (se aparta un poco, apunta al otro y
+## dispara o lanza cada poco), "coger" (el elfo coge una azada; la bruja monta en una escoba, sube, avanza y se tira) y
+## "enamorar" (Cupido: a los 3 y 4 s, como si sus flechas dieran a los otros dos) y "empujar" (va a la caja de regalo
+## más cercana, anda hasta ella y le pega dos veces), "romper" (va a la barricada más cercana y le pega), "matar" (se
+## pone delante del primero de los otros y le pega hasta que muere), "emboscar" (ataca detrás de la cámara del otro,
+## donde no lo ve, y luego delante) y "beber" (Papá Noel o la bruja: a los 2 s va a la poción de vitalidad más cercana,
+## la recoge a los 3 y se la bebe a los 5), "destrozar" (lobo: a los 2 s va a la poción de vitalidad más cercana y le da
+## zarpazos), "inspeccionar" (vidente: coge una bola, a los 2 s se pone delante del primero de los otros y a los 3 lo
+## mira con ella) y "escudo" (Baltasar: a los 2 s apunta el escudo a ninguna parte y a los 3 se lo pone él). Con
+## --wp-pocion=azul la bruja lanza pociones de vitalidad (guion "disparar"). Las cajas que se hayan movido y las barricadas rotas se escriben también (CAJA ...,
+## ROTA ...); de cada personaje, cómo se le ve en este equipo (forma=, MUERTO, DELATADO; ReglasPartida), y los avisos
+## de la partida (PARTIDA ...).
+## Con --wp-duracion=S dura S segundos (20 por defecto). Al segundo escribe también lo que ha repartido el servidor por
+## las casas y dónde (OBJ ...), que tiene que ser igual en todos los equipos. Con --wp-foto=2,5.5 --wp-fotos=CARPETA
+## guarda lo que se ve en esos segundos (solo con ventana). Con --wp-herir=N el servidor quita N de vida (antes de
+## ReglasPartida.danio) a todos al segundo y medio; con --wp-amanecer=S, a los S segundos pone su reloj justo antes del
+## amanecer (Reparto lo reparte todo otra vez) y un segundo después todos vuelven a escribir los OBJ.
+
+const REGISTRO_S := 0.5
+
+var _t := 0.0
+var _registro := 0.0
+var _guion := ""
+var _duracion := 20.0
+var _yo: Personaje
+var _pulsadas := {}
+var _cosa: Node3D                    # la azada o escoba que va a coger (guion "coger"), o la caja (guion "empujar")
+var _cajas := {}                     # caja -> dónde estaba al empezar
+
+
+func _ready() -> void:
+	_guion = Red.opciones.get("wp-prueba", "quieto")
+	_duracion = float(Red.opciones.get("wp-duracion", "20"))
+
+
+func _physics_process(delta: float) -> void:
+	var partida := get_parent() as PartidaRed
+	if _yo == null:
+		_yo = partida.personaje_de(Red.mi_id())
+		if _yo == null:
+			return
+		print("RED %d listo como %s" % [Red.mi_id(), Red.id_de(_yo.ficha)])
+	var antes := _t
+	_t += delta
+	if antes < 1.0 and _t >= 1.0:
+		_objetos()
+		for r in get_tree().get_nodes_in_group(&"repartos"):
+			r.cosa_rota.connect(func(n: Node3D) -> void: print("ROTO %d t=%.1f %s" % [Red.mi_id(), _t, n.name]))
+	var herir := float(Red.opciones.get("wp-herir", "0"))
+	if herir > 0.0 and multiplayer.is_server() and antes < 1.5 and _t >= 1.5:
+		for p in partida.personajes():
+			p.recibir_golpe(herir, Vector3.ZERO)
+	if Red.opciones.has("wp-amanecer"):
+		var cuando := float(Red.opciones["wp-amanecer"])
+		if multiplayer.is_server() and antes < cuando and _t >= cuando:
+			for r in get_tree().get_nodes_in_group(&"repartos"):
+				var ciclo: Node = r.get_parent().get_node(^"CicloDia")
+				ciclo.hora = ciclo.AMANECE - 0.02
+				ciclo.avanza = true
+		if antes < cuando + 1.0 and _t >= cuando + 1.0:
+			_objetos()
+	for f in String(Red.opciones.get("wp-foto", "")).split(",", false):    # --wp-foto=3,5.5 --wp-fotos=carpeta
+		if antes < float(f) and _t >= float(f):
+			var ruta := String(Red.opciones.get("wp-fotos", "user://")).path_join("red_%s_%s.png" % [Red.nick, f])
+			get_viewport().get_texture().get_image().save_png(ruta)
+			print("RED %d foto %s" % [Red.mi_id(), ruta])
+	_seguir_guion()
+	_registro -= delta
+	if _registro <= 0.0:
+		_registro = REGISTRO_S
+		for p in partida.personajes():
+			print("RED %d t=%.1f %s %s pos=(%.2f,%.2f,%.2f) estado=%s vida=%d giro=%.2f %s" % [Red.mi_id(), _t, p.name,
+				"copia" if p.es_copia() else "mio", p.global_position.x, p.global_position.y, p.global_position.z,
+				p.estado_anim, roundi(p.vida), p.modelo.rotation.y, _extra(p)])
+		for n in get_tree().get_nodes_in_group(&"reponibles"):
+			if n is Barricada and n.esta_rota():
+				print("ROTA %d t=%.1f %s vida=%d" % [Red.mi_id(), _t, n.get_path(), roundi(n.vida)])
+		for n: Node3D in get_tree().get_nodes_in_group(&"empujable"):
+			if not _cajas.has(n):
+				_cajas[n] = n.global_position
+			elif n.global_position.distance_to(_cajas[n]) > 0.01:
+				print("CAJA %d t=%.1f %s (%.2f,%.2f,%.2f)" % [Red.mi_id(), _t, n.get_path(), n.global_position.x,
+					n.global_position.y, n.global_position.z])
+	if _t >= _duracion:
+		print("RED %d fin" % Red.mi_id())
+		get_tree().quit()
+
+
+func _objetos() -> void:
+	for r in get_tree().get_nodes_in_group(&"repartos"):
+		for n: Node3D in r.get_children():
+			print("OBJ %d %s %s (%.2f,%.2f,%.2f)" % [Red.mi_id(), n.name, n.get(&"tipo") if n is Hallazgo else "azada",
+				n.global_position.x, n.global_position.y, n.global_position.z])
+
+
+func _extra(p: Personaje) -> String:
+	var t: String = p.call(&"info_red") if p.has_method(&"info_red") else ""
+	if p.vinculo:
+		t += " enamorado_de=%s ve_vinculo=%s" % [p.vinculo.pareja(p).name, p.vinculo.visible]
+	if p.has_node(^"Humo"):
+		t += " HUMO"
+	if p.escudo:
+		t += " escudo=%d" % roundi(p.escudo.queda)
+	var reglas := (get_parent() as PartidaRed).reglas
+	var forma := reglas.forma_aqui(p)
+	t += " forma=%s%s%s" % [ReglasPartida.Forma.keys()[forma], " MUERTO" if p.muerto else "", " DELATADO" if reglas.esta_delatado(p) else ""]
+	if p is Lobo:
+		t += " pelaje=%s" % p.pelaje
+	var disfrazado := p.has_node(^"Disfraz")
+	if disfrazado != (forma == ReglasPartida.Forma.ELFO and ReglasPartida.rol_de(p) != "elfo") or p.modelo.visible == disfrazado:
+		t += " INCOHERENTE"
+	return t
+
+
+func _pulsar(accion: StringName, si: bool) -> void:
+	if _pulsadas.get(accion, false) == si:
+		return
+	_pulsadas[accion] = si
+	if si:
+		Input.action_press(accion)
+	else:
+		Input.action_release(accion)
+	# lo que los personajes leen como evento (_unhandled_input), también
+	var e := InputEventAction.new()
+	e.action = accion
+	e.pressed = si
+	Input.parse_input_event(e)
+
+
+func _entre(a: float, b: float) -> bool:
+	return _t >= a and _t < b
+
+
+func _seguir_guion() -> void:
+	match _guion:
+		"andar":
+			_pulsar(&"mover_adelante", _entre(1.0, 4.0) or _entre(5.0, 8.0))
+			_pulsar(&"correr", _entre(5.0, 8.0))
+			_pulsar(&"saltar", _entre(9.0, 9.1))
+			_pulsar(&"mover_derecha", _entre(10.5, 12.0))
+			_pulsar(&"accion_principal", _entre(13.0, 13.1) or _entre(14.5, 14.6))
+			_pulsar(&"accion_secundaria", _entre(16.0, 17.5))
+		"atacar":
+			var otro := _mas_cerca()
+			if otro:
+				var hacia := otro.global_position - _yo.global_position
+				hacia.y = 0.0
+				_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
+				_pulsar(&"mover_adelante", hacia.length() > 1.8 and _t < _duracion - 2.0)
+				_pulsar(&"accion_principal", hacia.length() <= 2.2 and fmod(_t, 1.5) < 0.1)
+		"pegado":
+			var otro := _mas_cerca()
+			if otro:
+				var hacia := otro.global_position - _yo.global_position
+				_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
+		"coger":
+			_coger()
+		"destrozar":
+			if _entre(2.0, 2.05) and _cosa == null:
+				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
+					if h.tipo == &"vitalidad" and (_cosa == null or h.global_position.distance_to(_yo.global_position)
+							< _cosa.global_position.distance_to(_yo.global_position)):
+						_cosa = h
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					_al_lado_de(_cosa)
+			_pulsar(&"accion_principal", _entre(3.0, 3.1) or _entre(4.5, 4.6))
+		"inspeccionar":
+			if _entre(0.5, 0.55) and _yo.has_method(&"recoger"):
+				_yo.recoger(&"bola")
+			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
+			otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+			if _entre(2.0, 2.05) and not otros.is_empty():
+				var otro: Personaje = otros[0]
+				_yo.global_position = otro.global_position + Vector3(0, 0.1, -1.6)
+				_yo.velocity = Vector3.ZERO
+				_yo.modelo.rotation.y = 0.0
+				_yo.camara.call(&"detras", 0.0)
+				print("RED %d mira con la bola a %s" % [Red.mi_id(), otro.name])
+			_pulsar(&"accion_principal", _entre(3.0, 3.1) or _entre(4.0, 4.1))
+		"escudo":
+			if _entre(2.0, 2.05):
+				_yo.camara.call(&"detras", PI)
+			_pulsar(&"accion_secundaria", _entre(2.0, 3.6))
+			_pulsar(&"accion_principal", _entre(3.0, 3.1))
+		"beber":
+			if _entre(2.0, 2.05) and _cosa == null:
+				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
+					if h.tipo == &"vitalidad" and (_cosa == null or h.global_position.distance_to(_yo.global_position)
+							< _cosa.global_position.distance_to(_yo.global_position)):
+						_cosa = h
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					_al_lado_de(_cosa)
+			if is_instance_valid(_cosa) and _entre(2.1, 3.1):
+				_apuntar_a(_cosa.global_position)
+			if _entre(3.0, 3.02):
+				print("RED %d apunta a %s desde %.2f m" % [Red.mi_id(), _yo.apuntado.get_path() if _yo.apuntado else "nada",
+					_yo.global_position.distance_to(_cosa.global_position) if is_instance_valid(_cosa) else -1.0])
+			_pulsar(&"interactuar", _entre(3.0, 3.1))
+			_pulsar(&"recargar", _entre(5.0, 5.1))
+		"empujar":
+			if _entre(1.0, 1.05):
+				for n: Node3D in get_tree().get_nodes_in_group(&"empujable"):
+					if _cosa == null or n.global_position.distance_to(_yo.global_position) < _cosa.global_position.distance_to(_yo.global_position):
+						_cosa = n
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					_yo.global_position = _cosa.global_position + Vector3(0, 0, 1.6)
+					_yo.modelo.rotation.y = PI
+					_yo.camara.call(&"detras", PI)
+			_pulsar(&"mover_adelante", _entre(1.5, 3.0))
+			_pulsar(&"accion_principal", _entre(3.5, 3.6) or _entre(5.0, 5.1))      # andando no la mueve: a golpes
+		"matar":                    # se pone delante del primero de los otros (por id) y le pega hasta que muere
+			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
+			otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+			if not otros.is_empty() and not otros[0].muerto:
+				var otro: Personaje = otros[0]
+				if _yo.global_position.distance_to(otro.global_position) > 1.8:
+					_yo.global_position = otro.global_position + Vector3(0, 0.1, -1.3)
+				var hacia := otro.global_position - _yo.global_position
+				_yo.modelo.rotation.y = atan2(hacia.x, hacia.z)
+				_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
+				_pulsar(&"accion_principal", _t > 1.5 and fmod(_t, 1.2) < 0.1)
+		"vigilar":                  # se pone a 12 m de la escoba más cercana; no la mira hasta los 5 s
+			if _entre(1.0, 1.05):
+				var cerca: Node3D = null
+				for n: Node3D in get_tree().get_nodes_in_group(&"escobas"):
+					if cerca == null or n.global_position.distance_to(_yo.global_position) < cerca.global_position.distance_to(_yo.global_position):
+						cerca = n
+				if cerca:
+					_yo.global_position = cerca.global_position + Vector3(0, 0.3, 12.0)
+			if _t > 1.0:
+				_yo.modelo.rotation.y = PI if _t > 5.0 else 0.0
+				_yo.camara.call(&"detras", PI if _t > 5.0 else 0.0)
+		"emboscar":                 # detrás de la cámara del otro (no lo ve) y luego delante (sí)
+			var otro := _a_quien()
+			if otro and (_entre(1.0, 1.05) or _entre(5.0, 5.05)):
+				var detras := _t < 4.0
+				_yo.global_position = otro.global_position + Vector3(0, 0, 9.0 if detras else -2.5)
+				_yo.modelo.rotation.y = 0.0 if detras else 0.0
+				_yo.camara.call(&"detras", 0.0)
+				print("RED %d se pone %s de %s" % [Red.mi_id(), "detras" if detras else "delante", otro.name])
+			_pulsar(&"accion_principal", _entre(2.0, 2.1) or _entre(3.0, 3.1) or _entre(6.5, 6.6))
+		"romper":
+			if _entre(1.0, 1.05):
+				for n: Node3D in get_tree().get_nodes_in_group(&"reponibles"):
+					if n is Barricada and (_cosa == null or n.global_position.distance_to(_yo.global_position) < _cosa.global_position.distance_to(_yo.global_position)):
+						_cosa = n
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					var fuera := _cosa.global_transform * Vector3(0, 0, 1.4)            # por fuera mira a +Z
+					var hacia := _cosa.global_position - fuera
+					_yo.global_position = fuera
+					_yo.modelo.rotation.y = atan2(hacia.x, hacia.z)
+					_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
+			_pulsar(&"accion_principal", _t > 2.0 and fmod(_t, 1.3) < 0.1)
+		"enamorar":                           # Cupido: como si sus flechas dieran a los otros dos (por la red, como de verdad)
+			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
+			otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+			for k in mini(otros.size(), 2):
+				if _entre(3.0 + k, 3.05 + k):
+					_yo.en_todos(&"_clavada", [otros[k].get_path(), otros[k].global_position + Vector3.UP])
+		"disparar":
+			var otro := _a_quien()
+			if _entre(0.0, 0.05) and &"flechas" in _yo:
+				_yo.set(&"flechas", 6)            # Cupido no tiene flechas hasta que las encuentra
+			if _entre(0.0, 0.05) and _yo is Bruja and Red.opciones.get("wp-pocion", "") == "azul":
+				_yo.set(&"vitalidades", 3)
+				_yo.en_todos(&"_elegir_pocion", ["azul"])
+			if otro:
+				var hacia := otro.global_position - _yo.global_position
+				hacia.y = 0.0
+				if _t < 3.0:
+					_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
+				else:
+					_apuntar_a(otro.global_position + Vector3.UP * 1.0)
+				_pulsar(&"mover_derecha", _t < 1.2)                # que no queden todos en fila
+				_pulsar(&"mover_atras", hacia.length() < 6.0 and _t < 2.5)
+				_pulsar(&"arma_siguiente", _entre(1.0, 1.05))      # el cazador, del hacha a la escopeta
+				_pulsar(&"accion_secundaria", _t > 3.0)
+				_pulsar(&"accion_principal", _t > 4.0 and fmod(_t, 1.2) < 0.1)
+
+
+# gira la cámara para que el centro de la pantalla caiga en "punto" (desde donde está ahora la cámara: como al girarla
+# se mueve un poco, se afina en los pasos siguientes)
+func _apuntar_a(punto: Vector3) -> void:
+	var vista: Camera3D = _yo.camara.call(&"vista")
+	var d := (punto - vista.global_position).normalized()
+	_yo.camara.set(&"_yaw", atan2(d.x, d.z) + PI)          # como CamaraTerceraPersona.detras()
+	_yo.camara.set(&"_pitch", asin(d.y))
+
+
+func _coger() -> void:
+	var grupo := &"escobas" if _yo is Bruja else &"azadas"
+	if _entre(1.0, 1.05):                    # se pone delante de la libre más cercana, mirándola
+		var mejor: Node3D = null
+		for n: Node3D in get_tree().get_nodes_in_group(grupo):
+			if n.get(&"estado") == 0 and (mejor == null or n.global_position.distance_to(_yo.global_position) < mejor.global_position.distance_to(_yo.global_position)):
+				mejor = n
+		_cosa = mejor
+		if mejor:
+			print("RED %d va a %s" % [Red.mi_id(), mejor.get_path()])
+			var hacia := Vector3(0, 0, 1)
+			_yo.global_position = mejor.global_position - hacia * 1.0
+			_yo.modelo.rotation.y = 0.0
+			_yo.camara.call(&"detras", 0.0)
+	if _cosa and _entre(1.1, 2.1):
+		_apuntar_a(_cosa.global_position + Vector3.UP * (0.8 if _yo is Bruja else 0.5))
+	if _yo is Bruja:                          # sube, avanza y se tira de la escoba
+		_pulsar(&"saltar", _entre(5.0, 6.5))
+		_pulsar(&"mover_adelante", _entre(6.5, 8.0))
+		_pulsar(&"interactuar", _entre(2.0, 2.1) or _entre(9.0, 9.1))
+	else:                                     # un azadazo al aire, y la suelta
+		_pulsar(&"accion_principal", _entre(4.0, 4.1))
+		_pulsar(&"interactuar", _entre(2.0, 2.1) or _entre(7.0, 7.1))
+
+
+# lo pone en el suelo a un metro de "cosa", donde quepa, mirándola
+func _al_lado_de(cosa: Node3D) -> void:
+	var espacio := _yo.get_world_3d().direct_space_state
+	var capsula := CapsuleShape3D.new()
+	capsula.radius = 0.4
+	capsula.height = 1.7
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = capsula
+	q.collision_mask = 1
+	q.exclude = [_yo.get_rid()]
+	for k in 16:
+		var lado := Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0)) * (1.0 + 0.3 * (k % 2))
+		var arriba := cosa.global_position + lado + Vector3.UP * 1.0
+		var rayo := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(arriba, arriba + Vector3.DOWN * 3.0, 1, [_yo.get_rid()]))
+		if rayo.is_empty() or absf(rayo.position.y - cosa.global_position.y) > 1.6:
+			continue
+		q.transform = Transform3D(Basis.IDENTITY, rayo.position + Vector3.UP * 0.95)
+		if not espacio.intersect_shape(q, 1).is_empty():
+			continue
+		_yo.global_position = rayo.position + Vector3.UP * 0.05
+		_yo.velocity = Vector3.ZERO
+		var giro := atan2(-lado.x, -lado.z)
+		_yo.modelo.rotation.y = giro
+		_yo.camara.call(&"detras", giro)
+		return
+
+
+# a quién dispara: con más de uno, cada 2,4 s a otro (Cupido enamora con dos flechas a dos distintos)
+func _a_quien() -> Personaje:
+	var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
+	if otros.is_empty():
+		return null
+	otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+	return otros[int(_t / 2.4) % otros.size()]
+
+
+func _mas_cerca() -> Personaje:
+	var mejor: Personaje = null
+	for p in (get_parent() as PartidaRed).personajes():
+		if p != _yo and (mejor == null or p.global_position.distance_to(_yo.global_position) < mejor.global_position.distance_to(_yo.global_position)):
+			mejor = p
+	return mejor

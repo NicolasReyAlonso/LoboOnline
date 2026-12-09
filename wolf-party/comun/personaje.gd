@@ -8,14 +8,20 @@ extends CharacterBody3D
 ## con su AnimationPlayer.
 ##
 ## Vida: cada golpe (recibir_golpe) quita vida y empuja el cuerpo; a 0 queda derribado DERRIBADO_S segundos y se
-## levanta con la vida llena. Los ataques buscan lo que pueden golpear en el grupo "golpeables". La recuperan las
-## pociones de vitalidad (curar) y las camas: acostarse() lo tumba en una, y mientras está en ella no es controlable.
+## levanta con la vida llena (en una partida en red, a 0 muere: ver ReglasPartida). Los ataques buscan lo que pueden
+## golpear en el grupo "golpeables" y le dan con golpear(). La recuperan las pociones de vitalidad (curar). En las camas
+## se duerme (no curan): acostarse() lo tumba en una, y mientras está en ella no es controlable.
+##
+## En red (ver la parte «red», abajo), cada personaje es de un jugador y en los equipos de los demás hay una copia que lo
+## imita; la vida y los golpes los decide el servidor.
 
 signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
 signal vida_cambiada(vida: float, maxima: float)
 signal derribado
 signal levantado
 signal aturdido(segundos: float)      ## por un parry o un azadazo: ni se mueve ni actúa
+signal ha_muerto                      ## en partida: se ha quedado a 0 (ver _morir)
+signal habilidad_usada                ## (servidor, en partida) ha hecho algo de su rol: ver habilidades_red()
 
 enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
 
@@ -48,7 +54,7 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 var ficha: FichaPersonaje
 ## false: no hace caso a la entrada (en los menús, o tumbado en una cama)
 var controlable: bool:
-	get: return _mandado and cama == null
+	get: return _mandado and cama == null and not muerto
 	set(v): _mandado = v
 var cama: Cama                           ## en la que está tumbado
 ## Skin puesta: un id de ficha.skins (&"" = la de por defecto). Se puede cambiar en cualquier momento, también antes
@@ -81,6 +87,7 @@ var _pulsadas := {}
 var vida := 100.0
 var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
 var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
+var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -104,6 +111,9 @@ func _ready() -> void:
 		skin = ficha.skin_por_defecto()
 	_poner_skin(skin)
 	_animar_marchas(0.0)
+	_red_pos = global_position
+	_red_modelo = modelo.transform
+	_forma_inicial = _forma().transform
 
 
 # --- lo que pone cada personaje ------------------------------------------------------------------------------------
@@ -204,15 +214,20 @@ func objetos() -> String:
 	return ""
 
 
+## ¿Lleva una vela? (la vidente y Papá Noel la recogen; de noche los salva fuera de la cama: Fase 3)
+func tiene_vela() -> bool:
+	return false
+
+
 ## Pulsado &"interactuar". Por defecto, usar lo apuntado.
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
-		apuntado.usar(self)
+		Red.usar(self, apuntado)
 
 
 ## Pasar a la skin siguiente (paso 1) o a la anterior (-1) de las de su ficha.
 func cambiar_skin(paso: int) -> void:
-	if ficha and ficha.skins.size() > 1:
+	if ficha and ficha.skins.size() > 1 and not Red.en_partida:    # en partida, la que le ha tocado
 		skin = ficha.skin_vecina(skin, paso)
 
 
@@ -269,44 +284,81 @@ func usa_rueda() -> bool:
 ## Con un escudo puesto, el daño se lo queda él (ver Escudo); enamorado, el daño que entra le llega también a su pareja
 ## (ver Vinculo).
 ## "aturde" son los segundos que deja aturdido; quien para el golpe (la guardia de Papá Noel) tampoco queda aturdido.
+## En red solo cuenta en el servidor (se llega por golpear() → Red.golpe), que avisa a todas las copias (_golpe_red).
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
-	if cama:
-		salir_de_la_cama()
+	if not multiplayer.is_server():
+		return
+	var escudo_queda := -1.0
 	if escudo:
-		danio = escudo.absorber(danio, empuje)
+		var e := escudo
+		danio = e.absorber(danio, empuje)
+		escudo_queda = e.queda
 		empuje *= Escudo.EMPUJE
 		aturde = 0.0
+	var nueva := vida
+	if not esta_derribado() and danio > 0.0:
+		if vinculo:
+			vinculo.compartir(self, danio, _autor)
+		danio *= ReglasPartida.danio             # en partida, menos (cuatro zarpazos matan)
+		nueva = maxf(vida - danio, 0.0)
+	if Red.activa():
+		_golpe_red.rpc(nueva, empuje, aturde, danio, escudo_queda)
+	_aplicar_golpe(nueva, empuje, aturde, danio)
+
+
+## Lo que hace un golpe ya decidido ("nueva" es la vida que le deja), en todos los equipos: al dueño lo empuja y lo
+## saca de la cama; a todos les pone la vida, el aturdimiento y el derribo.
+func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) -> void:
 	var dv := empuje / peso
-	velocity += dv
-	_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
-	if dv.y > 1.0 and fase != Fase.AIRE:            # lo levanta del suelo
-		fase = Fase.AIRE
-		_impulsado = true
-		_salto_t = 999.0
-		_tiempo_en_aire = 0.4
-		if not esta_derribado():
-			_viajar(&"caer")
+	if not es_copia():
+		if cama:
+			salir_de_la_cama()
+		velocity += dv
+		_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
+		if dv.y > 1.0 and fase != Fase.AIRE:            # lo levanta del suelo
+			fase = Fase.AIRE
+			_impulsado = true
+			_salto_t = 999.0
+			_tiempo_en_aire = 0.4
+			if not esta_derribado():
+				_viajar(&"caer")
 	if aturde > 0.0:
 		aturdir(aturde)
-	if esta_derribado() or danio <= 0.0:
+	if danio <= 0.0:
 		return
-	if vinculo:
-		vinculo.compartir(self, danio, _autor)
-	vida = maxf(vida - danio, 0.0)
+	var ya_derribado := esta_derribado()
+	vida = nueva
 	vida_cambiada.emit(vida, vida_maxima)
+	if ya_derribado:
+		return
 	_golpeado(danio, empuje)
 	if vida <= 0.0:
 		_derribado_t = 0.0
 		_derribar(true)
 		derribado.emit()
+		if ReglasPartida.a_muerte:
+			_morir()
 
 
-## Recupera vida. Derribado no: ya se levanta con la vida llena.
+## En partida, a 0 de vida: se queda en el suelo para siempre, ya no le dan los golpes ni las curas ni se choca nadie con
+## él, y su jugador pasa a mirar a los demás (ReglasPartida). Pasa en todos los equipos a la vez (_aplicar_golpe).
+func _morir() -> void:
+	muerto = true
+	remove_from_group(&"golpeables")
+	collision_layer = 0
+	if escudo:
+		escudo.quitar()
+	ha_muerto.emit()
+
+
+## Recupera vida. Derribado no: ya se levanta con la vida llena. En red solo cuenta en el servidor (se llega por
+## curar_a() → Red.curar), que avisa a las copias.
 func curar(cuanto: float) -> void:
-	if esta_derribado() or vida >= vida_maxima:
+	if not multiplayer.is_server() or esta_derribado() or vida >= vida_maxima:
 		return
 	vida = minf(vida + cuanto, vida_maxima)
 	vida_cambiada.emit(vida, vida_maxima)
+	_avisar_vida()
 
 
 func esta_derribado() -> bool:
@@ -326,7 +378,10 @@ func esta_aturdido() -> bool:
 	return _parado_t > 0.0
 
 
+## En red solo lo decide el servidor (pasado derribado_s), que avisa a todos.
 func _levantarse() -> void:
+	if Red.activa() and multiplayer.is_server():
+		_levantado_red.rpc()
 	_derribado_t = -1.0
 	vida = vida_maxima
 	vida_cambiada.emit(vida, vida_maxima)
@@ -344,7 +399,7 @@ func puede_acostarse() -> bool:
 
 
 func acostarse(en: Cama) -> void:
-	if not puede_acostarse():
+	if not (usando_en_red or puede_acostarse()):
 		return
 	cama = en
 	en.ocupante = self
@@ -377,7 +432,6 @@ func _forma() -> CollisionShape3D:
 func _en_la_cama(delta: float) -> void:
 	var capsula := _forma().shape as CapsuleShape3D
 	if _cama_t >= 1.0 and not _saliendo:
-		curar(cama.cura_por_s * delta)
 		_saliendo = _mandado and (Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras").length() > 0.3
 			or Input.is_action_just_pressed(&"saltar") or Input.is_action_just_pressed(&"interactuar"))
 	_cama_t = clampf(_cama_t + (-delta if _saliendo else delta) / TUMBARSE_S, 0.0, 1.0)
@@ -390,10 +444,17 @@ func _en_la_cama(delta: float) -> void:
 	var giro := cama.global_rotation.y - global_rotation.y
 	global_position = _cama_desde.lerp(cama.sitio(capsula.height * _alto_tumbado(), _grueso()), k) + Vector3.UP * 0.35 * sin(PI * k)
 	modelo.rotation = Vector3(-PI / 2.0 * smoothstep(0.25, 1.0, _cama_t), lerp_angle(_cama_giro, giro, smoothstep(0.0, 0.7, _cama_t)), 0.0)
-	_forma().transform = Transform3D(Basis(Vector3.UP, giro), Vector3.ZERO) * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -capsula.height / 2.0)) \
-		if k > 0.5 else _forma_de_pie
+	_forma().transform = _forma_tumbada() if k > 0.5 else _forma_de_pie
 	rapidez = 0.0
 	_animar_marchas(0.0)
+
+
+## La cápsula tumbada a lo largo de la cama.
+func _forma_tumbada() -> Transform3D:
+	var capsula := _forma().shape as CapsuleShape3D
+	var giro := cama.global_rotation.y - global_rotation.y
+	return Transform3D(Basis(Vector3.UP, giro), Vector3.ZERO) \
+		* Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -capsula.height / 2.0))
 
 
 ## Lo que mide hasta la coronilla (fracción de la cápsula) y lo que hay del eje a la espalda (m): para tumbarlo.
@@ -472,13 +533,16 @@ func _recien_pulsada(event: InputEvent, accion: StringName) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if es_copia():
+		_imitar(delta)
+		return
 	if cama:
 		_en_la_cama(delta)
 		return
 	var estaba_en_suelo := is_on_floor()
 	if esta_derribado():
 		_derribado_t += delta
-		if _derribado_t >= derribado_s:
+		if _derribado_t >= derribado_s and multiplayer.is_server() and not muerto:
 			_levantarse()
 	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
 	_parado_t = maxf(_parado_t - delta, 0.0)
@@ -608,11 +672,14 @@ func _actualizar_fase(delta: float, en_suelo: bool) -> void:
 				_viajar(&"suelo")
 
 
+## Cambia de estado de animación (y en red, también en las copias).
 func _viajar(estado: StringName) -> void:
 	if estado == estado_anim:
 		return
 	estado_anim = estado
 	_poner_estado(estado)
+	if Red.activa() and not es_copia():
+		_estado_red.rpc(estado)
 
 
 # el suelo del grupo "hielo" resbala
@@ -632,4 +699,270 @@ func _empujar_cuerpos(delta: float) -> void:
 		if rb:
 			var n := -c.get_normal()
 			n.y = 0.0
-			rb.apply_central_impulse(n.normalized() * empuje_cajas * minf(rb.mass, 60.0) * delta)
+			empujar(rb, n.normalized() * empuje_cajas * minf(rb.mass, 60.0) * delta)
+
+
+# --- red ----------------------------------------------------------------------------------------------------------
+## En una partida en red cada personaje es de un jugador, que es su autoridad: él lo mueve y lo anima con su entrada, y
+## en los equipos de los demás hay una copia (es_copia()) que no lee la entrada ni se mueve por su cuenta: imita lo que
+## le llega de su dueño.
+##  - Continuo, por el MultiplayerSynchronizer que le pone PartidaRed: las propiedades red_* (dónde está, el modelo, las
+##    teclas que mantiene, su cámara...) y las que añada cada personaje en propiedades_red(); al cambiar, PROPIEDADES_RED_CAMBIOS.
+##  - Por pasos: los cambios de estado de animación (_viajar) y lo que cada personaje mande hacer también en sus copias
+##    con en_todos() (empezar un ataque, cambiar de arma...).
+## Con eso las copias hacen sus propias animaciones, y pide() les dice qué teclas tiene pulsadas su dueño (apuntar,
+## cubrirse...) y su CamaraRemota hacia dónde mira. Los golpes y las curas los propone el dueño (golpear, curar_a) y los
+## decide el servidor (Red.golpe), que lleva la vida de todos y avisa a cada copia (_golpe_red, _vida_red).
+
+## Se mandan sin parar (unas 30 veces por segundo).
+const PROPIEDADES_RED: Array[StringName] = [&"red_pos", &"red_vel", &"red_modelo", &"red_teclas", &"red_camara",
+	&"red_rumbo", &"red_fov"]
+## Se mandan solo cuando cambian.
+const PROPIEDADES_RED_CAMBIOS: Array[StringName] = [&"fase", &"skin", &"red_cama"]
+## Las teclas mantenidas que las copias tienen que saber (pide()).
+const TECLAS_RED: Array[StringName] = [&"accion_principal", &"accion_secundaria", &"saltar", &"descender", &"correr",
+	&"caminar"]
+
+var _red_pos := Vector3.ZERO
+var _red_vel := Vector3.ZERO
+var _red_modelo := Transform3D.IDENTITY
+var _red_teclas := 0
+var _red_camara := Transform3D.IDENTITY
+var _red_rumbo := 0.0
+var _red_fov := 60.0
+var _red_llegada := 0                 # Time.get_ticks_usec() de lo último que llegó
+var _forma_inicial: Transform3D       # la cápsula de pie, para las copias que se levantan de la cama
+var _replicando := false
+## En red: está usando algo porque el servidor ha dicho que sí (Red.usar); no se vuelve a mirar si puede, que en las
+## copias no se sabe bien (en el suelo, apuntando...).
+var usando_en_red := false
+var _vida_pendiente := false
+
+## Dónde está (en el dueño, lo de verdad; en las copias, lo último que ha llegado).
+var red_pos: Vector3:
+	get: return _red_pos if es_copia() else global_position
+	set(v): _red_pos = v
+var red_vel: Vector3:
+	get: return _red_vel if es_copia() else velocity
+	set(v): _red_vel = v
+var red_modelo: Transform3D:
+	get: return _red_modelo if es_copia() else modelo.transform
+	set(v): _red_modelo = v
+var red_teclas: int:
+	get:
+		if es_copia():
+			return _red_teclas
+		var t := 0
+		for i in TECLAS_RED.size():
+			if pide(TECLAS_RED[i]):
+				t |= 1 << i
+		return t
+	set(v): _red_teclas = v
+## La vista del jugador (también, para saber qué ve).
+var red_camara: Transform3D:
+	get:
+		if es_copia() or camara == null or not camara.has_method(&"vista"):
+			return _red_camara
+		return camara.vista().global_transform
+	set(v): _red_camara = v
+## El giro del rig de la cámara: hacia dónde es «adelante» y hacia dónde apunta.
+var red_rumbo: float:
+	get: return _red_rumbo if es_copia() or camara == null else camara.global_rotation.y
+	set(v): _red_rumbo = v
+var red_fov: float:
+	get:
+		if es_copia() or camara == null or not camara.has_method(&"vista"):
+			return _red_fov
+		return camara.vista().fov
+	set(v): _red_fov = v
+## La cama en la que está tumbado (vacío si ninguna): las copias la ocupan también, para que nadie más se meta.
+var red_cama: NodePath:
+	get: return cama.get_path() if cama else NodePath()
+	set(v):
+		if es_copia():
+			_cama_de_copia(v)
+
+
+## ¿Es la copia del personaje de otro jugador? (sin red, nunca)
+func es_copia() -> bool:
+	return not is_multiplayer_authority() and Red.activa()
+
+
+## ¿Mantiene pulsada esa tecla? En las copias, la que tenía pulsada su dueño (solo las de TECLAS_RED).
+func pide(accion: StringName) -> bool:
+	if es_copia():
+		var i := TECLAS_RED.find(accion)
+		return i >= 0 and (_red_teclas >> i) & 1 == 1
+	return controlable and Input.is_action_pressed(accion)
+
+
+## Le da un golpe a "n" (de los "golpeables"). Solo cuenta el que da el dueño; en las copias no hace nada, porque ya lo
+## ha mandado él (ver Red.golpe).
+func golpear(n: Node, danio: float, empuje: Vector3, aturde := 0.0) -> void:
+	if not es_copia():
+		Red.golpe(self, n, danio, empuje, aturde)
+
+
+## Cura a "n" (una poción de vitalidad). Como golpear().
+func curar_a(n: Node, cuanto: float) -> void:
+	if not es_copia():
+		Red.curar(self, n, cuanto)
+
+
+## Le da maná a "n" (la poción azul de la bruja, a Baltasar: recibir_mana). Como golpear().
+func dar_mana_a(n: Node, cuanto: float) -> void:
+	if not es_copia():
+		Red.dar_mana(self, n, cuanto)
+
+
+## Empuja una caja (grupo "empujable"); "en" es dónde, respecto a su centro. Como golpear().
+func empujar(rb: RigidBody3D, impulso: Vector3, en := Vector3.ZERO) -> void:
+	if not es_copia():
+		Red.empujar(self, rb, impulso, en)
+
+
+## Hace "metodo" en este personaje y, si es el dueño y hay red, también en sus copias de los demás equipos (tiene que
+## estar en metodos_red()). Lo que se haga dentro ya no se vuelve a mandar.
+func en_todos(metodo: StringName, args := []) -> Variant:
+	if _replicando or not Red.activa() or es_copia():
+		return callv(metodo, args)
+	_avisar_habilidad(metodo)
+	_replicando = true
+	_en_copias.rpc(metodo, args)
+	var r: Variant = callv(metodo, args)
+	_replicando = false
+	return r
+
+
+## (servidor) Hace "metodo" aquí y en todos los demás equipos (tiene que estar en metodos_red()): para lo que decide
+## el servidor, como parar un golpe.
+func del_servidor(metodo: StringName, args := []) -> Variant:
+	if Red.activa() and multiplayer.is_server():
+		_del_servidor.rpc(metodo, args)
+	return callv(metodo, args)
+
+
+## Los métodos que el dueño puede mandar hacer a sus copias con en_todos(), y el servidor a todos con del_servidor().
+func metodos_red() -> Array[StringName]:
+	return []
+
+
+## Los de metodos_red() que son habilidades de su rol (atacar, lanzar, beber...): hacerlos a la vista de otro jugador lo
+## delata (ver ReglasPartida). Usar lo que solo puede usar su rol (la azada, la escoba...) también: Interactuable.es_habilidad.
+func habilidades_red() -> Array[StringName]:
+	return []
+
+
+## ¿Está haciendo ahora algo de su rol que dura (volar en escoba, planear, cubrirse...)? Mientras, también lo delata que
+## lo vean. Se mira en el servidor, en el original o en la copia.
+func usando_habilidad() -> bool:
+	return false
+
+
+# (servidor) si "metodo" es una habilidad de su rol, avisa: ReglasPartida mira si alguien lo está viendo
+func _avisar_habilidad(metodo: StringName) -> void:
+	if multiplayer.is_server() and metodo in habilidades_red():
+		habilidad_usada.emit()
+
+
+## Más propiedades que las copias tienen que tener al día, de las que cambian sin parar (p. ej. hacia dónde van las
+## piernas apuntando). Las lee PartidaRed al crearlo.
+func propiedades_red() -> Array[StringName]:
+	return []
+
+
+## Ha llegado una actualización de su dueño.
+func al_sincronizar() -> void:
+	_red_llegada = Time.get_ticks_usec()
+
+
+## La copia: va hacia donde dice su dueño, con su modelo, su cámara y sus marchas.
+func _imitar(delta: float) -> void:
+	if esta_derribado():
+		_derribado_t += delta
+		if _derribado_t >= derribado_s and multiplayer.is_server() and not muerto:
+			_levantarse()
+	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
+	_parado_t = maxf(_parado_t - delta, 0.0)
+	_antes_de_moverse(delta)
+	var hace := minf((Time.get_ticks_usec() - _red_llegada) / 1000000.0, 0.2)
+	var meta := _red_pos + _red_vel * hace
+	if global_position.distance_squared_to(meta) > 9.0:
+		global_position = meta
+		reset_physics_interpolation()
+	else:
+		global_position = global_position.lerp(meta, 1.0 - exp(-15.0 * delta))
+	velocity = _red_vel
+	modelo.transform = modelo.transform.interpolate_with(_red_modelo, 1.0 - exp(-20.0 * delta))
+	if camara is CamaraRemota:
+		(camara as CamaraRemota).poner(_red_rumbo, _red_camara, _red_fov)
+	rapidez = Vector2(velocity.x, velocity.z).length()
+	_animar_marchas(rapidez)
+
+
+func _cama_de_copia(ruta: NodePath) -> void:
+	var nueva: Cama = get_node_or_null(ruta) as Cama if not ruta.is_empty() else null
+	if nueva == cama:
+		return
+	if cama and cama.ocupante == self:
+		cama.ocupante = null
+	cama = nueva
+	if cama:
+		cama.ocupante = self
+		_forma().transform = _forma_tumbada()
+	else:
+		_forma().transform = _forma_inicial
+
+
+@rpc("authority", "call_remote", "reliable")
+func _en_copias(metodo: StringName, args: Array) -> void:
+	if metodo in metodos_red():
+		_avisar_habilidad(metodo)
+		callv(metodo, args)
+	else:
+		push_warning("%s: %s no está en metodos_red()" % [name, metodo])
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _del_servidor(metodo: StringName, args: Array) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and metodo in metodos_red():
+		callv(metodo, args)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _estado_red(estado: StringName) -> void:
+	_viajar(estado)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _golpe_red(nueva: float, empuje: Vector3, aturde: float, danio: float, escudo_queda: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	if escudo and escudo_queda >= 0.0:
+		escudo.reflejar(escudo_queda, empuje)
+	_aplicar_golpe(nueva, empuje, aturde, danio)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _vida_red(nueva: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or esta_derribado():
+		return
+	vida = nueva
+	vida_cambiada.emit(vida, vida_maxima)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _levantado_red() -> void:
+	if multiplayer.get_remote_sender_id() == 1 and esta_derribado():
+		_levantarse()
+
+
+# (servidor) manda la vida a las copias, como mucho diez veces por segundo (lo que cura poco a poco la cambia a cada paso)
+func _avisar_vida() -> void:
+	if not Red.activa() or _vida_pendiente:
+		return
+	_vida_pendiente = true
+	get_tree().create_timer(0.1).timeout.connect(func() -> void:
+		_vida_pendiente = false
+		if is_inside_tree() and Red.activa():
+			_vida_red.rpc(vida))

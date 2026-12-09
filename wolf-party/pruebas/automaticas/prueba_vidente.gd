@@ -1,6 +1,6 @@
 # Prueba de la vidente en la escena de juego, con ratón, teclado y mando: montaje (físicas, ropa, carta, bola y vela),
 # marchas y salto, la ropa que flota, apuntar y lanzar cartas a las dianas (cámara, daño, se clavan, cargador que se
-# repone solo), moverse apuntando, golpes que recibe (vida, empujón, derribo y levantarse). Guarda fotos y secuencias
+# repone solo), moverse apuntando, golpes que recibe (vida, empujón, derribo y levantarse) y la bola de cristal. Guarda fotos y secuencias
 # (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- <carpeta de fotos>
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
@@ -257,6 +257,38 @@ func _ready() -> void:
 	comprobar("y vuelve a apuntar", v.apuntando and v.brazos == "apuntar_carta", v.brazos)
 	raton(MOUSE_BUTTON_RIGHT, false)
 	await seg(0.4)
+
+	# --- la bola de cristal: mirar lo que es el de delante, una vez al día -------------------------------------------
+	colocar(Vector3(-6, 0, -24), 0.0)
+	var lobo := (load("res://personajes/lobo/lobo.tscn") as PackedScene).instantiate() as Personaje
+	juego.add_child(lobo)
+	lobo.controlable = false
+	lobo.recolocar(Transform3D(Basis(Vector3.UP, PI), Vector3(-6, 0, -22.2)))
+	var vistos := []
+	v.inspeccion.connect(func(o: Personaje) -> void: vistos.append(o))
+	await seg(0.6)
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("sin bola no mira a nadie", vistos.is_empty() and not v.inspeccion_hoy)
+	v.recoger(&"bola")
+	comprobar("con la bola, el aviso", v.aviso().contains("bola"), v.aviso())
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	await seg(0.4)
+	comprobar("clic izq. sin apuntar: mira al lobo, que echa humo, y enseña la bola", vistos == [lobo] and lobo.has_node(^"Humo")
+		and v.inspeccion_hoy and (v.montaje.accesorios["bola"] as Node3D).visible and v.objetos().contains("usada hoy"), [vistos, v.objetos()])
+	await retrato_punto("bola_humo", lobo.global_position + Vector3.UP * 1.4, 0.0, v.global_position + Vector3(-2.2, 2.2, -1.0))
+	await seg(1.6)
+	comprobar("guarda la bola", not (v.montaje.accesorios["bola"] as Node3D).visible)
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("una vez al día", vistos.size() == 1)
+	v.nuevo_dia()
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("al día siguiente, otra", vistos.size() == 2)
+	lobo.recolocar(Transform3D(Basis.IDENTITY, Vector3(-6, 0, -27)))
+	v.nuevo_dia()
+	await seg(2.0)
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("detrás de ella no hay nadie a quien mirar", vistos.size() == 2 and not v.inspeccion_hoy)
+	lobo.queue_free()
 
 	print("FALLOS ", fallos)
 	get_tree().quit()

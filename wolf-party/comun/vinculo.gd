@@ -1,8 +1,9 @@
 class_name Vinculo
 extends Node3D
 ## Dos enamorados: lo pone Cupido con dos flechas, una a cada uno. Mientras dura ("dura_s"), el daño que recibe uno se lo
-## llevan los dos: si a uno le quitan 20 de vida, al otro también (sin el empujón). Entre los dos se ve un hilo rosa y un
-## corazón encima de cada uno. Lo lleva cualquiera que tenga una variable "vinculo" y la consulte en recibir_golpe
+## llevan los dos: si a uno le quitan 20 de vida, al otro también (sin el empujón). Entre los dos se ve un hilo rosa, un
+## corazón encima de cada uno y corazoncitos que le salen alrededor; en una partida, solo lo ven los dos enamorados y
+## Cupido (ReglasPartida.ve_vinculo). Lo lleva cualquiera que tenga una variable "vinculo" y la consulte en recibir_golpe
 ## (Personaje y Diana), como el escudo. Cada uno solo puede estar en un vínculo: uno nuevo deshace el que tuviera.
 
 signal acabado                        ## se ha pasado el tiempo, o uno de los dos ya no está
@@ -18,6 +19,7 @@ var dura_s := 10.0
 var tiempo := 0.0
 var _hilo := MeshInstance3D.new()
 var _corazones: Array[Sprite3D] = []
+var _nubes: Array[CPUParticles3D] = []  # los corazoncitos que salen alrededor de cada uno
 var _repartiendo := false             # para que el daño que pasa al otro no vuelva rebotado
 var _fuera := false
 
@@ -103,7 +105,47 @@ func _ready() -> void:
 		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(s)
 		_corazones.append(s)
+		var nube := _corazoncitos()
+		add_child(nube)
+		_nubes.append(nube)
+	visible = ReglasPartida.ve_vinculo(self)
 	_colocar()
+
+
+# corazoncitos que suben alrededor del cuerpo y se desvanecen (en el mundo: el emisor se mueve con él en _colocar)
+func _corazoncitos() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.local_coords = false
+	p.amount = 10
+	p.lifetime = 1.4
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.55
+	p.direction = Vector3.UP
+	p.spread = 25.0
+	p.initial_velocity_min = 0.25
+	p.initial_velocity_max = 0.6
+	p.gravity = Vector3(0, 0.25, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.1
+	var desvanece := Gradient.new()
+	desvanece.set_color(0, Color(1, 1, 1, 0.0))
+	desvanece.add_point(0.2, Color(1, 1, 1, 1.0))
+	desvanece.set_color(desvanece.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	p.color_ramp = desvanece
+	var q := QuadMesh.new()
+	q.size = Vector2(0.16, 0.16)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = corazon()
+	m.albedo_color = COLOR
+	q.material = m
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = true
+	return p
 
 
 func _process(delta: float) -> void:
@@ -114,8 +156,9 @@ func _process(delta: float) -> void:
 	_colocar()
 
 
-func _vale(n: Node3D) -> bool:
-	return is_instance_valid(n) and n.is_inside_tree() and n.vinculo == self
+# sin tipo: si uno de los dos ya no existe (se ha ido de la partida), aquí llega liberado
+func _vale(n: Variant) -> bool:
+	return is_instance_valid(n) and (n as Node3D).is_inside_tree() and n.vinculo == self
 
 
 func _colocar() -> void:
@@ -135,6 +178,7 @@ func _colocar() -> void:
 		_corazones[i].visible = ve
 		_corazones[i].global_position = n.global_position + Vector3.UP * (_alto(n) + 0.35)
 		_corazones[i].scale = Vector3.ONE * latido
+		_nubes[i].global_position = n.global_position + Vector3.UP * _alto(n) * 0.55
 
 
 func _alto(n: Node3D) -> float:

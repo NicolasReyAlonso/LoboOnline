@@ -1,6 +1,6 @@
 # Prueba de Papá Noel en la escena de juego, con ratón, teclado y mando: montaje (físicas, skins, piel bajo la ropa),
 # marchas y salto, el combo de tres puñetazos (daño, encadenar, no encadenar, en marcha), cubrirse (daño que pasa, de
-# espaldas, andar de lado), el parry (a tiempo, tarde, machacando el botón, de lejos) y el derribo. Guarda fotos y
+# espaldas, andar de lado), el parry (a tiempo, tarde, machacando el botón, de lejos), el derribo y beberse pociones. Guarda fotos y
 # secuencias (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- <carpeta de fotos>
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
@@ -312,6 +312,35 @@ func _ready() -> void:
 	await boton_raton(MOUSE_BUTTON_LEFT)
 	comprobar("y vuelve a pegar", v.pelea == "golpe_1", v.pelea)
 	await seg(0.5)
+
+	# pociones de vitalidad: las recoge como la bruja y se las bebe con R
+	await seg(1.2)
+	v.vida = 40.0
+	comprobar("recoge pociones de vitalidad", v.recoger(&"vitalidad") and v.bebedor.cuantas == 1, v.bebedor.cuantas)
+	await pulsar_tecla(KEY_R)
+	comprobar("R: bebe", v.bebedor.bebiendo() and v.pelea == "")
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("bebiendo no pega", v.pelea == "", v.pelea)
+	await seg(0.4)
+	comprobar("con la botella en la mano", v.bebedor.botella.visible)
+	var cara := v.global_position + Vector3.UP * 1.95
+	await retrato_punto("bebe", cara, 0.0, v.global_position + Basis(Vector3.UP, v.modelo.rotation.y) * Vector3(-0.9, 2.2, 1.5))
+	await seg(0.3)
+	await retrato_punto("bebe_empina", cara, 0.0, v.global_position + Basis(Vector3.UP, v.modelo.rotation.y) * Vector3(-1.5, 2.0, 0.4))
+	await seg(0.3)
+	comprobar("se cura 50 y la gasta", is_equal_approx(v.vida, 90.0) and v.bebedor.cuantas == 0, [v.vida, v.bebedor.cuantas])
+	await seg(0.8)
+	comprobar("acaba y suelta la botella", not v.bebedor.bebiendo() and not v.bebedor.botella.visible)
+	v.recoger(&"vitalidad")
+	await pulsar_tecla(KEY_R)
+	await seg(0.3)
+	v.recibir_golpe(5.0, Vector3.ZERO, null, 0.6)
+	await seg(1.0)
+	comprobar("aturdido a medias, no se la gasta", not v.bebedor.bebiendo() and v.bebedor.cuantas == 1 and v.vida == 85.0,
+		[v.bebedor.cuantas, v.vida])
+	v.bebedor.cuantas = 0
+	comprobar("recoge la vela (una)", v.recoger(&"vela") and v.tiene_vela() and not v.puede_recoger(&"vela")
+		and v.objetos() == "Vela" and not v.puede_recoger(&"bola"), v.objetos())
 
 	# skins jugando y prendas sueltas
 	await boton(JOY_BUTTON_DPAD_RIGHT)

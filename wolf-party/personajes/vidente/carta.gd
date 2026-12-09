@@ -1,6 +1,7 @@
 # Una carta lanzada por la vidente: vuela recta y rápida, girando un poco sobre sí misma, y se clava por la punta en lo
 # primero que toca (se queda pegada a ello aunque se mueva). Si es algo que recibe golpes (grupo "golpeables" con
-# recibir_golpe) le hace daño y lo empuja; si es un cuerpo rígido, lo empuja. Clavada un rato, se desvanece.
+# recibir_golpe) le hace daño y lo empuja (en red, por autor.golpear); si es un cuerpo rígido, lo empuja. Clavada un
+# rato, se desvanece.
 # Los efectos (estela, chispas al clavarse) no son cosa suya: conectar "clavada".
 extends Node3D
 
@@ -68,10 +69,13 @@ func _clavar(choque: Dictionary, dir: Vector3) -> void:
 	global_position = choque.position - dir * (PUNTA - HUNDE)
 	var quien: Object = choque.collider
 	if quien.has_method(&"recibir_golpe"):
-		quien.recibir_golpe(danio, (dir + Vector3.UP * 0.2) * empuje, autor)
+		_golpear(quien, danio, (dir + Vector3.UP * 0.2) * empuje)
 	elif quien is RigidBody3D:
 		var rb := quien as RigidBody3D
-		rb.apply_impulse(dir * empuje * minf(rb.mass, 10.0) * 0.5, choque.position - rb.global_position)
+		if autor is Personaje:
+			autor.empujar(rb, dir * empuje * minf(rb.mass, 10.0) * 0.5, choque.position - rb.global_position)
+		else:
+			rb.apply_impulse(dir * empuje * minf(rb.mass, 10.0) * 0.5, choque.position - rb.global_position)
 	if quien is Node3D and is_instance_valid(quien):
 		reparent(quien as Node3D, true)              # se mueve con lo que tiene clavado
 	add_to_group(&"cartas_clavadas")
@@ -79,3 +83,11 @@ func _clavar(choque: Dictionary, dir: Vector3) -> void:
 	if todas.size() > MAX_CLAVADAS:
 		todas[0].queue_free()
 	clavada.emit(choque.position, choque.normal, quien as Node)
+
+
+# en red solo cuenta la carta de quien la ha lanzado de verdad (Personaje.golpear); las de las copias son de adorno
+func _golpear(quien: Object, cuanto: float, hacia: Vector3) -> void:
+	if autor is Personaje:
+		autor.golpear(quien, cuanto, hacia)
+	else:
+		quien.recibir_golpe(cuanto, hacia, autor)

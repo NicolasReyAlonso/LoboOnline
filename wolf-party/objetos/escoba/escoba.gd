@@ -68,6 +68,14 @@ func usar(quien: Personaje) -> void:
 	quien.montar(self)
 
 
+func libre_en_red(_quien: Personaje) -> bool:
+	return estado == Estado.LIBRE
+
+
+func es_habilidad(_quien: Personaje) -> bool:
+	return true
+
+
 ## Alguien la coge: deja de estar en el mapa para los demás.
 func ocupar() -> void:
 	estado = Estado.OCUPADA

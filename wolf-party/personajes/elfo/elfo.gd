@@ -78,6 +78,11 @@ var paleta: PaletaElfo:
 	set(v):
 		paleta = v
 		repintar()
+## En una partida en red, los colores de su jugador (ReglasPartida.paleta): la skin ya no los cambia.
+var paleta_fija: PaletaElfo:
+	set(v):
+		paleta_fija = v
+		paleta = v
 
 var _t := 0.0                            # s dentro de "accion"
 var _golpeado_ya := false
@@ -105,6 +110,9 @@ func _preparar_modelo() -> void:
 
 ## Skins: personajes/elfo/skins/<id>.tres. Sin ficha (o &""), los colores del modelo.
 func _poner_skin(s: StringName) -> void:
+	if paleta_fija:
+		paleta = paleta_fija
+		return
 	var ruta := SKINS % s
 	paleta = load(ruta) if s != &"" and ResourceLoader.exists(ruta) else PaletaElfo.new()
 
@@ -265,19 +273,20 @@ func _boton_esprintar() -> StringName:
 
 
 func _actualizar_estamina(delta: float) -> void:
-	var pide := controlable and _hay_entrada and Input.is_action_pressed(_boton_esprintar())
-	esprintando = pide and not sin_aliento and estamina > 0.0 and accion != "coger_azada" and not _bloqueado()
-	marcha_impuesta = &"esprintar" if esprintando else &""
-	_desde_gasto += delta
-	if esprintando:
-		gastar_estamina(gasto_esprintar * delta)
-	elif _desde_gasto >= espera_recuperar:
-		estamina = minf(estamina + recuperacion * delta, estamina_maxima)
-	var queda := estamina / estamina_maxima
-	if sin_aliento and queda >= vuelve_a_esprintar:
-		sin_aliento = false
-	if _jadea and queda >= jadea_hasta:
-		_jadea = false
+	if not es_copia():                # la estamina es del dueño; a las copias solo les llega si jadea
+		var pide := controlable and _hay_entrada and Input.is_action_pressed(_boton_esprintar())
+		esprintando = pide and not sin_aliento and estamina > 0.0 and accion != "coger_azada" and not _bloqueado()
+		marcha_impuesta = &"esprintar" if esprintando else &""
+		_desde_gasto += delta
+		if esprintando:
+			gastar_estamina(gasto_esprintar * delta)
+		elif _desde_gasto >= espera_recuperar:
+			estamina = minf(estamina + recuperacion * delta, estamina_maxima)
+		var queda := estamina / estamina_maxima
+		if sin_aliento and queda >= vuelve_a_esprintar:
+			sin_aliento = false
+		if _jadea and queda >= jadea_hasta:
+			_jadea = false
 	var m := marchas as MarchasElfo
 	m.jadeo = move_toward(m.jadeo, 1.0 if _jadea else 0.0, delta / 0.45)
 
@@ -331,7 +340,7 @@ func puede_coger() -> bool:
 
 
 func coger(cosa: Interactuable) -> void:
-	if not cosa is Azada or not puede_coger():
+	if not cosa is Azada or not (usando_en_red or puede_coger()):
 		return
 	azada = cosa
 	azada.ocupar()
@@ -348,19 +357,44 @@ func _interactuar() -> void:
 		super()
 	elif azada:
 		if accion == "" or _t >= GOLPE_LIBRE_S:
-			soltar_azada()
+			_dejar_azada()
 	else:
 		super()
 
 
-## La deja clavada delante de él.
-func soltar_azada() -> void:
+# la suelta delante de él; dónde, lo dice el dueño para que quede en el mismo sitio en todos los equipos
+func _dejar_azada() -> void:
+	if azada and not es_copia():
+		en_todos(&"soltar_azada", [global_position + _frente() * 0.45, modelo.global_rotation.y])
+
+
+## La deja clavada en "donde" (por defecto, delante de él).
+func soltar_azada(donde := Vector3.INF, giro := INF) -> void:
 	if azada == null:
 		return
 	var dejada := azada
 	_sin_azada()
-	dejada.dejar(global_position + _frente() * 0.45, modelo.global_rotation.y)
+	dejada.dejar(global_position + _frente() * 0.45 if donde == Vector3.INF else donde,
+		modelo.global_rotation.y if is_inf(giro) else giro)
 	azada_soltada.emit()
+
+
+func metodos_red() -> Array[StringName]:
+	return [&"_azadazo", &"soltar_azada", &"_gastar_azada"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_azadazo", &"soltar_azada"]
+
+
+## Si jadea (la estamina es del dueño), para que las copias jadeen también.
+func propiedades_red() -> Array[StringName]:
+	return [&"_jadea"]
+
+
+func info_red() -> String:
+	return "accion=%s azada=%s" % [accion, azada.name if azada else "-"]
 
 
 func _sin_azada() -> void:
@@ -410,10 +444,7 @@ func _actualizar_accion(delta: float) -> void:
 	if _pendiente > 0.0 and azada and montaje.azada.visible and libre and controlable and estado_anim != &"saltar_doble" \
 			and not esta_derribado() and not esta_aturdido() and _levantandose < 0.0:
 		_pendiente = 0.0
-		_poner_accion("azadazo")
-		_cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
-		if _cuerpo_entero:
-			velocity += _frente() * avance_azada
+		en_todos(&"_azadazo", [fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8])
 
 	# cuánto manda la acción: arriba, siempre; en las piernas, si empezó parado y no se ha vuelto a mover
 	var parado := accion != "" and _cuerpo_entero and (fase == Fase.SUELO or fase == Fase.ATERRIZA) \
@@ -424,6 +455,15 @@ func _actualizar_accion(delta: float) -> void:
 	arbol.set("parameters/arriba/blend_amount", _arriba)
 	arbol.set("parameters/piernas/blend_amount", _abajo)
 	arbol.set("parameters/lleva/blend_amount", _lleva)
+
+
+## Da un azadazo, parado (de cuerpo entero) o en marcha.
+func _azadazo(cuerpo_entero: bool) -> void:
+	_pendiente = 0.0
+	_poner_accion("azadazo")
+	_cuerpo_entero = cuerpo_entero
+	if _cuerpo_entero and not es_copia():
+		velocity += _frente() * avance_azada
 
 
 func _frente() -> Vector3:
@@ -443,13 +483,18 @@ func _dar() -> void:
 		if alto > 1.6 or d.length() > alcance_azada or (d.length() > 0.2 and d.normalized().dot(frente) < tope):
 			continue
 		alcanzados.append(quien)
-		quien.recibir_golpe(0.0, frente * empuje_azada, self, aturdimiento)
+		golpear(quien, 0.0, frente * empuje_azada, aturdimiento)
 	var punto := global_position + frente * 1.1 + Vector3.UP * 0.7
 	azadazo_dado.emit(punto, alcanzados)
-	if alcanzados.is_empty():
+	if alcanzados.is_empty() or es_copia():         # si ha dado a alguien lo dice el dueño
 		return
 	sacudida.emit(0.02, 0.15)
-	if azada.gastar():
+	en_todos(&"_gastar_azada", [punto])
+
+
+## Ha dado a alguien: la azada pierde un golpe, y con el último se rompe.
+func _gastar_azada(punto: Vector3) -> void:
+	if azada and azada.gastar():
 		var se_rompe := azada
 		azada = null
 		montaje.azada.visible = false
@@ -479,7 +524,10 @@ func _derribar(si: bool) -> void:
 	_pedir_estado("caerse" if si else "levantarse")
 	if si:
 		_cortar()
-		soltar_azada()
+		if not Red.activa():
+			soltar_azada()
+		else:
+			_dejar_azada()            # en red la suelta el dueño, donde la tiene él
 	else:
 		_levantandose = 0.0
 

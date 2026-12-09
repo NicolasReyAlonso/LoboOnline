@@ -5,66 +5,132 @@ extends Node
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). La bola y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
-## todos pueden entrar. Lo que se recoge vuelve a salir en otro sitio: la poción y las flechas, al rato; la bola y la vela, si quien las
-## lleva se va de la partida.
+## todos pueden entrar. Lo que se recoge no vuelve hasta el día siguiente: al amanecer (CicloDia) se quita lo que quede y se
+## reparte todo otra vez, cada cosa en casas distintas de las del día anterior si puede ser; las azadas que estén por ahí
+## se mudan (las que lleva alguien, no).
+##
+## En red lo decide todo el servidor: reparte cuando han cargado todos (PartidaRed) y cada amanecer, y dice a los demás qué
+## va dónde (_poner_en, _azada_en, _quitar), con el mismo nombre de nodo en todos para que se pueda usar (Red.usar).
 
 signal repartido
+signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada (en todos los equipos)
 
 @export var pociones := 7
 @export var azadas := 3
 @export var bolas := 1
 @export var velas := 1
 @export var flechas := 6              ## pares de flechas para Cupido
-@export var pocion_vuelve_en := 60.0  ## s después de recogerla (también las flechas)
 @export var semilla := 0              ## 0: distinto cada vez
 
+var dias := 0                         ## repartos hechos (el primero y uno por amanecer)
 var _azar := RandomNumberGenerator.new()
 var _ocupados := {}                   # sitio -> [qué, nodo]
-var _vuelta := 0
+var _hoy := {}                        # (quien reparte) qué -> {casa: true} donde se ha puesto en este reparto
+var _ayer := {}                       # lo mismo, del reparto anterior: se evitan esas casas
+var _nombres := 0                     # para que cada cosa se llame igual en todos los equipos
 
 
 func _ready() -> void:
-	repartir.call_deferred()
+	add_to_group(&"repartos")
+	var ciclo := get_parent().get_node_or_null(^"CicloDia")
+	if ciclo and ciclo.has_signal(&"amanecer"):
+		ciclo.amanecer.connect(_al_amanecer)
+	if not Red.activa():              # en red, el servidor cuando estén todos
+		repartir.call_deferred()
 
 
+func _al_amanecer() -> void:
+	if _manda() and dias > 0:
+		repartir()
+
+
+# en red, solo el servidor decide qué va dónde
+func _manda() -> bool:
+	return not Red.activa() or multiplayer.is_server()
+
+
+## Quita lo que quede del reparto anterior y lo pone todo otra vez, al azar (lo hace quien manda: ver _manda).
 func repartir() -> void:
-	_vuelta += 1
+	dias += 1
 	if semilla != 0:
-		_azar.seed = semilla
+		_azar.seed = semilla + dias - 1
 	else:
 		_azar.randomize()
-	var libres: Array[Azada] = []
-	for s in _ocupados:
-		var n: Node = _ocupados[s][1]
-		if not is_instance_valid(n):
-			continue
-		if n is Azada:
-			libres.append(n)
-		else:
-			n.queue_free()
+	var quedan := PackedStringArray()
+	for n in get_children():
+		if n is Hallazgo and not n.is_queued_for_deletion():
+			quedan.append(String(n.name))
+	if not quedan.is_empty():
+		_avisar(&"_quitar", [quedan])
 	_ocupados.clear()
+	_ayer = _hoy
+	_hoy = {}
 	for par in [[&"bola", bolas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas]]:
 		for k in par[1]:
 			_poner(par[0])
+	var hay: Array[Azada] = []
+	for n in get_children():
+		if n is Azada:
+			hay.append(n)
 	for k in azadas:
-		var a: Azada = libres.pop_back() if not libres.is_empty() else null
+		var a: Azada = hay[k] if k < hay.size() else null
+		if a and a.estado == Azada.Estado.OCUPADA:
+			continue                  # la lleva alguien: se queda con él
 		var s := _sitio_para(&"azada")
 		if s == null:
 			break
+		var nombre := String(a.name) if a else ""
 		if a == null:
-			a = (load("res://objetos/azada/azada.tscn") as PackedScene).instantiate() as Azada
-			add_child(a)
-			a.rota.connect(func(_donde: Vector3) -> void: _mudar(a))
-		a.mudar(_en_el_suelo(s))
-		_ocupados[s] = [&"azada", a]
+			_nombres += 1
+			nombre = "Azada%d" % _nombres
+		_apuntar(&"azada", s)
+		_avisar(&"_azada_en", [nombre, _en_el_suelo(s), true])
+		_ocupados[s] = [&"azada", get_node(NodePath(nombre))]
 	repartido.emit()
+
+
+# lo que ha quedado sin recoger del reparto anterior se va
+@rpc("authority", "call_remote", "reliable")
+func _quitar(nombres: PackedStringArray) -> void:
+	for nombre in nombres:
+		var h := get_node_or_null(NodePath(nombre)) as Hallazgo
+		if h:
+			remove_child(h)
+			h.queue_free()
+	for s in _ocupados.keys():
+		if not is_instance_valid(_ocupados[s][1]) or _ocupados[s][1] is Hallazgo:
+			_ocupados.erase(s)
+
+
+func _apuntar(que: StringName, s: Marker3D) -> void:
+	if not _hoy.has(que):
+		_hoy[que] = {}
+	_hoy[que][s.get_parent()] = true
+
+
+# lo hace aquí y, en red, en todos los demás
+func _avisar(metodo: StringName, args: Array) -> void:
+	if Red.activa():
+		callv(&"rpc", [metodo] + args)
+	callv(metodo, args)
 
 
 func _poner(que: StringName) -> void:
 	var s := _sitio_para(que)
 	if s == null:
 		return
+	_nombres += 1
+	_apuntar(que, s)
+	_avisar(&"_poner_en", [que, get_path_to(s), "Hallazgo%d" % _nombres])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _poner_en(que: StringName, ruta: NodePath, nombre: String) -> void:
+	var s := get_node_or_null(ruta) as Marker3D
+	if s == null:
+		return
 	var h := Hallazgo.new()
+	h.name = nombre
 	h.tipo = que
 	add_child(h)
 	h.global_position = s.global_position
@@ -73,11 +139,29 @@ func _poner(que: StringName) -> void:
 	_ocupados[s] = [que, h]
 
 
-## Un sitio libre al azar en el que pueda ir "que".
+## La azada "nombre" (si no está, la crea) va a "donde": ahora mismo (mudar) o cuando reaparezca.
+@rpc("authority", "call_remote", "reliable")
+func _azada_en(nombre: String, donde: Transform3D, mudar: bool) -> void:
+	var a := get_node_or_null(NodePath(nombre)) as Azada
+	if a == null:
+		a = (load("res://objetos/azada/azada.tscn") as PackedScene).instantiate() as Azada
+		a.name = nombre
+		add_child(a)
+		a.rota.connect(func(_donde: Vector3) -> void: _mudar(a))
+	if mudar:
+		a.mudar(donde)
+	else:
+		a.sitio = donde
+
+
+## Un sitio libre al azar en el que pueda ir "que": en las casas con menos cosas, sin dos iguales en una casa y, si puede
+## ser, no en una en la que ya estuvo el día anterior.
 func _sitio_para(que: StringName) -> Marker3D:
 	var usadas := {}                  # casa -> cosas que ya tiene
 	for s: Node in _ocupados:
 		usadas[s.get_parent()] = int(usadas.get(s.get_parent(), 0)) + (100 if _ocupados[s][0] == que else 1)
+	for casa: Node in _ayer.get(que, {}):
+		usadas[casa] = int(usadas.get(casa, 0)) + 50
 	var mejores: Array[Marker3D] = []
 	var menos := 100
 	for s: Marker3D in get_tree().get_nodes_in_group(&"sitios_objeto"):
@@ -100,25 +184,43 @@ func _en_el_suelo(s: Marker3D) -> Transform3D:
 
 
 func _mudar(a: Azada) -> void:
+	if not _manda():
+		return
 	for s in _ocupados.keys():
 		if _ocupados[s][1] == a:
 			_ocupados.erase(s)
 	var s := _sitio_para(&"azada")
 	if s:
-		a.sitio = _en_el_suelo(s)
+		_avisar(&"_azada_en", [String(a.name), _en_el_suelo(s), false])
 		_ocupados[s] = [&"azada", a]
 
 
-func _recogido(h: Hallazgo, quien: Personaje) -> void:
+## (quien manda) Un lobo ha roto "n" (un hallazgo o una azada que esté por ahí): se rompe en todos y no vuelve hasta el
+## reparto del día siguiente.
+func romper_cosa(n: Node3D) -> void:
+	if _manda() and n.get_parent() == self and not n.is_queued_for_deletion():
+		_avisar(&"_rota", [String(n.name)])
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rota(nombre: String) -> void:
+	var n := get_node_or_null(NodePath(nombre))
+	if n == null:
+		return
+	for s in _ocupados.keys():
+		if _ocupados[s][1] == n:
+			_ocupados.erase(s)
+	if n is Hallazgo:
+		n.estallar()
+		remove_child(n)
+		n.queue_free()
+	elif n is Azada and n.estado == Azada.Estado.LIBRE:
+		n.romper(n.global_position, true)
+	cosa_rota.emit(n)
+
+
+# lo recogido ya no está: vuelve con el reparto del día siguiente
+func _recogido(h: Hallazgo, _quien: Personaje) -> void:
 	for s in _ocupados.keys():
 		if _ocupados[s][1] == h:
 			_ocupados.erase(s)
-	var que := h.tipo
-	var vuelta := _vuelta
-	var otra_vez := func() -> void:
-		if vuelta == _vuelta and is_inside_tree():
-			_poner(que)
-	if que in [&"vitalidad", &"flechas"]:
-		get_tree().create_timer(pocion_vuelve_en, false).timeout.connect(otra_vez)
-	else:
-		quien.tree_exited.connect(func() -> void: otra_vez.call_deferred(), CONNECT_ONE_SHOT)

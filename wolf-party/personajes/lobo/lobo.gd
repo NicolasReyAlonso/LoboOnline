@@ -271,7 +271,7 @@ func info() -> String:
 
 func _pedir_accion(nombre: StringName) -> void:
 	if _puede_empezar_accion():
-		_empezar_accion(nombre)
+		_lanzar_accion(nombre)
 	else:
 		_accion_pendiente = nombre  # se guarda un momento, para encadenar
 		_pendiente_t = 0.4
@@ -281,8 +281,25 @@ func _puede_empezar_accion() -> bool:
 	return accion == &"" or _accion_t >= _accion_duracion - ACCION_FUNDIDO_SALIDA
 
 
-func _empezar_accion(nombre: StringName) -> void:
-	var quieto := fase == Fase.SUELO and rapidez < 0.35 and not _hay_entrada
+# la empieza aquí y en las copias (quieto o no lo decide el dueño, que es quien sabe si se está moviendo)
+func _lanzar_accion(nombre: StringName) -> void:
+	en_todos(&"_empezar_accion", [nombre, fase == Fase.SUELO and rapidez < 0.35 and not _hay_entrada])
+
+
+func metodos_red() -> Array[StringName]:
+	return [&"_empezar_accion"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_empezar_accion"]
+
+
+func info_red() -> String:
+	return "accion=%s" % accion
+
+
+func _empezar_accion(nombre: StringName, quieto: bool) -> void:
 	_accion_nodo.filter_enabled = not quieto
 	arbol.set(&"parameters/accion_tipo/transition_request", String(nombre))
 	arbol.set(&"parameters/accion/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
@@ -310,7 +327,7 @@ func _actualizar_accion(delta: float) -> void:
 		if _pendiente_t <= 0.0:
 			_accion_pendiente = &""
 		elif _puede_empezar_accion():
-			_empezar_accion(_accion_pendiente)
+			_lanzar_accion(_accion_pendiente)
 			_accion_pendiente = &""
 
 
@@ -336,7 +353,14 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 		var d := n.global_position - global_position
 		d.y = 0.0
 		if d.length() < 2.6 and d.normalized().dot(frente) > 0.2:
-			n.recibir_golpe(danio_zarpazo, frente * 9.0 + barrido * 4.0 + Vector3.UP * 4.5, self)
+			golpear(n, danio_zarpazo, frente * 9.0 + barrido * 4.0 + Vector3.UP * 4.5)
+	# los objetos del mapa no los puede recoger, pero los rompe (Hallazgo, Azada)
+	for n: Node3D in get_tree().get_nodes_in_group(&"rompibles"):
+		var d := n.global_position - global_position
+		var alto := d.y
+		d.y = 0.0
+		if d.length() < 2.2 and alto > -1.0 and alto < 2.2 and (d.length() < 0.5 or d.normalized().dot(frente) > 0.2):
+			golpear(n, danio_zarpazo, Vector3.ZERO)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -344,7 +368,7 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 		var d := rb.global_position - global_position
 		d.y = 0.0
 		if d.length() < 2.6 and d.normalized().dot(frente) > 0.2:
-			rb.apply_central_impulse((frente * 5.0 + barrido * 3.0 + Vector3.UP * 3.0) * rb.mass)
+			empujar(rb, (frente * 5.0 + barrido * 3.0 + Vector3.UP * 3.0) * rb.mass)
 
 
 ## Rugido: onda que empuja lo que haya cerca, más cuanto más cerca.
@@ -356,7 +380,7 @@ func _onda_rugido() -> void:
 		d.y = 0.0
 		var dist := maxf(d.length(), 0.01)
 		var k := 1.0 - dist / 6.0
-		n.recibir_golpe(danio_rugido * k, d / dist * 9.0 * k + Vector3.UP * 3.0 * k, self)
+		golpear(n, danio_rugido * k, d / dist * 9.0 * k + Vector3.UP * 3.0 * k)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -366,4 +390,4 @@ func _onda_rugido() -> void:
 		var dist := d.length()
 		if dist < 6.0 and dist > 0.01:
 			var fuerza := (1.0 - dist / 6.0) * 6.0
-			rb.apply_central_impulse((d / dist * fuerza + Vector3.UP * fuerza * 0.4) * rb.mass)
+			empujar(rb, (d / dist * fuerza + Vector3.UP * fuerza * 0.4) * rb.mass)

@@ -13,7 +13,8 @@ extends Personaje
 ## se va (o al revés, de espaldas) y el tronco se contragira (torso.gd).
 ##
 ## La roja (daño) no se gasta. Las azules, de vitalidad, se encuentran por las casas y guarda hasta "max_vitalidad": con la
-## rueda elige cuál lanza, y la azul cura a todos los que pille al romperse, ella incluida; con R se la bebe.
+## rueda elige cuál lanza, y la azul cura a todos los que pille al romperse, ella incluida, y le da "mana_vitalidad" de
+## maná a quien lo use (Baltasar); con R se la bebe.
 
 const Montaje = preload("montaje.gd")
 const Control_ = preload("control.gd")
@@ -62,6 +63,7 @@ enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
 @export var max_vitalidad := 3       ## pociones azules que puede llevar
 @export var cura_vitalidad := 50.0
 @export var radio_vitalidad := 3.0   ## m: cura igual en todo el radio
+@export var mana_vitalidad := 30.0   ## maná que da la azul lanzada a quien lo tenga (Baltasar)
 
 var montaje: Dictionary
 var apuntando := false
@@ -184,7 +186,11 @@ func _duracion_aterrizaje() -> float:
 
 func _physics_process(delta: float) -> void:
 	_actualizar_punteria(delta)
-	if modo == Modo.A_PIE:
+	if es_copia():                    # va adonde diga su dueño, a pie o en la escoba
+		if modo != Modo.A_PIE:
+			_modo_t += delta
+		super(delta)
+	elif modo == Modo.A_PIE:
 		super(delta)
 	else:
 		apuntado = null
@@ -232,9 +238,10 @@ func _pose_escoba() -> Transform3D:
 func _actualizar_punteria(delta: float) -> void:
 	var puede := (modo == Modo.A_PIE and fase == Fase.SUELO) or modo == Modo.VOLANDO
 	var antes := apuntando
-	apuntando = controlable and puede and tiene(&"pociones") and not esta_aturdido() and _bebe_t < 0.0 \
-		and (Input.is_action_pressed(&"accion_secundaria") or _tiro_t >= 0.0)
-	if not (puede and controlable) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
+	var manda := controlable or es_copia()
+	apuntando = manda and puede and tiene(&"pociones") and not esta_aturdido() and _bebe_t < 0.0 \
+		and (pide(&"accion_secundaria") or _tiro_t >= 0.0)
+	if not (puede and manda) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
 		_tiro_t = -1.0
 		animador.cortar_tiro()
 	marcha_impuesta = &"andar" if apuntando else &""
@@ -296,8 +303,9 @@ func _actualizar_tiro(delta: float) -> void:
 	_recarga = maxf(_recarga - delta, 0.0)
 	if _tiro_t >= 0.0:
 		_tiro_t += delta
-		if not _soltada and _tiro_t >= SUELTA_S:
-			_soltar_pocion()
+		if not _soltada and _tiro_t >= SUELTA_S and not es_copia():      # sale hacia donde apunta su dueño
+			var t := tiro()
+			en_todos(&"_soltar_pocion", [t[0], t[1], pocion])
 		if _tiro_t >= TIRO_S:
 			_tiro_t = -1.0
 	var en_la_mano := apuntando and ((_tiro_t >= 0.0 and not _soltada) or (_tiro_t < 0.0 and _recarga <= 0.0))
@@ -305,7 +313,7 @@ func _actualizar_tiro(delta: float) -> void:
 		_tragar(delta)
 	for cual: String in animador.botellas:
 		animador.botellas[cual].nodo.visible = (en_la_mano and cual == pocion) or (cual == "azul" and _bebe_t > 0.12 and _bebe_t < Beber.DURA - 0.15)
-	if apuntando and camara:
+	if apuntando and camara and not es_copia():
 		var t := tiro()
 		trayectoria.mostrar(t[0], t[1], [get_rid()])
 	else:
@@ -314,27 +322,60 @@ func _actualizar_tiro(delta: float) -> void:
 
 func _accion_pulsada(cual: StringName) -> void:
 	if cual == &"accion_principal" and apuntando and _recarga <= 0.0 and _tiro_t < 0.0:
-		_tiro_t = 0.0
-		_soltada = false
-		_recarga = espera_tiro
-		animador.tirar()
+		en_todos(&"_tirar")
 
 
-func _soltar_pocion() -> void:
+func _tirar() -> void:
+	_tiro_t = 0.0
+	_soltada = false
+	_recarga = espera_tiro
+	animador.tirar()
+
+
+func metodos_red() -> Array[StringName]:
+	return [&"_tirar", &"_soltar_pocion", &"_empezar_a_beber", &"_elegir_pocion", &"_posar", &"_bajar_al_suelo",
+		&"_soltar_en_el_aire"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_tirar", &"_empezar_a_beber"]
+
+
+func usando_habilidad() -> bool:
+	return modo != Modo.A_PIE
+
+
+## Hacia dónde van las piernas apuntando, y el rumbo de la escoba (para enderezarse al bajar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas", &"_giro"]
+
+
+func info_red() -> String:
+	return "modo=%s pocion=%s vitalidades=%d" % [Modo.keys()[modo], pocion, vitalidades]
+
+
+## La botella "cual" sale de "desde" con velocidad "v" (las de tiro() de su dueño). Solo hacen daño las de su dueño.
+func _soltar_pocion(desde := Vector3.INF, v := Vector3.ZERO, cual := "") -> void:
 	_soltada = true
-	var t := tiro()
+	if desde == Vector3.INF:
+		var t := tiro()
+		desde = t[0]
+		v = t[1]
+	if cual == "":
+		cual = pocion
 	var p := Pocion.new()
-	p.tipo = pocion
+	p.tipo = cual
 	p.suelo = -100.0
 	p.excluir = [get_rid()]
-	p.add_child((load(MODELO + "pocion_%s.glb" % pocion) as PackedScene).instantiate())
+	p.add_child((load(MODELO + "pocion_%s.glb" % cual) as PackedScene).instantiate())
 	Toon.vestir(p)
 	get_parent().add_child(p)
-	p.global_position = t[0]
+	p.global_position = desde
 	p.reset_physics_interpolation()
-	p.lanzar(t[1])
-	p.rota.connect(_estallido if pocion == "roja" else _estallido_azul)
-	if pocion == "azul":
+	p.lanzar(v)
+	p.rota.connect(_estallido if cual == "roja" else _estallido_azul)
+	if cual == "azul":
 		_gastar_vitalidad()
 
 
@@ -347,8 +388,8 @@ func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 		var dist := d.length()
 		if dist < radio_estallido:
 			var f := 1.0 - dist / radio_estallido
-			n.recibir_golpe(danio_estallido * f,
-				(d / maxf(dist, 0.01)) * empuje_estallido * f + Vector3.UP * empuje_estallido * f * 0.5, self)
+			golpear(n, danio_estallido * f,
+				(d / maxf(dist, 0.01)) * empuje_estallido * f + Vector3.UP * empuje_estallido * f * 0.5)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
@@ -357,7 +398,7 @@ func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 		var dist := d.length()
 		if dist < radio_estallido:
 			var f := (1.0 - dist / radio_estallido) * empuje_estallido
-			rb.apply_central_impulse(((d / maxf(dist, 0.01)) * f + Vector3.UP * f * 0.5) * rb.mass)
+			empujar(rb, ((d / maxf(dist, 0.01)) * f + Vector3.UP * f * 0.5) * rb.mass)
 	if donde.distance_to(global_position) < 8.0:
 		sacudida.emit(0.03, 0.3)
 	_mancha(donde, normal, Color(0.8, 0.05, 0.08, 0.9), 0.45)
@@ -368,7 +409,9 @@ func _estallido_azul(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 	var curados := []
 	for n: Node3D in get_tree().get_nodes_in_group(&"golpeables"):
 		if n.has_method(&"curar") and (n.global_position + Vector3.UP).distance_to(donde) < radio_vitalidad:
-			n.curar(cura_vitalidad)
+			curar_a(n, cura_vitalidad)
+			if n.has_method(&"recibir_mana"):
+				dar_mana_a(n, mana_vitalidad)
 			curados.append(n)
 	vitalidad_rota.emit(donde, curados)
 	_mancha(donde, normal, Color(0.15, 0.45, 1.0, 0.75), 1.1)
@@ -423,10 +466,17 @@ func puede_beber() -> bool:
 
 
 func beber() -> void:
-	if not puede_beber():
-		return
+	if puede_beber():
+		en_todos(&"_empezar_a_beber")
+
+
+func _empezar_a_beber() -> void:
 	_bebe_t = 0.0
 	animador.beber()
+
+
+func _elegir_pocion(cual: String) -> void:
+	pocion = cual
 
 
 # la vida sube al empinarla; si le pegan antes, no se gasta
@@ -459,7 +509,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not controlable or esta_derribado() or esta_aturdido():
 		return
 	if vitalidades > 0 and _tiro_t < 0.0 and (event.is_action_pressed(&"arma_siguiente") or event.is_action_pressed(&"arma_anterior")):
-		pocion = "azul" if pocion == "roja" else "roja"
+		en_todos(&"_elegir_pocion", ["azul" if pocion == "roja" else "roja"])
 	elif event.is_action_pressed(&"recargar"):
 		beber()
 
@@ -481,7 +531,7 @@ func puede_montar() -> bool:
 
 
 func montar(cual: Escoba) -> void:
-	if not puede_montar():
+	if not (usando_en_red or puede_montar()):
 		return
 	escoba = cual
 	escoba.ocupar()
@@ -555,7 +605,7 @@ func _volar(delta: float) -> void:
 	_inclinar()
 
 	if controlable and escoba.gastar(delta):
-		_soltar_en_el_aire(true)
+		en_todos(&"_soltar_en_el_aire", [true, 0.0])
 
 
 # gira el modelo sobre el punto de giro de la escoba, no sobre los pies
@@ -582,9 +632,14 @@ func _interactuar() -> void:
 				beber()
 		Modo.VOLANDO:
 			if _altura() <= ALTURA_PARA_POSARSE:
-				_cambiar(Modo.POSANDOSE)
+				en_todos(&"_posar")
 			else:
-				_soltar_en_el_aire(false)
+				en_todos(&"_soltar_en_el_aire", [false, escoba.durabilidad])
+
+
+func _posar() -> void:
+	if modo == Modo.VOLANDO:
+		_cambiar(Modo.POSANDOSE)
 
 
 ## Metros que hay de los pies al suelo.
@@ -602,13 +657,26 @@ func _posarse(delta: float) -> void:
 	_cabeceo = lerpf(_cabeceo, 0.0, suave)
 	_alabeo = lerpf(_alabeo, 0.0, suave)
 	_inclinar()
-	if is_on_floor() and animador.bajar():
-		velocity = Vector3.ZERO
-		_enderezar()
-		_cambiar(Modo.DESMONTANDO)
-		camara.alejar(0.0)
+	if is_on_floor() and not animador.lanzando() and animador.actual == "volar":
+		en_todos(&"_bajar_al_suelo", [escoba.durabilidad])
 	elif _modo_t > 1.5:               # no había suelo donde posarse
-		_soltar_en_el_aire(false)
+		en_todos(&"_soltar_en_el_aire", [false, escoba.durabilidad])
+
+
+## Ha tocado el suelo posándose: se baja de la escoba. "durabilidad": el vuelo que le queda, según su dueño (en las
+## copias no se gasta).
+func _bajar_al_suelo(durabilidad := -1.0) -> void:
+	if escoba == null:
+		return
+	if durabilidad >= 0.0:
+		escoba.durabilidad = durabilidad
+	animador.cortar_tiro()            # en las copias puede que aún no haya acabado un tiro: se baja igual
+	animador.estado("desmontar")
+	velocity = Vector3.ZERO
+	_enderezar()
+	_cambiar(Modo.DESMONTANDO)
+	if camara:
+		camara.alejar(0.0)
 
 
 func _desmontada() -> void:
@@ -620,7 +688,11 @@ func _desmontada() -> void:
 
 
 ## Salta de la escoba (o se le rompe) y cae. Entera, se queda flotando donde estaba.
-func _soltar_en_el_aire(rota: bool) -> void:
+func _soltar_en_el_aire(rota: bool, durabilidad := -1.0) -> void:
+	if escoba == null:
+		return
+	if durabilidad >= 0.0:
+		escoba.durabilidad = durabilidad
 	var dejada := escoba
 	var pose := _pose_escoba()
 	var derecha := Basis(Vector3.UP, _giro) * Vector3.LEFT

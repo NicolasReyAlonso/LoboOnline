@@ -10,8 +10,12 @@ extends Personaje
 ## Apuntando se anda hacia cualquier lado mirando al frente, como el cazador: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd) y se inclina con la cámara.
 ##
-## Poder especial (con la bola de cristal y la vela): sin hacer. Están montadas en las palmas, ocultas:
-## accesorio("bola" | "vela", true) las enseña y punto_efecto(...) da dónde poner los efectos.
+## Bola de cristal (se encuentra por las casas): con ella, clic izq. / RT sin apuntar mira lo que es de verdad el que
+## tenga delante (a INSPECCION_RADIO m como mucho), una vez al día (vuelve al amanecer: nuevo_dia). Le sale una nube de
+## humo encima, que ven todos; la señal "inspeccion" se emite en todos los equipos y en una partida ReglasPartida hace que
+## solo ella lo vea como es y le avisa a él. La vela (también por las casas) la salva de noche fuera de la cama (Fase 3).
+## Las dos van montadas en las palmas, ocultas: accesorio("bola" | "vela", true) las enseña y punto_efecto(...) da dónde
+## poner los efectos.
 ##
 ## Árbol de animación (montado en _crear_arbol):
 ##   output <- arriba (Blend2, de cintura para arriba) <- estados (piernas: suelo, saltar, caer, aterrizar, caerse,
@@ -21,6 +25,7 @@ extends Personaje
 
 signal carta_lanzada(carta: Node3D)                                       ## para colgar efectos
 signal objeto_recogido(que: StringName)
+signal inspeccion(objetivo: Personaje)   ## ha mirado con la bola lo que es "objetivo" (en todos los equipos)
 signal carta_clavada(posicion: Vector3, normal: Vector3, quien: Node)
 
 const Montaje = preload("montaje.gd")
@@ -37,6 +42,8 @@ const SUELTA_S := 0.12               ## lanzar_carta: la carta sale de la mano
 const REPUESTA_S := 0.42             ## lanzar_carta: la siguiente ya está en la mano
 const ENCARADA_S := 0.2              ## encarar_carta: ya se puede lanzar
 const LEVANTARSE_S := 1.3
+const INSPECCION_RADIO := 3.0        ## m: a quién puede mirar con la bola
+const BOLA_S := 1.6                  ## s que enseña la bola al mirar con ella
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
 ## Aturdida (ver Mareo): se lleva la mano izquierda a la sien
@@ -60,6 +67,7 @@ var torso := Torso.new()
 var arbol: AnimationTree
 var cartas := 5
 var recogidos: Array[StringName] = []  ## &"bola" y &"vela", si las ha encontrado
+var inspeccion_hoy := false          ## ya ha mirado con la bola hoy (vuelve al amanecer)
 var brazos := ""                     ## "" (nada: manda la animación de las piernas) o una de BRAZOS
 var apuntando := false
 
@@ -72,9 +80,11 @@ var _piernas := 0.0
 var _de_espaldas := false
 var _arriba := 0.0
 var _levantandose := -1.0
+var _bola_t := -1.0
 
 
 func _preparar_modelo() -> void:
+	add_to_group(&"nuevo_dia")
 	var zancadas := {}
 	for m in Marchas.NOMBRES:
 		zancadas[m] = VELOCIDADES[m] * anim_player.get_animation(m).length
@@ -193,6 +203,11 @@ func _bloqueado() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_actualizar_brazos(delta)
+	if _bola_t >= 0.0:
+		_bola_t += delta
+		if _bola_t >= BOLA_S:
+			_bola_t = -1.0
+			accesorio("bola", false)
 	super(delta)
 	Montaje.estela(montaje, velocity)
 
@@ -231,13 +246,15 @@ func _actualizar_brazos(delta: float) -> void:
 
 	if brazos == "lanzar_carta" and not _soltada and _brazos_t >= SUELTA_S:
 		_soltada = true
-		_soltar_carta()
+		if not es_copia():            # sale hacia donde mira su dueño; a las copias les llega por dónde
+			var objetivo := punto_de_mira()
+			var desde := _mano()
+			en_todos(&"_soltar_carta", [desde, (objetivo - desde).normalized()])
 	if DESPUES.has(brazos) and _brazos_t >= anim_player.get_animation(brazos).length:
 		_poner_brazos(DESPUES[brazos])
 
 	# apuntar: en el suelo, sin estar derribada, aturdida ni levantándose
-	var pide := controlable and not esta_derribado() and not esta_aturdido() and _levantandose < 0.0 \
-		and Input.is_action_pressed(&"accion_secundaria")
+	var pide := pide(&"accion_secundaria") and not esta_derribado() and not esta_aturdido() and _levantandose < 0.0
 	var puede := fase == Fase.SUELO or fase == Fase.ATERRIZA
 	if pide and puede and brazos == "":
 		_poner_brazos("encarar_carta")
@@ -245,7 +262,7 @@ func _actualizar_brazos(delta: float) -> void:
 		_poner_brazos("")
 		_pendiente = false
 	if _pendiente and _lista():
-		_lanzar()
+		en_todos(&"_lanzar")
 
 	var antes := apuntando
 	apuntando = brazos != ""
@@ -271,10 +288,15 @@ func _actualizar_brazos(delta: float) -> void:
 
 
 func _accion_pulsada(cual: StringName) -> void:
+	if cual == &"accion_principal" and not apuntando and puede_inspeccionar():
+		var o := a_quien_inspecciona()
+		if o:
+			en_todos(&"_inspeccionar", [o.get_path()])
+		return
 	if cual != &"accion_principal" or not apuntando or _levantandose >= 0.0:
 		return
 	if _lista():
-		_lanzar()
+		en_todos(&"_lanzar")
 	elif cartas > 0:
 		_pendiente = true               # en cuanto esté la carta en la mano
 
@@ -285,12 +307,32 @@ func _lanzar() -> void:
 	_poner_brazos("lanzar_carta")
 
 
-## La carta sale del hueso Carta (la de la mano) hacia lo que hay en el centro de la pantalla.
-func _soltar_carta() -> void:
+func metodos_red() -> Array[StringName]:
+	return [&"_lanzar", &"_soltar_carta", &"_inspeccionar"]
+
+
+## Lo que lo delata si lo ven (ReglasPartida).
+func habilidades_red() -> Array[StringName]:
+	return [&"_lanzar", &"_inspeccionar"]
+
+
+## Hacia dónde van las piernas apuntando (las decide el dueño en _encarar).
+func propiedades_red() -> Array[StringName]:
+	return [&"_piernas", &"_de_espaldas"]
+
+
+func info_red() -> String:
+	return "brazos=%s cartas=%d objetos=%s%s" % [brazos, cartas, ",".join(recogidos), " INSPECCION_HOY" if inspeccion_hoy else ""]
+
+
+# el hueso Carta (la de la mano), en el mundo
+func _mano() -> Vector3:
 	var sk: Skeleton3D = montaje.esqueleto
-	var desde := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Carta"))).origin
-	var objetivo := punto_de_mira()
-	var dir := (objetivo - desde).normalized()
+	return (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Carta"))).origin
+
+
+## La carta sale de "desde" (la mano) hacia "dir" (lo que hay en el centro de la pantalla de su dueño).
+func _soltar_carta(desde: Vector3, dir: Vector3) -> void:
 	var c := Carta.new()
 	c.name = "Carta"
 	c.rapidez = rapidez_carta
@@ -341,7 +383,96 @@ func _encarar(dir: Vector3, delta: float) -> void:
 	modelo.rotation.y = lerp_angle(modelo.rotation.y, rumbo + _piernas, 1.0 - exp(-18.0 * delta))
 
 
-# --- bola de cristal y vela (para el poder especial, sin hacer) ---------------------------------------------------
+# --- bola de cristal y vela ----------------------------------------------------------------------------------------
+
+func puede_inspeccionar() -> bool:
+	return recogidos.has(&"bola") and not inspeccion_hoy and _bola_t < 0.0 and _levantandose < 0.0 and cama == null \
+		and not esta_derribado() and not esta_aturdido()
+
+
+## El personaje vivo más cercano que tenga delante, a INSPECCION_RADIO m como mucho (o null).
+func a_quien_inspecciona() -> Personaje:
+	var frente := Vector3(sin(modelo.global_rotation.y), 0.0, cos(modelo.global_rotation.y))
+	var mejor: Personaje = null
+	var menos := INF
+	for par in golpeables_cerca(global_position, INSPECCION_RADIO):
+		var o := par[0] as Personaje
+		if o == null or o.get(&"muerto"):
+			continue
+		var d := o.global_position - global_position
+		d.y = 0.0
+		if (d.length() < 0.6 or d.normalized().dot(frente) > 0.5) and par[1] < menos:
+			menos = par[1]
+			mejor = o
+	return mejor
+
+
+func tiene_vela() -> bool:
+	return recogidos.has(&"vela")
+
+
+## Un día nuevo: puede volver a mirar con la bola (lo llama el amanecer, grupo "nuevo_dia").
+func nuevo_dia() -> void:
+	inspeccion_hoy = false
+
+
+# mira con la bola lo que es el de "ruta" (lo decide el dueño y se hace en todos: en_todos)
+func _inspeccionar(ruta: NodePath) -> void:
+	inspeccion_hoy = true
+	_bola_t = 0.0
+	accesorio("bola", true)
+	var o := get_node_or_null(ruta) as Personaje
+	if o == null:
+		return
+	humo(o)
+	inspeccion.emit(o)
+
+
+## Una nube de humo morado encima de "n", que se va con él.
+static func humo(n: Node3D) -> void:
+	var nube := CPUParticles3D.new()
+	nube.name = "Humo"
+	nube.one_shot = true
+	nube.amount = 36
+	nube.lifetime = 1.8
+	nube.explosiveness = 0.6
+	nube.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	nube.emission_sphere_radius = 0.45
+	nube.direction = Vector3.UP
+	nube.spread = 60.0
+	nube.initial_velocity_min = 0.2
+	nube.initial_velocity_max = 0.7
+	nube.gravity = Vector3(0, 0.4, 0)
+	nube.damping_min = 0.3
+	nube.damping_max = 0.6
+	nube.scale_amount_min = 0.8
+	nube.scale_amount_max = 1.5
+	var crece := Curve.new()
+	crece.add_point(Vector2(0.0, 0.4))
+	crece.add_point(Vector2(1.0, 1.6))
+	nube.scale_amount_curve = crece
+	var colores := Gradient.new()
+	colores.set_color(0, Color(0.72, 0.6, 0.95, 0.8))
+	colores.set_color(1, Color(0.55, 0.55, 0.62, 0.0))
+	nube.color_ramp = colores
+	var bola := SphereMesh.new()
+	bola.radius = 0.16
+	bola.height = 0.32
+	bola.radial_segments = 8
+	bola.rings = 4
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	bola.material = mat
+	nube.mesh = bola
+	n.add_child(nube)
+	nube.position = Vector3.UP * 1.7
+	nube.emitting = true
+	nube.finished.connect(nube.queue_free)
+
+
+# --- (accesorios) --------------------------------------------------------------------------------------------------
 
 ## Enseña u oculta la bola de cristal ("bola", mano izquierda) o la vela ("vela", mano derecha).
 func accesorio(cual: String, si: bool) -> void:
@@ -416,7 +547,7 @@ func recoger(que: StringName) -> bool:
 func objetos() -> String:
 	var t := PackedStringArray()
 	if recogidos.has(&"bola"):
-		t.append("Bola de cristal")
+		t.append("Bola de cristal" + (" (usada hoy)" if inspeccion_hoy else ""))
 	if recogidos.has(&"vela"):
 		t.append("Vela")
 	return " · ".join(t)
@@ -425,6 +556,8 @@ func objetos() -> String:
 func aviso() -> String:
 	if apuntando and cartas <= 0:
 		return "Sin cartas: se reponen solas"
+	if not apuntando and apuntado == null and puede_inspeccionar() and a_quien_inspecciona():
+		return "Clic izq. / RT: mirar con la bola lo que es"
 	return super()
 
 
@@ -436,6 +569,9 @@ func info() -> String:
 func recolocar(donde: Transform3D) -> void:
 	super(donde)
 	recogidos.clear()
+	inspeccion_hoy = false
+	_bola_t = -1.0
+	accesorio("bola", false)
 	_levantandose = -1.0
 	_estado = "suelo"
 	arbol.set("parameters/estados/transition_request", "suelo")
