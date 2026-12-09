@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 nombre = "Lobo albino"
-descripcion = "El Lobo albino: blanco, de piel rosada y ojos rojos. Pega zarpazos y ruge."
+descripcion = "Un lobo del poblado: blanco, de piel rosada y ojos rojos. Pega zarpazos y ruge."
 escena = ExtResource("2")
 orden = 7
 controles = "Lobo albino: clic izq. / RT zarpazo · clic der. / LT rugir · rueda / cruceta ←→ cambiar skin"
