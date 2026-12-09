@@ -1,0 +1,53 @@
+{
+ "coordenadas": "Blender (z arriba, mira a -y)",
+ "colisiones": {
+  "cabeza": {
+   "hueso": "Head",
+   "a": [
+    0.0,
+    -0.0093,
+    1.2075
+   ],
+   "b": [
+    0.0,
+    0.0,
+    1.319
+   ],
+   "radio": 0.144
+  },
+  "espalda": {
+   "hueso": "UpperChest",
+   "a": [
+    -0.0929,
+    0.0557,
+    0.9289
+   ],
+   "b": [
+    0.0929,
+    0.0557,
+    0.9289
+   ],
+   "radio": 0.1393
+  }
+ },
+ "grupos": {
+  "gorro": {
+   "rigidez": 2.5,
+   "arrastre": 0.45,
+   "gravedad": 0.6,
+   "radio": 0.02,
+   "colisiones": [
+    "cabeza",
+    "espalda"
+   ]
+  }
+ },
+ "cadenas": [
+  {
+   "nombre": "Gorro",
+   "grupo": "gorro",
+   "raiz": "Gorro_0",
+   "fin": "Gorro_fin"
+  }
+ ]
+}

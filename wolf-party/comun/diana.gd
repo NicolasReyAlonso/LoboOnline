@@ -10,6 +10,7 @@ extends CharacterBody3D
 
 var vida := 100.0
 var escudo: Escudo                   ## como Personaje.escudo
+var vinculo: Vinculo                 ## como Personaje.vinculo
 var golpes := 0                      ## los que ha recibido (para las pruebas)
 var _cuerpo: Node3D
 var _lleno: MeshInstance3D
@@ -111,6 +112,8 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 	velocity += empuje / peso
 	if _derribado_t >= 0.0:
 		return
+	if vinculo:
+		vinculo.compartir(self, danio, _autor)
 	vida = maxf(vida - danio, 0.0)
 	_actualizar()
 	if vida <= 0.0:

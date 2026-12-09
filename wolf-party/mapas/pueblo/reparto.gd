@@ -1,11 +1,11 @@
 class_name Reparto
 extends Node
 ## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: la bola de cristal,
-## la vela, las pociones de vitalidad y las azadas. Las escobas no: están fuera, en la escena.
+## la vela, las pociones de vitalidad, los pares de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). La bola y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
-## todos pueden entrar. Lo que se recoge vuelve a salir en otro sitio: la poción, al rato; la bola y la vela, si quien las
+## todos pueden entrar. Lo que se recoge vuelve a salir en otro sitio: la poción y las flechas, al rato; la bola y la vela, si quien las
 ## lleva se va de la partida.
 
 signal repartido
@@ -14,7 +14,8 @@ signal repartido
 @export var azadas := 3
 @export var bolas := 1
 @export var velas := 1
-@export var pocion_vuelve_en := 60.0  ## s después de recogerla
+@export var flechas := 6              ## pares de flechas para Cupido
+@export var pocion_vuelve_en := 60.0  ## s después de recogerla (también las flechas)
 @export var semilla := 0              ## 0: distinto cada vez
 
 var _azar := RandomNumberGenerator.new()
@@ -42,7 +43,7 @@ func repartir() -> void:
 		else:
 			n.queue_free()
 	_ocupados.clear()
-	for par in [[&"bola", bolas], [&"vela", velas], [&"vitalidad", pociones]]:
+	for par in [[&"bola", bolas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas]]:
 		for k in par[1]:
 			_poner(par[0])
 	for k in azadas:
@@ -117,7 +118,7 @@ func _recogido(h: Hallazgo, quien: Personaje) -> void:
 	var otra_vez := func() -> void:
 		if vuelta == _vuelta and is_inside_tree():
 			_poner(que)
-	if que == &"vitalidad":
+	if que in [&"vitalidad", &"flechas"]:
 		get_tree().create_timer(pocion_vuelve_en, false).timeout.connect(otra_vez)
 	else:
 		quien.tree_exited.connect(func() -> void: otra_vez.call_deferred(), CONNECT_ONE_SHOT)

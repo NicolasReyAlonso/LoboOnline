@@ -1,7 +1,8 @@
 class_name Hallazgo
 extends Interactuable
 ## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
-## habilidad &"pociones": la bruja) y la bola de cristal y la vela (&"cartas": la vidente). Quien lo recoge decide si le cabe
+## habilidad &"pociones": la bruja), la bola de cristal y la vela (&"cartas": la vidente) y el par de flechas (&"flechas":
+## Cupido). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
 
 signal recogido(cual: Hallazgo, quien: Personaje)
@@ -13,6 +14,9 @@ const TIPOS := {
 		"modelo": "res://personajes/vidente/modelo/bola.glb", "alto": 0.01, "escala": 1.4},
 	&"vela": {"nombre": "vela", "habilidad": &"cartas", "de": "la vidente", "color": Color(1.0, 0.65, 0.25),
 		"modelo": "res://personajes/vidente/modelo/vela.glb", "alto": 0.0, "escala": 1.6},
+	&"flechas": {"nombre": "par de flechas", "habilidad": &"flechas", "de": "Cupido", "color": Color(1.0, 0.40, 0.65),
+		"modelo": "res://personajes/cupido/modelo/flecha.glb", "alto": 0.12, "escala": 1.0, "copias": 2, "largo": 0.566,
+		"recoger": "el par de flechas", "solo": "solo las recoge", "lleno": "El carcaj está lleno"},
 }
 
 @export var tipo: StringName = &"vitalidad"
@@ -25,7 +29,7 @@ func _ready() -> void:
 	add_to_group(&"hallazgos")
 	cerca = 1.9
 	var d: Dictionary = TIPOS[tipo]
-	_cuerpo = (load(d.modelo) as PackedScene).instantiate() as Node3D
+	_cuerpo = _modelo(d)
 	_cuerpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_cuerpo.scale = Vector3.ONE * d.escala
 	Toon.vestir(_cuerpo)
@@ -37,6 +41,20 @@ func _ready() -> void:
 	forma.position.y = 0.15
 	add_child(forma)
 	add_child(_halo(d.color))
+
+
+# el modelo, o varios cruzados (las flechas: el origen está en la cola, se centran para que giren por el medio)
+func _modelo(d: Dictionary) -> Node3D:
+	var escena := load(d.modelo) as PackedScene
+	if d.get("copias", 1) == 1:
+		return escena.instantiate() as Node3D
+	var n := Node3D.new()
+	for i in int(d.copias):
+		var c := escena.instantiate() as Node3D
+		var giro := Basis(Vector3.UP, deg_to_rad(-22.0 + 44.0 * i)) * Basis(Vector3.RIGHT, deg_to_rad(-10.0))
+		c.transform = Transform3D(giro, giro * Vector3(0, 0, d.largo / 2.0) + Vector3(0, 0.03 * i, 0))
+		n.add_child(c)
+	return n
 
 
 # un brillo suave de cara a la cámara, para que se vea desde la puerta
@@ -76,10 +94,10 @@ func _process(delta: float) -> void:
 func texto_de_uso(quien: Personaje) -> String:
 	var d: Dictionary = TIPOS[tipo]
 	if not quien.tiene(d.habilidad):
-		return "%s (solo la recoge %s)" % [String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1), d.de]
+		return "%s (%s %s)" % [String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1), d.get("solo", "solo la recoge"), d.de]
 	if not quien.puede_recoger(tipo):
-		return "No caben más pociones" if tipo == &"vitalidad" else "Ya la llevas"
-	return "E / X: recoger la " + d.nombre
+		return d.get("lleno", "No caben más pociones" if tipo == &"vitalidad" else "Ya la llevas")
+	return "E / X: recoger " + d.get("recoger", "la " + d.nombre)
 
 
 func usable(quien: Personaje) -> bool:

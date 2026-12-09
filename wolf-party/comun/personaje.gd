@@ -80,6 +80,7 @@ var _correr_fijo := false                ## con mando: pulsar el stick izquierdo
 var _pulsadas := {}
 var vida := 100.0
 var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
+var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -265,7 +266,8 @@ func usa_rueda() -> bool:
 # --- vida ---------------------------------------------------------------------------------------------------------
 
 ## Un golpe: quita "danio" de vida y empuja con "empuje" (m/s que se suman a la velocidad, divididos por el peso).
-## Con un escudo puesto, el daño se lo queda él (ver Escudo).
+## Con un escudo puesto, el daño se lo queda él (ver Escudo); enamorado, el daño que entra le llega también a su pareja
+## (ver Vinculo).
 ## "aturde" son los segundos que deja aturdido; quien para el golpe (la guardia de Papá Noel) tampoco queda aturdido.
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
 	if cama:
@@ -288,6 +290,8 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 		aturdir(aturde)
 	if esta_derribado() or danio <= 0.0:
 		return
+	if vinculo:
+		vinculo.compartir(self, danio, _autor)
 	vida = maxf(vida - danio, 0.0)
 	vida_cambiada.emit(vida, vida_maxima)
 	_golpeado(danio, empuje)
@@ -418,6 +422,8 @@ func recolocar(donde: Transform3D) -> void:
 	salir_de_la_cama()
 	if escudo:
 		escudo.quitar()
+	if vinculo:
+		vinculo.quitar()
 	if esta_derribado():
 		_levantarse()
 	global_transform = donde

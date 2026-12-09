@@ -1,0 +1,61 @@
+{
+ "fisica": "fisica.json",
+ "carcaj": [
+  "Bufon_Carcaj_Flecha_1",
+  "Bufon_Carcaj_Flecha_2",
+  "Bufon_Carcaj_Flecha_3",
+  "Bufon_Carcaj_Flecha_4",
+  "Bufon_Carcaj_Flecha_5"
+ ],
+ "arco": {
+  "hueso": "Arco",
+  "cuerda": "ArcoCuerda"
+ },
+ "flecha": {
+  "largo_m": 0.566,
+  "mano": "RightHand",
+  "agarre_mano": [
+   -0.6549,
+   -0.0037,
+   0.9902
+  ]
+ },
+ "velocidades": {
+  "andar": 0.93,
+  "trotar": 2.215,
+  "correr": 4.0
+ },
+ "tiempos": {
+  "saltar": {
+   "duracion_s": 0.55,
+   "despegue_s": 0.18,
+   "acaba_s": 0.55
+  },
+  "doble_salto": {
+   "duracion_s": 0.5,
+   "acaba_s": 0.5
+  },
+  "aterrizar": {
+   "duracion_s": 0.5,
+   "acaba_s": 0.5
+  },
+  "caerse": {
+   "duracion_s": 1.2,
+   "acaba_s": 1.2
+  },
+  "levantarse": {
+   "duracion_s": 1.4,
+   "acaba_s": 1.4
+  },
+  "encarar_arco": {
+   "duracion_s": 0.417,
+   "encarado_s": 0.4,
+   "acaba_s": 0.42
+  },
+  "disparar_arco": {
+   "duracion_s": 0.8,
+   "suelta_s": 0.03,
+   "acaba_s": 0.8
+  }
+ }
+}

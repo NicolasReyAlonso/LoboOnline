@@ -35,6 +35,10 @@ const REGLAS := [
 	# Baltasar
 	["Baltasar_Capa/M_Pelo", "borrego"], ["Baltasar_Capa/M_Capa", "terciopelo"], ["Baltasar_Corona/*", "terciopelo"], ["Baltasar_Velo/*", "seda"],
 	["Baltasar_*/M_Detalles", "cuero"], ["Baltasar_*/M_Baston", "madera"], ["*/M_Rizos", "pelo"],
+	# Cupido
+	["Bufon_Gorro/*", "terciopelo"], ["Bufon_Cuello/*", "borrego"], ["Bufon_Punos/*", "borrego"], ["Bufon_Vueltas/*", "borrego"],
+	["Bufon_Chaqueta/*", "seda"], ["Bufon_Mangas/*", "seda"], ["Bufon_Pantalon/*", "seda"], ["Bufon_Cinturon/*", "cuero"], ["Bufon_Bandolera/*", "cuero"],
+	["Bufon_Carcaj*/*", "cuero"], ["Bufon_Cascabeles/*", "metal"], ["Bufon_Arco/*", "madera"], ["Flecha/*", "madera"], ["Bufon_Cejas/*", "pelo"],
 	# lo común por nombre, al final
 	["*/M_Piel*", "piel"], ["*/M_Cabeza*", "piel"], ["*/M_Manos*", "piel"], ["*/M_Botas*", "cuero"], ["*/M_Guantes*", "cuero"],
 	["*Mechas/*", "mechones"], ["*/*Pelo*", "pelo"],

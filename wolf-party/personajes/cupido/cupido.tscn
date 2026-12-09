@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://personajes/cupido/cupido.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/cupido/modelo/bufon_v5.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cupido"]
+radius = 0.27
+height = 1.45
+
+[node name="Cupido" type="CharacterBody3D"]
+script = ExtResource("1")
+altura_salto = 1.1
+peso = 0.8
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)
+shape = SubResource("CapsuleShape3D_cupido")
+
+[node name="Modelo" parent="." instance=ExtResource("2")]
