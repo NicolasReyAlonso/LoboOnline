@@ -21,6 +21,7 @@ extends Node
 ##                                     red con --wp-codigo, o la primera pública)
 ##   --wp-privada  --wp-codigo=CODIGO  (al crear) sala privada y con ese código; (al unirse) el código que se manda
 ##   --wp-roles=vidente,cupido...      (al crear) los roles especiales que entran (sin él, los guardados)
+##   --wp-bots=N                       (al crear) añade N bots a la sala
 ##   --wp-internet                     por internet (el Backend de --servidor=URL o el de siempre): --wp-unirse=CODIGO,
 ##                                     o "auto" para la primera pública
 ##   --wp-puerto=N  --nick=NOMBRE  --personaje=CARPETA (lobo, cazador...: ese personaje, sin reparto, para probar)
@@ -46,6 +47,10 @@ const MIN_JUGADORES := 3              ## para empezar desde la sala (las pruebas
 ## Los roles especiales que el anfitrión puede poner o quitar (carpetas de personajes/), en el orden de la sala. Los
 ## demás del pueblo son elfos.
 const ESPECIALES: Array[String] = ["vidente", "cupido", "baltasar", "bruja", "papanoel", "cazador", "lobo_albino"]
+## Los bots (los pone el anfitrión en la sala, para probar o para ser más): jugadores sin equipo que lleva el servidor
+## (red/bot.gd). Su id es negativo; su personaje es del servidor.
+const NOMBRES_BOT: Array[String] = ["Toño", "Lola", "Paco", "Rosa", "Manolo", "Carmen", "Pepe", "Lucía", "Chema",
+	"Maite", "Quique", "Nuria", "Fermín", "Elena", "Rufo", "Pili", "Damián", "Sole", "Goyo"]
 ## Para distinguir a cada jugador: el color de su nombre.
 const COLORES: Array[Color] = [Color("#f2c66d"), Color("#6dc2f2"), Color("#f26d8f"), Color("#7ef26d"), Color("#c38df2"),
 	Color("#f2996d"), Color("#6df2d0"), Color("#f26dee"), Color("#d6f26d"), Color("#8d9ff2")]
@@ -179,6 +184,9 @@ func _abrir_sala(publica: bool, codigo: String) -> void:
 	sala = {"publica": publica, "codigo": codigo, "roles": roles}
 	_guardar_ajustes()
 	jugadores = {1: {"nick": nick, "personaje": _personaje_valido(personaje)}}
+	for _i in int(opciones.get("wp-bots", "0")):
+		var id := -1 - _i
+		jugadores[id] = {"nick": "%s (bot)" % NOMBRES_BOT[_i % NOMBRES_BOT.size()], "personaje": "", "bot": true}
 	if opciones.has("wp-prueba") or opciones.has("wp-crear"):
 		print("RED sala %s (%s)" % [codigo, "pública" if publica else "privada"])
 	_en_sala = true
@@ -241,6 +249,55 @@ func poner_rol(rol: String, si: bool) -> void:
 	sala_cambiada.emit()
 
 
+## Los ids de los jugadores en el orden de la sala (y de los colores y los sitios al aparecer): las personas (el
+## anfitrión, el primero) y luego los bots, por orden de llegada.
+static func ordenados(ids: Array) -> Array:
+	var r := ids.duplicate()
+	r.sort_custom(func(a: int, b: int) -> bool:
+		if es_bot(a) != es_bot(b):
+			return not es_bot(a)
+		return a < b if not es_bot(a) else a > b)
+	return r
+
+
+## ¿Es un bot el jugador "id"?
+static func es_bot(id: int) -> bool:
+	return id < 0
+
+
+## (anfitrión) Añade un bot a la sala.
+func poner_bot() -> void:
+	if not multiplayer.is_server() or en_partida or jugadores.size() >= MAX_JUGADORES:
+		return
+	var id := -1
+	while jugadores.has(id):
+		id -= 1
+	var usados := jugadores.values().map(func(j: Dictionary) -> String: return j.nick)
+	var libres := NOMBRES_BOT.filter(func(n: String) -> bool: return not (n + " (bot)") in usados)
+	var nombre: String = (libres.pick_random() if not libres.is_empty() else "Bot") + " (bot)"
+	jugadores[id] = {"nick": _nick_libre(nombre), "personaje": "", "bot": true}
+	_poner_jugadores.rpc(jugadores, sala)
+	sala_cambiada.emit()
+	_quizas_empezar()
+
+
+## (anfitrión) Quita el último bot que se puso.
+func quitar_bot() -> void:
+	if not multiplayer.is_server() or en_partida:
+		return
+	var bots := jugadores.keys().filter(es_bot)
+	if bots.is_empty():
+		return
+	bots.sort()
+	jugadores.erase(bots[0])
+	_poner_jugadores.rpc(jugadores, sala)
+	sala_cambiada.emit()
+
+
+func cuantos_bots() -> int:
+	return jugadores.keys().filter(es_bot).size()
+
+
 ## Cuántos lobos hay con "n" jugadores (el albino no cuenta: es del pueblo).
 static func lobos_para(n: int) -> int:
 	if n >= 16: return 5
@@ -278,8 +335,7 @@ func por_que_no_empezar() -> String:
 func empezar() -> void:
 	if not multiplayer.is_server() or en_partida or jugadores.is_empty() or por_que_no_empezar() != "":
 		return
-	var ids := jugadores.keys()
-	ids.sort()
+	var ids := ordenados(jugadores.keys())
 	# los que traen personaje puesto (pruebas) lo llevan; a los demás se les reparte lo que queda
 	var quedan := composicion(ids.size(), sala.get("roles", []))
 	for id: int in ids:

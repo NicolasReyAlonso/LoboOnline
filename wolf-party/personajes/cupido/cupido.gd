@@ -235,7 +235,7 @@ func _antes_de_moverse(delta: float) -> void:
 	_actualizar_estamina(delta)
 	if fase == Fase.SUELO or fase == Fase.ATERRIZA:
 		_doble_usado = false
-	elif controlable and Input.is_action_just_pressed(&"saltar") and puede_doble_salto():
+	elif controlable and tecla_recien(&"saltar") and puede_doble_salto():
 		_doble_salto()
 	_actualizar_planeo(delta)
 	_actualizar_accion(delta)
@@ -288,7 +288,7 @@ func _doble_salto() -> void:
 	_impulsado = true
 	gastar_estamina(doble_salto_coste * estamina_maxima)
 	velocity.y = sqrt(2.0 * gravedad * altura_doble_salto)
-	var e := Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+	var e := mover_pedido()
 	if e.length() > 0.2:
 		var dir := Vector3(e.x, 0.0, e.y).normalized()
 		if camara:
@@ -306,7 +306,7 @@ func _doble_salto() -> void:
 
 ## Con el salto mantenido, bajando: abre las alas y cae despacio mientras le dure la estamina.
 func _actualizar_planeo(delta: float) -> void:
-	var pide := controlable and _libre_en_el_aire() and Input.is_action_pressed(&"saltar") and velocity.y < 0.0 \
+	var pide := controlable and _libre_en_el_aire() and tecla(&"saltar") and velocity.y < 0.0 \
 		and estamina > 0.0 and not agotado_ and (accion == "" or accion in ARCO)      # planeando también dispara
 	if pide != planeando:
 		_planear(pide)

@@ -573,9 +573,9 @@ func _volar(delta: float) -> void:
 	var vertical := 0.0
 	var rapido := false
 	if controlable:
-		entrada = Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
-		vertical = Input.get_action_strength(&"saltar") - Input.get_action_strength(&"descender")
-		rapido = Input.is_action_pressed(&"correr") or _correr_fijo
+		entrada = mover_pedido()
+		vertical = fuerza_tecla(&"saltar") - fuerza_tecla(&"descender")
+		rapido = tecla(&"correr") or _correr_fijo
 	if entrada.length() < 0.01:
 		_correr_fijo = false
 	var dir := Vector3(entrada.x, 0.0, entrada.y)

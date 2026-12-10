@@ -29,6 +29,8 @@ var _casillas := {}                   # rol -> CheckBox (el anfitrión) o Label 
 var _reparto: Label
 var _empezar: Button
 var _espera: Label
+var _bots: HBoxContainer
+var _cuantos_bots: Label
 
 
 func _ready() -> void:
@@ -269,15 +271,32 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 	var columnas := HBoxContainer.new()
 	columnas.add_theme_constant_override(&"separation", 28)
 	_sala.add_child(columnas)
+	var izq := VBoxContainer.new()
+	izq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	izq.add_theme_constant_override(&"separation", 6)
+	columnas.add_child(izq)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 250)
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 210)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	columnas.add_child(scroll)
+	izq.add_child(scroll)
 	_lista = VBoxContainer.new()
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lista.add_theme_constant_override(&"separation", 4)
 	scroll.add_child(_lista)
+	_bots = HBoxContainer.new()          # solo el anfitrión
+	_bots.add_theme_constant_override(&"separation", 8)
+	izq.add_child(_bots)
+	var menos := TemaLobo.boton("−", 38)
+	menos.custom_minimum_size.x = 48
+	menos.pressed.connect(Red.quitar_bot)
+	_bots.add_child(menos)
+	_cuantos_bots = TemaLobo.texto("", 16)
+	_cuantos_bots.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_bots.add_child(_cuantos_bots)
+	var mas := TemaLobo.boton("+", 38)
+	mas.custom_minimum_size.x = 48
+	mas.pressed.connect(Red.poner_bot)
+	_bots.add_child(mas)
 	_roles = VBoxContainer.new()
 	_roles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_roles.add_theme_constant_override(&"separation", 2)
@@ -348,8 +367,7 @@ func _pintar() -> void:
 
 	for n in _lista.get_children():
 		n.queue_free()
-	var ids := Red.jugadores.keys()
-	ids.sort()
+	var ids := Red.ordenados(Red.jugadores.keys())
 	_lista.add_child(TemaLobo.texto("Jugadores (%d / %d)" % [ids.size(), Red.MAX_JUGADORES], 18))
 	for i in ids.size():
 		var id: int = ids[i]
@@ -384,6 +402,9 @@ func _pintar() -> void:
 
 	var no := Red.por_que_no_empezar()
 	_empezar.visible = anfitrion
+	_bots.visible = anfitrion
+	var n := Red.cuantos_bots()
+	_cuantos_bots.text = "Sin bots" if n == 0 else ("1 bot" if n == 1 else "%d bots" % n)
 	_empezar.disabled = no != ""
 	_espera.text = no if anfitrion else "Esperando a que el anfitrión empiece la partida…"
 	_espera.visible = _espera.text != ""

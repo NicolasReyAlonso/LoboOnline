@@ -261,7 +261,7 @@ func _antes_de_moverse(delta: float) -> void:
 	_actualizar_estamina(delta)
 	if fase == Fase.SUELO or fase == Fase.ATERRIZA:
 		_doble_usado = false
-	elif controlable and Input.is_action_just_pressed(&"saltar") and puede_doble_salto():
+	elif controlable and tecla_recien(&"saltar") and puede_doble_salto():
 		_doble_salto()
 	_actualizar_accion(delta)
 
@@ -274,7 +274,7 @@ func _boton_esprintar() -> StringName:
 
 func _actualizar_estamina(delta: float) -> void:
 	if not es_copia():                # la estamina es del dueño; a las copias solo les llega si jadea
-		var pide := controlable and _hay_entrada and Input.is_action_pressed(_boton_esprintar())
+		var pide := controlable and _hay_entrada and tecla(_boton_esprintar())
 		esprintando = pide and not sin_aliento and estamina > 0.0 and accion != "coger_azada" and not _bloqueado()
 		marcha_impuesta = &"esprintar" if esprintando else &""
 		_desde_gasto += delta
@@ -318,7 +318,7 @@ func _doble_salto() -> void:
 	_impulsado = true
 	gastar_estamina(doble_salto_coste * estamina_maxima)
 	velocity.y = sqrt(2.0 * gravedad * altura_doble_salto)
-	var e := Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+	var e := mover_pedido()
 	if e.length() > 0.2:
 		var dir := Vector3(e.x, 0.0, e.y).normalized()
 		if camara:

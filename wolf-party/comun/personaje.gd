@@ -57,6 +57,8 @@ var controlable: bool:
 	get: return _mandado and cama == null and not muerto
 	set(v): _mandado = v
 var cama: Cama                           ## en la que está tumbado
+## Si lo tiene, lee de aquí en vez del teclado (los bots: red/bot.gd). Ver mover_pedido(), tecla() y tecla_recien().
+var mando: MandoVirtual
 ## Skin puesta: un id de ficha.skins (&"" = la de por defecto). Se puede cambiar en cualquier momento, también antes
 ## de meterlo en la escena; quien la pinta es _poner_skin.
 var skin: StringName = &"":
@@ -452,8 +454,7 @@ func _forma() -> CollisionShape3D:
 func _en_la_cama(delta: float) -> void:
 	var capsula := _forma().shape as CapsuleShape3D
 	if _cama_t >= 1.0 and not _saliendo and not ReglasPartida.noche:      # de noche no se levanta (solo un golpe lo saca)
-		_saliendo = _mandado and (Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras").length() > 0.3
-			or Input.is_action_just_pressed(&"saltar") or Input.is_action_just_pressed(&"interactuar"))
+		_saliendo = _mandado and (mover_pedido().length() > 0.3 or tecla_recien(&"saltar") or tecla_recien(&"interactuar"))
 	_cama_t = clampf(_cama_t + (-delta if _saliendo else delta) / TUMBARSE_S, 0.0, 1.0)
 	if _saliendo and _cama_t <= 0.0:
 		_cama_giro = cama.global_rotation.y + (PI / 2.0 if cama.to_local(_cama_desde).x > 0.0 else -PI / 2.0)
@@ -572,7 +573,7 @@ func _physics_process(delta: float) -> void:
 	# entrada, relativa a la cámara
 	var entrada := Vector2.ZERO
 	if controlable:
-		entrada = Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+		entrada = mover_pedido()
 	var dir := Vector3(entrada.x, 0.0, entrada.y)
 	if camara:
 		dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
@@ -582,9 +583,9 @@ func _physics_process(delta: float) -> void:
 	var fuerza := minf(entrada.length(), 1.0)
 	if fuerza < 0.01:
 		_correr_fijo = false
-	if controlable and (Input.is_action_pressed(&"correr") or _correr_fijo):
+	if controlable and (tecla(&"correr") or _correr_fijo):
 		marcha = &"correr"
-	elif controlable and Input.is_action_pressed(&"caminar"):
+	elif controlable and tecla(&"caminar"):
 		marcha = &"andar"
 	elif fuerza > 0.01 and fuerza < STICK_TROTE:  # solo pasa con stick: las teclas dan 1
 		marcha = &"andar"
@@ -615,7 +616,7 @@ func _physics_process(delta: float) -> void:
 	# vertical: gravedad y salto
 	if not estaba_en_suelo:
 		velocity.y -= gravedad * delta
-	if controlable and Input.is_action_just_pressed(&"saltar") and estaba_en_suelo and not _bloqueado() \
+	if controlable and tecla_recien(&"saltar") and estaba_en_suelo and not _bloqueado() \
 			and (fase == Fase.SUELO or (fase == Fase.ATERRIZA and _aterriza_t > 0.1)):
 		_empezar_salto(hv.length())
 	if fase == Fase.PREPARA_SALTO:
@@ -813,7 +814,28 @@ func pide(accion: StringName) -> bool:
 	if es_copia():
 		var i := TECLAS_RED.find(accion)
 		return i >= 0 and (_red_teclas >> i) & 1 == 1
-	return controlable and Input.is_action_pressed(accion)
+	return controlable and tecla(accion)
+
+
+## Lo que pide el stick o las teclas de moverse (como Input.get_vector de mover_*), del mando si lo tiene.
+func mover_pedido() -> Vector2:
+	if mando:
+		return mando.eje
+	return Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras")
+
+
+## ¿Tiene pulsada la acción? (del mando si lo tiene; si no, del teclado o el mando de verdad)
+func tecla(accion: StringName) -> bool:
+	return mando.pulsada(accion) if mando else Input.is_action_pressed(accion)
+
+
+## ¿La acaba de pulsar? (como Input.is_action_just_pressed)
+func tecla_recien(accion: StringName) -> bool:
+	return mando.recien_pulsada(accion) if mando else Input.is_action_just_pressed(accion)
+
+
+func fuerza_tecla(accion: StringName) -> float:
+	return mando.fuerza(accion) if mando else Input.get_action_strength(accion)
 
 
 ## Le da un golpe a "n" (de los "golpeables"). Solo cuenta el que da el dueño; en las copias no hace nada, porque ya lo

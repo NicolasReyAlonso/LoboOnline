@@ -103,10 +103,9 @@ func _aparecer_todos() -> void:
 	for peer in conectados:
 		if not _listos.has(peer):
 			_echar_tarde(peer)
-	var ids := Red.reparto.keys()
-	ids.sort()
+	var ids := Red.ordenados(Red.reparto.keys())
 	for i in ids.size():
-		if not ids[i] in conectados or not _listos.has(ids[i]):
+		if not Red.es_bot(ids[i]) and (not ids[i] in conectados or not _listos.has(ids[i])):
 			continue
 		var d: Dictionary = Red.reparto[ids[i]].duplicate()
 		d.peer = ids[i]
@@ -142,7 +141,7 @@ func _crear(d: Dictionary) -> Node:
 	p.transform = d.sitio
 	p.controlable = false
 	p.add_child(_sincronizador(p))
-	p.set_multiplayer_authority(d.peer)
+	p.set_multiplayer_authority(1 if Red.es_bot(d.peer) else d.peer)   # a los bots los lleva el servidor
 	p.ready.connect(_al_aparecer.bind(p, d), CONNECT_ONE_SHOT)
 	return p
 
@@ -174,7 +173,17 @@ func _propiedad(c: SceneReplicationConfig, prop: StringName, modo: SceneReplicat
 func _al_aparecer(p: Personaje, d: Dictionary) -> void:
 	p.modelo.rotation.y = PI          # mirando al pueblo
 	p._red_modelo = p.modelo.transform
-	if p.is_multiplayer_authority():
+	if Red.es_bot(d.peer):
+		var c := CamaraRemota.new()
+		p.camara = c
+		p.add_child(c)
+		_poner_nombre(p, d.nick, d.color)
+		if multiplayer.is_server():
+			var b := Bot.new()
+			b.partida = self
+			b.nav = _nav_bots()
+			p.add_child(b)
+	elif p.is_multiplayer_authority():
 		entorno.jugar_en_red(p)
 		PantallaCarga.listo()
 	else:
@@ -183,6 +192,15 @@ func _al_aparecer(p: Personaje, d: Dictionary) -> void:
 		p.add_child(c)
 		_poner_nombre(p, d.nick, d.color)
 	reglas.nuevo(p)
+
+
+# (servidor) la malla por la que andan los bots: se hace la primera vez que hace falta
+func _nav_bots() -> NavBots:
+	var n := get_parent().get_node_or_null(^"NavBots") as NavBots
+	if n == null:
+		n = NavBots.new()
+		get_parent().add_child(n)
+	return n
 
 
 func _poner_nombre(p: Personaje, nick: String, color: Color) -> void:

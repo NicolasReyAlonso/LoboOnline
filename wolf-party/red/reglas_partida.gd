@@ -9,13 +9,14 @@ extends Node
 ##      · a sí mismo;
 ##      · los lobos se ven entre ellos; al lobo albino (que es del pueblo) lo ven como un lobo normal, y él a ellos como
 ##        lobos;
-##      · al que se ha delatado o ha muerto lo ven todos como es;
+##      · al que ha muerto lo ven todos como es, y al que se ha delatado, los que le han visto;
 ##      · los muertos ven a todos como son.
 ##    Los elfos de verdad llevan también los colores de su jugador: no se distinguen de los disfrazados.
 ##  - Delatarse: lo decide el servidor. Si alguien usa una habilidad de su rol (Personaje.habilidades_red,
 ##    usando_habilidad, Interactuable.es_habilidad) y otro jugador vivo, fuera de la cama y que lo ve disfrazado lo tiene
 ##    en pantalla (dentro del campo de visión de su cámara, a menos de VISTA_MAX y sin paredes en medio de su cabeza, su
-##    pecho o sus pies), queda delatado para siempre y todos lo ven como es.
+##    pecho o sus pies), queda delatado ante ese jugador: él (solo él) lo ve desde entonces como es, y al delatado se le
+##    avisa de quién le ha visto. Los demás siguen viéndolo disfrazado hasta que también le vean.
 ##  - Día y noche (CicloDia, que en red lleva el servidor): el día dura Red.ajustes.dia_s y la noche, noche_s. Al
 ##    anochecer muere quien no esté tumbado en una cama, menos los lobos (el albino también), la vidente o Papá Noel si
 ##    llevan una vela (se les gasta) y el último al que Baltasar, si sigue vivo, le ha puesto el escudo. De noche no se
@@ -56,7 +57,8 @@ var partida: PartidaRed
 var ciclo: CicloDia                     ## el reloj del mapa (null si el mapa no tiene)
 var votacion := Votacion.new()
 var terminada := false                  ## ya ha ganado alguien
-var _delatados := {}                    # peer -> peer del testigo
+var _delatados := {}                    # peers que se han delatado ante mí (los veo como son) -> true
+var _saben := {}                        # (servidor) peer -> {peer de cada testigo que le ha visto: true}
 var _vistos := {}                       # (si soy la vidente) peers que he mirado con la bola: los veo como son
 var _ventana := {}                      # (servidor) Personaje -> s que aún cuenta lo último que ha empezado
 var _mirar_t := 0.0
@@ -184,10 +186,15 @@ func esta_delatado(p: Personaje) -> bool:
 	return _delatados.has(peer_de(p))
 
 
+## ¿Es "p" el personaje del jugador de este equipo? (Los bots los lleva el anfitrión, pero no son suyos.)
+static func es_mio(p: Personaje) -> bool:
+	return peer_de(p) == Red.mi_id()
+
+
 ## Cómo se ve a "p" en este equipo.
 func forma_aqui(p: Personaje) -> Forma:
 	var yo := partida.personaje_de(Red.mi_id())
-	if p.is_multiplayer_authority() or p.muerto or esta_delatado(p) or (yo and yo.muerto) or _vistos.has(peer_de(p)):
+	if es_mio(p) or p.muerto or esta_delatado(p) or (yo and yo.muerto) or _vistos.has(peer_de(p)):
 		return Forma.PROPIA
 	return forma(rol(Red.mi_id()), rol_de(p))
 
@@ -267,17 +274,25 @@ func _regenerar(delta: float) -> void:
 		_sin_dano[p] = [p.vida, t]
 
 
-# ¿lo está viendo alguien que no sepa lo que es? Entonces queda delatado
+# ¿lo está viendo alguien que no sepa lo que es? Entonces queda delatado ante él (solo ante los que le ven)
 func _mirar(p: Personaje) -> void:
-	if p.muerto or esta_delatado(p):
+	if p.muerto:
 		return
+	var peer := peer_de(p)
+	var saben: Dictionary = _saben.get_or_add(peer, {})
 	for testigo in partida.personajes():
-		if testigo == p or testigo.muerto or testigo.cama or forma(rol_de(testigo), rol_de(p)) != Forma.ELFO:
+		var t := peer_de(testigo)
+		if testigo == p or saben.has(t) or testigo.muerto or testigo.cama \
+				or forma(rol_de(testigo), rol_de(p)) != Forma.ELFO:
 			continue
-		if ve(testigo, p):
-			_delatado.rpc(peer_de(p), peer_de(testigo))
-			_delatado(peer_de(p), peer_de(testigo))
-			return
+		if not ve(testigo, p):
+			continue
+		saben[t] = true
+		if t == Red.mi_id():
+			_delatado(peer)
+		elif Red.activa() and not Red.es_bot(t):
+			_delatado.rpc_id(t, peer)
+		_avisar_a(peer, "¡%s te ha visto! Ya sabe que eres: %s" % [_nick(t), Red.ficha(rol(peer)).nombre])
 
 
 ## ¿Tiene "testigo" a "p" en pantalla? Su cámara (Personaje.red_camara): la cabeza, el pecho o los pies de "p" dentro
@@ -307,27 +322,27 @@ func ve(testigo: Personaje, p: Personaje) -> bool:
 	return false
 
 
-# en todos: "peer" se ha delatado (lo ha visto "testigo")
+# en el testigo: le ha visto usar algo de su rol a "peer"; desde ahora lo ve como es
 @rpc("authority", "call_remote", "reliable")
-func _delatado(peer: int, testigo: int) -> void:
+func _delatado(peer: int) -> void:
 	if _delatados.has(peer):
 		return
-	_delatados[peer] = testigo
+	_delatados[peer] = true
 	var p := partida.personaje_de(peer)
 	if p:
 		_vestir(p)
-	_avisar("¡%s se ha delatado! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre])
+	_avisar("¡Has visto a %s usar su habilidad! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre])
 
 
 # --- la bola de la vidente ---------------------------------------------------------------------------------------------
 
 # en todos: "vidente" ha mirado con la bola a "objetivo". Solo ella lo ve desde ahora como es; a él se le avisa
 func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
-	if vidente.is_multiplayer_authority():
+	if es_mio(vidente):
 		_vistos[peer_de(objetivo)] = true
 		_vestir(objetivo)
 		_avisar("La bola te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre])
-	elif objetivo.is_multiplayer_authority():
+	elif es_mio(objetivo):
 		_avisar("¡La vidente te ha descubierto! Sabe lo que eres.")
 
 
@@ -343,7 +358,7 @@ func _al_morir(p: Personaje) -> void:
 					ciclo.saltar_a(CicloDia.AMANECE))
 		_mirar_victoria.call_deferred()
 	_ventana.erase(p)
-	if p.is_multiplayer_authority():
+	if es_mio(p):
 		for o in partida.personajes():   # los muertos ven a todos como son
 			_vestir(o)
 		_mirar_a_otro(1)
@@ -624,7 +639,7 @@ func avisar(texto: String) -> void:
 func _avisar_a(peer: int, texto: String) -> void:
 	if peer == Red.mi_id():
 		_avisar(texto)
-	elif Red.activa():
+	elif Red.activa() and not Red.es_bot(peer):
 		_aviso_red.rpc_id(peer, texto)
 
 

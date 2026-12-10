@@ -337,9 +337,15 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
   16-20: 5), los especiales que quepan en el resto (al azar si no caben todos) y los demás, elfos. Nadie elige personaje
   (`--personaje` solo para las pruebas).
 
+- **Bots** (`red/bot.gd`): el anfitrión pone o quita bots en la sala (− / +) y cuentan como jugadores para el reparto.
+  Los lleva su equipo con un mando virtual (`comun/mando_virtual.gd`, `Personaje.mando`) por una malla de navegación que
+  se hace al empezar (`red/nav_bots.gd`). De día pasean; los del pueblo se van a una cama antes de anochecer y se
+  levantan al amanecer; el lobo caza de noche; en las votaciones dicen algo y votan. No usan las habilidades de su rol.
+
 Al empezar sale una pantalla de carga (`interfaz/pantalla_carga.gd`) hasta que han cargado todos. Encima de los demás se ve
 su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
-- Todos se ven como elfos hasta que alguien les ve usar algo de su rol (se delatan). Los lobos se ven entre ellos.
+- Todos se ven como elfos. Quien ve a otro usar algo de su rol lo ve desde entonces como es (se ha delatado ante él,
+  y al delatado se le avisa); los demás lo siguen viendo disfrazado. Los lobos se ven entre ellos.
 - **Noche**: al anochecer muere quien no esté tumbado en una cama, menos los lobos, la vidente o Papá Noel con vela (se
   gasta) y el último al que Baltasar (vivo) le ha puesto el escudo. De noche no se sale de la cama a propósito y el que
   duerme no ve nada. Si de noche un lobo mata a alguien (menos el albino a un lobo), a los 3 s se hace de día.
