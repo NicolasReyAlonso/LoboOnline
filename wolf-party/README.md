@@ -342,6 +342,10 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
   se hace al empezar (`red/nav_bots.gd`). De día pasean; los del pueblo se van a una cama antes de anochecer y se
   levantan al amanecer; el lobo caza de noche; en las votaciones dicen algo y votan. No usan las habilidades de su rol.
 
+- **Controles táctiles** (`comun/controles_tactiles.gd`, autoload Tactil): en Android, joystick a la izquierda,
+  arrastrar para la cámara y botones (Acción, Acción 2, Saltar, Usar, Correr, Menú; Arma y Recargar del cazador,
+  Bajar de la bruja). Solo durante el juego; en los menús el dedo hace de ratón. En el escritorio: `--wp-tactil`.
+
 Al empezar sale una pantalla de carga (`interfaz/pantalla_carga.gd`) hasta que han cargado todos. Encima de los demás se ve
 su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
 - Todos se ven como elfos. Quien ve a otro usar algo de su rol lo ve desde entonces como es (se ha delatado ante él,

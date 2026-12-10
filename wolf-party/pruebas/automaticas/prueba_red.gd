@@ -190,8 +190,55 @@ func _entre(a: float, b: float) -> bool:
 	return _t >= a and _t < b
 
 
+# un dedo en la pantalla (como Android): "fase" 0 tocar, 1 arrastrar hasta "donde", 2 soltar
+func _dedo(indice: int, donde: Vector2, fase: int, relativo := Vector2.ZERO) -> void:
+	var e: InputEvent
+	if fase == 1:
+		var d := InputEventScreenDrag.new()
+		d.index = indice
+		d.position = donde
+		d.relative = relativo
+		e = d
+	else:
+		var t := InputEventScreenTouch.new()
+		t.index = indice
+		t.position = donde
+		t.pressed = fase == 0
+		e = t
+	Input.parse_input_event(e)
+
+
+var _tactil_antes := Vector3.ZERO
+var _tactil_giro := 0.0
+
+
 func _seguir_guion() -> void:
 	match _guion:
+		"tactil":                   # con --wp-tactil: joystick hacia delante, girar arrastrando y el botón Acción
+			var tam := get_viewport().get_visible_rect().size
+			var joy := Vector2(tam.x * 0.15, tam.y * 0.7)
+			var tactil: Node = get_node(^"/root/Tactil")
+			if _entre(2.0, 2.02):
+				print("TACTIL activo=%s" % tactil.activo)
+				_tactil_antes = _yo.global_position
+				_dedo(0, joy, 0)
+				_dedo(0, joy + Vector2(0, -150), 1, Vector2(0, -150))
+			if _entre(3.0, 3.02) and Red.opciones.has("wp-foto"):
+				get_viewport().get_texture().get_image().save_png(Red.opciones["wp-foto"])
+			if _entre(4.0, 4.02):
+				_dedo(0, joy, 2)
+				print("TACTIL anda %.1f m" % _tactil_antes.distance_to(_yo.global_position))
+				_tactil_giro = _yo.camara.rotation.y
+				_dedo(1, Vector2(tam.x * 0.6, tam.y * 0.4), 0)
+				_dedo(1, Vector2(tam.x * 0.6 + 200, tam.y * 0.4), 1, Vector2(200, 0))
+				_dedo(1, Vector2(tam.x * 0.6 + 200, tam.y * 0.4), 2)
+			if _entre(4.5, 4.52):
+				print("TACTIL gira %.2f rad" % absf(_yo.camara.rotation.y - _tactil_giro))
+				var boton: Vector2 = tactil._botones[0][2]
+				print("TACTIL boton %s en %s" % [tactil._botones[0][0], boton])
+				_dedo(2, boton, 0)
+			if _entre(4.7, 4.72):
+				_dedo(2, Vector2.ZERO, 2)
 		"andar":
 			_pulsar(&"mover_adelante", _entre(1.0, 4.0) or _entre(5.0, 8.0))
 			_pulsar(&"correr", _entre(5.0, 8.0))

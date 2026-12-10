@@ -123,9 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if Time.get_ticks_msec() < _ignorar_raton_hasta:
 			return  # al capturar, el sistema centra el puntero y llega un salto enorme
-		var s := sensibilidad * lerpf(1.0, _sens_apuntando(), _apunta)
-		_yaw -= event.relative.x * s
-		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(inclinacion_min), _tope_arriba())
+		girar(event.relative)
 	elif event is InputEventMouseButton and event.pressed and not _rueda_ajena():
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_acercar(-0.6)
@@ -133,6 +131,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_acercar(0.6)
 	elif event is InputEventPanGesture:
 		_acercar(event.delta.y * 0.25)
+
+
+## Gira como si el ratón se hubiera movido "relativo" píxeles (también el dedo: controles táctiles).
+func girar(relativo: Vector2) -> void:
+	var s := sensibilidad * lerpf(1.0, _sens_apuntando(), _apunta)
+	_yaw -= relativo.x * s
+	_pitch = clampf(_pitch - relativo.y * s, deg_to_rad(inclinacion_min), _tope_arriba())
 
 
 ## Se separa "metros" más de lo elegido con el zoom (p. ej. volando); 0 para volver.

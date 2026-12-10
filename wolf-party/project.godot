@@ -11,16 +11,18 @@ config_version=5
 [application]
 
 config/name="WolfParty"
-config/version="0.1.0-pre-alpha1"
+config/version="0.1.0-pre-alpha1-android-fix"
 run/main_scene="res://menu/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
+config/quit_on_go_back=false
 
 [autoload]
 
 MCPRuntime="*uid://cwvptllbj4frg"
 ServidorLobo="*res://clasico/servidor_lobo.gd"
 Red="*res://red/red.gd"
+Tactil="*res://comun/controles_tactiles.gd"
 
 [display]
 

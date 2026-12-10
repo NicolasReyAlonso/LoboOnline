@@ -33,6 +33,9 @@ var _menu_red: CanvasLayer
 func _ready() -> void:
 	_sitio = inicio.global_transform
 	add_child(marcador)
+	if get_node(^"/root/Tactil").hay_tactil():   # con los dedos: ni las teclas ni el estado de depuración
+		ayuda.visible = false
+		info.visible = false
 	# la ayuda parte las líneas al ancho de la ventana, y el estado va siempre justo debajo
 	ayuda.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	ayuda.offset_left = 14.0
