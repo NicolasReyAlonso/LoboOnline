@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://nwmgmgcwu3lc"
 path.s3tc="res://.godot/imported/cazador_v84_franela_mosaico.png-c4cdf3185078d610672fd541450b9eef.s3tc.ctex"
+path.etc2="res://.godot/imported/cazador_v84_franela_mosaico.png-c4cdf3185078d610672fd541450b9eef.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cazador/modelo/cazador_v84_franela_mosaico.png"
-dest_files=["res://.godot/imported/cazador_v84_franela_mosaico.png-c4cdf3185078d610672fd541450b9eef.s3tc.ctex"]
+dest_files=["res://.godot/imported/cazador_v84_franela_mosaico.png-c4cdf3185078d610672fd541450b9eef.s3tc.ctex", "res://.godot/imported/cazador_v84_franela_mosaico.png-c4cdf3185078d610672fd541450b9eef.etc2.ctex"]
 
 [params]
 

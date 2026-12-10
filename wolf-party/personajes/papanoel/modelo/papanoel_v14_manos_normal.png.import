@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkrfg3dpfgaxy"
 path.s3tc="res://.godot/imported/papanoel_v14_manos_normal.png-39048cccb40a1eb46088216c9f33093e.s3tc.ctex"
+path.etc2="res://.godot/imported/papanoel_v14_manos_normal.png-39048cccb40a1eb46088216c9f33093e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_manos_normal.png"
-dest_files=["res://.godot/imported/papanoel_v14_manos_normal.png-39048cccb40a1eb46088216c9f33093e.s3tc.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_manos_normal.png-39048cccb40a1eb46088216c9f33093e.s3tc.ctex", "res://.godot/imported/papanoel_v14_manos_normal.png-39048cccb40a1eb46088216c9f33093e.etc2.ctex"]
 
 [params]
 

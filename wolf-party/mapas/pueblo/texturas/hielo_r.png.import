@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://14fe7e0fh3gp"
 path.s3tc="res://.godot/imported/hielo_r.png-d81f9f8e3385f9ad615847fa0f531a28.s3tc.ctex"
+path.etc2="res://.godot/imported/hielo_r.png-d81f9f8e3385f9ad615847fa0f531a28.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/hielo_r.png"
-dest_files=["res://.godot/imported/hielo_r.png-d81f9f8e3385f9ad615847fa0f531a28.s3tc.ctex"]
+dest_files=["res://.godot/imported/hielo_r.png-d81f9f8e3385f9ad615847fa0f531a28.s3tc.ctex", "res://.godot/imported/hielo_r.png-d81f9f8e3385f9ad615847fa0f531a28.etc2.ctex"]
 
 [params]
 

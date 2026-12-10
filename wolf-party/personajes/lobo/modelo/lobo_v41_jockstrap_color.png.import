@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://br28l2t0rkpup"
 path.s3tc="res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.s3tc.ctex"
+path.etc2="res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/lobo/modelo/lobo_v41_jockstrap_color.png"
-dest_files=["res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.s3tc.ctex"]
+dest_files=["res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.s3tc.ctex", "res://.godot/imported/lobo_v41_jockstrap_color.png-899a559b430f19510f7c0e4aef0449d6.etc2.ctex"]
 
 [params]
 

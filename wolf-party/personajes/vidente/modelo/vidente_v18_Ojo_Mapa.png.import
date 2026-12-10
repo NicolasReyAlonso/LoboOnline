@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbcaso5j7d74f"
 path.s3tc="res://.godot/imported/vidente_v18_Ojo_Mapa.png-e33551c7fb34e079bd46673183b166cc.s3tc.ctex"
+path.etc2="res://.godot/imported/vidente_v18_Ojo_Mapa.png-e33551c7fb34e079bd46673183b166cc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_Ojo_Mapa.png"
-dest_files=["res://.godot/imported/vidente_v18_Ojo_Mapa.png-e33551c7fb34e079bd46673183b166cc.s3tc.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_Ojo_Mapa.png-e33551c7fb34e079bd46673183b166cc.s3tc.ctex", "res://.godot/imported/vidente_v18_Ojo_Mapa.png-e33551c7fb34e079bd46673183b166cc.etc2.ctex"]
 
 [params]
 

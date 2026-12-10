@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3vqpo8kqf6jx"
 path.s3tc="res://.godot/imported/borreguillo_n.png-773d7316aa09c6b2036b1452f3ec2f80.s3tc.ctex"
+path.etc2="res://.godot/imported/borreguillo_n.png-773d7316aa09c6b2036b1452f3ec2f80.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/borreguillo_n.png"
-dest_files=["res://.godot/imported/borreguillo_n.png-773d7316aa09c6b2036b1452f3ec2f80.s3tc.ctex"]
+dest_files=["res://.godot/imported/borreguillo_n.png-773d7316aa09c6b2036b1452f3ec2f80.s3tc.ctex", "res://.godot/imported/borreguillo_n.png-773d7316aa09c6b2036b1452f3ec2f80.etc2.ctex"]
 
 [params]
 

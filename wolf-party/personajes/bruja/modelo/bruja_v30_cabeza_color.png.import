@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbtmo1v5v3nhn"
 path.s3tc="res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.s3tc.ctex"
+path.etc2="res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_cabeza_color.png"
-dest_files=["res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.s3tc.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.s3tc.ctex", "res://.godot/imported/bruja_v30_cabeza_color.png-6bd1f99e576a62c4a04515f2fafe8a3f.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwrod1l2cpp24"
 path.s3tc="res://.godot/imported/vidente_v18_falda_color.png-94cd57fb65663a16b11a73394ec088b3.s3tc.ctex"
+path.etc2="res://.godot/imported/vidente_v18_falda_color.png-94cd57fb65663a16b11a73394ec088b3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_falda_color.png"
-dest_files=["res://.godot/imported/vidente_v18_falda_color.png-94cd57fb65663a16b11a73394ec088b3.s3tc.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_falda_color.png-94cd57fb65663a16b11a73394ec088b3.s3tc.ctex", "res://.godot/imported/vidente_v18_falda_color.png-94cd57fb65663a16b11a73394ec088b3.etc2.ctex"]
 
 [params]
 

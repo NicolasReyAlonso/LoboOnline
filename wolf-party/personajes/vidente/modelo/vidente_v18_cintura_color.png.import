@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cw521wnxlqn2a"
 path.s3tc="res://.godot/imported/vidente_v18_cintura_color.png-8801b6f8701dc101f2d099d2d27e01e4.s3tc.ctex"
+path.etc2="res://.godot/imported/vidente_v18_cintura_color.png-8801b6f8701dc101f2d099d2d27e01e4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_cintura_color.png"
-dest_files=["res://.godot/imported/vidente_v18_cintura_color.png-8801b6f8701dc101f2d099d2d27e01e4.s3tc.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_cintura_color.png-8801b6f8701dc101f2d099d2d27e01e4.s3tc.ctex", "res://.godot/imported/vidente_v18_cintura_color.png-8801b6f8701dc101f2d099d2d27e01e4.etc2.ctex"]
 
 [params]
 

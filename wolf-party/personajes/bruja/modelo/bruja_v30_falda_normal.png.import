@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqbu8vd6h44w7"
 path.s3tc="res://.godot/imported/bruja_v30_falda_normal.png-274cfb88af8d61bc714627ed1d18b71e.s3tc.ctex"
+path.etc2="res://.godot/imported/bruja_v30_falda_normal.png-274cfb88af8d61bc714627ed1d18b71e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_falda_normal.png"
-dest_files=["res://.godot/imported/bruja_v30_falda_normal.png-274cfb88af8d61bc714627ed1d18b71e.s3tc.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_falda_normal.png-274cfb88af8d61bc714627ed1d18b71e.s3tc.ctex", "res://.godot/imported/bruja_v30_falda_normal.png-274cfb88af8d61bc714627ed1d18b71e.etc2.ctex"]
 
 [params]
 

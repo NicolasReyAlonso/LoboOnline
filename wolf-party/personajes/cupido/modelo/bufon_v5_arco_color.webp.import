@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://kbh7wn1yag7r"
 path.s3tc="res://.godot/imported/bufon_v5_arco_color.webp-68270d071b8f4a79537b1f8c6971edbc.s3tc.ctex"
+path.etc2="res://.godot/imported/bufon_v5_arco_color.webp-68270d071b8f4a79537b1f8c6971edbc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cupido/modelo/bufon_v5_arco_color.webp"
-dest_files=["res://.godot/imported/bufon_v5_arco_color.webp-68270d071b8f4a79537b1f8c6971edbc.s3tc.ctex"]
+dest_files=["res://.godot/imported/bufon_v5_arco_color.webp-68270d071b8f4a79537b1f8c6971edbc.s3tc.ctex", "res://.godot/imported/bufon_v5_arco_color.webp-68270d071b8f4a79537b1f8c6971edbc.etc2.ctex"]
 
 [params]
 

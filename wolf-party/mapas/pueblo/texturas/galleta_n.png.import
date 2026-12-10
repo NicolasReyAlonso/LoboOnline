@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2lotbbia0xwb"
 path.s3tc="res://.godot/imported/galleta_n.png-a653e930cba7ff18c1092245ca0a0aaf.s3tc.ctex"
+path.etc2="res://.godot/imported/galleta_n.png-a653e930cba7ff18c1092245ca0a0aaf.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/galleta_n.png"
-dest_files=["res://.godot/imported/galleta_n.png-a653e930cba7ff18c1092245ca0a0aaf.s3tc.ctex"]
+dest_files=["res://.godot/imported/galleta_n.png-a653e930cba7ff18c1092245ca0a0aaf.s3tc.ctex", "res://.godot/imported/galleta_n.png-a653e930cba7ff18c1092245ca0a0aaf.etc2.ctex"]
 
 [params]
 

@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1ilc2jqhhxbe"
 path.s3tc="res://.godot/imported/bruja_v30_capelina_color.png-71e3b6b3d9ea050cc3bf93864f0f9bab.s3tc.ctex"
+path.etc2="res://.godot/imported/bruja_v30_capelina_color.png-71e3b6b3d9ea050cc3bf93864f0f9bab.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_capelina_color.png"
-dest_files=["res://.godot/imported/bruja_v30_capelina_color.png-71e3b6b3d9ea050cc3bf93864f0f9bab.s3tc.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_capelina_color.png-71e3b6b3d9ea050cc3bf93864f0f9bab.s3tc.ctex", "res://.godot/imported/bruja_v30_capelina_color.png-71e3b6b3d9ea050cc3bf93864f0f9bab.etc2.ctex"]
 
 [params]
 

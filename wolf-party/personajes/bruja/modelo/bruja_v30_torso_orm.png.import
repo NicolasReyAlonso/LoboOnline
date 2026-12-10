@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf5w1y3mdlauc"
 path.s3tc="res://.godot/imported/bruja_v30_torso_orm.png-58cc52a73ef208273f7830f56d49fe76.s3tc.ctex"
+path.etc2="res://.godot/imported/bruja_v30_torso_orm.png-58cc52a73ef208273f7830f56d49fe76.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_torso_orm.png"
-dest_files=["res://.godot/imported/bruja_v30_torso_orm.png-58cc52a73ef208273f7830f56d49fe76.s3tc.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_torso_orm.png-58cc52a73ef208273f7830f56d49fe76.s3tc.ctex", "res://.godot/imported/bruja_v30_torso_orm.png-58cc52a73ef208273f7830f56d49fe76.etc2.ctex"]
 
 [params]
 

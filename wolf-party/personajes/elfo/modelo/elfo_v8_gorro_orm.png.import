@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds1ib6prb1di3"
 path.bptc="res://.godot/imported/elfo_v8_gorro_orm.png-667948c332abb2d8148508d8dc5b3477.bptc.ctex"
+path.astc="res://.godot/imported/elfo_v8_gorro_orm.png-667948c332abb2d8148508d8dc5b3477.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://personajes/elfo/modelo/elfo_v8_gorro_orm.png"
-dest_files=["res://.godot/imported/elfo_v8_gorro_orm.png-667948c332abb2d8148508d8dc5b3477.bptc.ctex"]
+dest_files=["res://.godot/imported/elfo_v8_gorro_orm.png-667948c332abb2d8148508d8dc5b3477.bptc.ctex", "res://.godot/imported/elfo_v8_gorro_orm.png-667948c332abb2d8148508d8dc5b3477.astc.ctex"]
 
 [params]
 

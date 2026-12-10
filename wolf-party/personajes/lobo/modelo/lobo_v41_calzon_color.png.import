@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2o74rky7328n"
 path.s3tc="res://.godot/imported/lobo_v41_calzon_color.png-27f42a43af7a1ddf46a36fee3b0fbcc3.s3tc.ctex"
+path.etc2="res://.godot/imported/lobo_v41_calzon_color.png-27f42a43af7a1ddf46a36fee3b0fbcc3.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/lobo/modelo/lobo_v41_calzon_color.png"
-dest_files=["res://.godot/imported/lobo_v41_calzon_color.png-27f42a43af7a1ddf46a36fee3b0fbcc3.s3tc.ctex"]
+dest_files=["res://.godot/imported/lobo_v41_calzon_color.png-27f42a43af7a1ddf46a36fee3b0fbcc3.s3tc.ctex", "res://.godot/imported/lobo_v41_calzon_color.png-27f42a43af7a1ddf46a36fee3b0fbcc3.etc2.ctex"]
 
 [params]
 

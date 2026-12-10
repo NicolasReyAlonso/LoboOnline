@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://paqcdf4d2utc"
 path.s3tc="res://.godot/imported/cazador_v84_cabeza_orm.png-e5e341c6dda5d7e3a3fabfff07859def.s3tc.ctex"
+path.etc2="res://.godot/imported/cazador_v84_cabeza_orm.png-e5e341c6dda5d7e3a3fabfff07859def.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cazador/modelo/cazador_v84_cabeza_orm.png"
-dest_files=["res://.godot/imported/cazador_v84_cabeza_orm.png-e5e341c6dda5d7e3a3fabfff07859def.s3tc.ctex"]
+dest_files=["res://.godot/imported/cazador_v84_cabeza_orm.png-e5e341c6dda5d7e3a3fabfff07859def.s3tc.ctex", "res://.godot/imported/cazador_v84_cabeza_orm.png-e5e341c6dda5d7e3a3fabfff07859def.etc2.ctex"]
 
 [params]
 

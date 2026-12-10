@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhprsxjfr8o5y"
 path.s3tc="res://.godot/imported/vidente_v18_vestido_orm.png-ecd86b80c481768a06259e4216ace703.s3tc.ctex"
+path.etc2="res://.godot/imported/vidente_v18_vestido_orm.png-ecd86b80c481768a06259e4216ace703.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_vestido_orm.png"
-dest_files=["res://.godot/imported/vidente_v18_vestido_orm.png-ecd86b80c481768a06259e4216ace703.s3tc.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_vestido_orm.png-ecd86b80c481768a06259e4216ace703.s3tc.ctex", "res://.godot/imported/vidente_v18_vestido_orm.png-ecd86b80c481768a06259e4216ace703.etc2.ctex"]
 
 [params]
 

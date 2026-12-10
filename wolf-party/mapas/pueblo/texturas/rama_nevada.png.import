@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwncjxb0xt4vm"
 path.s3tc="res://.godot/imported/rama_nevada.png-d06833bbcac7500ab6476ca24471bd91.s3tc.ctex"
+path.etc2="res://.godot/imported/rama_nevada.png-d06833bbcac7500ab6476ca24471bd91.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/rama_nevada.png"
-dest_files=["res://.godot/imported/rama_nevada.png-d06833bbcac7500ab6476ca24471bd91.s3tc.ctex"]
+dest_files=["res://.godot/imported/rama_nevada.png-d06833bbcac7500ab6476ca24471bd91.s3tc.ctex", "res://.godot/imported/rama_nevada.png-d06833bbcac7500ab6476ca24471bd91.etc2.ctex"]
 
 [params]
 

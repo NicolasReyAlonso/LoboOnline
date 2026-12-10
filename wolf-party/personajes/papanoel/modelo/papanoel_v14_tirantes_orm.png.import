@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://by3kcsrdy4yif"
 path.s3tc="res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.s3tc.ctex"
+path.etc2="res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_tirantes_orm.png"
-dest_files=["res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.s3tc.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.s3tc.ctex", "res://.godot/imported/papanoel_v14_tirantes_orm.png-db470c06932c2d78c8f1971dcf00b53f.etc2.ctex"]
 
 [params]
 

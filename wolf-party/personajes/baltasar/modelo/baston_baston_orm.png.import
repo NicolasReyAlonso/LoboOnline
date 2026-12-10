@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://g62dbfa8i8gv"
 path.s3tc="res://.godot/imported/baston_baston_orm.png-1a00811f86135a3a6a1b8adb83227361.s3tc.ctex"
+path.etc2="res://.godot/imported/baston_baston_orm.png-1a00811f86135a3a6a1b8adb83227361.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/baltasar/modelo/baston_baston_orm.png"
-dest_files=["res://.godot/imported/baston_baston_orm.png-1a00811f86135a3a6a1b8adb83227361.s3tc.ctex"]
+dest_files=["res://.godot/imported/baston_baston_orm.png-1a00811f86135a3a6a1b8adb83227361.s3tc.ctex", "res://.godot/imported/baston_baston_orm.png-1a00811f86135a3a6a1b8adb83227361.etc2.ctex"]
 
 [params]
 

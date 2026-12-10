@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cv8bsbce5fs"
 path.bptc="res://.godot/imported/elfo_v8_cabeza_zonas2.png-914dd105ebee138f418c00ccfe66128a.bptc.ctex"
+path.astc="res://.godot/imported/elfo_v8_cabeza_zonas2.png-914dd105ebee138f418c00ccfe66128a.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://personajes/elfo/modelo/elfo_v8_cabeza_zonas2.png"
-dest_files=["res://.godot/imported/elfo_v8_cabeza_zonas2.png-914dd105ebee138f418c00ccfe66128a.bptc.ctex"]
+dest_files=["res://.godot/imported/elfo_v8_cabeza_zonas2.png-914dd105ebee138f418c00ccfe66128a.bptc.ctex", "res://.godot/imported/elfo_v8_cabeza_zonas2.png-914dd105ebee138f418c00ccfe66128a.astc.ctex"]
 
 [params]
 

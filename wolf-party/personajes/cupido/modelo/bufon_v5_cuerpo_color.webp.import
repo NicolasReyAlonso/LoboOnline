@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://ual1yno3owxc"
 path.s3tc="res://.godot/imported/bufon_v5_cuerpo_color.webp-3c3319aa4d65ca297b1a9e9186358269.s3tc.ctex"
+path.etc2="res://.godot/imported/bufon_v5_cuerpo_color.webp-3c3319aa4d65ca297b1a9e9186358269.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cupido/modelo/bufon_v5_cuerpo_color.webp"
-dest_files=["res://.godot/imported/bufon_v5_cuerpo_color.webp-3c3319aa4d65ca297b1a9e9186358269.s3tc.ctex"]
+dest_files=["res://.godot/imported/bufon_v5_cuerpo_color.webp-3c3319aa4d65ca297b1a9e9186358269.s3tc.ctex", "res://.godot/imported/bufon_v5_cuerpo_color.webp-3c3319aa4d65ca297b1a9e9186358269.etc2.ctex"]
 
 [params]
 

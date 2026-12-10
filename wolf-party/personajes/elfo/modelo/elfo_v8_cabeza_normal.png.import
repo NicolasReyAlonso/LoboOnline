@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://tdnlsyqnw75c"
 path.s3tc="res://.godot/imported/elfo_v8_cabeza_normal.png-6fb36067feec1e0b9832321d3a8b6f5a.s3tc.ctex"
+path.etc2="res://.godot/imported/elfo_v8_cabeza_normal.png-6fb36067feec1e0b9832321d3a8b6f5a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://personajes/elfo/modelo/elfo_v8_cabeza_normal.png"
-dest_files=["res://.godot/imported/elfo_v8_cabeza_normal.png-6fb36067feec1e0b9832321d3a8b6f5a.s3tc.ctex"]
+dest_files=["res://.godot/imported/elfo_v8_cabeza_normal.png-6fb36067feec1e0b9832321d3a8b6f5a.s3tc.ctex", "res://.godot/imported/elfo_v8_cabeza_normal.png-6fb36067feec1e0b9832321d3a8b6f5a.etc2.ctex"]
 
 [params]
 

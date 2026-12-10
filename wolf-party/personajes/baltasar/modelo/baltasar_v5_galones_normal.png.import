@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlts0v8mg8nfm"
 path.s3tc="res://.godot/imported/baltasar_v5_galones_normal.png-7386d464be7b857705cad2481da81f4f.s3tc.ctex"
+path.etc2="res://.godot/imported/baltasar_v5_galones_normal.png-7386d464be7b857705cad2481da81f4f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/baltasar/modelo/baltasar_v5_galones_normal.png"
-dest_files=["res://.godot/imported/baltasar_v5_galones_normal.png-7386d464be7b857705cad2481da81f4f.s3tc.ctex"]
+dest_files=["res://.godot/imported/baltasar_v5_galones_normal.png-7386d464be7b857705cad2481da81f4f.s3tc.ctex", "res://.godot/imported/baltasar_v5_galones_normal.png-7386d464be7b857705cad2481da81f4f.etc2.ctex"]
 
 [params]
 

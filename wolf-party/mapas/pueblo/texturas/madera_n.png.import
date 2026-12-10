@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://36f1hklg1e1j"
 path.s3tc="res://.godot/imported/madera_n.png-a65d8fec87ab1231ac4c4937fca83b5a.s3tc.ctex"
+path.etc2="res://.godot/imported/madera_n.png-a65d8fec87ab1231ac4c4937fca83b5a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/madera_n.png"
-dest_files=["res://.godot/imported/madera_n.png-a65d8fec87ab1231ac4c4937fca83b5a.s3tc.ctex"]
+dest_files=["res://.godot/imported/madera_n.png-a65d8fec87ab1231ac4c4937fca83b5a.s3tc.ctex", "res://.godot/imported/madera_n.png-a65d8fec87ab1231ac4c4937fca83b5a.etc2.ctex"]
 
 [params]
 

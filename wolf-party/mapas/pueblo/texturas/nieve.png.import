@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1nxiw7ym763n"
 path.s3tc="res://.godot/imported/nieve.png-c6ef94c1edc0d8e60967992455ddb106.s3tc.ctex"
+path.etc2="res://.godot/imported/nieve.png-c6ef94c1edc0d8e60967992455ddb106.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/nieve.png"
-dest_files=["res://.godot/imported/nieve.png-c6ef94c1edc0d8e60967992455ddb106.s3tc.ctex"]
+dest_files=["res://.godot/imported/nieve.png-c6ef94c1edc0d8e60967992455ddb106.s3tc.ctex", "res://.godot/imported/nieve.png-c6ef94c1edc0d8e60967992455ddb106.etc2.ctex"]
 
 [params]
 

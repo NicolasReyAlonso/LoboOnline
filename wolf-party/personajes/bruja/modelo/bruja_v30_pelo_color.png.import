@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2npd6yje0rix"
 path.s3tc="res://.godot/imported/bruja_v30_pelo_color.png-7fbd68cd4335c95f5f698be1ee19d561.s3tc.ctex"
+path.etc2="res://.godot/imported/bruja_v30_pelo_color.png-7fbd68cd4335c95f5f698be1ee19d561.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/bruja/modelo/bruja_v30_pelo_color.png"
-dest_files=["res://.godot/imported/bruja_v30_pelo_color.png-7fbd68cd4335c95f5f698be1ee19d561.s3tc.ctex"]
+dest_files=["res://.godot/imported/bruja_v30_pelo_color.png-7fbd68cd4335c95f5f698be1ee19d561.s3tc.ctex", "res://.godot/imported/bruja_v30_pelo_color.png-7fbd68cd4335c95f5f698be1ee19d561.etc2.ctex"]
 
 [params]
 

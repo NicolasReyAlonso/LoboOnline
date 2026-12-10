@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk2lt6jme2eu1"
 path.s3tc="res://.godot/imported/baltasar_v5_tela_color.png-68f34968dd95849dcfd70caee2cff040.s3tc.ctex"
+path.etc2="res://.godot/imported/baltasar_v5_tela_color.png-68f34968dd95849dcfd70caee2cff040.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/baltasar/modelo/baltasar_v5_tela_color.png"
-dest_files=["res://.godot/imported/baltasar_v5_tela_color.png-68f34968dd95849dcfd70caee2cff040.s3tc.ctex"]
+dest_files=["res://.godot/imported/baltasar_v5_tela_color.png-68f34968dd95849dcfd70caee2cff040.s3tc.ctex", "res://.godot/imported/baltasar_v5_tela_color.png-68f34968dd95849dcfd70caee2cff040.etc2.ctex"]
 
 [params]
 

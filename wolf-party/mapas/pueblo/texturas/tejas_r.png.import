@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://de05prxovs5hf"
 path.s3tc="res://.godot/imported/tejas_r.png-e3c765fa09d8d38b9698a3d810a3e034.s3tc.ctex"
+path.etc2="res://.godot/imported/tejas_r.png-e3c765fa09d8d38b9698a3d810a3e034.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/tejas_r.png"
-dest_files=["res://.godot/imported/tejas_r.png-e3c765fa09d8d38b9698a3d810a3e034.s3tc.ctex"]
+dest_files=["res://.godot/imported/tejas_r.png-e3c765fa09d8d38b9698a3d810a3e034.s3tc.ctex", "res://.godot/imported/tejas_r.png-e3c765fa09d8d38b9698a3d810a3e034.etc2.ctex"]
 
 [params]
 

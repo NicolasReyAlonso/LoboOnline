@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://c53c20cxa4stp"
 path.s3tc="res://.godot/imported/veta.png-965db44ec6074b6d067bb3258e2b2fc9.s3tc.ctex"
+path.etc2="res://.godot/imported/veta.png-965db44ec6074b6d067bb3258e2b2fc9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/veta.png"
-dest_files=["res://.godot/imported/veta.png-965db44ec6074b6d067bb3258e2b2fc9.s3tc.ctex"]
+dest_files=["res://.godot/imported/veta.png-965db44ec6074b6d067bb3258e2b2fc9.s3tc.ctex", "res://.godot/imported/veta.png-965db44ec6074b6d067bb3258e2b2fc9.etc2.ctex"]
 
 [params]
 

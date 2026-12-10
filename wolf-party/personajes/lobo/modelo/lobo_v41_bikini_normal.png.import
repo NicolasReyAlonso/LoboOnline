@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://nbe1kr5aw7th"
 path.s3tc="res://.godot/imported/lobo_v41_bikini_normal.png-0b89df1c4c68286f295e239954a1a263.s3tc.ctex"
+path.etc2="res://.godot/imported/lobo_v41_bikini_normal.png-0b89df1c4c68286f295e239954a1a263.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/lobo/modelo/lobo_v41_bikini_normal.png"
-dest_files=["res://.godot/imported/lobo_v41_bikini_normal.png-0b89df1c4c68286f295e239954a1a263.s3tc.ctex"]
+dest_files=["res://.godot/imported/lobo_v41_bikini_normal.png-0b89df1c4c68286f295e239954a1a263.s3tc.ctex", "res://.godot/imported/lobo_v41_bikini_normal.png-0b89df1c4c68286f295e239954a1a263.etc2.ctex"]
 
 [params]
 

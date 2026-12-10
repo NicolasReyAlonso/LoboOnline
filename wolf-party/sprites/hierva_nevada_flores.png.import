@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://boaept2qvgwlu"
 path.s3tc="res://.godot/imported/hierva_nevada_flores.png-c39bdc4ae50505e3bd65ee0f9693e22a.s3tc.ctex"
+path.etc2="res://.godot/imported/hierva_nevada_flores.png-c39bdc4ae50505e3bd65ee0f9693e22a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://sprites/hierva_nevada_flores.png"
-dest_files=["res://.godot/imported/hierva_nevada_flores.png-c39bdc4ae50505e3bd65ee0f9693e22a.s3tc.ctex"]
+dest_files=["res://.godot/imported/hierva_nevada_flores.png-c39bdc4ae50505e3bd65ee0f9693e22a.s3tc.ctex", "res://.godot/imported/hierva_nevada_flores.png-c39bdc4ae50505e3bd65ee0f9693e22a.etc2.ctex"]
 
 [params]
 

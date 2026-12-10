@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://k1yorri1bl1r"
 path.s3tc="res://.godot/imported/bufon_v5_cabeza_color.webp-5b3c0ecab72babf399a44b99e23612a9.s3tc.ctex"
+path.etc2="res://.godot/imported/bufon_v5_cabeza_color.webp-5b3c0ecab72babf399a44b99e23612a9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cupido/modelo/bufon_v5_cabeza_color.webp"
-dest_files=["res://.godot/imported/bufon_v5_cabeza_color.webp-5b3c0ecab72babf399a44b99e23612a9.s3tc.ctex"]
+dest_files=["res://.godot/imported/bufon_v5_cabeza_color.webp-5b3c0ecab72babf399a44b99e23612a9.s3tc.ctex", "res://.godot/imported/bufon_v5_cabeza_color.webp-5b3c0ecab72babf399a44b99e23612a9.etc2.ctex"]
 
 [params]
 

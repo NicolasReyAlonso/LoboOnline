@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://hkrwfieapnod"
 path.s3tc="res://.godot/imported/rama_verde.png-517cccebd89b2287365cf7f51e57967b.s3tc.ctex"
+path.etc2="res://.godot/imported/rama_verde.png-517cccebd89b2287365cf7f51e57967b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/rama_verde.png"
-dest_files=["res://.godot/imported/rama_verde.png-517cccebd89b2287365cf7f51e57967b.s3tc.ctex"]
+dest_files=["res://.godot/imported/rama_verde.png-517cccebd89b2287365cf7f51e57967b.s3tc.ctex", "res://.godot/imported/rama_verde.png-517cccebd89b2287365cf7f51e57967b.etc2.ctex"]
 
 [params]
 

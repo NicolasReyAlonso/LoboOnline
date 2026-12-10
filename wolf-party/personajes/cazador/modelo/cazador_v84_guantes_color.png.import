@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://3ts23juxbako"
 path.s3tc="res://.godot/imported/cazador_v84_guantes_color.png-3ca7c90cc3e508e5720ee12d9ad40d2a.s3tc.ctex"
+path.etc2="res://.godot/imported/cazador_v84_guantes_color.png-3ca7c90cc3e508e5720ee12d9ad40d2a.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/cazador/modelo/cazador_v84_guantes_color.png"
-dest_files=["res://.godot/imported/cazador_v84_guantes_color.png-3ca7c90cc3e508e5720ee12d9ad40d2a.s3tc.ctex"]
+dest_files=["res://.godot/imported/cazador_v84_guantes_color.png-3ca7c90cc3e508e5720ee12d9ad40d2a.s3tc.ctex", "res://.godot/imported/cazador_v84_guantes_color.png-3ca7c90cc3e508e5720ee12d9ad40d2a.etc2.ctex"]
 
 [params]
 

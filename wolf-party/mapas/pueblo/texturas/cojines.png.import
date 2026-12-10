@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bolf63ltxji1q"
 path.s3tc="res://.godot/imported/cojines.png-e3748e6baba9b897aed81b41194ed0fe.s3tc.ctex"
+path.etc2="res://.godot/imported/cojines.png-e3748e6baba9b897aed81b41194ed0fe.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/cojines.png"
-dest_files=["res://.godot/imported/cojines.png-e3748e6baba9b897aed81b41194ed0fe.s3tc.ctex"]
+dest_files=["res://.godot/imported/cojines.png-e3748e6baba9b897aed81b41194ed0fe.s3tc.ctex", "res://.godot/imported/cojines.png-e3748e6baba9b897aed81b41194ed0fe.etc2.ctex"]
 
 [params]
 

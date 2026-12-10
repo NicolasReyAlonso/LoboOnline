@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://d38mjro4ylc0m"
 path.s3tc="res://.godot/imported/papanoel_v14_chaqueta_color.png-11aad6770b4d0bc9ea58e2a876498fdb.s3tc.ctex"
+path.etc2="res://.godot/imported/papanoel_v14_chaqueta_color.png-11aad6770b4d0bc9ea58e2a876498fdb.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/papanoel/modelo/papanoel_v14_chaqueta_color.png"
-dest_files=["res://.godot/imported/papanoel_v14_chaqueta_color.png-11aad6770b4d0bc9ea58e2a876498fdb.s3tc.ctex"]
+dest_files=["res://.godot/imported/papanoel_v14_chaqueta_color.png-11aad6770b4d0bc9ea58e2a876498fdb.s3tc.ctex", "res://.godot/imported/papanoel_v14_chaqueta_color.png-11aad6770b4d0bc9ea58e2a876498fdb.etc2.ctex"]
 
 [params]
 

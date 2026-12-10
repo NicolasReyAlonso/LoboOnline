@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="WolfParty"
+config/version="0.1.0-pre-alpha1"
 run/main_scene="res://menu/menu_principal.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
@@ -190,6 +191,7 @@ common/physics_interpolation=true
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
 anti_aliasing/quality/msaa_3d=2.0

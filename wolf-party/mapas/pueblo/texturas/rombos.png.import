@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://crkwh3y10bpl8"
 path.s3tc="res://.godot/imported/rombos.png-e8092db4830c9a8b9bd570c103f49f3e.s3tc.ctex"
+path.etc2="res://.godot/imported/rombos.png-e8092db4830c9a8b9bd570c103f49f3e.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/rombos.png"
-dest_files=["res://.godot/imported/rombos.png-e8092db4830c9a8b9bd570c103f49f3e.s3tc.ctex"]
+dest_files=["res://.godot/imported/rombos.png-e8092db4830c9a8b9bd570c103f49f3e.s3tc.ctex", "res://.godot/imported/rombos.png-e8092db4830c9a8b9bd570c103f49f3e.etc2.ctex"]
 
 [params]
 

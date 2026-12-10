@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bx4l2bqdsd1vv"
 path.s3tc="res://.godot/imported/carta_carta_marco_color.png-77b6cc447f9b8fbb959705f982e9f160.s3tc.ctex"
+path.etc2="res://.godot/imported/carta_carta_marco_color.png-77b6cc447f9b8fbb959705f982e9f160.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/carta_carta_marco_color.png"
-dest_files=["res://.godot/imported/carta_carta_marco_color.png-77b6cc447f9b8fbb959705f982e9f160.s3tc.ctex"]
+dest_files=["res://.godot/imported/carta_carta_marco_color.png-77b6cc447f9b8fbb959705f982e9f160.s3tc.ctex", "res://.godot/imported/carta_carta_marco_color.png-77b6cc447f9b8fbb959705f982e9f160.etc2.ctex"]
 
 [params]
 

@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7lj8mql0kr7q"
 path.s3tc="res://.godot/imported/reloj.png-a50806ce5e13d0cf4cea9bdb75658957.s3tc.ctex"
+path.etc2="res://.godot/imported/reloj.png-a50806ce5e13d0cf4cea9bdb75658957.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/reloj.png"
-dest_files=["res://.godot/imported/reloj.png-a50806ce5e13d0cf4cea9bdb75658957.s3tc.ctex"]
+dest_files=["res://.godot/imported/reloj.png-a50806ce5e13d0cf4cea9bdb75658957.s3tc.ctex", "res://.godot/imported/reloj.png-a50806ce5e13d0cf4cea9bdb75658957.etc2.ctex"]
 
 [params]
 

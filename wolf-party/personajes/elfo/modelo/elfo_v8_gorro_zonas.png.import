@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://gn3crhpge7xp"
 path.bptc="res://.godot/imported/elfo_v8_gorro_zonas.png-06526abf6045e73882e7691290be56f6.bptc.ctex"
+path.astc="res://.godot/imported/elfo_v8_gorro_zonas.png-06526abf6045e73882e7691290be56f6.astc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://personajes/elfo/modelo/elfo_v8_gorro_zonas.png"
-dest_files=["res://.godot/imported/elfo_v8_gorro_zonas.png-06526abf6045e73882e7691290be56f6.bptc.ctex"]
+dest_files=["res://.godot/imported/elfo_v8_gorro_zonas.png-06526abf6045e73882e7691290be56f6.bptc.ctex", "res://.godot/imported/elfo_v8_gorro_zonas.png-06526abf6045e73882e7691290be56f6.astc.ctex"]
 
 [params]
 

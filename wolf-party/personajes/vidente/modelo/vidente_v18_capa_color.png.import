@@ -4,8 +4,9 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr07tfcw7ts6g"
 path.s3tc="res://.godot/imported/vidente_v18_capa_color.png-4b496825a0590ca84b3929b8e7df9dd5.s3tc.ctex"
+path.etc2="res://.godot/imported/vidente_v18_capa_color.png-4b496825a0590ca84b3929b8e7df9dd5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -15,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/vidente/modelo/vidente_v18_capa_color.png"
-dest_files=["res://.godot/imported/vidente_v18_capa_color.png-4b496825a0590ca84b3929b8e7df9dd5.s3tc.ctex"]
+dest_files=["res://.godot/imported/vidente_v18_capa_color.png-4b496825a0590ca84b3929b8e7df9dd5.s3tc.ctex", "res://.godot/imported/vidente_v18_capa_color.png-4b496825a0590ca84b3929b8e7df9dd5.etc2.ctex"]
 
 [params]
 

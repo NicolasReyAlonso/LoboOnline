@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bg8h45i7ht2fc"
 path.s3tc="res://.godot/imported/adoquines.png-c9e3d312120c48847aaaf5ad65206a9b.s3tc.ctex"
+path.etc2="res://.godot/imported/adoquines.png-c9e3d312120c48847aaaf5ad65206a9b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://mapas/pueblo/texturas/adoquines.png"
-dest_files=["res://.godot/imported/adoquines.png-c9e3d312120c48847aaaf5ad65206a9b.s3tc.ctex"]
+dest_files=["res://.godot/imported/adoquines.png-c9e3d312120c48847aaaf5ad65206a9b.s3tc.ctex", "res://.godot/imported/adoquines.png-c9e3d312120c48847aaaf5ad65206a9b.etc2.ctex"]
 
 [params]
 
