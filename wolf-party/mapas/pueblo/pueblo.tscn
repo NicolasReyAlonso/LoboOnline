@@ -60,6 +60,7 @@
 [ext_resource type="Script" path="res://mapas/pueblo/ciclo_dia.gd" id="r58"]
 [ext_resource type="Script" path="res://mapas/pueblo/nubes.gd" id="r59"]
 [ext_resource type="Script" path="res://mapas/pueblo/reloj_torre.gd" id="r60"]
+[ext_resource type="Script" path="res://mapas/pueblo/cesped.gd" id="r61"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.42, 0.54, 0.70, 1)
@@ -1002,6 +1003,9 @@ process_material = SubResource("ParticleProcessMaterial_8")
 
 [node name="CicloDia" type="Node" parent="."]
 script = ExtResource("r58")
+
+[node name="Cesped" type="Node3D" parent="."]
+script = ExtResource("r61")
 
 [node name="Nubes" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("r59")

@@ -16,6 +16,15 @@ extends Node
 ##    usando_habilidad, Interactuable.es_habilidad) y otro jugador vivo, fuera de la cama y que lo ve disfrazado lo tiene
 ##    en pantalla (dentro del campo de visión de su cámara, a menos de VISTA_MAX y sin paredes en medio de su cabeza, su
 ##    pecho o sus pies), queda delatado para siempre y todos lo ven como es.
+##  - Día y noche (CicloDia, que en red lleva el servidor): el día dura Red.ajustes.dia_s y la noche, noche_s. Al
+##    anochecer muere quien no esté tumbado en una cama, menos los lobos (el albino también), la vidente o Papá Noel si
+##    llevan una vela (se les gasta) y el último al que Baltasar, si sigue vivo, le ha puesto el escudo. De noche no se
+##    sale de la cama a propósito (solo un golpe saca de ella), y el que duerme no ve nada. Si de noche un lobo mata a
+##    alguien (menos el albino a un lobo), a los SALTO_S s se hace de día.
+##  - Votación: un elfo que da con la azada a la campana de la torre del reloj la abre (Votacion), de día y una vez al día.
+##  - Ganar: el pueblo, cuando no queda ningún lobo vivo (el albino es del pueblo); los lobos, cuando no queda nadie del
+##    pueblo. Lo mira el servidor con cada muerte y cada uno que se va; sale quién ha ganado y lo que era cada uno, y a
+##    los FIN_S s todos vuelven a la sala.
 
 enum Forma { PROPIA, ELFO, LOBO }       ## como es · disfrazado de elfo · como un lobo normal (el albino, para los lobos)
 
@@ -28,6 +37,9 @@ const PARECEN_LOBOS: Array[String] = ["lobo", "lobo_albino"]
 const REGENERA_LOBO := 1.0              ## vida por segundo que recuperan los lobos (el albino también)...
 const REGENERA_TRAS := 5.0              ## ...cuando llevan estos segundos sin perder vida
 const AVISO_S := 7.0                    ## s que se ve cada aviso
+const AVISO_NOCHE := 30.0               ## s antes de anochecer en que se avisa
+const SALTO_S := 3.0                    ## s desde que un lobo mata de noche hasta que amanece
+const FIN_S := 10.0                     ## s que se ve quién ha ganado antes de volver a la sala
 const ALTO_ELFO := 1.45                 ## m: el nombre de un disfrazado va a la altura de un elfo, no a la suya
 ## Pelo de cada jugador (por turno), para distinguir a los elfos además de por la ropa.
 const PELOS: Array[Color] = [Color(0.28, 0.42, 0.26), Color(0.50, 0.26, 0.14), Color(0.13, 0.10, 0.08),
@@ -37,8 +49,13 @@ const PELOS: Array[Color] = [Color(0.28, 0.42, 0.26), Color(0.50, 0.26, 0.14), C
 static var danio := 1.0
 ## ¿A 0 de vida se muere? (fuera de una partida se cae y se levanta)
 static var a_muerte := false
+## ¿Es de noche en la partida? De la cama no se sale (Personaje._en_la_cama).
+static var noche := false
 
 var partida: PartidaRed
+var ciclo: CicloDia                     ## el reloj del mapa (null si el mapa no tiene)
+var votacion := Votacion.new()
+var terminada := false                  ## ya ha ganado alguien
 var _delatados := {}                    # peer -> peer del testigo
 var _vistos := {}                       # (si soy la vidente) peers que he mirado con la bola: los veo como son
 var _ventana := {}                      # (servidor) Personaje -> s que aún cuenta lo último que ha empezado
@@ -48,6 +65,11 @@ var _siguiendo: Personaje               # a quién se mira estando muerto
 var _avisos: Array = []                 # [texto, s que lleva]
 var _texto_avisos := Label.new()
 var _pie := Label.new()
+var _reloj := Label.new()
+var _sueno := ColorRect.new()           # a oscuras mientras se duerme de noche
+var _sueno_texto := Label.new()
+var _avisado_noche := false
+var _saltando := false
 
 
 func _init() -> void:
@@ -62,6 +84,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	danio = 1.0
 	a_muerte = false
+	noche = false
 
 
 func _ready() -> void:
@@ -78,6 +101,13 @@ func _ready() -> void:
 		l.grow_vertical = Control.GROW_DIRECTION_END if l == _texto_avisos else Control.GROW_DIRECTION_BEGIN
 		l.position.y += 130.0 if l == _texto_avisos else -150.0
 		capa.add_child(l)
+	_preparar_reloj(capa)
+	votacion.reglas = self
+	add_child(votacion)
+	if multiplayer.is_server():
+		for c in get_tree().get_nodes_in_group(&"campanas_torre"):
+			c.golpeada.connect(_al_tocar_campana)
+		Red.jugador_fuera.connect(func(_id: int) -> void: _mirar_victoria.call_deferred())
 	var mio := rol(Red.mi_id())
 	if mio != "":
 		_avisar("Eres %s. %s" % [Red.ficha(mio).nombre, "Los demás te ven como un elfo, si no te delatas." if mio != "elfo"
@@ -304,6 +334,14 @@ func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
 # --- muertes ---------------------------------------------------------------------------------------------------------
 
 func _al_morir(p: Personaje) -> void:
+	if multiplayer.is_server():
+		if noche and not _saltando and _lo_ha_cazado_un_lobo(p):
+			_saltando = true
+			get_tree().create_timer(SALTO_S).timeout.connect(func() -> void:
+				_saltando = false
+				if noche and ciclo and not terminada:
+					ciclo.saltar_a(CicloDia.AMANECE))
+		_mirar_victoria.call_deferred()
 	_ventana.erase(p)
 	if p.is_multiplayer_authority():
 		for o in partida.personajes():   # los muertos ven a todos como son
@@ -338,7 +376,262 @@ func _mirar_a_otro(paso: int) -> void:
 		print("PARTIDA %d %s" % [Red.mi_id(), _pie.text])
 
 
+# (servidor) ¿lo ha matado un lobo (o el albino, si no era otro lobo)?
+func _lo_ha_cazado_un_lobo(p: Personaje) -> bool:
+	var quien := p.asesino as Personaje
+	if quien == null or quien == p or not rol_de(quien) in PARECEN_LOBOS:
+		return false
+	return not (rol_de(quien) == "lobo_albino" and rol_de(p) == "lobo")
+
+
+# --- el día y la noche -----------------------------------------------------------------------------------------------
+
+func _preparar_reloj(capa: CanvasLayer) -> void:
+	_reloj.add_theme_font_size_override(&"font_size", 22)
+	_reloj.add_theme_constant_override(&"outline_size", 8)
+	_reloj.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	_reloj.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_reloj.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_reloj.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_reloj.position += Vector2(-24.0, 18.0)
+	capa.add_child(_reloj)
+	_sueno.color = Color(0.0, 0.0, 0.02, 0.0)
+	_sueno.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sueno.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sueno_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sueno_texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sueno_texto.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sueno_texto.add_theme_font_size_override(&"font_size", 26)
+	_sueno_texto.add_theme_color_override(&"font_color", Color(0.75, 0.78, 0.95))
+	_sueno.add_child(_sueno_texto)
+	_sueno.visible = false
+	capa.add_child(_sueno)
+	capa.move_child(_sueno, 0)           # debajo de los avisos
+	ciclo = partida.entorno.get_node_or_null(^"CicloDia") as CicloDia
+	if ciclo == null:
+		_reloj.visible = false
+		return
+	ciclo.dia_s = float(Red.ajustes.get("dia_s", Red.DIA_S))
+	ciclo.noche_s = float(Red.ajustes.get("noche_s", Red.NOCHE_S))
+	ciclo.hora = float(Red.ajustes.get("hora", Red.HORA_INICIO))
+	ciclo.dia = 1
+	ciclo.avanza = true
+	noche = ciclo.es_de_noche()
+	ciclo.anochecer.connect(_al_anochecer)
+	ciclo.amanecer.connect(_al_amanecer)
+
+
+# en todos (lo dice el reloj del servidor)
+func _al_anochecer() -> void:
+	noche = true
+	_avisar("Anochece. Quien no estaba en una cama no ha pasado la noche.")
+	if multiplayer.is_server():
+		_noche()
+
+
+func _al_amanecer() -> void:
+	noche = false
+	_avisado_noche = false
+	votacion.hoy = false
+	_avisar("Amanece: día %d." % ciclo.dia)
+
+
+# (servidor) muere quien no esté a salvo
+func _noche() -> void:
+	for p in partida.personajes():
+		if p.muerto:
+			continue
+		match a_salvo(p):
+			&"vela":
+				p.gastar_vela()
+				_avisar_a(peer_de(p), "La vela te ha salvado esta noche (se ha gastado).")
+			&"":
+				p.matar()
+
+
+## (servidor) Por qué "p" pasa la noche fuera de peligro: &"cama", &"lobo", &"vela", &"escudo" o &"" (no lo está).
+func a_salvo(p: Personaje) -> StringName:
+	if p.cama:
+		return &"cama"
+	if rol_de(p) in PARECEN_LOBOS:
+		return &"lobo"
+	if p.tiene_vela():
+		return &"vela"
+	for b in partida.personajes():
+		if b is Baltasar and not b.muerto and (b as Baltasar).protegido == p:
+			return &"escudo"
+	return &""
+
+
+func _process(delta: float) -> void:
+	if ciclo == null:
+		return
+	_reloj.visible = not terminada
+	var hora := ciclo.hora
+	var falta := ceili(ciclo.segundos_hasta_cambio())
+	var texto := "Día %d · %02d:%02d" % [ciclo.dia, int(hora), int(fposmod(hora, 1.0) * 60.0)]
+	if votacion.abierta:
+		texto += "\nVotación: %d s" % ceili(votacion.queda)
+	elif noche:
+		texto += "\nNoche · amanece en %d s" % falta
+	elif falta <= AVISO_NOCHE:
+		texto += "\n¡Anochece en %d s: a la cama!" % falta
+	_reloj.text = texto
+	_reloj.add_theme_color_override(&"font_color", Color(1.0, 0.55, 0.45) if not noche and falta <= AVISO_NOCHE
+		and not votacion.abierta else Color(0.93, 0.92, 0.97))
+	if not noche and not _avisado_noche and falta <= AVISO_NOCHE and not ciclo.parado:
+		_avisado_noche = true
+		_avisar("Anochece en %d s: quien no esté en una cama morirá." % falta)
+	# durmiendo de noche no se ve nada
+	var yo := partida.personaje_de(Red.mi_id())
+	var duerme := noche and yo != null and not yo.muerto and yo.cama != null
+	_sueno.visible = duerme or _sueno.color.a > 0.01
+	_sueno.color.a = move_toward(_sueno.color.a, 0.94 if duerme else 0.0, delta * 1.5)
+	_sueno_texto.text = "Duermes…\nAmanecerá en %d s" % falta if duerme else ""
+
+
+# --- la campana y las votaciones -------------------------------------------------------------------------------------
+
+# (servidor) le han dado a la campana de la torre: con la azada, a votar
+func _al_tocar_campana(autor: Node) -> void:
+	if not CampanaTorre.con_azada(autor) or not autor is Personaje:
+		return
+	var por_que := votacion.por_que_no(autor)
+	if por_que != "":
+		_avisar_a(peer_de(autor), por_que)
+		return
+	votacion.abrir(peer_de(autor))
+
+
+## ¿Se está votando? (nadie se mueve)
+func en_votacion() -> bool:
+	return votacion.abierta
+
+
+# --- quién gana --------------------------------------------------------------------------------------------------------
+
+# (servidor) si ya no quedan lobos, o ya no queda nadie del pueblo, se acaba
+func _mirar_victoria() -> void:
+	if terminada or not is_inside_tree():
+		return
+	var lobos := 0
+	var pueblo := 0
+	for p in partida.personajes():
+		if not p.muerto:
+			if bando(rol_de(p)) == &"lobos":
+				lobos += 1
+			else:
+				pueblo += 1
+	var ganan := &""
+	if lobos == 0 and pueblo == 0:
+		ganan = &"nadie"
+	elif lobos == 0:
+		ganan = &"pueblo"
+	elif pueblo == 0:
+		ganan = &"lobos"
+	if ganan == &"":
+		return
+	var vivos := {}
+	for p in partida.personajes():
+		vivos[peer_de(p)] = not p.muerto
+	if Red.activa():
+		_fin.rpc(ganan, vivos)
+	_fin(ganan, vivos)
+	get_tree().create_timer(FIN_S).timeout.connect(Red.volver_a_la_sala)
+
+
+# en todos: ha ganado "ganan" (&"pueblo", &"lobos" o &"nadie"); "vivos": peer -> si sigue vivo (los que siguen aquí)
+@rpc("authority", "call_remote", "reliable")
+func _fin(ganan: StringName, vivos: Dictionary) -> void:
+	terminada = true
+	if votacion.abierta:
+		votacion._cerrar(Votacion.NADIE)
+	if ciclo:
+		ciclo.parado = true
+	var titulo := "No gana nadie"
+	if ganan == &"pueblo":
+		titulo = "¡Gana el pueblo!"
+	elif ganan == &"lobos":
+		titulo = "¡Ganan los lobos!"
+	var mio := bando(rol(Red.mi_id()))
+	var yo_gano := ganan != &"nadie" and mio == ganan
+	if Red.opciones.has("wp-prueba"):
+		print("FIN %d %s %s" % [Red.mi_id(), ganan, "gano" if yo_gano else "pierdo"])
+	var yo := partida.personaje_de(Red.mi_id())
+	if yo:
+		yo.controlable = false
+	partida.entorno.camara.bloqueada = true
+	var capa := CanvasLayer.new()
+	capa.layer = 5
+	add_child(capa)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0.02, 0.03, 0.08, 0.7)
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.theme = TemaLobo.tema()
+	capa.add_child(centro)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 560
+	panel.add_theme_stylebox_override(&"panel", fondo_panel())
+	centro.add_child(panel)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override(&"separation", 10)
+	panel.add_child(caja)
+	caja.add_child(TemaLobo.texto(titulo, 38, TemaLobo.ACENTO))
+	if rol(Red.mi_id()) != "":
+		caja.add_child(TemaLobo.texto("Has ganado." if yo_gano else "Has perdido.", 22,
+			TemaLobo.BIEN if yo_gano else TemaLobo.PELIGRO))
+	var ids := Red.reparto.keys()
+	ids.sort()
+	for peer: int in ids:
+		var r := rol(peer)
+		var estado := ("vivo" if vivos[peer] else "muerto") if vivos.has(peer) else "se fue"
+		var l := TemaLobo.texto("%s  ·  %s  ·  %s" % [_nick(peer), Red.ficha(r).nombre if r != "" else "?", estado], 19,
+			Red.reparto[peer].get("color", TemaLobo.TEXTO))
+		if bando(r) == ganan:
+			l.text = "★ " + l.text
+		caja.add_child(l)
+	var vuelta := TemaLobo.texto("", 16, TemaLobo.APAGADO)
+	caja.add_child(vuelta)
+	var t := FIN_S
+	while t > 0.0 and is_instance_valid(vuelta):
+		vuelta.text = "Volviendo a la sala en %d s…" % ceili(t)
+		await get_tree().create_timer(0.25).timeout
+		t -= 0.25
+
+
+## El fondo de los paneles de la partida (votación, final): opaco, para que no se lean a través los avisos.
+static func fondo_panel() -> StyleBoxFlat:
+	var c := StyleBoxFlat.new()
+	c.bg_color = Color(TemaLobo.FONDO, 0.96)
+	c.border_color = TemaLobo.BORDE
+	c.set_border_width_all(1)
+	c.set_corner_radius_all(16)
+	c.set_content_margin_all(24)
+	return c
+
+
 # --- avisos en pantalla ----------------------------------------------------------------------------------------------
+
+## Pone un aviso en la pantalla de este equipo.
+func avisar(texto: String) -> void:
+	_avisar(texto)
+
+
+# (servidor) un aviso solo para el jugador "peer"
+func _avisar_a(peer: int, texto: String) -> void:
+	if peer == Red.mi_id():
+		_avisar(texto)
+	elif Red.activa():
+		_aviso_red.rpc_id(peer, texto)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _aviso_red(texto: String) -> void:
+	_avisar(texto)
+
 
 func _avisar(texto: String) -> void:
 	_avisos.append([texto, 0.0])

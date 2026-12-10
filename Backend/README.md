@@ -37,7 +37,9 @@ src/
     handlers.ts    Eventos Socket.IO -> Room
     schemas.ts     Validación (zod) de todo lo que manda el cliente
   protocol.ts      Contrato cliente/servidor (tipos de eventos)
-  server.ts        Servidor HTTP + Socket.IO
+  wolfparty/
+    relay.ts       Repetidor de Wolf Party (el juego de Godot) para jugar por internet
+  server.ts        Servidor HTTP + Socket.IO + repetidor de Wolf Party
   index.ts         Punto de entrada
 test/              Tests con vitest
 ```
@@ -278,6 +280,18 @@ await socket.emitWithAck('game:start');
 // Cuando state.game.action?.type === 'see':
 await socket.emitWithAck('game:action', { type: 'see', target: otroJugadorId });
 ```
+
+## Wolf Party por internet (`/wolf-party`)
+
+Wolf Party (el juego en 3D de Godot, `wolf-party/`) juega por internet a través de este servidor, sin que nadie abra
+puertos: el anfitrión es el servidor de la partida y los demás le hablan por aquí. `src/wolfparty/relay.ts` es un
+repetidor por WebSocket (`wss://…/wolf-party`) que solo reenvía paquetes y lleva las salas:
+
+- Texto (JSON): `crear` (da el código de 6 letras), `unirse` con el código, y del anfitrión `estado` (para la lista) y
+  `echar`. Al anfitrión le llegan `entra` y `sale`.
+- Binario: 4 bytes (int32 LE) y el paquete del juego. Del anfitrión, los 4 bytes dicen a quién va (n, 0 = todos,
+  -n = todos menos n); hacia cada uno, quién lo manda. Los demás solo pueden mandar al anfitrión.
+- Si el anfitrión se va, la sala se cierra (código 4000). `GET /wolf-party/salas` da las públicas.
 
 ## Posibles siguientes pasos
 

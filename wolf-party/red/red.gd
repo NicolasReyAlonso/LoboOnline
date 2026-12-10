@@ -1,6 +1,12 @@
 extends Node
-## Wolf Party en red (autoload "Red"): crear una partida (este equipo es el servidor y juega) o unirse a una por IP, la
-## sala de espera y el paso al mapa. De momento ENet, para jugar en local o en la misma red.
+## Wolf Party en red (autoload "Red"): crear una partida (este equipo es el servidor y juega) o unirse a una, la sala
+## de espera, el reparto de roles y el paso al mapa. En la misma red (o desde fuera, con la IP), ENet; por internet, por
+## el repetidor del Backend de Render (PeerRepetidor), sin abrir puertos. El resto del juego no distingue una de otra.
+##
+## Las salas (ver SalasLan): cada una tiene un código de LARGO letras. Las públicas salen en la lista de la red local;
+## a las privadas solo se entra con el código (en la red local basta el código; desde fuera, IP y código). El anfitrión
+## elige qué roles especiales entran (ESPECIALES) y al empezar el servidor reparte: lobos_para(n) lobos, los especiales
+## que quepan en el pueblo y el resto elfos.
 ##
 ## Quién manda en qué:
 ##  - El servidor (peer 1): quién está en la sala, qué personaje lleva cada uno, la vida, los golpes y lo que pasa en el
@@ -11,12 +17,18 @@ extends Node
 ## todo funciona como siempre.
 ##
 ## Para pruebas, desde la línea de órdenes (después de «--»):
-##   --wp-crear  o  --wp-unirse=IP     entra directo a la sala, creándola o uniéndose
-##   --wp-puerto=N  --nick=NOMBRE  --personaje=CARPETA (lobo, cazador...; sin él, al azar)
+##   --wp-crear  o  --wp-unirse=IP     entra directo a la sala, creándola o uniéndose (IP "auto": la que se oiga en la
+##                                     red con --wp-codigo, o la primera pública)
+##   --wp-privada  --wp-codigo=CODIGO  (al crear) sala privada y con ese código; (al unirse) el código que se manda
+##   --wp-roles=vidente,cupido...      (al crear) los roles especiales que entran (sin él, los guardados)
+##   --wp-internet                     por internet (el Backend de --servidor=URL o el de siempre): --wp-unirse=CODIGO,
+##                                     o "auto" para la primera pública
+##   --wp-puerto=N  --nick=NOMBRE  --personaje=CARPETA (lobo, cazador...: ese personaje, sin reparto, para probar)
 ##   --wp-empezar=N                    el servidor empieza solo en cuanto haya N jugadores
 ##   --wp-prueba=GUION                 en la partida, mueve al personaje y escribe lo que ve (pruebas/automaticas/prueba_red.gd)
+##   --wp-dia=S  --wp-noche=S  --wp-hora=H   (anfitrión) cuánto dura el día y la noche, y a qué hora se empieza
 
-signal sala_cambiada                  ## ha entrado o salido alguien, o alguien ha elegido otro personaje
+signal sala_cambiada                  ## ha entrado o salido alguien, o el anfitrión ha cambiado los roles
 signal conectado                      ## ya estamos en la sala (creada o unidos)
 signal fallo(texto: String)           ## no se ha podido crear o unirse, o se ha cortado
 signal jugador_fuera(id: int)         ## (en el servidor) alguien se ha ido de la partida
@@ -27,24 +39,48 @@ const PARTIDA := "res://mapas/pueblo/pueblo.tscn"
 const SALA := "res://red/sala_red.tscn"
 const MENU := "res://menu/menu_principal.tscn"
 const AJUSTES := "user://wolf_party.cfg"
+const DIA_S := 180.0                  ## lo que dura el día en una partida (s)
+const NOCHE_S := 60.0                 ## y la noche
+const HORA_INICIO := 8.0              ## a la que empieza
+const MIN_JUGADORES := 3              ## para empezar desde la sala (las pruebas, con --wp-empezar, empiezan con menos)
+## Los roles especiales que el anfitrión puede poner o quitar (carpetas de personajes/), en el orden de la sala. Los
+## demás del pueblo son elfos.
+const ESPECIALES: Array[String] = ["vidente", "cupido", "baltasar", "bruja", "papanoel", "cazador", "lobo_albino"]
 ## Para distinguir a cada jugador: el color de su nombre.
 const COLORES: Array[Color] = [Color("#f2c66d"), Color("#6dc2f2"), Color("#f26d8f"), Color("#7ef26d"), Color("#c38df2"),
 	Color("#f2996d"), Color("#6df2d0"), Color("#f26dee"), Color("#d6f26d"), Color("#8d9ff2")]
 
 var nick := ""
-var personaje := ""                   ## el que elijo en la sala ("" = al azar)
-## Los de la sala: peer -> {"nick": String, "personaje": String ("" = al azar)}. La manda el servidor.
+var personaje := ""                   ## solo para pruebas (--personaje): el que llevo, sin reparto ("" = el del reparto)
+## Los de la sala: peer -> {"nick": String, "personaje": String ("" = el del reparto)}. La manda el servidor.
 var jugadores := {}
+## Cómo es la sala (la manda el servidor): "publica" (bool), "codigo" (String) y "roles" (los especiales que entran).
+var sala := {}
+var puerto_abierto := PUERTO          ## el de la partida en la que estoy (o la que he abierto)
+var lan := SalasLan.new()             ## las salas que se oyen en la red local, y el anuncio de la mía
+var internet := SalasInternet.new()   ## las salas públicas por internet
+var por_internet := false             ## la sala en la que estoy va por el repetidor
+var pestana_internet := false         ## la última pestaña de la sala: por internet o en tu red
+var roles_guardados: Array[String] = ESPECIALES.duplicate()   ## los últimos que puse como anfitrión
+var publica_guardada := true
 ## Lo que lleva cada uno en la partida (lo decide el servidor al empezar): peer -> {"nick", "personaje", "skin", "color"}.
 var reparto := {}
+## Cómo es la partida (lo decide el servidor al empezar): "dia_s" y "noche_s" (lo que duran), "hora" (a la que se empieza).
+var ajustes := {}
 var en_partida := false
 var ultimo_fallo := ""                ## para enseñarlo en la sala al volver
 var opciones := {}                    ## las de la línea de órdenes (ver arriba)
 
 var _en_sala := false
+var _codigo_para_entrar := ""
 
 
 func _ready() -> void:
+	lan.name = "SalasLan"
+	add_child(lan)
+	internet.name = "SalasInternet"
+	add_child(internet)
+	sala_cambiada.connect(_contar_al_repetidor)
 	multiplayer.peer_disconnected.connect(_al_irse)
 	multiplayer.connected_to_server.connect(_al_entrar)
 	multiplayer.connection_failed.connect(_cortar.bind("No se ha podido conectar con la partida."))
@@ -58,6 +94,8 @@ func _ready() -> void:
 		nick = opciones.nick
 	if opciones.has("personaje"):
 		personaje = opciones.personaje
+	if opciones.has("wp-internet"):
+		pestana_internet = true
 	if opciones.has("wp-crear") or opciones.has("wp-unirse"):
 		_arrancar_por_opciones.call_deferred()
 
@@ -79,8 +117,9 @@ func mi_id() -> int:
 
 # --- sala ----------------------------------------------------------------------------------------------------------
 
-## Abre una partida en "puerto": este equipo es el servidor y el primer jugador.
-func crear(con_nick: String, puerto := PUERTO) -> bool:
+## Abre una partida en "puerto": este equipo es el servidor y el primer jugador. Pública (sale en la lista de la red) o
+## privada (solo con el código).
+func crear(con_nick: String, publica := true, puerto := PUERTO) -> bool:
 	_cerrar()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(puerto, MAX_JUGADORES)
@@ -88,18 +127,75 @@ func crear(con_nick: String, puerto := PUERTO) -> bool:
 		fallo.emit("No se ha podido abrir la partida en el puerto %d (¿hay otra abierta?)." % puerto)
 		return false
 	multiplayer.multiplayer_peer = peer
+	puerto_abierto = puerto
+	nick = _limpiar_nick(con_nick)
+	publica_guardada = publica
+	var codigo := SalasLan.limpiar(opciones.get("wp-codigo", ""))
+	if codigo.length() != SalasLan.LARGO:
+		codigo = SalasLan.codigo_nuevo()
+	_abrir_sala(publica, codigo)
+	lan.anunciar(true)
+	return true
+
+
+## Abre una partida por internet (por el repetidor): este equipo es el servidor y el primer jugador. El código lo da el
+## repetidor; hasta que llega no se está en la sala ("conectado").
+func crear_por_internet(con_nick: String, publica := true) -> bool:
+	_cerrar()
+	nick = _limpiar_nick(con_nick)
+	publica_guardada = publica
+	var peer := PeerRepetidor.new()
+	if peer.crear(ServidorLobo.servidor, publica, "Sala de %s" % nick) != OK:
+		fallo.emit("La dirección del servidor de internet no vale: %s" % ServidorLobo.servidor)
+		return false
+	peer.sala_lista.connect(func(codigo: String) -> void: _abrir_sala(publica, codigo), CONNECT_ONE_SHOT)
+	multiplayer.multiplayer_peer = peer
+	por_internet = true
+	return true
+
+
+## Entra por internet en la sala "codigo". Devuelve un texto si no se puede.
+func unirse_por_internet(codigo: String, con_nick: String) -> String:
+	codigo = SalasLan.limpiar(codigo)
+	if codigo.length() != SalasLan.LARGO:
+		return "El código tiene %d letras o números." % SalasLan.LARGO
+	_cerrar()
 	nick = _limpiar_nick(con_nick)
 	_guardar_ajustes()
+	var peer := PeerRepetidor.new()
+	if peer.unirse(ServidorLobo.servidor, codigo) != OK:
+		return "La dirección del servidor de internet no vale: %s" % ServidorLobo.servidor
+	_codigo_para_entrar = codigo
+	multiplayer.multiplayer_peer = peer
+	por_internet = true
+	return ""
+
+
+# lo común de crear una sala, en red local o por internet
+func _abrir_sala(publica: bool, codigo: String) -> void:
+	var roles := roles_guardados
+	if opciones.has("wp-roles"):
+		roles = _roles_validos(Array(String(opciones["wp-roles"]).split(",", false)))
+	sala = {"publica": publica, "codigo": codigo, "roles": roles}
+	_guardar_ajustes()
 	jugadores = {1: {"nick": nick, "personaje": _personaje_valido(personaje)}}
+	if opciones.has("wp-prueba") or opciones.has("wp-crear"):
+		print("RED sala %s (%s)" % [codigo, "pública" if publica else "privada"])
 	_en_sala = true
 	conectado.emit()
 	sala_cambiada.emit()
 	_quizas_empezar()
-	return true
 
 
-## Se une a la partida de "ip". Si sale bien llega "conectado"; si no, "fallo".
-func unirse(ip: String, con_nick: String, puerto := PUERTO) -> bool:
+# (anfitrión por internet) lo que sale de la sala en la lista del Backend
+func _contar_al_repetidor() -> void:
+	var p := multiplayer.multiplayer_peer as PeerRepetidor
+	if p and multiplayer.is_server():
+		p.mandar_estado(jugadores.size(), en_partida, "Sala de %s" % nick)
+
+
+## Se une a la partida de "ip", con "codigo" si es privada. Si sale bien llega "conectado"; si no, "fallo".
+func unirse(ip: String, con_nick: String, codigo := "", puerto := PUERTO) -> bool:
 	_cerrar()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(ip.strip_edges(), puerto)
@@ -107,37 +203,122 @@ func unirse(ip: String, con_nick: String, puerto := PUERTO) -> bool:
 		fallo.emit("Dirección no válida: %s" % ip)
 		return false
 	multiplayer.multiplayer_peer = peer
+	puerto_abierto = puerto
+	_codigo_para_entrar = SalasLan.limpiar(codigo)
 	nick = _limpiar_nick(con_nick)
 	_guardar_ajustes()
 	return true
 
 
-func elegir_personaje(id: String) -> void:
-	personaje = id
-	_guardar_ajustes()
-	if not activa():
+## Se une a la sala de la red local cuyo código es "codigo" o, si no se oye ninguna, a la de "ip" (fuera de la red).
+## Devuelve un texto si no se puede.
+func unirse_con_codigo(codigo: String, ip: String, con_nick: String) -> String:
+	codigo = SalasLan.limpiar(codigo)
+	if codigo.length() != SalasLan.LARGO:
+		return "El código tiene %d letras o números." % SalasLan.LARGO
+	var s := lan.buscar_codigo(codigo)
+	if not s.is_empty():
+		unirse(s.ip, con_nick, codigo, s.puerto)
+		return ""
+	if ip.strip_edges() == "":
+		return "No encuentro esa partida en tu red. Si el anfitrión está fuera, escribe también su IP."
+	unirse(ip, con_nick, codigo)
+	return ""
+
+
+## (anfitrión) Pone o quita un rol especial de la partida.
+func poner_rol(rol: String, si: bool) -> void:
+	if not multiplayer.is_server() or en_partida or not rol in ESPECIALES:
 		return
-	if multiplayer.is_server():
-		_poner_eleccion(1, id)
-	else:
-		_elegir.rpc_id(1, id)
+	var roles: Array[String] = []
+	for r in ESPECIALES:
+		if (r == rol and si) or (r != rol and r in sala.get("roles", [])):
+			roles.append(r)
+	sala.roles = roles
+	roles_guardados = roles
+	_guardar_ajustes()
+	_poner_jugadores.rpc(jugadores, sala)
+	sala_cambiada.emit()
+
+
+## Cuántos lobos hay con "n" jugadores (el albino no cuenta: es del pueblo).
+static func lobos_para(n: int) -> int:
+	if n >= 16: return 5
+	if n >= 13: return 4
+	if n >= 9: return 3
+	if n >= 6: return 2
+	return 1
+
+
+## Los roles de una partida de "n" jugadores con los especiales "roles": lobos_para(n) lobos, los especiales que
+## quepan en el pueblo (al azar si no caben todos) y el resto elfos. Desordenados.
+static func composicion(n: int, roles: Array) -> Array[String]:
+	var r: Array[String] = []
+	var lobos := mini(lobos_para(n), n)
+	for _i in lobos:
+		r.append("lobo")
+	var especiales := roles.duplicate()
+	especiales.shuffle()
+	for e: String in especiales.slice(0, n - lobos):
+		r.append(e)
+	while r.size() < n:
+		r.append("elfo")
+	r.shuffle()
+	return r
+
+
+## ¿Se puede empezar ya? "" si sí; si no, por qué.
+func por_que_no_empezar() -> String:
+	if jugadores.size() < MIN_JUGADORES and not opciones.has("wp-empezar"):
+		return "Hacen falta al menos %d jugadores." % MIN_JUGADORES
+	return ""
 
 
 ## (servidor) Reparte los personajes y pasa a todos al mapa.
 func empezar() -> void:
-	if not multiplayer.is_server() or en_partida or jugadores.is_empty():
+	if not multiplayer.is_server() or en_partida or jugadores.is_empty() or por_que_no_empezar() != "":
 		return
-	var fichas := FichaPersonaje.todas()
-	var r := {}
 	var ids := jugadores.keys()
 	ids.sort()
+	# los que traen personaje puesto (pruebas) lo llevan; a los demás se les reparte lo que queda
+	var quedan := composicion(ids.size(), sala.get("roles", []))
+	for id: int in ids:
+		var puesto: String = jugadores[id].personaje
+		if puesto == "":
+			continue
+		var k := quedan.find(puesto)
+		if k < 0:
+			k = quedan.find("elfo")
+		quedan.remove_at(k if k >= 0 else quedan.size() - 1)
+	var r := {}
 	for i in ids.size():
 		var j: Dictionary = jugadores[ids[i]]
-		var pj: String = j.personaje if j.personaje != "" else id_de(fichas.pick_random())
+		var pj: String = j.personaje if j.personaje != "" else quedan.pop_back()
 		var f := ficha(pj)
 		r[ids[i]] = {"nick": j.nick, "personaje": pj, "skin": String(f.skins.keys().pick_random()) if not f.skins.is_empty() else "",
 			"color": COLORES[i % COLORES.size()]}
-	_empezar.rpc(r)
+	var a := {"dia_s": float(opciones.get("wp-dia", DIA_S)), "noche_s": float(opciones.get("wp-noche", NOCHE_S)),
+		"hora": float(opciones.get("wp-hora", HORA_INICIO))}
+	_empezar.rpc(r, a)
+
+
+## (servidor) La partida ha acabado: todos vuelven a la sala, sin desconectarse, para jugar otra.
+func volver_a_la_sala() -> void:
+	if multiplayer.is_server() and en_partida:
+		_a_la_sala.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func _a_la_sala() -> void:
+	en_partida = false
+	reparto = {}
+	ajustes = {}
+	_contar_al_repetidor()
+	PantallaCarga.quitar_ya()
+	get_tree().change_scene_to_file(SALA)
+	if opciones.has("wp-prueba"):            # en las pruebas, se acaba aquí
+		print("RED %d vuelve a la sala con %d jugadores" % [mi_id(), jugadores.size()])
+		get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
 
 
 ## Sale de la partida o de la sala y vuelve al menú principal.
@@ -153,11 +334,20 @@ func _cerrar() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	jugadores.clear()
 	reparto.clear()
+	sala = {}
+	lan.anunciar(false)
+	por_internet = false
 	en_partida = false
 	_en_sala = false
 
 
 func _cortar(texto: String) -> void:
+	var rep := multiplayer.multiplayer_peer as PeerRepetidor
+	if rep and rep.texto_error != "":
+		texto = rep.texto_error
+	PantallaCarga.quitar_ya()
+	if opciones.has("wp-prueba"):
+		print("RED %d cortado: %s" % [mi_id(), texto])
 	var estaba := en_partida
 	_cerrar()
 	ultimo_fallo = texto
@@ -167,28 +357,38 @@ func _cortar(texto: String) -> void:
 
 
 func _al_entrar() -> void:
-	_presentarse.rpc_id(1, nick, _personaje_valido(personaje))
+	_presentarse.rpc_id(1, nick, _personaje_valido(personaje), _codigo_para_entrar)
 
 
 func _al_irse(id: int) -> void:
 	if not multiplayer.is_server() or not jugadores.has(id):
 		return
 	jugadores.erase(id)
-	_poner_jugadores.rpc(jugadores)
+	_poner_jugadores.rpc(jugadores, sala)
 	sala_cambiada.emit()
 	jugador_fuera.emit(id)
 
 
 @rpc("any_peer", "reliable")
-func _presentarse(su_nick: String, su_personaje: String) -> void:
+func _presentarse(su_nick: String, su_personaje: String, su_codigo: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if en_partida or jugadores.size() >= MAX_JUGADORES:
-		_rechazado.rpc_id(id, "La partida ya ha empezado." if en_partida else "La partida está llena.")
+	var no := ""
+	if en_partida:
+		no = "La partida ya ha empezado."
+	elif jugadores.size() >= MAX_JUGADORES:
+		no = "La partida está llena."
+	elif not sala.get("publica", true) and SalasLan.limpiar(su_codigo) != sala.get("codigo", ""):
+		no = "Esa partida es privada y el código no es el suyo."
+	if no != "":
+		_rechazado.rpc_id(id, no)
+		get_tree().create_timer(1.0).timeout.connect(func() -> void:
+			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
+				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	jugadores[id] = {"nick": _nick_libre(_limpiar_nick(su_nick)), "personaje": _personaje_valido(su_personaje)}
-	_poner_jugadores.rpc(jugadores)
+	_poner_jugadores.rpc(jugadores, sala)
 	sala_cambiada.emit()
 	_quizas_empezar()
 
@@ -199,34 +399,23 @@ func _rechazado(texto: String) -> void:
 
 
 @rpc("authority", "reliable")
-func _poner_jugadores(lista: Dictionary) -> void:
+func _poner_jugadores(lista: Dictionary, su_sala: Dictionary) -> void:
 	jugadores = lista
+	sala = su_sala
 	if not _en_sala:
 		_en_sala = true
 		conectado.emit()
 	sala_cambiada.emit()
 
 
-@rpc("any_peer", "reliable")
-func _elegir(id: String) -> void:
-	if multiplayer.is_server():
-		_poner_eleccion(multiplayer.get_remote_sender_id(), id)
-
-
-func _poner_eleccion(peer: int, id: String) -> void:
-	if not jugadores.has(peer) or en_partida:
-		return
-	jugadores[peer].personaje = _personaje_valido(id)
-	_poner_jugadores.rpc(jugadores)
-	sala_cambiada.emit()
-
-
 @rpc("authority", "call_local", "reliable")
-func _empezar(r: Dictionary) -> void:
+func _empezar(r: Dictionary, a: Dictionary) -> void:
 	reparto = r
+	ajustes = a
 	en_partida = true
+	_contar_al_repetidor()
 	ultimo_fallo = ""
-	get_tree().change_scene_to_file(PARTIDA)
+	PantallaCarga.ir_a(get_tree(), PARTIDA, true)      # hasta que aparezca el personaje propio (PartidaRed)
 
 
 func _quizas_empezar() -> void:
@@ -237,11 +426,51 @@ func _quizas_empezar() -> void:
 func _arrancar_por_opciones() -> void:
 	var puerto := int(opciones.get("wp-puerto", PUERTO))
 	var quien: String = opciones.get("nick", "Jugador")
+	var codigo: String = opciones.get("wp-codigo", "")
 	get_tree().change_scene_to_file(SALA)
+	if opciones.has("wp-internet"):
+		_arrancar_por_internet(quien, codigo)
+	elif opciones.has("wp-crear"):
+		crear(quien, not opciones.has("wp-privada"), puerto)
+	elif opciones["wp-unirse"] != "auto":
+		unirse(opciones["wp-unirse"], quien, codigo, puerto)
+	else:                             # la que se oiga en la red
+		lan.escuchar(true)
+		for _i in 50:
+			await get_tree().create_timer(0.2).timeout
+			var s := lan.buscar_codigo(codigo) if codigo != "" else {}
+			if s.is_empty() and codigo == "" and not lan.publicas().is_empty():
+				s = lan.publicas()[0]
+			if not s.is_empty():
+				print("RED oye la sala %s en %s:%d" % [s.nombre, s.ip, s.puerto])
+				unirse(s.ip, quien, codigo, s.puerto)
+				return
+		print("RED no oye ninguna sala")
+		get_tree().quit()
+
+
+func _arrancar_por_internet(quien: String, codigo: String) -> void:
 	if opciones.has("wp-crear"):
-		crear(quien, puerto)
+		crear_por_internet(quien, not opciones.has("wp-privada"))
+		return
+	if opciones["wp-unirse"] == "auto":   # la primera pública
+		internet.buscar(true)
+		for _i in 120:
+			await get_tree().create_timer(0.5).timeout
+			if not internet.salas.is_empty():
+				codigo = internet.salas[0].codigo
+				break
+		internet.buscar(false)
+		if codigo == "":
+			print("RED no hay salas por internet")
+			get_tree().quit()
+			return
 	else:
-		unirse(opciones["wp-unirse"], quien, puerto)
+		codigo = opciones["wp-unirse"]
+	print("RED entra por internet en %s" % codigo)
+	var no := unirse_por_internet(codigo, quien)
+	if no != "":
+		print("RED no puede: %s" % no)
 
 
 # --- personajes ----------------------------------------------------------------------------------------------------
@@ -253,6 +482,14 @@ func ficha(id: String) -> FichaPersonaje:
 
 func id_de(f: FichaPersonaje) -> String:
 	return f.resource_path.get_base_dir().get_file()
+
+
+func _roles_validos(roles: Array) -> Array[String]:
+	var r: Array[String] = []
+	for e in ESPECIALES:
+		if e in roles:
+			r.append(e)
+	return r
 
 
 func _personaje_valido(id: String) -> String:
@@ -278,7 +515,8 @@ func _leer_ajustes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(AJUSTES) == OK:
 		nick = cfg.get_value("red", "nick", "")
-		personaje = cfg.get_value("red", "personaje", "")
+		roles_guardados = _roles_validos(cfg.get_value("red", "roles", ESPECIALES))
+		publica_guardada = cfg.get_value("red", "publica", true)
 
 
 func _guardar_ajustes() -> void:
@@ -287,7 +525,10 @@ func _guardar_ajustes() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(AJUSTES)
 	cfg.set_value("red", "nick", nick)
-	cfg.set_value("red", "personaje", personaje)
+	cfg.set_value("red", "roles", roles_guardados)
+	cfg.set_value("red", "publica", publica_guardada)
+	if cfg.has_section_key("red", "personaje"):
+		cfg.erase_section_key("red", "personaje")   # de cuando se elegía en la sala
 	cfg.save(AJUSTES)
 
 

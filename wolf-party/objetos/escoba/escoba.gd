@@ -15,7 +15,7 @@ const PIVOTE := Vector3(0.0, 0.776, -0.02)
 
 enum Estado { LIBRE, OCUPADA, ROTA }
 
-@export var duracion := 60.0         ## segundos de vuelo
+@export var duracion := 30.0         ## segundos de vuelo
 @export var reaparece_en := 30.0     ## s después de romperse
 @export var baja_despues_de := 10.0  ## s flotando en alto antes de empezar a bajar
 @export var bajada := 1.0            ## m/s

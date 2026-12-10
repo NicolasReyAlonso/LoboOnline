@@ -1,21 +1,34 @@
 extends Control
-## Wolf Party en red: crear una partida o unirse a una por su dirección, y la sala de espera (quién está, con qué
-## personaje, y el anfitrión la empieza). Provisional: el lobby de verdad (salas públicas y privadas, roles, equilibrio)
-## llegará en otra fase. La red la lleva el autoload Red.
+## Wolf Party en red: crear una sala (pública o privada) o entrar en una (de la lista o con su código), en la red local
+## o por internet, y la sala de espera: quién está, qué roles especiales entran (los pone el anfitrión) y cuántos lobos
+## habrá. La red la llevan el autoload Red, SalasLan y SalasInternet.
 
-const AL_AZAR := "Al azar"
+const ANCHO := 900.0
 
-var _form: VBoxContainer
-var _sala: VBoxContainer
-var _nick: LineEdit
-var _ip: LineEdit
-var _puerto: LineEdit
 var _aviso: Label
-var _lista: VBoxContainer
-var _eleccion: OptionButton
-var _empezar: Button
+# fuera de una sala
+var _form: VBoxContainer
+var _nick: LineEdit
+var _internet := false                # pestaña: por internet o en la red local
+var _pestana_lan: Button
+var _pestana_internet: Button
+var _titulo_lista: Label
+var _ip_caja: VBoxContainer
+var _privada: CheckBox
+var _lista_lan: VBoxContainer
+var _codigo: LineEdit
+var _ip: LineEdit
+# dentro
+var _sala: VBoxContainer
+var _titulo: Label
+var _codigo_sala: Label
 var _direcciones: Label
-var _ids: Array[String] = [""]      # índice del OptionButton -> personaje
+var _lista: VBoxContainer
+var _roles: VBoxContainer
+var _casillas := {}                   # rol -> CheckBox (el anfitrión) o Label (los demás)
+var _reparto: Label
+var _empezar: Button
+var _espera: Label
 
 
 func _ready() -> void:
@@ -27,7 +40,7 @@ func _ready() -> void:
 	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 520
+	panel.custom_minimum_size.x = ANCHO
 	centro.add_child(panel)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override(&"separation", 12)
@@ -36,58 +49,97 @@ func _ready() -> void:
 	_aviso = TemaLobo.texto("", 15, TemaLobo.PELIGRO)
 	_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caja.add_child(_aviso)
-
-	_form = VBoxContainer.new()
-	_form.add_theme_constant_override(&"separation", 10)
-	caja.add_child(_form)
-	_nick = _campo(_form, "Tu nombre", Red.nick, "Cómo te verán los demás")
-	_nick.max_length = 16
-	_ip = _campo(_form, "Dirección de la partida (para unirse)", "127.0.0.1", "IP del anfitrión")
-	_puerto = _campo(_form, "Puerto", str(Red.PUERTO), "")
-	var crear := TemaLobo.boton("Crear partida")
-	crear.pressed.connect(_crear)
-	_form.add_child(crear)
-	var unirse := TemaLobo.boton("Unirse")
-	unirse.pressed.connect(_unirse)
-	_form.add_child(unirse)
-	var volver := TemaLobo.boton("Volver")
-	volver.pressed.connect(Red.salir)
-	_form.add_child(volver)
-
-	_sala = VBoxContainer.new()
-	_sala.add_theme_constant_override(&"separation", 10)
-	caja.add_child(_sala)
-	_direcciones = TemaLobo.texto("", 15, TemaLobo.APAGADO)
-	_direcciones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sala.add_child(_direcciones)
-	_lista = VBoxContainer.new()
-	_lista.add_theme_constant_override(&"separation", 4)
-	_sala.add_child(_lista)
-	_sala.add_child(TemaLobo.texto("Tu personaje (de momento, para probar)", 15, TemaLobo.APAGADO))
-	_eleccion = OptionButton.new()
-	_eleccion.custom_minimum_size.y = 48
-	_eleccion.add_item(AL_AZAR)
-	for f in FichaPersonaje.todas():
-		_eleccion.add_item(f.nombre)
-		_ids.append(Red.id_de(f))
-	_eleccion.item_selected.connect(func(i: int) -> void: Red.elegir_personaje(_ids[i]))
-	_sala.add_child(_eleccion)
-	_empezar = TemaLobo.boton("Empezar partida")
-	_empezar.pressed.connect(Red.empezar)
-	_sala.add_child(_empezar)
-	var salir := TemaLobo.boton("Salir de la sala")
-	salir.pressed.connect(Red.salir)
-	_sala.add_child(salir)
+	_hacer_form(caja)
+	_hacer_sala(caja)
 
 	Red.conectado.connect(_pintar)
 	Red.sala_cambiada.connect(_pintar)
 	Red.fallo.connect(_al_fallar)
+	Red.lan.cambiadas.connect(_pintar_lan)
+	Red.internet.cambiadas.connect(_pintar_lan)
+	(_pestana_internet if Red.pestana_internet else _pestana_lan).button_pressed = true
+	_poner_internet(Red.pestana_internet)
 	_aviso.text = Red.ultimo_fallo
-	_pintar()
-	var foco: Control = _nick if Red.nick == "" else crear
+	var foco: Control = _nick if Red.nick == "" else _codigo
 	(func() -> void:
 		if foco.is_inside_tree() and foco.is_visible_in_tree():
 			foco.grab_focus()).call_deferred()
+
+
+func _exit_tree() -> void:
+	Red.lan.escuchar(false)
+	Red.internet.buscar(false)
+
+
+# --- fuera de una sala: crear o entrar --------------------------------------------------------------------------------
+
+func _hacer_form(caja: VBoxContainer) -> void:
+	_form = VBoxContainer.new()
+	_form.add_theme_constant_override(&"separation", 8)
+	caja.add_child(_form)
+	_nick = _campo(_form, "Tu nombre", Red.nick, "Cómo te verán los demás")
+	_nick.max_length = 16
+	var pestanas := HBoxContainer.new()
+	pestanas.add_theme_constant_override(&"separation", 8)
+	_form.add_child(pestanas)
+	var grupo := ButtonGroup.new()
+	_pestana_lan = TemaLobo.boton("En tu red", 40)
+	_pestana_internet = TemaLobo.boton("Por internet", 40)
+	for b: Button in [_pestana_lan, _pestana_internet]:
+		b.toggle_mode = true
+		b.button_group = grupo
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pestanas.add_child(b)
+	_pestana_lan.pressed.connect(_poner_internet.bind(false))
+	_pestana_internet.pressed.connect(_poner_internet.bind(true))
+
+	var columnas := HBoxContainer.new()
+	columnas.add_theme_constant_override(&"separation", 28)
+	_form.add_child(columnas)
+	# izquierda: crear, y entrar con código
+	var izq := VBoxContainer.new()
+	izq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	izq.add_theme_constant_override(&"separation", 6)
+	columnas.add_child(izq)
+	izq.add_child(TemaLobo.texto("Crear una partida", 20, TemaLobo.ACENTO))
+	_privada = CheckBox.new()
+	_privada.text = "Privada: solo se entra con el código"
+	_privada.button_pressed = not Red.publica_guardada
+	izq.add_child(_privada)
+	var crear := TemaLobo.boton("Crear partida", 46)
+	crear.pressed.connect(_crear)
+	izq.add_child(crear)
+	izq.add_child(TemaLobo.texto("Entrar con un código", 20, TemaLobo.ACENTO))
+	_codigo = _campo(izq, "Código de la partida", "", "Por ejemplo: K7PX2M")
+	_codigo.max_length = SalasLan.LARGO + 2
+	_codigo.text_submitted.connect(func(_t: String) -> void: _entrar_con_codigo())
+	_ip_caja = VBoxContainer.new()
+	_ip_caja.add_theme_constant_override(&"separation", 6)
+	izq.add_child(_ip_caja)
+	_ip = _campo(_ip_caja, "IP del anfitrión (solo si no está en tu red)", "", "Vacío: se busca en tu red")
+	_ip.text_submitted.connect(func(_t: String) -> void: _entrar_con_codigo())
+	var entrar := TemaLobo.boton("Entrar", 46)
+	entrar.pressed.connect(_entrar_con_codigo)
+	izq.add_child(entrar)
+	# derecha: las públicas de la red
+	var der := VBoxContainer.new()
+	der.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	der.add_theme_constant_override(&"separation", 10)
+	columnas.add_child(der)
+	_titulo_lista = TemaLobo.texto("Partidas en tu red", 20, TemaLobo.ACENTO)
+	der.add_child(_titulo_lista)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 200
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	der.add_child(scroll)
+	_lista_lan = VBoxContainer.new()
+	_lista_lan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista_lan.add_theme_constant_override(&"separation", 8)
+	scroll.add_child(_lista_lan)
+
+	var volver := TemaLobo.boton("Volver", 46)
+	volver.pressed.connect(Red.salir)
+	_form.add_child(volver)
 
 
 func _campo(caja: VBoxContainer, titulo: String, valor: String, pista: String) -> LineEdit:
@@ -95,20 +147,60 @@ func _campo(caja: VBoxContainer, titulo: String, valor: String, pista: String) -
 	var e := LineEdit.new()
 	e.text = valor
 	e.placeholder_text = pista
-	e.custom_minimum_size.y = 44
+	e.custom_minimum_size.y = 40
 	caja.add_child(e)
 	return e
 
 
+func _hueco(alto: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = alto
+	return c
+
+
+func _poner_internet(si: bool) -> void:
+	_internet = si
+	Red.pestana_internet = si
+	_aviso.text = ""
+	_ip_caja.visible = not si
+	_titulo_lista.text = "Partidas en internet" if si else "Partidas en tu red"
+	_pintar()
+	_pintar_lan()
+
+
 func _crear() -> void:
 	_aviso.text = ""
-	Red.crear(_nick.text, int(_puerto.text))
+	if _internet:
+		if Red.crear_por_internet(_nick.text, not _privada.button_pressed):
+			_conectando()
+	else:
+		Red.crear(_nick.text, not _privada.button_pressed)
 
 
-func _unirse() -> void:
-	_aviso.text = "Conectando…"
+func _entrar_con_codigo() -> void:
+	var no := Red.unirse_por_internet(_codigo.text, _nick.text) if _internet \
+		else Red.unirse_con_codigo(_codigo.text, _ip.text, _nick.text)
+	if no != "":
+		_al_fallar(no)
+	else:
+		_conectando()
+
+
+func _entrar_en(s: Dictionary) -> void:
+	if _internet:
+		var no := Red.unirse_por_internet(s.codigo, _nick.text)
+		if no != "":
+			_al_fallar(no)
+			return
+	else:
+		Red.unirse(s.ip, _nick.text, "", s.puerto)
+	_conectando()
+
+
+func _conectando() -> void:
+	_aviso.text = "Conectando con el servidor de internet… Si estaba dormido, puede tardar hasta un minuto." \
+		if _internet else "Conectando…"
 	_aviso.add_theme_color_override(&"font_color", TemaLobo.APAGADO)
-	Red.unirse(_ip.text, _nick.text, int(_puerto.text))
 
 
 func _al_fallar(texto: String) -> void:
@@ -117,34 +209,199 @@ func _al_fallar(texto: String) -> void:
 	_pintar()
 
 
+func _pintar_lan() -> void:
+	if _lista_lan == null:
+		return
+	for n in _lista_lan.get_children():
+		n.queue_free()
+	var publicas := Red.internet.salas if _internet else Red.lan.publicas()
+	if publicas.is_empty():
+		var t := "Buscando partidas públicas en tu red…\nLas privadas no salen: entra con su código."
+		if _internet:
+			match Red.internet.estado:
+				SalasInternet.Estado.DESPERTANDO:
+					t = "Despertando el servidor de internet… La primera vez puede tardar hasta un minuto."
+				SalasInternet.Estado.SIN_SERVIDOR:
+					t = "No se puede hablar con el servidor de internet. Se vuelve a probar solo."
+				SalasInternet.Estado.LISTO:
+					t = "No hay partidas públicas por internet ahora mismo. ¡Crea una!\nLas privadas no salen: entra con su código."
+				_:
+					t = "Buscando partidas por internet…"
+		var nada := TemaLobo.texto(t, 15, TemaLobo.APAGADO)
+		nada.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_lista_lan.add_child(nada)
+		return
+	for s: Dictionary in publicas:
+		var fila := HBoxContainer.new()
+		fila.add_theme_constant_override(&"separation", 10)
+		var datos := VBoxContainer.new()
+		datos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		datos.add_child(TemaLobo.texto(s.nombre, 18))
+		var estado := "en partida" if s.en_partida else ("llena" if s.jugadores >= s.max else "esperando")
+		datos.add_child(TemaLobo.texto("%d / %d jugadores · %s" % [s.jugadores, s.max, estado], 14, TemaLobo.APAGADO))
+		fila.add_child(datos)
+		var b := TemaLobo.boton("Entrar", 44)
+		b.custom_minimum_size.x = 110
+		b.disabled = s.en_partida or s.jugadores >= s.max
+		b.pressed.connect(_entrar_en.bind(s))
+		fila.add_child(b)
+		_lista_lan.add_child(fila)
+
+
+# --- dentro de una sala ---------------------------------------------------------------------------------------------
+
+func _hacer_sala(caja: VBoxContainer) -> void:
+	_sala = VBoxContainer.new()
+	_sala.add_theme_constant_override(&"separation", 10)
+	caja.add_child(_sala)
+	var cabeza := HBoxContainer.new()
+	_sala.add_child(cabeza)
+	_titulo = TemaLobo.texto("", 22)
+	_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabeza.add_child(_titulo)
+	_codigo_sala = TemaLobo.texto("", 22, TemaLobo.ACENTO)
+	_codigo_sala.autowrap_mode = TextServer.AUTOWRAP_OFF
+	cabeza.add_child(_codigo_sala)
+	_direcciones = TemaLobo.texto("", 15, TemaLobo.APAGADO)
+	_direcciones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sala.add_child(_direcciones)
+
+	var columnas := HBoxContainer.new()
+	columnas.add_theme_constant_override(&"separation", 28)
+	_sala.add_child(columnas)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 250)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	columnas.add_child(scroll)
+	_lista = VBoxContainer.new()
+	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista.add_theme_constant_override(&"separation", 4)
+	scroll.add_child(_lista)
+	_roles = VBoxContainer.new()
+	_roles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_roles.add_theme_constant_override(&"separation", 2)
+	columnas.add_child(_roles)
+	_roles.add_child(TemaLobo.texto("Roles especiales", 18))
+	for rol in Red.ESPECIALES:
+		var f := Red.ficha(rol)
+		var nombre := (f.nombre if f else rol) + ("  (del pueblo)" if rol == "lobo_albino" else "")
+		if Red.soy_servidor():
+			var c := CheckBox.new()
+			c.text = nombre
+			c.toggled.connect(func(si: bool) -> void: Red.poner_rol(rol, si))
+			_roles.add_child(c)
+			_casillas[rol] = c
+		else:
+			var l := TemaLobo.texto(nombre, 17)
+			_roles.add_child(l)
+			_casillas[rol] = l
+	_reparto = TemaLobo.texto("", 15, TemaLobo.APAGADO)
+	_reparto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reparto.custom_minimum_size.x = 380
+	_roles.add_child(_reparto)
+
+	_espera = TemaLobo.texto("", 16, TemaLobo.APAGADO)
+	_sala.add_child(_espera)
+	var botones := HBoxContainer.new()
+	botones.add_theme_constant_override(&"separation", 12)
+	_sala.add_child(botones)
+	var salir := TemaLobo.boton("Salir de la sala", 48)
+	salir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	salir.pressed.connect(Red.salir)
+	botones.add_child(salir)
+	_empezar = TemaLobo.boton("Empezar partida", 48)
+	_empezar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_empezar.pressed.connect(Red.empezar)
+	botones.add_child(_empezar)
+
+
 func _pintar() -> void:
 	var dentro := Red.activa() and not Red.jugadores.is_empty()
 	_form.visible = not dentro
 	_sala.visible = dentro
+	Red.lan.escuchar(not dentro and not _internet)
+	Red.internet.buscar(not dentro and _internet)
 	if not dentro:
 		return
-	if _aviso.text == "Conectando…":
+	if _aviso.text.begins_with("Conectando"):
 		_aviso.text = ""
+	# los roles se hicieron al cargar la escena: si ahora soy otro (anfitrión o no), se rehacen
+	var es_casilla: bool = not _casillas.is_empty() and _casillas.values()[0] is CheckBox
+	if es_casilla != Red.soy_servidor():
+		_sala.queue_free()
+		_casillas.clear()
+		_hacer_sala(_sala.get_parent() as VBoxContainer)
 	var anfitrion := Red.soy_servidor()
-	_direcciones.text = ("Eres el anfitrión. Para unirse: %s, puerto %s" % [", ".join(_ips()), _puerto.text]) if anfitrion \
-		else "Esperando a que el anfitrión empiece la partida…"
+	var publica: bool = Red.sala.get("publica", true)
+	var de: String = Red.jugadores.get(1, {}).get("nick", "?")
+	_titulo.text = "Sala de %s · %s" % [de, "pública" if publica else "privada"]
+	_codigo_sala.text = "Código: %s" % Red.sala.get("codigo", "")
+	if Red.por_internet:
+		_direcciones.text = "Por internet: se entra con el código desde cualquier sitio" \
+			+ (" (y sale en la lista)." if publica else ".")
+	elif anfitrion:
+		_direcciones.text = ("En tu red te ven en la lista. " if publica else "En tu red entran con el código. ") \
+			+ "Desde fuera: IP %s, puerto %d, y el código." % [", ".join(_ips()), Red.puerto_abierto]
+	else:
+		_direcciones.text = "Pasa el código a quien quieras que entre."
+
 	for n in _lista.get_children():
 		n.queue_free()
 	var ids := Red.jugadores.keys()
 	ids.sort()
-	_lista.add_child(TemaLobo.texto("Jugadores (%d)" % ids.size(), 18))
-	for id: int in ids:
+	_lista.add_child(TemaLobo.texto("Jugadores (%d / %d)" % [ids.size(), Red.MAX_JUGADORES], 18))
+	for i in ids.size():
+		var id: int = ids[i]
 		var j: Dictionary = Red.jugadores[id]
-		var pj := AL_AZAR if j.personaje == "" else Red.ficha(j.personaje).nombre
-		var linea := "%s · %s" % [j.nick, pj]
+		var fila := HBoxContainer.new()
+		fila.add_theme_constant_override(&"separation", 10)
+		var punto := ColorRect.new()
+		punto.custom_minimum_size = Vector2(12, 12)
+		punto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		punto.color = Red.COLORES[i % Red.COLORES.size()]
+		fila.add_child(punto)
+		var linea: String = j.nick
 		if id == Red.mi_id():
 			linea += "  (tú)"
 		if id == 1:
 			linea += "  · anfitrión"
-		_lista.add_child(TemaLobo.texto(linea, 18, TemaLobo.TEXTO if id != Red.mi_id() else TemaLobo.ACENTO))
-	var mio: Dictionary = Red.jugadores.get(Red.mi_id(), {})
-	_eleccion.select(maxi(_ids.find(mio.get("personaje", "")), 0))
+		var nombre := TemaLobo.texto(linea, 18, TemaLobo.ACENTO if id == Red.mi_id() else TemaLobo.TEXTO)
+		nombre.autowrap_mode = TextServer.AUTOWRAP_OFF
+		fila.add_child(nombre)
+		_lista.add_child(fila)
+
+	var roles: Array = Red.sala.get("roles", [])
+	for rol: String in _casillas:
+		var c: Control = _casillas[rol]
+		if c is CheckBox:
+			c.set_pressed_no_signal(rol in roles)
+		else:
+			var l := c as Label
+			l.text = ("✓  " if rol in roles else "✗  ") + l.text.trim_prefix("✓  ").trim_prefix("✗  ")
+			l.add_theme_color_override(&"font_color", TemaLobo.TEXTO if rol in roles else TemaLobo.APAGADO)
+	_reparto.text = _texto_reparto(maxi(ids.size(), Red.MIN_JUGADORES), roles)
+
+	var no := Red.por_que_no_empezar()
 	_empezar.visible = anfitrion
+	_empezar.disabled = no != ""
+	_espera.text = no if anfitrion else "Esperando a que el anfitrión empiece la partida…"
+	_espera.visible = _espera.text != ""
+
+
+## "Con 5 jugadores: 1 lobo y 4 del pueblo (vidente, ...)."
+func _texto_reparto(n: int, roles: Array) -> String:
+	var lobos := Red.lobos_para(n)
+	var pueblo := n - lobos
+	var t := "Con %d jugadores: %d %s y %d del pueblo" % [n, lobos, "lobo" if lobos == 1 else "lobos", pueblo]
+	if roles.size() > pueblo:
+		t += ": %d de los %d roles especiales, al azar." % [pueblo, roles.size()]
+	elif roles.size() == pueblo:
+		t += ", todos con rol especial."
+	else:
+		var elfos := pueblo - roles.size()
+		t += " (%d %s)." % [elfos, "elfo" if elfos == 1 else "elfos"]
+	return t + " Nadie sabe lo que es cada uno."
 
 
 func _ips() -> Array:

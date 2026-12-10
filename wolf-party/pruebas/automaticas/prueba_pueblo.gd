@@ -20,6 +20,7 @@ func _ready() -> void:
 			hacer = Array(a.substr(5).split(","))
 	juego = (load("res://mapas/pueblo/pueblo.tscn") as PackedScene).instantiate()
 	add_child(juego)
+	juego.get_node("CicloDia").avanza = false    # la prueba dura más que un día: que no amanezca a mitad
 	await seg(1.0)
 	casas = juego.get_node("Casas").get_children()
 	await foto("menu")
@@ -400,10 +401,10 @@ func _bruja() -> void:
 	await seg(1.2)
 	raton(MOUSE_BUTTON_RIGHT, false)
 	comprobar("a los pies, se cura ella; sin azules vuelve a la roja", b.vida > 75.0 and b.vitalidades == 0 and b.pocion == "roja", [b.vida, b.vitalidades])
-	await con("lobo")
+	await con("cazador")                    # (los lobos tampoco, pero las rompen: ver _lobos)
 	var h: Hallazgo = de_tipo(&"vitalidad")[0]
 	await ir_a(h)
-	comprobar("los demás no las recogen", not h.usable(v) and h.texto_de_uso(v).contains("solo"))
+	comprobar("los demás no las recogen", not h.usable(v) and h.texto_de_uso(v).contains("solo"), h.texto_de_uso(v))
 
 
 func _vidente() -> void:

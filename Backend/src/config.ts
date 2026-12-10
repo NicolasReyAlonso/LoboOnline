@@ -1,11 +1,14 @@
 import { parseSeasonOverride } from './game/seasons.js';
 import type { RoomConfig } from './rooms/Room.js';
+import { DEFAULT_RELAY_CONFIG, type RelayConfig } from './wolfparty/relay.js';
 
 export interface ServerConfig {
   port: number;
   /** Orígenes permitidos por CORS. `*` = cualquiera (cómodo en desarrollo). */
   corsOrigin: string | string[];
   rooms: RoomConfig & { maxRooms: number };
+  /** El repetidor de Wolf Party (el juego de Godot). */
+  wolfParty?: RelayConfig;
 }
 
 export const DEFAULT_ROOM_CONFIG: ServerConfig['rooms'] = {
@@ -32,5 +35,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     port: Number(env.PORT) || 3000,
     corsOrigin: origins.length === 0 || origins.includes('*') ? '*' : origins,
     rooms: { ...DEFAULT_ROOM_CONFIG, season: parseSeasonOverride(env.SEASON) },
+    wolfParty: DEFAULT_RELAY_CONFIG,
   };
 }

@@ -27,7 +27,7 @@ func _ready() -> void:
 	var ciclo: Node = juego.find_child("CicloDia", true, false)
 	if ciclo == null:
 		for n in juego.get_children():
-			if "duracion_dia" in n:
+			if "dia_s" in n:
 				ciclo = n
 	ciclo.avanza = false
 	juego.jugar(juego.fichas[0])

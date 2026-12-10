@@ -114,14 +114,24 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
 Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo genera `lobo-characters/mapa/pueblo` (leer su
 `NOTAS.md`): **`pueblo.tscn` y `casas/` se reescriben al volver a generarlo**. Se aparece en la entrada del sur.
 - **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
-- **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X y recupera 8 de vida por segundo
-  (`cura_por_s`), sin poder defenderse. Se levanta al moverse, al saltar o con E / X; un golpe lo tira de la cama.
+- **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X para dormir (no curan), sin poder
+  defenderse. Se levanta al moverse, al saltar o con E / X (de noche en una partida, no); un golpe lo tira de la cama.
 - **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 3 azadas, la bola de cristal y la vela, en
-  mesas, estantes y suelos de las casas, distintos cada partida (`semilla` para repetir uno). Las escobas no: están fuera.
-  - *Poción de vitalidad* (la bruja, hasta 3): la bebe (+50) o la lanza, y cura 50 a todos los que pille a 3 m, también a
-    ella. Vuelve a salir en otro sitio a los 60 s de recogerla.
-  - *Bola de cristal y vela* (la vidente): de momento solo se recogen y salen en el marcador.
-- **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. Un día dura `duracion_dia` s (300); `hora` es la de partida y `avanza` la para. **Nubes** (`nubes.gd`, nodo `Nubes`): manchas que se llevan el viento y se tiñen con la luz de cada hora. Los dos nodos están añadidos a mano en `pueblo.tscn`: si se vuelve a generar, hay que volver a ponerlos. Las torres del reloj (`reloj_torre.gd`, puesto en las dos instancias) marcan la hora del ciclo con agujas de verdad; las pintadas de `reloj.png` se borran al cargar.
+  mesas, estantes y suelos de las casas. Cada amanecer se vuelve a repartir todo en otras casas (`semilla` para repetir
+  un reparto); lo recogido no vuelve hasta el día siguiente. Las escobas no: están fuera. Los lobos rompen de un zarpazo
+  pociones, bola, vela, flechas y azadas.
+  - *Poción de vitalidad* (la bruja, Papá Noel y Baltasar): la bruja la bebe (+50) o la lanza, y cura 50 a todos los que
+    pille a 3 m (a Baltasar, además, +30 de maná la azul); Papá Noel se la bebe; Baltasar se la bebe para el maná.
+  - *Bola de cristal* (la vidente): con ella mira lo que es alguien, una vez al día. *Vela* (la vidente y Papá Noel): de
+    noche los salva fuera de la cama.
+- **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. El
+  día (de 7:00 a 20:00) dura `dia_s` s (180) y la noche `noche_s` (60); `hora` es la de partida y `avanza` la para. En red
+  lo lleva el servidor.
+- **Césped** (`cesped.gd` y `cesped.gdshader`, nodo `Cesped`, añadido a mano en `pueblo.tscn`): manchas de matojos con los
+  dibujos de `sprites/` (hierba verde junto a las casas y las farolas, nevada en el resto y algunas con flores) que se
+  mecen con el viento y se apartan al paso de los personajes. Se siembran al cargar, igual en todos los equipos.
+- **Campanario**: la campana de las torres del reloj (`campana_torre.gd`; `reloj_torre.gd` la saca del modelo) se
+  balancea si le dan. En una partida, darle con la azada llama a votar. Al campanario se llega con el doble salto del elfo. **Nubes** (`nubes.gd`, nodo `Nubes`): manchas que se llevan el viento y se tiñen con la luz de cada hora. Los dos nodos están añadidos a mano en `pueblo.tscn`: si se vuelve a generar, hay que volver a ponerlos. Las torres del reloj (`reloj_torre.gd`, puesto en las dos instancias) marcan la hora del ciclo con agujas de verdad; las pintadas de `reloj.png` se borran al cargar.
 - **Hielo**: el canal resbala (`agarre_hielo` de `Personaje`).
 - **Retroceso / Back** vuelve a la entrada, cierra las puertas, repone los obstáculos y reparte otra vez.
 
@@ -139,7 +149,7 @@ Por dentro, la barricada y la reja se abren solas: nadie se queda encerrado.
 ## La escoba
 Instancias de `objetos/escoba/escoba.tscn` puestas en el mapa (el nodo va a ras de suelo). Solo la monta quien tenga la
 habilidad `escoba`: apuntándola a menos de 3,5 m y con E / X, parado en el suelo.
-- Durabilidad = segundos de vuelo (`duracion`, 60). Montar, desmontar y estar en el menú no gastan. Al agotarse se rompe,
+- Durabilidad = segundos de vuelo (`duracion`, 30). Montar, desmontar y estar en el menú no gastan. Al agotarse se rompe,
   el jinete cae y reaparece entera en su sitio a los 30 s (`reaparece_en`). Reiniciar (R) devuelve todas.
 - Bajarse a menos de 1 m del suelo posa y desmonta con su animación; más arriba se salta de la escoba y se cae. La
   escoba se queda flotando donde estaba y, pasados 10 s, baja despacio hasta quedar al alcance.
@@ -311,6 +321,33 @@ El protector de la temporada navideña. Skins: con corona y sin corona (la coron
   exportar el modelo y `ESTELA` es el aire al correr. La falda va rígida a propósito: más suelta, asoma la rodilla al correr.
 - Modelo, bastón y animaciones vienen de `lobo-characters` (`baltasar/export/baltasar_v5`). Al reexportar:
   `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `baltasar/`.
+
+## La partida en red
+Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en una. Cada sala tiene un código de 6 letras:
+- **Pública**: sale en «Partidas en tu red» a los que estén en la misma red (`red/salas_lan.gd`, anuncios por UDP en los
+  puertos 7778-7785). **Privada**: no sale; se entra con el código (en la misma red basta el código; desde fuera, la IP del
+  anfitrión y el código, y el anfitrión tiene que abrir el puerto 7777 en su router).
+- **Por internet** (pestaña «Por internet»): todos se conectan por WebSocket al Backend de Render (el mismo servidor del
+  modo clásico, `ServidorLobo.servidor`), que reenvía los paquetes (`red/peer_repetidor.gd` y
+  `Backend/src/wolfparty/relay.ts`). Nadie abre puertos. Las públicas salen en «Partidas en internet»
+  (`red/salas_internet.gd`); a las privadas se entra con el código. El plan gratis de Render se duerme tras 15 min sin
+  uso: la primera conexión puede tardar hasta un minuto. Por internet se manda la mitad de veces por segundo.
+- El anfitrión elige qué roles especiales entran (vidente, Cupido, Baltasar, bruja, Papá Noel, cazador y lobo albino) y
+  empieza con 3 jugadores o más. El servidor reparte: lobos según los jugadores (3-5: 1 · 6-8: 2 · 9-12: 3 · 13-15: 4 ·
+  16-20: 5), los especiales que quepan en el resto (al azar si no caben todos) y los demás, elfos. Nadie elige personaje
+  (`--personaje` solo para las pruebas).
+
+Al empezar sale una pantalla de carga (`interfaz/pantalla_carga.gd`) hasta que han cargado todos. Encima de los demás se ve
+su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
+- Todos se ven como elfos hasta que alguien les ve usar algo de su rol (se delatan). Los lobos se ven entre ellos.
+- **Noche**: al anochecer muere quien no esté tumbado en una cama, menos los lobos, la vidente o Papá Noel con vela (se
+  gasta) y el último al que Baltasar (vivo) le ha puesto el escudo. De noche no se sale de la cama a propósito y el que
+  duerme no ve nada. Si de noche un lobo mata a alguien (menos el albino a un lobo), a los 3 s se hace de día.
+- **Votación** (`red/votacion.gd`): un elfo que da con la azada a la campana de la torre del reloj abre una votación, de
+  día y una vez al día. Durante 60 s (o hasta que voten todos los vivos) el reloj se para, nadie se mueve y sale un chat
+  y la lista de los vivos. El más votado muere; con empate, o si gana «Nadie», no se echa a nadie.
+- **Ganar**: el pueblo, cuando no queda ningún lobo (el albino es del pueblo); los lobos, cuando no queda nadie del
+  pueblo. Sale quién ha ganado y lo que era cada uno, y a los 10 s todos vuelven a la sala.
 
 ## Pruebas
 ```bash

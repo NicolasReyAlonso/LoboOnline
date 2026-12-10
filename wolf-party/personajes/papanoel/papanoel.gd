@@ -267,7 +267,7 @@ func _puede_pegar() -> bool:
 
 
 func metodos_red() -> Array[StringName]:
-	return [&"_pegar", &"_parada", &"_empezar_a_beber"]
+	return [&"_pegar", &"_parada", &"_empezar_a_beber", &"_gastar_vela"]
 
 
 ## Lo que lo delata si lo ven (ReglasPartida).
@@ -307,6 +307,10 @@ func recoger(que: StringName) -> bool:
 
 func tiene_vela() -> bool:
 	return vela
+
+
+func _gastar_vela() -> void:
+	vela = false
 
 
 func puede_beber() -> bool:

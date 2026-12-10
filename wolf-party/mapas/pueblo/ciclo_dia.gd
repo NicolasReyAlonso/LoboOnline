@@ -1,18 +1,28 @@
+class_name CicloDia
 extends Node
 ## Ciclo de día y noche del pueblo: mueve el sol y la luna, cambia el cielo, la niebla, la luz ambiente, enciende las
 ## farolas al anochecer y enseña estrellas. Va dentro de la escena del pueblo, junto a WorldEnvironment, Sol y Farolas.
 ## Las nubes (nubes.gd) leen de aquí el tinte de su luz.
+##
+## El día (de AMANECE a ANOCHECE) dura dia_s segundos y la noche, noche_s. Al amanecer empieza un día nuevo: se vuelven a
+## repartir los objetos (Reparto) y se llama a nuevo_dia() de los del grupo "nuevo_dia" (la bola de la vidente). Al
+## anochecer, en una partida, muere quien no esté en una cama (ReglasPartida).
+## En red el reloj lo lleva el servidor: él decide cuándo amanece y anochece (y lo dice a los demás: _evento_red) y
+## manda la hora cada HORA_CADA s para que todos la tengan igual (_hora_red). Los demás la siguen adelantándola a la
+## vez. Una votación la para (parado) y si los lobos matan de noche, el servidor salta al amanecer (saltar_a).
 
-## Lo que dura un día entero, en segundos.
-@export var duracion_dia := 300.0
+## Segundos de día (de AMANECE a ANOCHECE).
+@export var dia_s := 180.0
+## Segundos de noche (de ANOCHECE a AMANECE).
+@export var noche_s := 60.0
 ## Hora de partida (0 a 24; 12 es mediodía).
 @export_range(0.0, 24.0) var hora := 10.0
 ## Con false el reloj se para (para pruebas o para fijar la hora).
 @export var avanza := true
 
-## Al pasar por esta hora empieza un día nuevo (amanecer): se vuelven a repartir los objetos (Reparto) y se llama a
-## nuevo_dia() de los del grupo "nuevo_dia" (la bola de la vidente).
 const AMANECE := 7.0
+const ANOCHECE := 20.0
+const HORA_CADA := 1.0                ## s entre envíos de la hora (en red, desde el servidor)
 const ENERGIA_SOL := 0.42
 const ENERGIA_LUNA := 0.3
 
@@ -28,6 +38,12 @@ const COLOR_NUBES := [Color(0.20, 0.23, 0.38), Color(1.0, 0.68, 0.58), Color(1.0
 const ESTRELLAS := 900
 
 signal amanecer                       ## ha llegado la hora AMANECE: un día nuevo
+signal anochecer                      ## ha llegado la hora ANOCHECE
+
+## El día que es (1 el primero; suma uno a cada amanecer).
+var dia := 1
+## Parado por una votación (el reloj no avanza, ni con "avanza").
+var parado := false
 
 ## Cuánto de noche es (0 de día, 1 de noche cerrada); lo leen las nubes y las estrellas.
 var noche := 0.0
@@ -41,6 +57,7 @@ var _cielo: ProceduralSkyMaterial
 var _farolas: Array[OmniLight3D] = []
 var _estrellas: MeshInstance3D
 var _mat_estrellas: StandardMaterial3D
+var _enviar_t := 0.0
 
 
 func _ready() -> void:
@@ -64,16 +81,107 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if avanza:
-		var antes := hora
-		hora = fposmod(hora + delta * 24.0 / duracion_dia, 24.0)
-		if (antes < AMANECE and hora >= AMANECE) or (hora < antes and (antes < AMANECE or hora >= AMANECE)):
-			amanecer.emit()
-			get_tree().call_group(&"nuevo_dia", &"nuevo_dia")
+	if avanza and not parado:
+		var nueva := fposmod(hora + delta * horas_por_segundo(), 24.0)
+		if _manda():
+			_pasar_a(nueva)
+		else:
+			hora = nueva                  # en red, lo que pasa lo dice el servidor (_evento_red)
+	if _manda() and Red.activa():
+		_enviar_t -= delta
+		if _enviar_t <= 0.0:
+			_enviar_t = HORA_CADA
+			_hora_red.rpc(hora, parado, dia)
 	_aplicar()
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		_estrellas.global_position = cam.global_position
+
+
+## ¿Es de noche (de ANOCHECE a AMANECE)?
+func es_de_noche() -> bool:
+	return de_noche(hora)
+
+
+static func de_noche(h: float) -> bool:
+	return h >= ANOCHECE or h < AMANECE
+
+
+## Cuántas horas del reloj pasan en un segundo, a esta hora.
+func horas_por_segundo() -> float:
+	return (24.0 - ANOCHECE + AMANECE) / noche_s if es_de_noche() else (ANOCHECE - AMANECE) / dia_s
+
+
+## Segundos que faltan para que anochezca (de día) o amanezca (de noche), al ritmo de ahora.
+func segundos_hasta_cambio() -> float:
+	var meta := AMANECE if es_de_noche() else ANOCHECE
+	return fposmod(meta - hora, 24.0) / horas_por_segundo()
+
+
+## (servidor, o sin red) Pone el reloj en "h", pasando por lo que haya en medio (un amanecer, un anochecer).
+func saltar_a(h: float) -> void:
+	if _manda():
+		_pasar_a(fposmod(h, 24.0), true)
+		if Red.activa():
+			_hora_red.rpc(hora, parado, dia)
+
+
+## (servidor) Para el reloj o lo vuelve a poner en marcha (las votaciones), en todos.
+func parar(si: bool) -> void:
+	parado = si
+	if _manda() and Red.activa():
+		_hora_red.rpc(hora, parado, dia)
+
+
+# ¿Decide este equipo lo que pasa con el reloj? Sin red, sí; en red, el servidor
+func _manda() -> bool:
+	return not Red.activa() or multiplayer.is_server()
+
+
+# avanza hasta "nueva" y, si en medio queda el amanecer o el anochecer, lo hace pasar (y lo dice a los demás)
+func _pasar_a(nueva: float, salto := false) -> void:
+	var antes := hora
+	hora = nueva
+	var paso := fposmod(nueva - antes, 24.0)
+	if paso <= 0.0 or (paso > 12.0 and not salto):
+		return
+	for evento: StringName in [&"anochecer", &"amanecer"]:
+		var en := ANOCHECE if evento == &"anochecer" else AMANECE
+		var falta := fposmod(en - antes, 24.0)
+		if falta > 0.0 and falta <= paso:
+			var nuevo := dia + (1 if evento == &"amanecer" else 0)
+			if Red.activa():              # antes que lo que pase por ello (las muertes de la noche)
+				_evento_red.rpc(evento, nuevo)
+			_hacer(evento, nuevo)
+
+
+func _hacer(evento: StringName, nuevo_dia: int) -> void:
+	dia = nuevo_dia
+	if evento == &"amanecer":
+		amanecer.emit()
+		get_tree().call_group(&"nuevo_dia", &"nuevo_dia")
+	else:
+		anochecer.emit()
+
+
+# en los demás equipos: lo que ha pasado en el del servidor
+@rpc("authority", "call_remote", "reliable")
+func _evento_red(evento: StringName, nuevo_dia: int) -> void:
+	if evento in [&"amanecer", &"anochecer"]:
+		hora = AMANECE if evento == &"amanecer" else ANOCHECE
+		_hacer(evento, nuevo_dia)
+
+
+# en los demás equipos: la hora del servidor. Si se ha ido poco, se acerca poco a poco; si mucho, de golpe
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _hora_red(h: float, esta_parado: bool, su_dia: int) -> void:
+	parado = esta_parado
+	dia = su_dia
+	var diferencia := wrapf(h - hora, -12.0, 12.0)
+	if absf(diferencia) > 0.25 or parado:
+		hora = h
+	else:
+		hora = fposmod(hora + diferencia * 0.5, 24.0)
 
 
 ## Pone todo como toca a la hora actual.

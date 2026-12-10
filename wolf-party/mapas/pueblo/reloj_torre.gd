@@ -19,6 +19,7 @@ var _minutero: Array[Node3D] = []
 func _ready() -> void:
 	_ciclo = get_node_or_null(ciclo)
 	_borrar_agujas_pintadas()
+	_colgar_campana()
 	var madera := StandardMaterial3D.new()
 	madera.albedo_color = Color(0.09, 0.05, 0.04)
 	madera.roughness = 0.5
@@ -110,3 +111,45 @@ func _borrar_agujas_pintadas() -> void:
 				if absf(col.r - fondo.r) + absf(col.g - fondo.g) + absf(col.b - fondo.b) > 0.04:   # no es fondo: es aguja
 					img.set_pixel(x, y, fondo)
 	mat.albedo_texture = ImageTexture.create_from_image(img)
+
+
+# --- la campana del campanario ----------------------------------------------------------------------------------------
+
+const PIEZAS_CAMPANA := ["Laton", "Veta"]          ## materiales de la campana (y su vástago) en el modelo
+const CUELGA := 11.2                                ## y de donde cuelga (el techo del campanario)
+const BORDE := 10.05                                ## y algo por debajo del borde de la campana: ahí va CampanaTorre
+
+static var _sin_campana: ArrayMesh                  # la torre sin la campana (las dos torres usan el mismo modelo)
+static var _campana: ArrayMesh
+
+
+## Saca la campana del modelo y la cuelga de una CampanaTorre, para que se balancee y se le pueda dar.
+func _colgar_campana() -> void:
+	var torre := find_child("Torre", true, false) as MeshInstance3D
+	if torre == null or torre.mesh == null:
+		return
+	if _sin_campana == null:
+		_sin_campana = ArrayMesh.new()
+		_campana = ArrayMesh.new()
+		for i in torre.mesh.get_surface_count():
+			var mat := torre.mesh.surface_get_material(i)
+			var nombre := mat.resource_path.get_file().get_basename() if mat else ""
+			var destino := _campana if nombre in PIEZAS_CAMPANA else _sin_campana
+			destino.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, torre.mesh.surface_get_arrays(i))
+			destino.surface_set_material(destino.get_surface_count() - 1, mat)
+	if _campana.get_surface_count() == 0:
+		return                                    # el modelo ya no trae campana
+	torre.mesh = _sin_campana
+	var campana := CampanaTorre.new()
+	campana.name = "Campana"
+	campana.position = torre.transform * Vector3(0.0, BORDE, 0.0)
+	add_child(campana)
+	var pivote := Node3D.new()
+	pivote.name = "Pivote"
+	pivote.position.y = CUELGA - BORDE
+	campana.add_child(pivote)
+	var malla := MeshInstance3D.new()
+	malla.mesh = _campana
+	malla.position.y = -CUELGA
+	pivote.add_child(malla)
+	campana.cuerpo = pivote

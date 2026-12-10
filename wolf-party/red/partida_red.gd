@@ -6,7 +6,8 @@ extends Node
 ## en todos los equipos, como hijo de "Jugadores" y con el id de su jugador por nombre). Cada personaje es de su jugador
 ## (set_multiplayer_authority) y lleva un MultiplayerSynchronizer con lo que sus copias tienen que saber (ver la parte
 ## «red» de Personaje). Al propio lo sigue la cámara; a los demás se les pone una CamaraRemota y su nombre encima.
-## Si alguien se va, su personaje desaparece en todos.
+## Si alguien se va, su personaje desaparece en todos. Se espera a que carguen todos ESPERA_MAX s como mucho: a quien
+## no haya cargado entonces se le saca de la partida con un aviso (_echar_tarde).
 ##
 ## Lo del mapa lo decide el servidor: reparte los objetos de las casas cuando están todos (Reparto), los usos pasan por él
 ## (Red.usar) y las cajas que se empujan (grupo "empujable") solo se mueven en el suyo: en los demás están congeladas y
@@ -15,7 +16,9 @@ extends Node
 ## Las reglas (daño, muertes, disfraces y delatarse) van en ReglasPartida, hija de esta.
 
 const INTERVALO := 1.0 / 30.0         ## s entre envíos de lo que cambia sin parar
-const ESPERA_MAX := 20.0              ## s esperando a que carguen todos; luego se empieza con los que haya
+const INTERVALO_INTERNET := 1.0 / 15.0  ## y por internet (todo pasa por el repetidor: menos tráfico; las copias interpolan)
+const ESPERA_MAX := 60.0              ## s esperando a que carguen todos; luego se empieza con los que hayan cargado
+const ECHAR_S := 3.0                  ## s que se le da al que llega tarde para que lea el aviso y se vaya solo
 const SEPARACION := 2.0               ## m entre jugadores al aparecer
 const CAJAS_CADA := 3                 ## pasos de física entre envíos de las cajas que se mueven
 
@@ -53,8 +56,10 @@ func _ready() -> void:
 		add_child(prueba)
 	if multiplayer.is_server():
 		_listo_de(1)
-		get_tree().create_timer(ESPERA_MAX).timeout.connect(_aparecer_todos)
+		get_tree().create_timer(float(Red.opciones.get("wp-espera", ESPERA_MAX))).timeout.connect(_aparecer_todos)
 	else:
+		if Red.opciones.has("wp-tarde"):          # prueba: como si tardara en cargar el mapa
+			await get_tree().create_timer(float(Red.opciones["wp-tarde"])).timeout
 		_listo.rpc_id(1)
 
 
@@ -79,6 +84,9 @@ func _listo() -> void:
 
 
 func _listo_de(id: int) -> void:
+	if _empezada:
+		_echar_tarde(id)              # ha cargado cuando ya se había empezado sin él
+		return
 	_listos[id] = true
 	var conectados := Array(multiplayer.get_peers()) + [1]
 	for peer in Red.reparto:
@@ -92,10 +100,13 @@ func _aparecer_todos() -> void:
 		return
 	_empezada = true
 	var conectados := Array(multiplayer.get_peers()) + [1]
+	for peer in conectados:
+		if not _listos.has(peer):
+			_echar_tarde(peer)
 	var ids := Red.reparto.keys()
 	ids.sort()
 	for i in ids.size():
-		if not ids[i] in conectados:
+		if not ids[i] in conectados or not _listos.has(ids[i]):
 			continue
 		var d: Dictionary = Red.reparto[ids[i]].duplicate()
 		d.peer = ids[i]
@@ -103,6 +114,15 @@ func _aparecer_todos() -> void:
 		_aparecedor.spawn(d)
 	for r in get_tree().get_nodes_in_group(&"repartos"):
 		r.repartir()
+
+
+# (servidor) uno que no había cargado el mapa al empezar: lo que se ha creado no le ha llegado bien, así que se le saca
+# de la partida con un aviso (vuelve a la sala) y, si no se va solo, se le desconecta
+func _echar_tarde(peer: int) -> void:
+	Red._rechazado.rpc_id(peer, "Has tardado demasiado en cargar el mapa y la partida ha empezado sin ti.")
+	get_tree().create_timer(ECHAR_S).timeout.connect(func() -> void:
+		if multiplayer.multiplayer_peer and peer in multiplayer.get_peers():
+			multiplayer.multiplayer_peer.disconnect_peer(peer))
 
 
 # en filas de cinco detrás del inicio, mirando al pueblo (-Z)
@@ -131,8 +151,9 @@ func _sincronizador(p: Personaje) -> MultiplayerSynchronizer:
 	var s := MultiplayerSynchronizer.new()
 	s.name = "Sincronizador"
 	s.root_path = ^".."
-	s.replication_interval = INTERVALO
-	s.delta_interval = INTERVALO
+	var cada := INTERVALO_INTERNET if Red.por_internet else INTERVALO
+	s.replication_interval = cada
+	s.delta_interval = cada
 	var c := SceneReplicationConfig.new()
 	for prop: StringName in Personaje.PROPIEDADES_RED + p.propiedades_red():
 		_propiedad(c, prop, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
@@ -155,6 +176,7 @@ func _al_aparecer(p: Personaje, d: Dictionary) -> void:
 	p._red_modelo = p.modelo.transform
 	if p.is_multiplayer_authority():
 		entorno.jugar_en_red(p)
+		PantallaCarga.listo()
 	else:
 		var c := CamaraRemota.new()
 		p.camara = c

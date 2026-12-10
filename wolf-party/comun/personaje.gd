@@ -88,6 +88,7 @@ var vida := 100.0
 var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
 var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
 var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
+var asesino: Node                        ## (servidor) quien le ha dado el golpe que lo ha matado (null: la noche, una votación)
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -219,6 +220,12 @@ func tiene_vela() -> bool:
 	return false
 
 
+## (servidor) La vela que lleva se ha gastado (le ha salvado una noche): en todos los equipos.
+func gastar_vela() -> void:
+	if tiene_vela() and &"_gastar_vela" in metodos_red():
+		del_servidor(&"_gastar_vela")
+
+
 ## Pulsado &"interactuar". Por defecto, usar lo apuntado.
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
@@ -301,6 +308,8 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 			vinculo.compartir(self, danio, _autor)
 		danio *= ReglasPartida.danio             # en partida, menos (cuatro zarpazos matan)
 		nueva = maxf(vida - danio, 0.0)
+		if nueva <= 0.0 and vida > 0.0:
+			asesino = _autor
 	if Red.activa():
 		_golpe_red.rpc(nueva, empuje, aturde, danio, escudo_queda)
 	_aplicar_golpe(nueva, empuje, aturde, danio)
@@ -349,6 +358,17 @@ func _morir() -> void:
 	if escudo:
 		escudo.quitar()
 	ha_muerto.emit()
+
+
+## (servidor) Muere sin más, en todos los equipos: la noche le pilla fuera de la cama, o lo echan en una votación.
+func matar() -> void:
+	if not multiplayer.is_server() or muerto:
+		return
+	asesino = null
+	var danio := maxf(vida, 1.0)
+	if Red.activa():
+		_golpe_red.rpc(0.0, Vector3.ZERO, 0.0, danio, -1.0)
+	_aplicar_golpe(0.0, Vector3.ZERO, 0.0, danio)
 
 
 ## Recupera vida. Derribado no: ya se levanta con la vida llena. En red solo cuenta en el servidor (se llega por
@@ -431,7 +451,7 @@ func _forma() -> CollisionShape3D:
 
 func _en_la_cama(delta: float) -> void:
 	var capsula := _forma().shape as CapsuleShape3D
-	if _cama_t >= 1.0 and not _saliendo:
+	if _cama_t >= 1.0 and not _saliendo and not ReglasPartida.noche:      # de noche no se levanta (solo un golpe lo saca)
 		_saliendo = _mandado and (Input.get_vector(&"mover_izquierda", &"mover_derecha", &"mover_adelante", &"mover_atras").length() > 0.3
 			or Input.is_action_just_pressed(&"saltar") or Input.is_action_just_pressed(&"interactuar"))
 	_cama_t = clampf(_cama_t + (-delta if _saliendo else delta) / TUMBARSE_S, 0.0, 1.0)

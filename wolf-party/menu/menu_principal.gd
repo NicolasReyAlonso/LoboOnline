@@ -70,7 +70,10 @@ func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar
 
 
 func _ir(escena: String) -> void:
-	get_tree().change_scene_to_file(escena)
+	if escena == WOLF_PARTY:              # el mapa tarda: con pantalla de carga
+		PantallaCarga.ir_a(get_tree(), escena)
+	else:
+		get_tree().change_scene_to_file(escena)
 
 
 func _hueco(alto: float) -> Control:

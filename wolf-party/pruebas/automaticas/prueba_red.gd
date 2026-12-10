@@ -25,7 +25,16 @@ extends Node
 ## las casas y dónde (OBJ ...), que tiene que ser igual en todos los equipos. Con --wp-foto=2,5.5 --wp-fotos=CARPETA
 ## guarda lo que se ve en esos segundos (solo con ventana). Con --wp-herir=N el servidor quita N de vida (antes de
 ## ReglasPartida.danio) a todos al segundo y medio; con --wp-amanecer=S, a los S segundos pone su reloj justo antes del
-## amanecer (Reparto lo reparte todo otra vez) y un segundo después todos vuelven a escribir los OBJ.
+## amanecer (Reparto lo reparte todo otra vez) y un segundo después todos vuelven a escribir los OBJ. Para lo que tarda
+## en cargar: --wp-espera=S (anfitrión: cuánto espera a que carguen todos) y --wp-tarde=S (cliente: tarda S s más).
+## Día y noche (ReglasPartida): --wp-dia=S, --wp-noche=S y --wp-hora=H (en el anfitrión: lo que dura cada cosa y a qué
+## hora se empieza); cada registro escribe también el reloj (RELOJ ...). Guiones "cama" (a los 1,5 s va a la cama libre
+## más cercana y se tumba a los 2,5) y "campana" (elfo: coge una azada como en "coger", a los 3 s sube al campanario de
+## la torre del reloj y a los 4 da a la campana con la azada). Con --wp-votar=S el servidor abre una votación a los S s
+## (sin campana); con --wp-voto=primero|nadie, en cuanto se abre una, cada uno dice algo en el chat y vota al primero de
+## los otros vivos (por id) o a nadie. Lo de las votaciones se escribe (VOTACION, CHAT, VOTOS) y quién gana (FIN).
+## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor mira a
+## los S s si ya ha ganado alguien (para ver la pantalla del final sin que muera nadie).
 
 const REGISTRO_S := 0.5
 
@@ -51,8 +60,19 @@ func _physics_process(delta: float) -> void:
 		if _yo == null:
 			return
 		print("RED %d listo como %s" % [Red.mi_id(), Red.id_de(_yo.ficha)])
+		if _yo.has_signal(&"vitalidad_rota"):
+			_yo.vitalidad_rota.connect(func(donde: Vector3, curados: Array) -> void:
+				print("AZUL %d t=%.1f (%.2f,%.2f,%.2f) pilla a %s" % [Red.mi_id(), _t, donde.x, donde.y, donde.z,
+					curados.map(func(n: Node) -> String: return String(n.name))]))
 	var antes := _t
 	_t += delta
+	var votar_en := float(Red.opciones.get("wp-votar", "-1"))
+	if votar_en >= 0.0 and multiplayer.is_server() and antes < votar_en and _t >= votar_en:
+		partida.reglas.votacion.abrir(1)
+	_votar_si_toca(partida, delta)
+	var fin_en := float(Red.opciones.get("wp-fin", "-1"))
+	if fin_en >= 0.0 and multiplayer.is_server() and antes < fin_en and _t >= fin_en:
+		partida.reglas._mirar_victoria()
 	if antes < 1.0 and _t >= 1.0:
 		_objetos()
 		for r in get_tree().get_nodes_in_group(&"repartos"):
@@ -75,10 +95,15 @@ func _physics_process(delta: float) -> void:
 			var ruta := String(Red.opciones.get("wp-fotos", "user://")).path_join("red_%s_%s.png" % [Red.nick, f])
 			get_viewport().get_texture().get_image().save_png(ruta)
 			print("RED %d foto %s" % [Red.mi_id(), ruta])
-	_seguir_guion()
+	if _t >= float(Red.opciones.get("wp-guion-desde", "0")):
+		_seguir_guion()
 	_registro -= delta
 	if _registro <= 0.0:
 		_registro = REGISTRO_S
+		var ciclo := partida.reglas.ciclo
+		if ciclo:
+			print("RELOJ %d t=%.1f dia=%d hora=%.2f%s%s" % [Red.mi_id(), _t, ciclo.dia, ciclo.hora,
+				" NOCHE" if ReglasPartida.noche else "", " PARADO" if ciclo.parado else ""])
 		for p in partida.personajes():
 			print("RED %d t=%.1f %s %s pos=(%.2f,%.2f,%.2f) estado=%s vida=%d giro=%.2f %s" % [Red.mi_id(), _t, p.name,
 				"copia" if p.es_copia() else "mio", p.global_position.x, p.global_position.y, p.global_position.z,
@@ -104,6 +129,27 @@ func _objetos() -> void:
 				n.global_position.x, n.global_position.y, n.global_position.z])
 
 
+var _votado_t := -1.0                # s desde que se ha abierto la votación (-1: no hay)
+
+
+# --wp-voto: en cuanto hay votación, al segundo dice algo y vota
+func _votar_si_toca(partida: PartidaRed, delta: float) -> void:
+	var v := partida.reglas.votacion
+	if not v.abierta:
+		_votado_t = -1.0
+		return
+	var antes := _votado_t
+	_votado_t = maxf(_votado_t, 0.0) + delta
+	var voto: String = Red.opciones.get("wp-voto", "")
+	if voto == "" or _yo == null or _yo.muerto or not (antes < 1.0 and _votado_t >= 1.0):
+		return
+	var otros := partida.personajes().filter(func(o: Personaje) -> bool: return o != _yo and not o.muerto)
+	otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
+	var a_quien := 0 if voto == "nadie" or otros.is_empty() else ReglasPartida.peer_de(otros[0])
+	v.decir("Yo voto a %s" % ("nadie" if a_quien == 0 else Red.reparto[a_quien].nick))
+	v.votar(a_quien)
+
+
 func _extra(p: Personaje) -> String:
 	var t: String = p.call(&"info_red") if p.has_method(&"info_red") else ""
 	if p.vinculo:
@@ -112,6 +158,8 @@ func _extra(p: Personaje) -> String:
 		t += " HUMO"
 	if p.escudo:
 		t += " escudo=%d" % roundi(p.escudo.queda)
+	if p.cama:
+		t += " CAMA"
 	var reglas := (get_parent() as PartidaRed).reglas
 	var forma := reglas.forma_aqui(p)
 	t += " forma=%s%s%s" % [ReglasPartida.Forma.keys()[forma], " MUERTO" if p.muerto else "", " DELATADO" if reglas.esta_delatado(p) else ""]
@@ -166,6 +214,39 @@ func _seguir_guion() -> void:
 				_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
 		"coger":
 			_coger()
+		"cama":
+			if _entre(1.5, 1.55) and _cosa == null:         # cada jugador, una distinta (por su turno)
+				var camas := get_tree().get_nodes_in_group(&"camas")
+				camas.sort_custom(func(a: Node, b: Node) -> bool: return String(a.get_path()) < String(b.get_path()))
+				var ids := Red.reparto.keys()
+				ids.sort()
+				if not camas.is_empty():
+					_cosa = camas[ids.find(Red.mi_id()) % camas.size()]
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					_al_lado_de(_cosa)
+			if _cosa is Cama and _entre(1.6, 2.5):
+				_apuntar_a((_cosa as Cama).punto_de_uso())
+			_pulsar(&"interactuar", _entre(2.5, 2.6))
+		"campana":
+			if _t < 2.9:
+				_coger()
+			elif _entre(3.0, 3.05):
+				var campana: Node3D = null
+				for c: Node3D in get_tree().get_nodes_in_group(&"campanas_torre"):
+					if campana == null or c.global_position.distance_to(_yo.global_position) < campana.global_position.distance_to(_yo.global_position):
+						campana = c
+				if campana:
+					var suelo := campana.global_position + Vector3(0.0, -1.3, 0.0)
+					var lado := campana.global_basis.z.normalized() * 0.9
+					_yo.global_position = suelo + lado
+					_yo.velocity = Vector3.ZERO
+					var giro := atan2(-lado.x, -lado.z)
+					_yo.modelo.rotation.y = giro
+					_yo.camara.call(&"detras", giro)
+					print("RED %d sube al campanario de %s (azada=%s)" % [Red.mi_id(), campana.get_path(),
+						_yo.get(&"azada") != null])
+			_pulsar(&"accion_principal", _entre(4.0, 4.1))
 		"destrozar":
 			if _entre(2.0, 2.05) and _cosa == null:
 				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
@@ -222,8 +303,8 @@ func _seguir_guion() -> void:
 					_yo.camara.call(&"detras", PI)
 			_pulsar(&"mover_adelante", _entre(1.5, 3.0))
 			_pulsar(&"accion_principal", _entre(3.5, 3.6) or _entre(5.0, 5.1))      # andando no la mueve: a golpes
-		"matar":                    # se pone delante del primero de los otros (por id) y le pega hasta que muere
-			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
+		"matar":                    # se pone delante del primero de los otros vivos (por id) y le pega hasta que muere
+			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo and not p.muerto)
 			otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
 			if not otros.is_empty() and not otros[0].muerto:
 				var otro: Personaje = otros[0]
@@ -285,10 +366,10 @@ func _seguir_guion() -> void:
 				if _t < 3.0:
 					_yo.camara.call(&"detras", atan2(hacia.x, hacia.z))
 				else:
-					_apuntar_a(otro.global_position + Vector3.UP * 1.0)
+					_apuntar_a(otro.global_position + Vector3.UP * (0.0 if _yo is Bruja else 1.0))   # la bruja, a sus pies
 				_pulsar(&"mover_derecha", _t < 1.2)                # que no queden todos en fila
 				_pulsar(&"mover_atras", hacia.length() < 6.0 and _t < 2.5)
-				_pulsar(&"arma_siguiente", _entre(1.0, 1.05))      # el cazador, del hacha a la escopeta
+				_pulsar(&"arma_siguiente", _entre(1.0, 1.05) and not _yo is Bruja)  # el cazador, del hacha a la escopeta
 				_pulsar(&"accion_secundaria", _t > 3.0)
 				_pulsar(&"accion_principal", _t > 4.0 and fmod(_t, 1.2) < 0.1)
 

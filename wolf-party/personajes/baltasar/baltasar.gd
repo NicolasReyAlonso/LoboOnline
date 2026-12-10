@@ -76,6 +76,9 @@ var accion := ""                        ## "" o la animación de ACCIONES en cur
 var apuntando := false
 var senalado: Node3D                    ## el aliado al que iría ahora el escudo (null: a sí mismo)
 var mana := 100.0
+## El último personaje al que le ha puesto el escudo (él incluido), aunque ya se le haya gastado: esa noche no muere
+## fuera de la cama (ReglasPartida). Lo decide el servidor (_poner_escudo_en).
+var protegido: Personaje
 var bebedor := Bebedor.new()            ## las pociones de vitalidad que lleva, y beberlas
 
 var _t := 0.0                           # s dentro de "accion"
@@ -542,6 +545,8 @@ func _poner_escudo(a: Node3D) -> void:
 func _poner_escudo_en(ruta: NodePath) -> void:
 	var a := get_node_or_null(ruta) as Node3D
 	if a and Escudo.vale_para(a):
+		if a is Personaje:
+			protegido = a
 		escudo_puesto.emit(Escudo.poner(a, escudo_aguanta, escudo_dura, self))
 
 

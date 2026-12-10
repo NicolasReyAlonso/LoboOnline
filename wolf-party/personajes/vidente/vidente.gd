@@ -308,7 +308,7 @@ func _lanzar() -> void:
 
 
 func metodos_red() -> Array[StringName]:
-	return [&"_lanzar", &"_soltar_carta", &"_inspeccionar"]
+	return [&"_lanzar", &"_soltar_carta", &"_inspeccionar", &"_gastar_vela"]
 
 
 ## Lo que lo delata si lo ven (ReglasPartida).
@@ -409,6 +409,10 @@ func a_quien_inspecciona() -> Personaje:
 
 func tiene_vela() -> bool:
 	return recogidos.has(&"vela")
+
+
+func _gastar_vela() -> void:
+	recogidos.erase(&"vela")
 
 
 ## Un día nuevo: puede volver a mirar con la bola (lo llama el amanecer, grupo "nuevo_dia").
