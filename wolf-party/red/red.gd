@@ -44,6 +44,8 @@ const DIA_S := 180.0                  ## lo que dura el día en una partida (s)
 const NOCHE_S := 60.0                 ## y la noche
 const HORA_INICIO := 8.0              ## a la que empieza
 const MIN_JUGADORES := 3              ## para empezar desde la sala (las pruebas, con --wp-empezar, empiezan con menos)
+## Tope de lobos: hay 9 prendas de lobo y el albino (que los lobos ven como uno más) necesita una que no lleve nadie.
+const MAX_LOBOS := 8
 ## Los roles especiales que el anfitrión puede poner o quitar (carpetas de personajes/), en el orden de la sala. Los
 ## demás del pueblo son elfos.
 const ESPECIALES: Array[String] = ["vidente", "cupido", "baltasar", "bruja", "papanoel", "cazador", "lobo_albino"]
@@ -298,8 +300,12 @@ func cuantos_bots() -> int:
 	return jugadores.keys().filter(es_bot).size()
 
 
-## Cuántos lobos hay con "n" jugadores (el albino no cuenta: es del pueblo).
+## Cuántos lobos hay con "n" jugadores (el albino no cuenta: es del pueblo). Nunca más de MAX_LOBOS.
 static func lobos_para(n: int) -> int:
+	return mini(_lobos_sin_tope(n), MAX_LOBOS)
+
+
+static func _lobos_sin_tope(n: int) -> int:
 	if n >= 16: return 5
 	if n >= 13: return 4
 	if n >= 9: return 3
@@ -347,15 +353,30 @@ func empezar() -> void:
 			k = quedan.find("elfo")
 		quedan.remove_at(k if k >= 0 else quedan.size() - 1)
 	var r := {}
+	var bolsas := {}      # grupo de skins -> las que quedan por dar, desordenadas
 	for i in ids.size():
 		var j: Dictionary = jugadores[ids[i]]
 		var pj: String = j.personaje if j.personaje != "" else quedan.pop_back()
-		var f := ficha(pj)
-		r[ids[i]] = {"nick": j.nick, "personaje": pj, "skin": String(f.skins.keys().pick_random()) if not f.skins.is_empty() else "",
+		r[ids[i]] = {"nick": j.nick, "personaje": pj, "skin": _skin_sin_repetir(pj, bolsas),
 			"color": COLORES[i % COLORES.size()]}
 	var a := {"dia_s": float(opciones.get("wp-dia", DIA_S)), "noche_s": float(opciones.get("wp-noche", NOCHE_S)),
 		"hora": float(opciones.get("wp-hora", HORA_INICIO))}
 	_empezar.rpc(r, a)
+
+
+## Una skin de "pj" que no lleve nadie más de su grupo (mientras queden). El lobo albino comparte grupo con los lobos:
+## a ellos les parece uno más, y si repitiera prenda con alguno se le notaría.
+func _skin_sin_repetir(pj: String, bolsas: Dictionary) -> String:
+	var f := ficha(pj)
+	if f == null or f.skins.is_empty():
+		return ""
+	var grupo := "lobo" if pj in ["lobo", "lobo_albino"] else pj
+	var bolsa: Array = bolsas.get(grupo, [])
+	if bolsa.is_empty():                 # primera vez, o ya se han dado todas: otra vuelta
+		bolsa = f.skins.keys()
+		bolsa.shuffle()
+		bolsas[grupo] = bolsa
+	return String(bolsa.pop_back())
 
 
 ## (servidor) La partida ha acabado: todos vuelven a la sala, sin desconectarse, para jugar otra.

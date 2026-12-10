@@ -28,6 +28,9 @@ const BOTONES := [
 	["Correr", &"correr_fijo", Vector2(0.37, 0.27), 0.06, "alternar"],
 	["Menú", &"menu", Vector2(0.05, 0.8), 0.045, "pulsar"],
 ]
+const BOTONES_RED := [                  # solo en una partida en red
+	["Chat", &"chat", Vector2(0.05, 0.66), 0.045, "pulsar"],
+]
 const BOTONES_CAZADOR := [
 	["Arma", &"arma_siguiente", Vector2(0.35, 0.47), 0.05, "pulsar"],
 	["Recargar", &"recargar", Vector2(0.47, 0.13), 0.05, "pulsar"],
@@ -115,6 +118,8 @@ func _soltar_todo() -> void:
 func _poner_botones() -> void:
 	var tam := _lienzo.size
 	var lista: Array = BOTONES.duplicate()
+	if Red.en_partida:
+		lista += BOTONES_RED
 	var yo := _camara.objetivo
 	if yo is Cazador:
 		lista += BOTONES_CAZADOR

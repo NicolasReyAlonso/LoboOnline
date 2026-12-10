@@ -56,6 +56,7 @@ static var noche := false
 var partida: PartidaRed
 var ciclo: CicloDia                     ## el reloj del mapa (null si el mapa no tiene)
 var votacion := Votacion.new()
+var chat := ChatPartida.new()           ## el chat general y el de la manada
 var terminada := false                  ## ya ha ganado alguien
 var _delatados := {}                    # peers que se han delatado ante mí (los veo como son) -> true
 var _saben := {}                        # (servidor) peer -> {peer de cada testigo que le ha visto: true}
@@ -106,6 +107,8 @@ func _ready() -> void:
 	_preparar_reloj(capa)
 	votacion.reglas = self
 	add_child(votacion)
+	chat.reglas = self
+	add_child(chat)
 	if multiplayer.is_server():
 		for c in get_tree().get_nodes_in_group(&"campanas_torre"):
 			c.golpeada.connect(_al_tocar_campana)

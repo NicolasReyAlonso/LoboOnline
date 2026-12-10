@@ -8,7 +8,7 @@ extends Node3D
 ## (jugar_en_red) y Esc / Start abre un menú para salir de la partida.
 
 const CONTROLES := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Esc / Start: personaje · T: cámara lenta · Retroceso / Back: reiniciar · F1: HUD"
-const CONTROLES_RED := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Esc / Start: menú · F1: HUD"
+const CONTROLES_RED := "WASD / stick izq.: moverse (stick a medias: andar) · Ctrl: andar · Shift / pulsar stick: correr · Espacio / A: saltar\nRatón / stick der.: cámara · Rueda / cruceta arriba-abajo: zoom · Intro / Select: chat · Esc / Start: menú"
 
 @onready var camara: CamaraTerceraPersona = $Camara
 @onready var hud: CanvasLayer = $HUD
@@ -212,17 +212,13 @@ func jugar_en_red(p: Personaje) -> void:
 	camara.bloqueada = false
 	camara.detras(p.modelo.rotation.y)
 	p.controlable = true
-	hud.visible = _hud_visible
+	hud.visible = false                  # en partida, sin estadísticas ni ayuda de depuración (solo en el mapa de pruebas)
 	ayuda.text = CONTROLES_RED + "\n" + p.ficha.controles
-	_colocar_info.call_deferred()
 
 
 func _entrada_en_red(event: InputEvent) -> void:
 	if event.is_action_pressed(&"menu") or (_menu_red and (event.is_action_pressed(&"menu_volver") or event.is_action_pressed(&"ui_cancel"))):
 		_abrir_menu_red(_menu_red == null)
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
-		_hud_visible = not _hud_visible
-		hud.visible = _hud_visible and personaje != null
 
 
 # el menú de la partida en red: seguir o salir (la partida no se para)
