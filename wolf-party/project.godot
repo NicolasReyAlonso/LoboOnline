@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="WolfParty"
-config/version="0.1.0-pre-alpha1-android-fix"
+config/version="0.1.0-pre-alpha2"
 run/main_scene="res://menu/menu_principal.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
