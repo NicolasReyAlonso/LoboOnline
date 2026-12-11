@@ -356,6 +356,10 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
 - **Votación** (`red/votacion.gd`): un elfo que da con la azada a la campana de la torre del reloj abre una votación, de
   día y una vez al día. Durante 60 s (o hasta que voten todos los vivos) el reloj se para, nadie se mueve y sale un chat
   y la lista de los vivos. El más votado muere; con empate, o si gana «Nadie», no se echa a nadie.
+- **Minimapa** (`red/minimapa.gd`): arriba a la izquierda, el pueblo desde arriba y un punto por jugador vivo, del
+  color de su nombre (el propio, una flecha). M (o el botón «Mapa» en el móvil) lo agranda. Los lobos y el lobo albino
+  ven con un aro rojo a quien ven como lobo (lo mismo que en el pueblo); los demás no, salvo a quien se haya delatado
+  ante ellos. De noche, durmiendo, no se ve.
 - **Ganar**: el pueblo, cuando no queda ningún lobo (el albino es del pueblo); los lobos, cuando no queda nadie del
   pueblo. Sale quién ha ganado y lo que era cada uno, y a los 10 s todos vuelven a la sala.
 

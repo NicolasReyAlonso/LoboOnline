@@ -26,7 +26,9 @@ extends Node
 ## guarda lo que se ve en esos segundos (solo con ventana). Con --wp-herir=N el servidor quita N de vida (antes de
 ## ReglasPartida.danio) a todos al segundo y medio; con --wp-amanecer=S, a los S segundos pone su reloj justo antes del
 ## amanecer (Reparto lo reparte todo otra vez) y un segundo después todos vuelven a escribir los OBJ. Para lo que tarda
-## en cargar: --wp-espera=S (anfitrión: cuánto espera a que carguen todos) y --wp-tarde=S (cliente: tarda S s más).
+## en cargar: --wp-espera=S (anfitrión: cuánto espera a que carguen todos), --wp-tarde=S (cliente: tarda S s más) y
+## --wp-tarde-anfitrion=S (el anfitrión tarda S s más en empezar a cargar). Con --wp-rondas=N, al acabar la partida
+## se vuelve a la sala y se juega otra, N veces (el anfitrión empieza la siguiente a los 2 s).
 ## Día y noche (ReglasPartida): --wp-dia=S, --wp-noche=S y --wp-hora=H (en el anfitrión: lo que dura cada cosa y a qué
 ## hora se empieza); cada registro escribe también el reloj (RELOJ ...). Guiones "cama" (a los 1,5 s va a la cama libre
 ## más cercana y se tumba a los 2,5) y "campana" (elfo: coge una azada como en "coger", a los 3 s sube al campanario de

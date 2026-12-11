@@ -4,7 +4,7 @@ extends CanvasLayer
 ##  - un joystick en la mitad izquierda (aparece donde se pone el dedo): mover_*, como el stick del mando;
 ##  - arrastrar en el resto de la pantalla: girar la cámara (CamaraTerceraPersona.girar);
 ##  - botones a la derecha: Acción (accion_principal), Acción 2 (accion_secundaria, se mantiene), Saltar, Usar
-##    (interactuar), Correr (correr_fijo, se queda puesto) y Menú; el cazador tiene además Arma y Recargar, y la bruja
+##    (interactuar), Correr (correr_fijo, se queda puesto) y Menú (y en red, Chat y Mapa); el cazador tiene además Arma y Recargar, y la bruja
 ##    Bajar (descender, en la escoba).
 ## Los botones mandan InputEventAction (Input.parse_input_event): el juego los ve igual que una tecla.
 ## Mientras están activos no se emula el ratón con el dedo (si no, cada toque sería un clic: un golpe). Fuera del juego
@@ -30,6 +30,7 @@ const BOTONES := [
 ]
 const BOTONES_RED := [                  # solo en una partida en red
 	["Chat", &"chat", Vector2(0.05, 0.66), 0.045, "pulsar"],
+	["Mapa", &"mapa", Vector2(0.17, 0.8), 0.045, "pulsar"],
 ]
 const BOTONES_CAZADOR := [
 	["Arma", &"arma_siguiente", Vector2(0.35, 0.47), 0.05, "pulsar"],

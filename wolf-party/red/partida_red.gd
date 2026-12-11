@@ -55,12 +55,15 @@ func _ready() -> void:
 		prueba.name = "PruebaRed"
 		add_child(prueba)
 	if multiplayer.is_server():
+		Red.mapa_cargado.connect(_listo_de)
+		for id: int in Red.cargados:              # los que han cargado el mapa antes que este equipo
+			_listos[id] = true
 		_listo_de(1)
 		get_tree().create_timer(float(Red.opciones.get("wp-espera", ESPERA_MAX))).timeout.connect(_aparecer_todos)
 	else:
 		if Red.opciones.has("wp-tarde"):          # prueba: como si tardara en cargar el mapa
 			await get_tree().create_timer(float(Red.opciones["wp-tarde"])).timeout
-		_listo.rpc_id(1)
+		Red.mapa_listo()
 
 
 ## El personaje de un jugador (null si no está o aún no ha aparecido).
@@ -77,13 +80,9 @@ func personajes() -> Array[Personaje]:
 	return r
 
 
-@rpc("any_peer", "reliable")
-func _listo() -> void:
-	if multiplayer.is_server():
-		_listo_de(multiplayer.get_remote_sender_id())
-
-
 func _listo_de(id: int) -> void:
+	if _listos.has(id):
+		return
 	if _empezada:
 		_echar_tarde(id)              # ha cargado cuando ya se había empezado sin él
 		return

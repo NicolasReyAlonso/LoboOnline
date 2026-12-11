@@ -57,6 +57,7 @@ var partida: PartidaRed
 var ciclo: CicloDia                     ## el reloj del mapa (null si el mapa no tiene)
 var votacion := Votacion.new()
 var chat := ChatPartida.new()           ## el chat general y el de la manada
+var minimapa := Minimapa.new()          ## dónde está cada uno (y, para los lobos, quién es lobo)
 var terminada := false                  ## ya ha ganado alguien
 var _delatados := {}                    # peers que se han delatado ante mí (los veo como son) -> true
 var _saben := {}                        # (servidor) peer -> {peer de cada testigo que le ha visto: true}
@@ -104,6 +105,8 @@ func _ready() -> void:
 		l.grow_vertical = Control.GROW_DIRECTION_END if l == _texto_avisos else Control.GROW_DIRECTION_BEGIN
 		l.position.y += 130.0 if l == _texto_avisos else -150.0
 		capa.add_child(l)
+	minimapa.reglas = self
+	capa.add_child(minimapa)
 	_preparar_reloj(capa)
 	votacion.reglas = self
 	add_child(votacion)
@@ -200,6 +203,11 @@ func forma_aqui(p: Personaje) -> Forma:
 	if es_mio(p) or p.muerto or esta_delatado(p) or (yo and yo.muerto) or _vistos.has(peer_de(p)):
 		return Forma.PROPIA
 	return forma(rol(Red.mi_id()), rol_de(p))
+
+
+## ¿Se ve aquí a "p" como un lobo? (El minimapa se lo marca a los lobos: es lo mismo que ven en el pueblo.)
+func parece_lobo_aqui(p: Personaje) -> bool:
+	return rol_de(p) in PARECEN_LOBOS and forma_aqui(p) != Forma.ELFO
 
 
 ## (PartidaRed) Ha aparecido "p" en este equipo.
@@ -614,7 +622,7 @@ func _fin(ganan: StringName, vivos: Dictionary) -> void:
 	var vuelta := TemaLobo.texto("", 16, TemaLobo.APAGADO)
 	caja.add_child(vuelta)
 	var t := FIN_S
-	while t > 0.0 and is_instance_valid(vuelta):
+	while t > 0.0 and is_instance_valid(vuelta) and is_inside_tree():
 		vuelta.text = "Volviendo a la sala en %d s…" % ceili(t)
 		await get_tree().create_timer(0.25).timeout
 		t -= 0.25

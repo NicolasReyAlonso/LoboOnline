@@ -33,6 +33,7 @@ signal sala_cambiada                  ## ha entrado o salido alguien, o el anfit
 signal conectado                      ## ya estamos en la sala (creada o unidos)
 signal fallo(texto: String)           ## no se ha podido crear o unirse, o se ha cortado
 signal jugador_fuera(id: int)         ## (en el servidor) alguien se ha ido de la partida
+signal mapa_cargado(id: int)          ## (en el servidor) alguien ya tiene cargado el mapa de la partida (mapa_listo)
 
 const PUERTO := 7777
 const MAX_JUGADORES := 20
@@ -75,6 +76,8 @@ var reparto := {}
 ## Cómo es la partida (lo decide el servidor al empezar): "dia_s" y "noche_s" (lo que duran), "hora" (a la que se empieza).
 var ajustes := {}
 var en_partida := false
+## (servidor) Los que ya tienen cargado el mapa de esta partida: peer -> true. Lo lee PartidaRed al aparecer.
+var cargados := {}
 var ultimo_fallo := ""                ## para enseñarlo en la sala al volver
 var opciones := {}                    ## las de la línea de órdenes (ver arriba)
 
@@ -390,12 +393,19 @@ func _a_la_sala() -> void:
 	en_partida = false
 	reparto = {}
 	ajustes = {}
+	cargados = {}
 	_contar_al_repetidor()
 	PantallaCarga.quitar_ya()
 	get_tree().change_scene_to_file(SALA)
-	if opciones.has("wp-prueba"):            # en las pruebas, se acaba aquí
+	if opciones.has("wp-prueba"):            # en las pruebas, se acaba aquí (o se juega otra, con --wp-rondas)
 		print("RED %d vuelve a la sala con %d jugadores" % [mi_id(), jugadores.size()])
-		get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
+		var rondas := int(opciones.get("wp-rondas", "1")) - 1
+		if rondas <= 0:
+			get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
+			return
+		opciones["wp-rondas"] = str(rondas)
+		if multiplayer.is_server():
+			get_tree().create_timer(2.0).timeout.connect(empezar)
 
 
 ## Sale de la partida o de la sala y vuelve al menú principal.
@@ -411,6 +421,7 @@ func _cerrar() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	jugadores.clear()
 	reparto.clear()
+	cargados.clear()
 	sala = {}
 	lan.anunciar(false)
 	por_internet = false
@@ -489,10 +500,30 @@ func _poner_jugadores(lista: Dictionary, su_sala: Dictionary) -> void:
 func _empezar(r: Dictionary, a: Dictionary) -> void:
 	reparto = r
 	ajustes = a
+	cargados = {}
 	en_partida = true
 	_contar_al_repetidor()
 	ultimo_fallo = ""
+	if multiplayer.is_server() and opciones.has("wp-tarde-anfitrion"):   # prueba: el anfitrión tarda más en cargar
+		await get_tree().create_timer(float(opciones["wp-tarde-anfitrion"])).timeout
 	PantallaCarga.ir_a(get_tree(), PARTIDA, true)      # hasta que aparezca el personaje propio (PartidaRed)
+
+
+## (cliente) Ya tengo cargado el mapa de la partida. Se avisa por aquí (el autoload, que siempre está) y no por
+## PartidaRed: si el servidor aún no ha cargado el suyo, su PartidaRed no existe todavía y el aviso se perdería (el
+## jugador se quedaba esperando y al final el servidor lo echaba por "tardar", sobre todo al jugar otra partida, que
+## se carga antes).
+func mapa_listo() -> void:
+	_mapa_listo.rpc_id(1)
+
+
+@rpc("any_peer", "reliable")
+func _mapa_listo() -> void:
+	if not multiplayer.is_server() or not en_partida:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	cargados[id] = true
+	mapa_cargado.emit(id)
 
 
 func _quizas_empezar() -> void:
