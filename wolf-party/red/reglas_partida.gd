@@ -188,6 +188,11 @@ static func paleta(peer: int) -> PaletaElfo:
 	return p
 
 
+## (servidor) ¿Ha visto "testigo" a "peer" delatarse (sabe lo que es)?
+func sabe(testigo: int, peer: int) -> bool:
+	return _saben.get(peer, {}).has(testigo)
+
+
 func esta_delatado(p: Personaje) -> bool:
 	return _delatados.has(peer_de(p))
 

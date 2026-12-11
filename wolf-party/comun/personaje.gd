@@ -22,6 +22,7 @@ signal levantado
 signal aturdido(segundos: float)      ## por un parry o un azadazo: ni se mueve ni actúa
 signal ha_muerto                      ## en partida: se ha quedado a 0 (ver _morir)
 signal habilidad_usada                ## (servidor, en partida) ha hecho algo de su rol: ver habilidades_red()
+signal golpeado(autor: Node)          ## (servidor) otro le ha dado un golpe (lo usan los bots para defenderse)
 
 enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
 
@@ -297,6 +298,8 @@ func usa_rueda() -> bool:
 func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde := 0.0) -> void:
 	if not multiplayer.is_server():
 		return
+	if _autor and _autor != self:
+		golpeado.emit(_autor)
 	var escudo_queda := -1.0
 	if escudo:
 		var e := escudo

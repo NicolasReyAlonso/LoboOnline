@@ -5,30 +5,61 @@ extends Node
 ## (moverse, golpes, camas, la red) es lo mismo que con un jugador. Anda por la malla de NavBots y abre las puertas
 ## cerradas que tiene delante.
 ##
-## Lo que hace, para poder probar una partida con pocos:
-##  - De día pasea por las calles, de puerta en puerta.
+## Solo sabe lo que sabría un jugador con su rol (_cree_lobo): los lobos ven al albino como a uno de ellos (no lo
+## atacan ni lo votan), el albino conoce a los lobos, y los del pueblo solo saben que alguien es lobo si le han visto
+## delatarse (ReglasPartida.sabe) o ya ha muerto; entonces lo cuentan en el chat.
+##
+## Lo que hace:
+##  - Si le pegan, se defiende (_enemigo): los que pelean cuerpo a cuerpo (CUERPO_A_CUERPO) devuelven los golpes; los
+##    demás, o con poca vida, huyen. Los del pueblo que pelean van además a por los lobos que conocen que estén cerca,
+##    y los que no, huyen de ellos.
+##  - De día pasea, de puerta en puerta o hacia otro del pueblo.
 ##  - Los del pueblo, cuando falta poco para anochecer, van a una cama libre y se tumban; se levantan un rato después de
 ##    amanecer. Si no llegan andando a tiempo, aparecen al lado.
-##  - El lobo, de noche, va a por el del pueblo vivo más cercano (también a su cama) y le da zarpazos.
-##  - En una votación dicen algo en el chat y votan a alguien al azar (los lobos, a uno que no sea lobo) o a nadie.
-## No usan las habilidades de su rol (ni la bola, ni las pociones, ni el escudo...).
+##  - El lobo, al caer la tarde, se acerca a la presa que ha elegido (ACECHAR) y de noche va a por ella, también a su
+##    cama; los lobos se reparten las presas. De día, de vez en cuando, ataca a alguien que esté solo si no hay nadie más
+##    que lo vea (emboscada).
+##  - El lobo albino, de noche, caza lobos.
+##  - En una votación dicen algo en el chat y votan: los del pueblo, a un lobo que conozcan o a quien les ha pegado (si
+##    no, a nadie o al azar); los lobos, todos al mismo: al del pueblo que más sabe de ellos.
+## No usan las habilidades especiales de su rol (ni la bola, ni las pociones, ni el escudo, ni el arco...).
 
-const AVISO_S := 40.0                 ## s antes de anochecer en que se van a la cama
+const AVISO_S := 40.0                 ## s antes de anochecer en que los del pueblo se van a la cama
+const ACECHAR_S := 25.0               ## s antes de anochecer en que el lobo se acerca a su presa
+const ACECHO_M := 8.0                 ## m a los que la sigue
 const LLEGADO := 0.6                  ## m a un punto del camino para darlo por hecho
 const ATASCO_S := 1.2                 ## s sin avanzar para saltar y volver a buscar el camino
 const APARECER_S := 30.0              ## s yendo a la cama tras los que aparece al lado (no llega andando)
 const A_LA_CAMA_M := 2.4              ## m (en horizontal) desde el centro de la cama a los que ya se tumba
-const ALCANCE_ZARPAZO := 1.9          ## m a la presa para dar zarpazos
-const ZARPAZO_CADA := 0.9
-const PRESA_CADA := 1.5               ## s entre caminos nuevos hacia la presa (se mueve)
+const OBJETIVO_CADA := 1.0            ## s entre caminos nuevos hacia a quien persigue (se mueve)
 const LEVANTARSE_S := Vector2(2.0, 8.0)   ## s tras amanecer en que se levanta (al azar entre los dos)
+## Los que pelean cuerpo a cuerpo con accion_principal: [m en horizontal a los que pega, s entre golpes]. El cazador,
+## con el hacha.
+const CUERPO_A_CUERPO := {"lobo": [2.3, 0.9], "lobo_albino": [2.3, 0.9], "papanoel": [1.6, 0.45],
+	"baltasar": [1.9, 1.1], "cazador": [1.8, 1.2]}
+const ENFADO_S := 12.0                ## s que pelea con (o huye de) quien le ha pegado, desde el último golpe
+const LEJOS_PELEA := 25.0             ## m: más lejos, deja de perseguirle
+const HUIR_M := 20.0                  ## huye hasta estar a esto
+const POCA_VIDA := 0.3                ## de la vida máxima: con menos, huye aunque sepa pelear (los lobos no)
+const A_POR_LOBO_M := 14.0            ## m a los que uno del pueblo que pelea va a por un lobo que conoce (de día)
+const MIEDO_M := 9.0                  ## m a los que uno que no pelea huye de un lobo que conoce
+const EMBOSCADA_CADA := Vector2(10.0, 20.0)   ## s entre una mirada y otra a ver si hay alguien solo (lobo, de día)
+const EMBOSCADA_M := 35.0             ## m a los que busca presa
+const SOLO_M := 18.0                  ## nadie más del pueblo a menos de esto de la presa
+const MIRAR_TESTIGOS_CADA := 0.5
+const APRENDER_CADA := 0.5
 const FRASES: Array[String] = ["Yo estaba durmiendo, lo juro.", "Sospecho de %s.", "A mí no me miréis.",
 	"%s se ha portado raro hoy.", "No lo tengo claro, voto a nadie.", "Anoche oí algo cerca de la plaza.",
 	"Que hable %s, que está muy callado.", "Yo soy del pueblo, de verdad."]
+const FRASES_LOBO_VISTO: Array[String] = ["¡%s es un lobo! Lo he visto.", "¡Cuidado con %s, es un lobo!",
+	"He visto a %s transformarse. ¡Es lobo!"]
+const FRASES_ACUSAR: Array[String] = ["¡Es %s! Lo vi con mis propios ojos.", "Votad a %s, es un lobo.",
+	"%s es lobo, no tengo ninguna duda."]
 
-enum Plan { PASEAR, A_LA_CAMA, CAZAR }
+enum Plan { PASEAR, A_LA_CAMA, CAZAR, ACECHAR, PELEAR, HUIR }
 
 static var _reservas := {}            # Cama -> id del bot que va a ella
+static var _presas := {}              # id del bot lobo -> Personaje al que va (para repartírselas)
 
 var partida: PartidaRed
 var nav: NavBots
@@ -42,14 +73,22 @@ var _plan := Plan.PASEAR
 var _ruta := PackedVector3Array()     # lo que queda del camino
 var _destino := Vector3.ZERO          # a donde va (para buscar otro camino si se atasca)
 var _cama: Cama
-var _presa: Personaje
+var _presa: Personaje                 # a por quien va (CAZAR, ACECHAR)
+var _enemigo: Personaje               # con quien pelea o de quien huye
+var _enemigo_t := 0.0                 # s que le quedan de enfado
+var _emboscando := false
+var _emboscada_t := 0.0
+var _testigos_t := 0.0
 var _plan_t := 0.0
 var _quieto_t := 0.0
 var _atascos := 0
 var _antes := Vector3.ZERO
-var _zarpazo_t := 0.0
-var _presa_t := 0.0
+var _golpe_t := 0.0
+var _objetivo_t := 0.0
 var _levantarse_en := -1.0
+var _aprender_t := 0.0
+var _conocidos := {}                  # peer -> true: los lobos que sabe que lo son (y ya ha contado)
+var _sospechas := {}                  # peer -> veces que le ha pegado
 var _votacion_vista := false
 var _votar_en := -1.0
 var _hablar_en := -1.0
@@ -62,18 +101,25 @@ func _ready() -> void:
 	id = ReglasPartida.peer_de(p)
 	rol = ReglasPartida.rol(id)
 	_azar.seed = hash(id) ^ Time.get_ticks_usec()
+	_emboscada_t = _azar.randf_range(EMBOSCADA_CADA.x, EMBOSCADA_CADA.y)
 	p.mando = mando
 	p.controlable = true
 	p.set_process_unhandled_input(false)   # el teclado del anfitrión no es suyo
 	process_physics_priority = -10         # antes que el personaje: lo que pulsa cuenta en este paso
 	_rumbo = p.modelo.global_rotation.y
 	_antes = p.global_position
+	p.golpeado.connect(_al_recibir_golpe)
+	for c: Variant in _reservas.keys():    # de otra partida
+		if not is_instance_valid(c):
+			_reservas.erase(c)
+	_presas.erase(id)
 	if nav:
 		nav.hecha.connect(func() -> void: _ruta.clear())   # con la malla, caminos de verdad
 
 
 func _exit_tree() -> void:
 	_soltar_cama()
+	_presas.erase(id)
 
 
 # en las pruebas (--wp-prueba), lo que va haciendo
@@ -87,39 +133,138 @@ func _physics_process(delta: float) -> void:
 	var reglas := partida.reglas
 	if p.muerto or reglas.terminada:
 		_soltar_cama()
+		_presas.erase(id)
 		return
 	_pensar_votacion(delta, reglas)
 	if reglas.en_votacion():
 		_poner_camara()
 		return
+	_golpe_t = maxf(_golpe_t - delta, 0.0)
+	_enemigo_t = maxf(_enemigo_t - delta, 0.0)
+	_aprender(delta)
 	var noche := ReglasPartida.noche
 	var ciclo := reglas.ciclo
-	var se_acaba_el_dia := ciclo != null and not noche and ciclo.segundos_hasta_cambio() < AVISO_S
+	var falta := ciclo.segundos_hasta_cambio() if ciclo != null and not noche else INF
 	if p.cama:
-		_en_la_cama(noche or se_acaba_el_dia, delta)
+		_en_la_cama(noche or falta < AVISO_S, delta)
 		_poner_camara()
 		return
 	_levantarse_en = -1.0
-	var plan := Plan.PASEAR
-	if rol == "lobo":
-		plan = Plan.CAZAR if noche else Plan.PASEAR
-	elif noche or se_acaba_el_dia:
-		plan = Plan.A_LA_CAMA
+	var plan := _elegir_plan(noche, falta, delta)
 	if plan != _plan:
-		_contar("plan %s" % Plan.keys()[plan])
+		_contar("plan %s%s" % [Plan.keys()[plan], " contra %s" % _nick(ReglasPartida.peer_de(_enemigo))
+			if plan in [Plan.PELEAR, Plan.HUIR] and _enemigo else ""])
 		_plan = plan
 		_plan_t = 0.0
 		_ruta.clear()
-		_presa = null
+		_objetivo_t = 0.0
 		if plan != Plan.A_LA_CAMA:
 			_soltar_cama()
+		if not plan in [Plan.CAZAR, Plan.ACECHAR]:
+			_soltar_presa()
 	_plan_t += delta
 	match _plan:
 		Plan.PASEAR: _pasear()
 		Plan.A_LA_CAMA: _ir_a_la_cama()
-		Plan.CAZAR: _cazar(delta)
+		Plan.CAZAR: _cazar()
+		Plan.ACECHAR: _acechar()
+		Plan.PELEAR: _atacar(_enemigo)
+		Plan.HUIR: _huir()
 	_andar(delta)
 	_poner_camara()
+
+
+func _elegir_plan(noche: bool, falta: float, delta: float) -> Plan:
+	# primero, quien le ha pegado (o un lobo que conoce cerca)
+	if not _enemigo_valido():
+		_enemigo = null
+		if not rol in ReglasPartida.PARECEN_LOBOS and not noche:
+			var lobo := _lobo_conocido_cerca(A_POR_LOBO_M if _pelea() else MIEDO_M)
+			if lobo:
+				_enemigo = lobo
+				_enemigo_t = ENFADO_S
+				_contar("ve al lobo %s" % _nick(ReglasPartida.peer_de(lobo)))
+	if _enemigo:
+		var huye := not _pelea() or (rol != "lobo" and p.vida < p.vida_maxima * POCA_VIDA)
+		return Plan.HUIR if huye else Plan.PELEAR
+	match rol:
+		"lobo":
+			if noche:
+				_emboscando = false
+				return Plan.CAZAR
+			if falta < ACECHAR_S:
+				_emboscando = false
+				return Plan.ACECHAR
+			if _pensar_emboscada(delta):
+				return Plan.CAZAR
+			return Plan.PASEAR
+		"lobo_albino":                       # no le hace falta cama: de noche, a por los lobos
+			return Plan.CAZAR if noche else Plan.PASEAR
+	return Plan.A_LA_CAMA if noche or falta < AVISO_S else Plan.PASEAR
+
+
+# --- quién es quién (lo que sabría un jugador con su rol) ---------------------------------------------------------
+
+## ¿Cree que "o" es un lobo? Los lobos, de los suyos (el albino, también); el albino, de los lobos de verdad; los del
+## pueblo, de los lobos que se han delatado ante él o han muerto.
+func _cree_lobo(o: Personaje) -> bool:
+	var r := ReglasPartida.rol_de(o)
+	if rol == "lobo":
+		return r in ReglasPartida.PARECEN_LOBOS
+	if r != "lobo":
+		return false
+	return rol == "lobo_albino" or o.muerto or partida.reglas.sabe(id, ReglasPartida.peer_de(o))
+
+
+# los del pueblo, cuando descubren a un lobo, lo dicen en el chat
+func _aprender(delta: float) -> void:
+	_aprender_t -= delta
+	if _aprender_t > 0.0 or rol in ReglasPartida.PARECEN_LOBOS:
+		return
+	_aprender_t = APRENDER_CADA
+	for o in partida.personajes():
+		var peer := ReglasPartida.peer_de(o)
+		if o == p or o.muerto or _conocidos.has(peer) or not _cree_lobo(o):
+			continue
+		_conocidos[peer] = true
+		_contar("descubre que %s es lobo" % _nick(peer))
+		_decir(ChatPartida.GENERAL, FRASES_LOBO_VISTO[_azar.randi() % FRASES_LOBO_VISTO.size()] % _nick(peer))
+
+
+func _lobo_conocido_cerca(metros: float) -> Personaje:
+	var mejor: Personaje = null
+	var lejos := metros
+	for o in partida.personajes():
+		if o == p or o.muerto or not _cree_lobo(o):
+			continue
+		var d := p.global_position.distance_to(o.global_position)
+		if d < lejos:
+			lejos = d
+			mejor = o
+	return mejor
+
+
+func _pelea() -> bool:
+	return CUERPO_A_CUERPO.has(rol)
+
+
+func _al_recibir_golpe(autor: Node) -> void:
+	var o := autor as Personaje
+	if o == null or o == p or o.muerto or p.muerto:
+		return
+	var peer := ReglasPartida.peer_de(o)
+	_sospechas[peer] = _sospechas.get(peer, 0) + 1
+	if rol == "lobo" and _cree_lobo(o) and _sospechas[peer] < 2:
+		return                               # uno de la manada: habrá sido sin querer (la primera vez)
+	if _enemigo != o:
+		_contar("le pega %s" % _nick(peer))
+	_enemigo = o
+	_enemigo_t = ENFADO_S
+
+
+func _enemigo_valido() -> bool:
+	return _enemigo != null and is_instance_valid(_enemigo) and not _enemigo.muerto and _enemigo_t > 0.0 \
+		and p.global_position.distance_to(_enemigo.global_position) < LEJOS_PELEA
 
 
 # --- planes -----------------------------------------------------------------------------------------------------------
@@ -127,9 +272,13 @@ func _physics_process(delta: float) -> void:
 func _pasear() -> void:
 	if not _ruta.is_empty():
 		return
-	var puertas := get_tree().get_nodes_in_group(&"puertas")
 	var destino := p.global_position + Vector3(_azar.randf_range(-15, 15), 0, _azar.randf_range(-15, 15))
-	if not puertas.is_empty() and _azar.randf() < 0.6:     # delante de una puerta: en una calle
+	var puertas := get_tree().get_nodes_in_group(&"puertas")
+	var otro := _alguien_vivo(true)
+	var dado := _azar.randf()
+	if otro and dado < 0.35:                 # con otro (los del pueblo, mejor acompañados)
+		destino = otro.global_position
+	elif not puertas.is_empty() and dado < 0.8:   # delante de una puerta: en una calle
 		destino = _delante_de(puertas[_azar.randi() % puertas.size()] as Puerta, 2.5)
 	_ir_a(destino)
 
@@ -165,31 +314,83 @@ func _ir_a_la_cama() -> void:
 		_ir_a(_junto_a(_cama))
 
 
-func _cazar(delta: float) -> void:
-	_zarpazo_t = maxf(_zarpazo_t - delta, 0.0)
-	_presa_t -= delta
-	if _presa == null or not is_instance_valid(_presa) or _presa.muerto:
+func _cazar() -> void:
+	if not _presa_valida():
 		_presa = _buscar_presa()
-		_presa_t = 0.0
+		if _presa == null:
+			_emboscando = false
+			_soltar_presa()
+			_pasear()
+			return
+		_presas[id] = _presa
+		_contar("va a por %s%s" % [_nick(ReglasPartida.peer_de(_presa)), " (emboscada)" if _emboscando else ""])
+		if rol == "lobo" and not _emboscando:
+			_decir(ChatPartida.LOBOS, "Voy a por %s." % _nick(ReglasPartida.peer_de(_presa)))
+	_atacar(_presa)
+
+
+# al caer la tarde, el lobo se acerca a su presa (sin que se note: andando y a unos metros)
+func _acechar() -> void:
+	if not _presa_valida():
+		_presa = _buscar_presa()
 		if _presa == null:
 			_pasear()
 			return
-		_contar("va a por %s" % _nick(ReglasPartida.peer_de(_presa)))
+		_presas[id] = _presa
+		_contar("acecha a %s" % _nick(ReglasPartida.peer_de(_presa)))
+	_objetivo_t -= get_physics_process_delta_time()
+	var d := p.global_position.distance_to(_presa.global_position)
+	if d < ACECHO_M * 0.6:
+		_ruta.clear()
+	elif d > ACECHO_M and (_ruta.is_empty() or _objetivo_t <= 0.0):
+		_objetivo_t = OBJETIVO_CADA * 2.0
+		_ir_a(_presa.global_position)
+
+
+# va a por "o" y, al alcance, le pega (CUERPO_A_CUERPO)
+func _atacar(o: Personaje) -> void:
+	if o == null or not is_instance_valid(o):
+		return
+	var cfg: Array = CUERPO_A_CUERPO.get(rol, [1.8, 1.0])
 	mando.pulsar(&"correr")
-	var hacia := _presa.global_position - p.global_position
+	_objetivo_t -= get_physics_process_delta_time()
+	var hacia := o.global_position - p.global_position
+	var alto := hacia.y
 	hacia.y = 0.0
-	if hacia.length() < ALCANCE_ZARPAZO:
-		_ruta = PackedVector3Array([_presa.global_position])
-		_destino = _presa.global_position
+	if hacia.length() < cfg[0] and absf(alto) < 1.8:
+		_ruta = PackedVector3Array([o.global_position])   # se le echa encima: así lo encara
+		_destino = o.global_position
 		_rumbo = atan2(-hacia.x, -hacia.z)
-		if _zarpazo_t <= 0.0 and not p.esta_derribado() and not p.esta_aturdido():
-			_zarpazo_t = ZARPAZO_CADA
-			_contar("zarpazo a %s" % _nick(ReglasPartida.peer_de(_presa)))
+		if _golpe_t <= 0.0 and not p.esta_derribado() and not p.esta_aturdido():
+			_golpe_t = cfg[1]
+			if rol == "cazador" and p.get(&"arma") != &"hacha":
+				p.en_todos(&"_coger", [&"hacha"])
+			_contar("golpe a %s" % _nick(ReglasPartida.peer_de(o)))
 			p._accion_pulsada(&"accion_principal")
 		return
-	if _ruta.is_empty() or _presa_t <= 0.0:
-		_presa_t = PRESA_CADA
-		_ir_a(_presa.global_position)
+	if _ruta.is_empty() or _objetivo_t <= 0.0:
+		_objetivo_t = OBJETIVO_CADA
+		_ir_a(o.global_position)
+		# si el camino se queda corto (una cama contra la pared), lo último, en línea recta
+		if _ruta[_ruta.size() - 1].distance_to(o.global_position) > cfg[0] * 0.7:
+			_ruta.append(o.global_position)
+
+
+func _huir() -> void:
+	if _enemigo == null or not is_instance_valid(_enemigo):
+		return
+	mando.pulsar(&"correr")
+	_objetivo_t -= get_physics_process_delta_time()
+	var lejos := p.global_position - _enemigo.global_position
+	lejos.y = 0.0
+	if lejos.length() > HUIR_M:
+		_ruta.clear()
+		return
+	if _ruta.is_empty() or _objetivo_t <= 0.0:
+		_objetivo_t = OBJETIVO_CADA
+		var hacia := lejos.normalized() if lejos.length() > 0.1 else Vector3.FORWARD
+		hacia = hacia.rotated(Vector3.UP, _azar.randf_range(-0.6, 0.6))
+		_ir_a(p.global_position + hacia * 12.0)
 
 
 func _en_la_cama(quedarse: bool, delta: float) -> void:
@@ -204,6 +405,72 @@ func _en_la_cama(quedarse: bool, delta: float) -> void:
 		_contar("se levanta")
 		_ruta.clear()
 		_soltar_cama()
+
+
+# --- emboscadas (lobo, de día) ------------------------------------------------------------------------------------
+
+# ¿sigue (o empieza) una emboscada? Solo a alguien que esté solo y sin que le vea nadie más; si aparece un testigo
+# antes de llegar, la deja
+func _pensar_emboscada(delta: float) -> bool:
+	if _emboscando:
+		if not _presa_valida():
+			_emboscando = false
+		else:
+			_testigos_t -= delta
+			if _testigos_t <= 0.0:
+				_testigos_t = MIRAR_TESTIGOS_CADA
+				var lejos := p.global_position.distance_to(_presa.global_position)
+				if lejos > 3.5 and (_hay_testigos(_presa) or _hay_alguien_cerca_de(_presa)):
+					_contar("deja la emboscada: hay testigos")
+					_emboscando = false
+					_soltar_presa()
+		return _emboscando
+	_emboscada_t -= delta
+	if _emboscada_t > 0.0:
+		return false
+	_emboscada_t = _azar.randf_range(EMBOSCADA_CADA.x, EMBOSCADA_CADA.y)
+	if _azar.randf() < 0.4:
+		return false
+	var presa := _presa_sola()
+	if presa == null:
+		return false
+	_presa = presa
+	_emboscando = true
+	_testigos_t = MIRAR_TESTIGOS_CADA
+	return true
+
+
+func _presa_sola() -> Personaje:
+	var mejor: Personaje = null
+	var lejos := EMBOSCADA_M
+	for o in partida.personajes():
+		if o == p or o.muerto or o.cama or _cree_lobo(o):
+			continue
+		var d := p.global_position.distance_to(o.global_position)
+		if d < lejos and not _hay_alguien_cerca_de(o) and not _hay_testigos(o):
+			lejos = d
+			mejor = o
+	return mejor
+
+
+# ¿hay alguien del pueblo (menos "presa") cerca de "presa"?
+func _hay_alguien_cerca_de(presa: Personaje) -> bool:
+	for o in partida.personajes():
+		if o == p or o == presa or o.muerto or _cree_lobo(o):
+			continue
+		if o.global_position.distance_to(presa.global_position) < SOLO_M:
+			return true
+	return false
+
+
+# ¿le está viendo alguien del pueblo despierto (menos "presa")?
+func _hay_testigos(presa: Personaje) -> bool:
+	for o in partida.personajes():
+		if o == p or o == presa or o.muerto or o.cama or _cree_lobo(o):
+			continue
+		if partida.reglas.ve(o, p):
+			return true
+	return false
 
 
 # --- andar ------------------------------------------------------------------------------------------------------------
@@ -307,13 +574,34 @@ func _soltar_cama() -> void:
 	_cama = null
 
 
+func _presa_valida() -> bool:
+	return _presa != null and is_instance_valid(_presa) and not _presa.muerto
+
+
+func _soltar_presa() -> void:
+	_presa = null
+	_presas.erase(id)
+
+
+# la más cercana de las que le tocan (el lobo: los que no cree lobos; el albino: los lobos), mejor una a la que no
+# vaya ya otro bot
 func _buscar_presa() -> Personaje:
+	var cogidas := []
+	for otro: int in _presas:
+		var n: Variant = _presas[otro]
+		if otro != id and is_instance_valid(n):
+			cogidas.append(n)
 	var mejor: Personaje = null
 	var lejos := INF
 	for o in partida.personajes():
-		if o == p or o.muerto or ReglasPartida.rol_de(o) == "lobo":
+		if o == p or o.muerto:
 			continue
-		var d := p.global_position.distance_squared_to(o.global_position)
+		var es_presa := _cree_lobo(o) if rol == "lobo_albino" else not _cree_lobo(o)
+		if not es_presa:
+			continue
+		var d := p.global_position.distance_to(o.global_position)
+		if o in cogidas:
+			d += 40.0                         # si no hay otra, también
 		if d < lejos:
 			lejos = d
 			mejor = o
@@ -343,6 +631,10 @@ func _nick(peer: int) -> String:
 	return Red.reparto.get(peer, {}).get("nick", str(peer))
 
 
+func _decir(canal: int, texto: String) -> void:
+	partida.reglas.chat._oir(id, canal, texto)
+
+
 # --- votación ---------------------------------------------------------------------------------------------------------
 
 func _pensar_votacion(delta: float, reglas: ReglasPartida) -> void:
@@ -353,24 +645,75 @@ func _pensar_votacion(delta: float, reglas: ReglasPartida) -> void:
 	if not _votacion_vista:
 		_votacion_vista = true
 		_votar_en = _azar.randf_range(4.0, 14.0)
-		_hablar_en = _azar.randf_range(1.0, 6.0) if _azar.randf() < 0.6 else -1.0
+		_hablar_en = _azar.randf_range(1.0, 6.0) if _azar.randf() < 0.7 else -1.0
+	var elegido := _a_quien_votar()
 	if _hablar_en > 0.0:
 		_hablar_en -= delta
 		if _hablar_en <= 0.0:
-			var frase: String = FRASES[_azar.randi() % FRASES.size()]
-			if frase.contains("%s"):
-				var otro := _alguien_vivo(false)
-				frase = frase % (_nick(ReglasPartida.peer_de(otro)) if otro else "alguien")
-			v._oir(id, frase)
+			v._oir(id, _que_decir(elegido))
 	if _votar_en > 0.0:
 		_votar_en -= delta
 		if _votar_en <= 0.0:
-			var elegido := _alguien_vivo(rol == "lobo")
-			v._anotar(id, Votacion.NADIE if elegido == null or _azar.randf() < 0.3 else ReglasPartida.peer_de(elegido))
+			var a := Votacion.NADIE if elegido == null else ReglasPartida.peer_de(elegido)
+			_contar("vota a %s" % ("nadie" if elegido == null else _nick(a)))
+			v._anotar(id, a)
 
 
-# uno vivo que no sea él, al azar ("sin_lobos": que no sea lobo)
-func _alguien_vivo(sin_lobos: bool) -> Personaje:
+## A quién vota (null: a nadie). Los del pueblo (el albino también), a un lobo que conozcan; si no, a quien más les ha
+## pegado; si no, a nadie o al azar. Los lobos, todos al mismo: al del pueblo que sabe de más lobos (si no, al de id
+## más bajo), para sumar sus votos.
+func _a_quien_votar() -> Personaje:
+	var vivos := partida.personajes().filter(func(o: Personaje) -> bool: return o != p and not o.muerto)
+	if vivos.is_empty():
+		return null
+	if rol == "lobo":
+		var mejor: Personaje = null
+		var sabe := -1
+		for o: Personaje in vivos:
+			if _cree_lobo(o):
+				continue
+			var cuantos := 0
+			for l: Personaje in vivos + [p]:
+				if _cree_lobo(l) and partida.reglas.sabe(ReglasPartida.peer_de(o), ReglasPartida.peer_de(l)):
+					cuantos += 1
+			if mejor == null or cuantos > sabe \
+					or (cuantos == sabe and ReglasPartida.peer_de(o) < ReglasPartida.peer_de(mejor)):
+				sabe = cuantos
+				mejor = o
+		return mejor
+	for o: Personaje in vivos:
+		if _cree_lobo(o):
+			return o
+	var sospechoso: Personaje = null
+	var veces := 0
+	for o: Personaje in vivos:
+		if _sospechas.get(ReglasPartida.peer_de(o), 0) > veces:
+			veces = _sospechas[ReglasPartida.peer_de(o)]
+			sospechoso = o
+	if sospechoso:
+		return sospechoso
+	if _azar.randf() < 0.5:
+		return null
+	# siempre el mismo en una votación (no cambia de opinión entre lo que dice y lo que vota)
+	return vivos[absi(hash([id, partida.reglas.votacion.get_instance_id()])) % vivos.size()]
+
+
+func _que_decir(elegido: Personaje) -> String:
+	if elegido:
+		var nombre := _nick(ReglasPartida.peer_de(elegido))
+		if rol == "lobo":
+			return "Yo voto a %s, se ha portado raro." % nombre
+		if _cree_lobo(elegido):
+			return FRASES_ACUSAR[_azar.randi() % FRASES_ACUSAR.size()] % nombre
+	var frase: String = FRASES[_azar.randi() % FRASES.size()]
+	if frase.contains("%s"):
+		var otro := elegido if elegido else _alguien_vivo(false)
+		frase = frase % (_nick(ReglasPartida.peer_de(otro)) if otro else "alguien")
+	return frase
+
+
+# uno vivo que no sea él, al azar ("del_pueblo": que no crea que es lobo)
+func _alguien_vivo(del_pueblo: bool) -> Personaje:
 	var vivos := partida.personajes().filter(func(o: Personaje) -> bool:
-		return o != p and not o.muerto and not (sin_lobos and ReglasPartida.rol_de(o) == "lobo"))
+		return o != p and not o.muerto and not (del_pueblo and _cree_lobo(o)))
 	return vivos[_azar.randi() % vivos.size()] if not vivos.is_empty() else null

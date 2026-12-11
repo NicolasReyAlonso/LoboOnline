@@ -339,8 +339,13 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
 
 - **Bots** (`red/bot.gd`): el anfitrión pone o quita bots en la sala (− / +) y cuentan como jugadores para el reparto.
   Los lleva su equipo con un mando virtual (`comun/mando_virtual.gd`, `Personaje.mando`) por una malla de navegación que
-  se hace al empezar (`red/nav_bots.gd`). De día pasean; los del pueblo se van a una cama antes de anochecer y se
-  levantan al amanecer; el lobo caza de noche; en las votaciones dicen algo y votan. No usan las habilidades de su rol.
+  se hace al empezar (`red/nav_bots.gd`). Solo saben lo que sabría un jugador con su rol (los lobos creen que el albino
+  es uno de ellos; los del pueblo, solo de quien han visto delatarse). De día pasean; los del pueblo se van a una cama
+  antes de anochecer y se levantan al amanecer. Si les pegan se defienden (Papá Noel, Baltasar, el cazador con el
+  hacha y los lobos) o huyen (los demás, o con poca vida); los del pueblo cuentan en el chat al lobo que descubren y
+  los que pelean van a por él. El lobo acecha a su presa al caer la tarde, caza de noche (se reparten las presas) y de
+  día embosca a quien esté solo y sin testigos; el albino caza lobos de noche. En las votaciones, el pueblo vota a los
+  lobos que conoce o a quien le ha pegado, y los lobos, todos al mismo. No usan las habilidades especiales de su rol.
 
 - **Controles táctiles** (`comun/controles_tactiles.gd`, autoload Tactil): en Android, joystick a la izquierda,
   arrastrar para la cámara y botones (Acción, Acción 2, Saltar, Usar, Correr, Menú; Arma y Recargar del cazador,
