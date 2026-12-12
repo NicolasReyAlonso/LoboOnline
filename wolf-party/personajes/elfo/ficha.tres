@@ -10,7 +10,7 @@ descripcion = "Elfo agotado, el más bajito y el más rápido. Esprinta y da vol
 escena = ExtResource("2")
 orden = 5
 habilidades = Array[StringName]([&"azada"])
-controles = "Elfo: clic izq. / RT esprintar (con azada, azadazo; y esprintar con clic der. / LT) · Espacio / A en el aire: voltereta · E / X coger o soltar la azada · rueda / cruceta ←→ skin"
+controles = "Elfo: clic izq. / RT esprintar (con azada, azadazo; y esprintar con clic der. / LT) · Espacio / A en el aire: voltereta · E / X coger o soltar la azada · rueda / cruceta ←→ skin · saltando contra un canto, se agarra solo"
 skins = Dictionary[StringName, String]({
 &"verde": "Verde",
 &"sin_gorro": "Sin gorro",

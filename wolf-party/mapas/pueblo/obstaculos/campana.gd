@@ -16,6 +16,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	add_to_group(&"golpeables")
+	add_to_group(&"sin_agarre")                   # se balancea (Bordillos)
 	var bola := SphereShape3D.new()
 	bola.radius = 0.5                 # algo más que la campana: se toca de lejos
 	var forma := CollisionShape3D.new()

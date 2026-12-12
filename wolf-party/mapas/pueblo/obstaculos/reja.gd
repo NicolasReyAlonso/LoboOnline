@@ -17,6 +17,7 @@ var _forma := CollisionShape3D.new()
 
 func _ready() -> void:
 	add_to_group(&"reponibles")
+	add_to_group(&"sin_agarre")                   # sube y baja: nadie se agarra a ella (Bordillos)
 	var caja := BoxShape3D.new()
 	caja.size = HUECO
 	_forma.shape = caja

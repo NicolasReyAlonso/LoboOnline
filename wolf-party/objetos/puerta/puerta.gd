@@ -30,6 +30,7 @@ func _ready() -> void:
 	var caja := BoxShape3D.new()
 	caja.size = HOJA
 	var cuerpo := StaticBody3D.new()
+	cuerpo.add_to_group(&"sin_agarre")             # se mueve: nadie se agarra a ella (Bordillos)
 	_solida.shape = caja
 	_solida.position = Vector3(HOJA.x / 2.0, HOJA.y / 2.0, 0.0)
 	cuerpo.add_child(_solida)

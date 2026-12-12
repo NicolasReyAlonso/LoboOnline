@@ -87,6 +87,7 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
 | Moverse / cámara | WASD o flechas / ratón | stick izquierdo / derecho |
 | Andar · trotar · correr | Ctrl · (nada) · Mayús | stick a medias · a fondo · pulsar stick izquierdo |
 | Saltar | Espacio | A |
+| Bordillos (elfo, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -176,6 +177,28 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   «Apuntando» de `comun/camara_tercera_persona.gd`.
 - La pose de apuntar, el tiro corto y el salto desde la escoba se generan al cargar (`bruja.gd`,
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
+
+## Bordillos
+Los personajes que tienen las animaciones (de momento, el elfo) se agarran solos a los cantos que tienen delante cuando están en
+el aire, ya bajando: mientras suben no, y un doble salto pedido en el mismo instante gana al agarre. Ni con Ctrl / B mantenido
+ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pies:
+
+| Canto | Qué hace |
+|---|---|
+| hasta 0,3 m | un saltito que lo sube encima |
+| hasta el 72 % de lo que alcanza colgado (el elfo: 1,08 m) | se encarama (animación `encaramarse`) |
+| más, hasta lo que alcanza con los brazos (el elfo: 1,65 m) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
+
+- **Colgado**: Espacio / A, o seguir empujando hacia la pared 0,3 s, lo sube (`subir`); Ctrl / B, o tirar hacia atrás, lo suelta.
+  No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
+  Si el canto desaparece (una barricada rota), se cae.
+- **Qué vale como canto**: una pared casi vertical con suelo plano encima, sitio para las dos manos y para estar de pie arriba.
+  No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
+  campanas).
+- **Código**: la parte «bordillos» de `comun/personaje.gd` (fases `COLGADO` y `SUBIENDO`) y `comun/bordillos.gd` (los rayos y la
+  cápsula). Subiendo, el cuerpo sigue lo que avanza el hueso `Root` de la animación, que el `AnimationTree` no le aplica al modelo
+  (`root_motion_track`). Para dárselo a otro personaje: sus cuatro animaciones y medidas (`lobo-characters`, `ANIMACIONES.md`,
+  sección 6) y `_datos_trepar()` en su script. Lo prueba `prueba_bordillos`.
 
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
@@ -305,6 +328,7 @@ una azada, aturde. Todos los valores están en el inspector de `personajes/elfo/
   `modelo/fisica.json`. `AJUSTES` la retoca sin volver a exportar el modelo y `ESTELA` es el aire al correr.
 - Señales `azadazo_dado(posicion, alcanzados)`, `azada_cogida(azada)`, `azada_soltada`, `voltereta(posicion)` y `agotado`
   para colgar efectos y sonidos.
+- **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»). Mientras, la azada no se ve.
 - Modelo, azada y animaciones vienen de `lobo-characters` (`elfo/export/elfo_v8`). Al reexportar:
   `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `elfo/`.
 
@@ -389,6 +413,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /rut
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_bordillos.tscn -- /ruta/para/fotos   # con --headless, sin fotos y en segundos
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- /ruta/para/fotos   # todos los personajes
