@@ -20,6 +20,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	add_to_group(&"golpeables")
+	add_to_group(&"sin_agarre")                   # se balancea (Bordillos)
 	add_to_group(&"campanas_torre")
 	var bola := SphereShape3D.new()
 	bola.radius = RADIO

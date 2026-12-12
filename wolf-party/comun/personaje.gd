@@ -14,6 +14,9 @@ extends CharacterBody3D
 ##
 ## En red (ver la parte «red», abajo), cada personaje es de un jugador y en los equipos de los demás hay una copia que lo
 ## imita; la vida y los golpes los decide el servidor.
+##
+## Bordillos (ver la parte «bordillos», abajo): los que tienen las animaciones (_datos_trepar) se agarran solos en el aire
+## a los cantos que tienen delante, se cuelgan y se suben, o se encaraman a los más bajos.
 
 signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
 signal vida_cambiada(vida: float, maxima: float)
@@ -24,7 +27,7 @@ signal ha_muerto                      ## en partida: se ha quedado a 0 (ver _mor
 signal habilidad_usada                ## (servidor, en partida) ha hecho algo de su rol: ver habilidades_red()
 signal golpeado(autor: Node)          ## (servidor) otro le ha dado un golpe (lo usan los bots para defenderse)
 
-enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA }
+enum Fase { SUELO, PREPARA_SALTO, AIRE, ATERRIZA, COLGADO, SUBIENDO }   ## COLGADO y SUBIENDO: ver «bordillos»
 
 ## Con el stick por debajo de esto se anda; por encima, se trota.
 const STICK_TROTE := 0.7
@@ -102,6 +105,7 @@ var _cama_giro := 0.0
 var _saliendo := false
 var _forma_de_pie: Transform3D
 var _en_hielo := false
+var _dir_pedida := Vector3.ZERO          # hacia dónde pide ir (en el mundo), en este paso
 
 
 func _ready() -> void:
@@ -118,6 +122,7 @@ func _ready() -> void:
 	_red_pos = global_position
 	_red_modelo = modelo.transform
 	_forma_inicial = _forma().transform
+	_trepar = _datos_trepar()
 
 
 # --- lo que pone cada personaje ------------------------------------------------------------------------------------
@@ -156,9 +161,9 @@ func _duracion_aterrizaje() -> float:
 	return 0.3
 
 
-## ¿Ahora mismo no se puede mover?
+## ¿Ahora mismo no se puede mover? (colgado o subiéndose, tampoco puede hacer nada más)
 func _bloqueado() -> bool:
-	return esta_derribado() or esta_aturdido() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla)
+	return esta_derribado() or esta_aturdido() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla) or en_bordillo()
 
 
 ## Caer al suelo (si) o levantarse (no) con la vida a 0. Por defecto se tumba el modelo de espaldas.
@@ -170,6 +175,18 @@ func _derribar(si: bool) -> void:
 
 ## Lo que haga cada personaje al recibir un golpe (cortar lo que estuviera haciendo...).
 func _golpeado(_danio: float, _empuje: Vector3) -> void:
+	pass
+
+
+## Si sabe agarrarse a los cantos: {"pared_m", "canto_m", "encaramarse_canto_m", "arriba_m", "radio_capsula_m"} (ver
+## ANIMACIONES.md en lobo-characters) y las animaciones agarrarse, colgado (en bucle), subir y encaramarse, con lo que avanza
+## y sube en la posición del hueso Root (pista_raiz). {}: no sabe, y nunca se agarra.
+func _datos_trepar() -> Dictionary:
+	return {}
+
+
+## Al agarrarse a un canto o empezar a encaramarse: cortar lo que estuviera haciendo.
+func _al_agarrarse() -> void:
 	pass
 
 
@@ -249,6 +266,8 @@ func tiene(habilidad: StringName) -> bool:
 func aviso() -> String:
 	if cama:
 		return "Descansando: muévete para levantarte"
+	if fase == Fase.COLGADO:
+		return "Espacio / A: subir     Ctrl / B: soltarse"
 	return apuntado.texto_de_uso(self) if apuntado else ""
 
 
@@ -327,6 +346,8 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 	if not es_copia():
 		if cama:
 			salir_de_la_cama()
+		if en_bordillo():                               # cualquier golpe lo suelta
+			_soltar_por_golpe()
 		velocity += dv
 		_aturdido_t = clampf(dv.length() * 0.06, 0.1, 0.6)
 		if dv.y > 1.0 and fase != Fase.AIRE:            # lo levanta del suelo
@@ -396,6 +417,8 @@ func aturdir(s: float) -> void:
 	if esta_derribado():
 		return
 	_parado_t = maxf(_parado_t, s)
+	if en_bordillo() and not es_copia():
+		_soltar_por_golpe()
 	aturdido.emit(s)
 
 
@@ -514,6 +537,10 @@ func recolocar(donde: Transform3D) -> void:
 	global_transform = donde
 	velocity = Vector3.ZERO
 	_parado_t = 0.0
+	_canto = {}
+	_agarre_espera = 0.0
+	_desfase = Vector3.ZERO
+	modelo.position = Vector3.ZERO
 	fase = Fase.SUELO
 	_viajar(&"suelo")
 	reset_physics_interpolation()
@@ -534,7 +561,7 @@ func info() -> String:
 # --- bucle ---------------------------------------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not controlable or esta_derribado() or esta_aturdido():
+	if not controlable or esta_derribado() or esta_aturdido() or en_bordillo():
 		return
 	if event.is_action_pressed(&"interactuar"):
 		_interactuar()
@@ -570,8 +597,16 @@ func _physics_process(delta: float) -> void:
 			_levantarse()
 	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
 	_parado_t = maxf(_parado_t - delta, 0.0)
-	apuntado = Interactuable.apuntado_por(self) if controlable else null
+	_agarre_espera = maxf(_agarre_espera - delta, 0.0)
+	apuntado = Interactuable.apuntado_por(self) if controlable and not en_bordillo() else null
 	_antes_de_moverse(delta)
+	if fase == Fase.AIRE:
+		_buscar_bordillo()   # después de _antes_de_moverse: un doble salto pedido en este frame gana al agarre
+	else:
+		_saltito_usado = false
+	if en_bordillo():
+		_en_bordillo(delta)
+		return
 
 	# entrada, relativa a la cámara
 	var entrada := Vector2.ZERO
@@ -582,6 +617,7 @@ func _physics_process(delta: float) -> void:
 		dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
 	if _bloqueado():
 		dir = Vector3.ZERO
+	_dir_pedida = dir
 	_hay_entrada = dir.length_squared() > 0.0001
 	var fuerza := minf(entrada.length(), 1.0)
 	if fuerza < 0.01:
@@ -641,6 +677,8 @@ func _physics_process(delta: float) -> void:
 
 	rapidez = Vector2(velocity.x, velocity.z).length()
 	_actualizar_fase(delta, en_suelo)
+	if _desfase != Vector3.ZERO:
+		_seguir_desfase(delta)
 	_animar_marchas(rapidez)
 
 
@@ -724,6 +762,208 @@ func _empujar_cuerpos(delta: float) -> void:
 			var n := -c.get_normal()
 			n.y = 0.0
 			empujar(rb, n.normalized() * empuje_cajas * minf(rb.mass, 60.0) * delta)
+
+
+# --- bordillos ----------------------------------------------------------------------------------------------------
+## Con _datos_trepar(), en el aire (bajando: subiendo aún le da tiempo a un doble salto; sin pedir ir hacia atrás ni
+## mantener Ctrl / B) se agarra solo al canto que tiene delante (Bordillos.buscar). Según lo alto que le quede de los pies:
+##  - poco (Bordillos.SALTITO_MAX): un saltito que lo sube encima, sin animación propia;
+##  - hasta la altura del pecho: se encarama (SUBIENDO, animación "encaramarse");
+##  - más: se cuelga (COLGADO: "agarrarse" y luego "colgado"), sin límite de tiempo. Con Espacio / A, o empujando hacia
+##    la pared EMPUJA_S, se sube (SUBIENDO, "subir"); con Ctrl / B, o tirando hacia atrás, se suelta.
+## Subiendo, el cuerpo sigue lo que avanza y sube el hueso Root de la animación (que el AnimationTree no aplica al
+## modelo: ver pista_raiz) y acaba de pie encima. Cualquier golpe lo suelta (si va subiendo y le queda poco, acaba arriba),
+## y si el canto desaparece (una barricada rota), se cae.
+
+const AGARRE_ESPERA := 0.4               ## s sin volver a agarrarse después de soltarse
+const EMPUJA_S := 0.3                    ## s empujando hacia la pared, ya colgado, para subirse sin pulsar nada
+const SUBIR_ACABA := 0.6                 ## si le dan subiendo después de esta fracción, acaba arriba; antes, se cae
+
+var _trepar := {}                        # _datos_trepar()
+var _canto := {}                         # el canto en el que está (lo que dio Bordillos.buscar)
+var _trepa_anim: StringName = &""        # SUBIENDO: "subir" o "encaramarse"
+var _trepa_t := 0.0                      # s desde que se agarró, o desde que empezó a subir
+var _trepa_desde := Vector3.ZERO         # SUBIENDO: dónde empezó
+var _empuja_t := 0.0
+var _agarre_espera := 0.0
+var _saltito_usado := false
+var _desfase := Vector3.ZERO             # el modelo, apartado del cuerpo (para que no salte al colocar el cuerpo): se va solo
+var _raices := {}                        # animación -> [Animation, pista del hueso Root, ejes del esqueleto en el modelo]
+
+
+## ¿Está colgado de un canto o subiéndose a él?
+func en_bordillo() -> bool:
+	return fase == Fase.COLGADO or fase == Fase.SUBIENDO
+
+
+## ¿Sabe agarrarse a los cantos?
+func sabe_trepar() -> bool:
+	return not _trepar.is_empty()
+
+
+## La pista de posición del hueso Root (para AnimationTree.root_motion_track: así no mueve el modelo, lo mueve el cuerpo).
+func pista_raiz() -> NodePath:
+	var a := anim_player.get_animation(&"subir")
+	return a.track_get_path(_pista_raiz(a)) if a else NodePath()
+
+
+func _pista_raiz(a: Animation) -> int:
+	for i in a.get_track_count():
+		if a.track_get_type(i) == Animation.TYPE_POSITION_3D and String(a.track_get_path(i).get_concatenated_subnames()) == "Root":
+			return i
+	return -1
+
+
+## Lo que han avanzado (z) y subido (y) los pies en "anim" a los t s, en metros y en los ejes del modelo (+Z delante).
+func raiz_en(anim: StringName, t: float) -> Vector3:
+	if not _raices.has(anim):
+		var a := anim_player.get_animation(anim)
+		var i := _pista_raiz(a)
+		var raiz := anim_player.get_node(anim_player.root_node)
+		var sk := raiz.get_node(NodePath(String(a.track_get_path(i).get_concatenated_names()))) as Node3D
+		var ejes := Basis.from_scale(modelo.scale) * (modelo.global_transform.affine_inverse() * sk.global_transform).basis
+		_raices[anim] = [a, i, ejes]
+	var r: Array = _raices[anim]
+	return (r[2] as Basis) * (r[0] as Animation).position_track_interpolate(r[1], t)
+
+
+func _buscar_bordillo() -> void:
+	if _trepar.is_empty() or _agarre_espera > 0.0 or velocity.y > 0.0 or not controlable or _bloqueado() or pide(&"descender"):
+		return
+	var frente := Vector3(0, 0, 1).rotated(Vector3.UP, modelo.global_rotation.y)
+	if _dir_pedida.dot(frente) < -0.2:                    # pide ir hacia atrás
+		return
+	var c := Bordillos.buscar(self, _trepar, frente)
+	if c.is_empty():
+		return
+	match c.tipo:
+		&"saltito":
+			if not _saltito_usado:
+				_saltito_usado = true
+				velocity.y = maxf(velocity.y, sqrt(2.0 * gravedad * (float(c.alto) + 0.15)))
+				var n: Vector3 = c.normal
+				var hacia := -Vector3(velocity.x, 0.0, velocity.z).dot(n)
+				if hacia < 1.5:
+					velocity -= n * (1.5 - hacia)
+		&"colgar":
+			_agarrarse(c)
+		&"encaramarse":
+			_empezar_subida(c, &"encaramarse")
+
+
+func _agarrarse(c: Dictionary) -> void:
+	_poner_en(c.colgado)
+	_canto = c
+	fase = Fase.COLGADO
+	velocity = Vector3.ZERO
+	rapidez = 0.0
+	_trepa_t = 0.0
+	_empuja_t = 0.0
+	_al_agarrarse()
+	_viajar(&"agarrarse")
+
+
+func _empezar_subida(c: Dictionary, anim: StringName) -> void:
+	if fase != Fase.COLGADO:
+		_poner_en(c.colgado)
+		_al_agarrarse()
+	_canto = c
+	fase = Fase.SUBIENDO
+	velocity = Vector3.ZERO
+	rapidez = 0.0
+	_trepa_anim = anim
+	_trepa_desde = global_position
+	_trepa_t = 0.0
+	_viajar(anim)
+
+
+# pone el cuerpo en "donde" sin mover el modelo de sitio: el desfase se va en un momento (_seguir_desfase)
+func _poner_en(donde: Vector3) -> void:
+	_desfase = modelo.position + global_position - donde
+	global_position = donde
+	modelo.position = _desfase
+
+
+func _seguir_desfase(delta: float, encima := 0.0) -> void:
+	_desfase *= exp(-12.0 * delta)
+	if _desfase.length_squared() < 1e-6:
+		_desfase = Vector3.ZERO
+	modelo.position = _desfase + Vector3.UP * encima
+
+
+func _en_bordillo(delta: float) -> void:
+	_trepa_t += delta
+	velocity = Vector3.ZERO
+	var n: Vector3 = _canto.normal
+	modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(-n.x, -n.z), 1.0 - exp(-14.0 * delta))
+	if not Bordillos.sigue(self, _canto):
+		_soltarse()
+		return
+	if fase == Fase.SUBIENDO:
+		_subiendo(delta)
+		return
+	if estado_anim == &"agarrarse" and _trepa_t >= anim_player.get_animation(&"agarrarse").length:
+		_viajar(&"colgado")
+	var hacia := 0.0
+	if controlable:
+		var e := mover_pedido()
+		var dir := Vector3(e.x, 0.0, e.y)
+		if camara:
+			dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
+		hacia = -dir.dot(n)
+	_empuja_t = _empuja_t + delta if hacia > 0.5 and estado_anim == &"colgado" else 0.0
+	if controlable and (tecla(&"descender") or hacia < -0.5):
+		_soltarse()
+	elif controlable and (tecla_recien(&"saltar") or _empuja_t >= EMPUJA_S) and Bordillos.cabe(self, _canto.arriba):
+		_empezar_subida(_canto, &"subir")
+	else:
+		_seguir_desfase(delta)
+
+
+func _subiendo(delta: float) -> void:
+	var largo := anim_player.get_animation(_trepa_anim).length
+	var r := raiz_en(_trepa_anim, minf(_trepa_t, largo))
+	var fin := raiz_en(_trepa_anim, largo)
+	var alto: float = float(_canto.alto) if _trepa_anim == &"encaramarse" else fin.y
+	# encaramándose a un canto más alto o más bajo que el de la animación, sube a escala, y el modelo se aparta lo que haga
+	# falta para que las manos sigan en el canto
+	var n: Vector3 = _canto.normal
+	global_position = _trepa_desde - n * r.z + Vector3.UP * (r.y * alto / fin.y)
+	_seguir_desfase(delta, (alto - fin.y) * (1.0 - r.y / fin.y))
+	if _trepa_t >= largo:
+		_acabar_subida()
+
+
+func _acabar_subida() -> void:
+	_poner_en(_canto.arriba)
+	_canto = {}
+	fase = Fase.SUELO
+	_tiempo_en_aire = 0.0
+	velocity = Vector3.ZERO
+	_viajar(&"suelo")
+
+
+func _soltarse() -> void:
+	var n: Vector3 = _canto.normal
+	_canto = {}
+	fase = Fase.AIRE
+	_impulsado = false
+	_salto_t = 999.0
+	_tiempo_en_aire = 0.0
+	velocity = n * 1.0
+	_agarre_espera = AGARRE_ESPERA
+	_viajar(&"caer")
+
+
+# le han dado: subiendo y casi arriba, acaba arriba; si no, vuelve a donde empezó y se cae
+func _soltar_por_golpe() -> void:
+	_desfase = modelo.position
+	if fase == Fase.SUBIENDO:
+		if _trepa_t >= SUBIR_ACABA * anim_player.get_animation(_trepa_anim).length:
+			_acabar_subida()
+			return
+		_poner_en(_trepa_desde)
+	_soltarse()
 
 
 # --- red ----------------------------------------------------------------------------------------------------------

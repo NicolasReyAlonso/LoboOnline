@@ -101,7 +101,7 @@ func cortar() -> void:
 func pasar(p: Personaje, delta: float) -> bool:
 	if _t < 0.0:
 		return false
-	if p.esta_derribado() or p.esta_aturdido() or p.fase == Personaje.Fase.AIRE or p.cama:
+	if p.esta_derribado() or p.esta_aturdido() or p.fase == Personaje.Fase.AIRE or p.en_bordillo() or p.cama:
 		cortar()
 		return false
 	var antes := _t

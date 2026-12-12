@@ -10,6 +10,7 @@ extends Personaje
 ##   Espacio / A      saltar; otra vez en el aire, voltereta (doble salto), con al menos "doble_salto_umbral" de estamina
 ##   E / X            coger la azada que se tiene en la mira; con ella en la mano, soltarla
 ##   rueda / cruceta  cambiar de skin (los colores, y sin gorro)
+##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube y Ctrl / B suelta
 ##
 ## Árbol de animación (montado en _crear_arbol):
 ##   output <- arriba (Blend2, Spine y lo que cuelga) <- piernas (Blend2, lo demás) <- lleva (Blend2, brazo der.) <- estados
@@ -37,7 +38,8 @@ const GOLPE_LIBRE_S := 0.62                  ## desde aquí se puede mover o dar
 const EN_MANO_S := 0.26
 const ZANCADAS := {&"andar": 1.06, &"trotar": 1.46, &"correr": 1.96, &"esprintar": 2.52}
 const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto", "caer": "caer", "aterrizar": "aterrizar",
-	"caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido"}
+	"caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido", "agarrarse": "agarrarse", "colgado": "colgado",
+	"subir": "subir", "encaramarse": "encaramarse"}
 const ACCIONES := {"azadazo": "azadazo", "coger_azada": "coger_azada"}
 
 @export_group("Marchas")                 # m/s. Los pies no patinan aunque se cambien
@@ -197,6 +199,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	for m in ["lleva", "piernas", "arriba"]:
@@ -218,7 +221,7 @@ func _poner_estado(estado: StringName) -> void:
 	if esta_derribado() or _levantandose >= 0.0:
 		return
 	match estado:
-		&"saltar", &"saltar_doble", &"caer", &"aturdido": _pedir_estado(estado)
+		&"saltar", &"saltar_doble", &"caer", &"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": _pedir_estado(estado)
 		&"pisar_suelo": _pedir_estado("aterrizar")
 		_: _pedir_estado("suelo")
 
@@ -229,6 +232,15 @@ func _animar_marchas(v: float) -> void:
 
 func _salto(_con_carrerilla: bool) -> Array:
 	return [&"saltar", SALTO_DESPEGUE]
+
+
+## Las medidas de sus animaciones de los cantos, de montaje.json (las saca exportar.py, en lobo-characters).
+func _datos_trepar() -> Dictionary:
+	return montaje.datos.get("bordillos", {})
+
+
+func _al_agarrarse() -> void:
+	_cortar()
 
 
 func _salto_acabado() -> bool:
@@ -250,6 +262,14 @@ func _bloqueado() -> bool:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	montaje.azada.get_parent().visible = not en_bordillo()      # colgado o subiendo, con las dos manos libres
+	# Subiendo, el cuerpo avanza lo que el hueso Root de la animación en cada paso de física: el árbol avanza a mano en
+	# ese mismo paso, justo después, para que las manos no se despeguen del canto (al dibujar, con pocos fps, iría por detrás).
+	if en_bordillo():
+		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		arbol.advance(delta)
+	elif arbol.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
+		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 
 
 func _antes_de_moverse(delta: float) -> void:
@@ -451,7 +471,7 @@ func _actualizar_accion(delta: float) -> void:
 		and (_t < GOLPE_LIBRE_S or not _hay_entrada)
 	_arriba = move_toward(_arriba, 1.0 if accion != "" else 0.0, delta / (0.07 if accion != "" else 0.16))
 	_abajo = move_toward(_abajo, 1.0 if parado else 0.0, delta / (0.08 if parado else 0.16))
-	_lleva = move_toward(_lleva, 1.0 if montaje.azada.visible else 0.0, delta / 0.15)
+	_lleva = move_toward(_lleva, 1.0 if montaje.azada.visible and not en_bordillo() else 0.0, delta / 0.15)
 	arbol.set("parameters/arriba/blend_amount", _arriba)
 	arbol.set("parameters/piernas/blend_amount", _abajo)
 	arbol.set("parameters/lleva/blend_amount", _lleva)
