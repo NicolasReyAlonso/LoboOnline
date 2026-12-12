@@ -3,7 +3,8 @@
 # subirse (Espacio, o empujando hacia la pared), que un golpe lo suelte (también subiendo), que se caiga si el canto
 # desaparece, encaramarse a un canto bajo, el saltito a un escalón, y que no se agarre a lo que no debe (un muro demasiado
 # alto, uno sin sitio encima, con Ctrl mantenido); y, disfrazado de elfo (lo que ven los demás en red), que el elfo
-# también se cuelga y se sube con las manos en el canto. Los muros los pone ella, en un rincón vacío del entorno de pruebas, a
+# también se cuelga y se sube con las manos en el canto; y que se agarra al alero de una casa del pueblo, se sube al
+# tejado y se queda en el faldón sin resbalar, y anda por él hacia la cumbrera. Los muros los pone ella, en un rincón vacío del entorno de pruebas, a
 # la medida del personaje (su salto y sus "bordillos"). Guarda fotos y secuencias (<carpeta>/<seccion>_NNN.png, para
 # GIFs) y dice qué falla. Sin pantalla (--headless) no saca fotos y va mucho más deprisa.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_bordillos.tscn -- <carpeta de fotos> [personaje]
@@ -11,6 +12,10 @@ extends "res://pruebas/automaticas/prueba_juego.gd"
 
 const Z_PARED := -30.0                   ## los muros, con la cara en z = Z_PARED (mirando a +Z)
 const DESDE := 1.6                       ## m de la pared a los que empieza a correr
+const CASA := "res://mapas/pueblo/casas/casa_grande_a.tscn"
+const X_CASA := -10.0
+const Z_CASA := -46.0                    ## girada para que el alero de un lado (a ALERO del centro) mire a +Z, como los muros
+const ALERO := 3.6 + 0.42                ## media anchura de grande_a más lo que vuela el tejado (lobo-characters, casas.py)
 
 var v: Personaje
 var muros := {}
@@ -64,6 +69,7 @@ func _ready() -> void:
 	await _encaramarse()
 	await _no_se_agarra()
 	await _disfrazado()
+	await _tejado()
 
 	print("FALLOS ", fallos)
 	get_tree().quit()
@@ -97,9 +103,9 @@ func _poner_muros() -> void:
 
 
 # delante del muro (x), mirando a la pared y con la cámara detrás
-func _delante(x: float) -> void:
+func _delante(x: float, z := Z_PARED) -> void:
 	_soltar_todo()
-	v.recolocar(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, Z_PARED + DESDE)))
+	v.recolocar(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, z + DESDE)))
 	v.modelo.rotation.y = PI
 	juego.camara.detras(PI)
 	await seg(0.4)
@@ -118,8 +124,8 @@ func _soltar_todo() -> void:
 
 
 # corre hacia el muro y salta: espera hasta "fase" (o hasta "s" segundos)
-func _saltar_contra(x: float, fase: int, s := 2.5, soltar_w := true) -> bool:
-	await _delante(x)
+func _saltar_contra(x: float, fase: int, s := 2.5, soltar_w := true, z := Z_PARED) -> bool:
+	await _delante(x, z)
 	tecla(KEY_W, true)
 	await seg(0.25)
 	tecla(KEY_SPACE, true)
@@ -148,7 +154,7 @@ func _pose_al_dia() -> void:
 
 # dónde están las muñecas (en el mundo)
 func _manos() -> Array:
-	var sk: Skeleton3D = v.montaje.esqueleto
+	var sk := v.modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D   # (el lobo no tiene montaje)
 	var r := []
 	for h in ["LeftHand", "RightHand"]:
 		r.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(h)).origin)
@@ -158,9 +164,9 @@ func _manos() -> Array:
 # ¿las dos muñecas (las suyas, u otras), encima del canto (a "alto"), junto al borde?
 ## Las muñecas, encima del canto y en su arista (las manos grandes, como las de Baltasar, la agarran con la muñeca
 ## un poco por delante).
-func _manos_en(alto: float, manos := []) -> bool:
+func _manos_en(alto: float, manos := [], z := Z_PARED) -> bool:
 	for m: Vector3 in manos if not manos.is_empty() else _manos():
-		if absf(m.y - alto - 0.04) > 0.05 or absf(m.z - Z_PARED) > 0.06:
+		if absf(m.y - alto - 0.04) > 0.05 or absf(m.z - z) > 0.06:
 			return false
 	return true
 
@@ -355,3 +361,58 @@ func _manos_de(dz: Disfraz) -> Array:
 	for h in ["LeftHand", "RightHand"]:
 		r.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(h)).origin)
 	return r
+
+
+# una casa del pueblo de verdad: se agarra al alero (colgado o encaramándose, según lo que alcance), se sube al tejado, se
+# queda quieto en el faldón y anda por él hacia la cumbrera
+func _tejado() -> void:
+	var casa := (load(CASA) as PackedScene).instantiate() as Node3D
+	casa.position = Vector3(X_CASA, 0.0, Z_CASA)
+	casa.rotation.y = -PI / 2.0
+	juego.add_child(casa)
+	await seg(0.3)
+	var z_alero := Z_CASA + ALERO
+	var q := PhysicsRayQueryParameters3D.create(Vector3(X_CASA, 6.0, z_alero - 0.03), Vector3(X_CASA, 0.5, z_alero - 0.03))
+	var r := v.get_world_3d().direct_space_state.intersect_ray(q)
+	comprobar("la casa tiene el alero donde se espera", not r.is_empty() and r.normal.y < 0.8, r)
+	if r.is_empty():
+		return
+	var t: float = r.position.y
+	print("alero a %.2f m, normal %s" % [t, r.normal])
+	var agarrado := await _saltar_contra(X_CASA, -1, 0.1, false, z_alero)
+	if v.altura_salto + float(d.canto_m) + Bordillos.HOLGURA < t:     # con un salto no llega: el doble salto (Cupido)
+		print("con un salto no llega: doble salto")
+		await _esperar(func() -> bool: return v.velocity.y < 0.5, 1.0)
+		await pulsar_tecla(KEY_SPACE)
+	agarrado = await _esperar(func() -> bool: return v.en_bordillo(), 2.5)
+	tecla(KEY_W, false)
+	comprobar("saltando contra el alero se agarra", agarrado, [Personaje.Fase.keys()[v.fase], v.global_position])
+	if not agarrado:
+		return
+	var como := "colgado" if v.fase == Personaje.Fase.COLGADO else String(v._trepa_anim)
+	print("en el alero: ", como)
+	comprobar("mirando al tejado", absf(angle_difference(v.modelo.rotation.y, PI)) < 0.1, v.modelo.rotation.y)
+	if v.fase == Personaje.Fase.COLGADO:
+		await seg(0.6)
+		comprobar("colgado del alero, las manos en el borde", _manos_en(t, [], z_alero), _manos())
+		await foto("tejado_colgado")
+		tecla(KEY_SPACE, true)
+		await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUBIENDO, 0.3)
+		tecla(KEY_SPACE, false)
+		comprobar("Espacio: se sube al tejado", v.fase == Personaje.Fase.SUBIENDO, Personaje.Fase.keys()[v.fase])
+	await _secuencia("tejado_subir", 6, 0.15)
+	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 2.0)
+	await seg(0.4)
+	var pies := v.global_position
+	comprobar("acaba de pie en el tejado", arriba and v.is_on_floor() and pies.y > t + 0.1 and pies.z < z_alero, [Personaje.Fase.keys()[v.fase], pies, v.is_on_floor()])
+	await seg(1.5)
+	comprobar("y no resbala por el faldón", v.global_position.distance_to(pies) < 0.05 and v.is_on_floor(), v.global_position - pies)
+	await foto("tejado_arriba")
+	tecla(KEY_W, true)
+	await seg(1.2)
+	tecla(KEY_W, false)
+	await seg(0.3)
+	comprobar("anda tejado arriba, hacia la cumbrera", v.global_position.y > pies.y + 0.5 and v.global_position.z < pies.z - 0.5,
+		v.global_position - pies)
+	await foto("tejado_cumbrera")
+	casa.queue_free()

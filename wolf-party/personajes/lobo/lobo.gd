@@ -5,6 +5,8 @@ extends Personaje
 ##
 ##   accion_principal: zarpazo (alterna brazo derecho / izquierdo) · accion_secundaria: rugir
 ##   arma_siguiente / arma_anterior (rueda, cruceta): cambiar de skin (nueve prendas, ver skins.gd)
+##   en el aire, contra un canto o el alero de un tejado: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A
+##   sube y Ctrl / B suelta; en el canto ni zarpazos ni rugidos (las dos manos agarradas)
 ## El Lobo albino (personajes/lobo_albino) es esta misma escena con pelaje = albino (pelaje.gd).
 ##
 ## Las animaciones del .glb son "en el sitio": el script mueve el cuerpo y el AnimationTree (montado en código en
@@ -12,7 +14,8 @@ extends Personaje
 ##
 ##   output <- accion (OneShot) <- estados (máquina de estados)
 ##                     ^ shot: accion_tipo (rugir | zarpazo_izq | zarpazo_der)
-##   estados:  suelo (ver Marchas) · saltar · saltar_carrera · caer (bucle) · pisar_suelo · aturdido (bucle)
+##   estados:  suelo (ver Marchas) · saltar · saltar_carrera · caer (bucle) · pisar_suelo · aturdido (bucle) ·
+##             agarrarse · colgado (bucle) · subir · encaramarse
 ## Acciones: quieto, de cuerpo entero (y no te mueves hasta que acaban); moviéndote, solo de cintura para arriba.
 
 signal golpe(posicion: Vector3)   ## un zarpazo llega a su punto de golpe
@@ -34,7 +37,10 @@ const MAREO := {"periodo": 2.1, "baja": 0.07, "abre": 0.05, "vaiven": 0.05, "enc
 	"brazos": 14.0, "separa": 4.0, "codos": 10.0, "boca": 9.0, "orejas": 24.0}
 
 # Fundido al entrar en cada estado de la máquina de estados (s)
-const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06}
+const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06,
+	&"agarrarse": 0.08, &"colgado": 0.15, &"subir": 0.1, &"encaramarse": 0.1}
+## Las medidas de sus animaciones de los cantos (lobo-characters, pipeline/bordillos.py; export/lobo_v41/informe.json)
+const BORDILLOS := {"pared_m": 0.52, "canto_m": 2.08, "encaramarse_canto_m": 1.05, "arriba_m": 0.62, "radio_capsula_m": 0.5}
 const ACCION_FUNDIDO_ENTRADA := 0.15
 const ACCION_FUNDIDO_SALIDA := 0.3
 
@@ -160,7 +166,11 @@ func _crear_arbol() -> void:
 	estados.add_node(&"caer", _nodo_anim(&"caer"), Vector2(900, 100))
 	estados.add_node(&"pisar_suelo", _nodo_anim(&"pisar_suelo"), Vector2(600, 350))
 	estados.add_node(&"aturdido", _nodo_anim(&"extra/aturdido"), Vector2(300, 350))
-	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo", &"aturdido"]
+	for i in 4:
+		var e: StringName = [&"agarrarse", &"colgado", &"subir", &"encaramarse"][i]
+		estados.add_node(e, _nodo_anim(e), Vector2(1200, 100 * i))
+	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo", &"aturdido",
+		&"agarrarse", &"colgado", &"subir", &"encaramarse"]
 	for a in nombres:
 		for b in nombres:
 			if a == b:
@@ -204,6 +214,7 @@ func _crear_arbol() -> void:
 	add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
 	arbol.root_node = arbol.get_path_to(modelo)  # las pistas son "Lobo_Esqueleto/Skeleton3D:<hueso>" desde el modelo
+	arbol.root_motion_track = pista_raiz()       # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.active = true
 	reproduccion = arbol.get(&"parameters/estados/playback")
 	reproduccion.start(&"suelo")
@@ -214,7 +225,10 @@ func _crear_arbol() -> void:
 # --- lo que pide Personaje --------------------------------------------------------------------------------------
 
 func _poner_estado(estado: StringName) -> void:
-	reproduccion.travel(estado)
+	if estado == &"subir":                       # empieza en la pose de colgado: ya, sin esperar al viaje de la máquina
+		reproduccion.start(estado)               # (si no, el esqueleto va por detrás del cuerpo y las manos se despegan)
+	else:
+		reproduccion.travel(estado)
 
 
 func _animar_marchas(v: float) -> void:
@@ -237,6 +251,23 @@ func _duracion_aterrizaje() -> float:
 
 func _grueso() -> float:
 	return 0.20
+
+
+func _datos_trepar() -> Dictionary:
+	return BORDILLOS
+
+
+## Al agarrarse corta el zarpazo o el rugido: con las dos manos en el canto no puede.
+func _al_agarrarse() -> void:
+	_accion_pendiente = &""
+	if accion != &"":
+		accion = &""
+		arbol.set(&"parameters/accion/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	_arbol_en_bordillo(arbol, delta)
 
 
 func _bloqueado() -> bool:
@@ -278,7 +309,7 @@ func _pedir_accion(nombre: StringName) -> void:
 
 
 func _puede_empezar_accion() -> bool:
-	return accion == &"" or _accion_t >= _accion_duracion - ACCION_FUNDIDO_SALIDA
+	return not en_bordillo() and (accion == &"" or _accion_t >= _accion_duracion - ACCION_FUNDIDO_SALIDA)
 
 
 # la empieza aquí y en las copias (quieto o no lo decide el dueño, que es quien sabe si se está moviendo)

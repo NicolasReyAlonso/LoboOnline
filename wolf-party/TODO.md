@@ -24,8 +24,8 @@ Ninguno apuntado.
   partida. En Godot ya es su propio personaje (`personajes/lobo_albino`).
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
-- [ ] Bordillos para los demás: animaciones `agarrarse`, `colgado`, `subir` y `encaramarse` del cazador, la vidente, la
-  bruja y el lobo (y el albino). Ya las tienen el elfo, Papá Noel, Baltasar y Cupido (`ANIMACIONES.md` de `lobo-characters`,
+- [ ] Bordillos para los demás: animaciones `agarrarse`, `colgado`, `subir` y `encaramarse` del cazador, la vidente y la
+  bruja. Ya las tienen el elfo, Papá Noel, Baltasar, Cupido y los lobos (`ANIMACIONES.md` de `lobo-characters`,
   sección 6; `papanoel/juego/bordillos.py` es el ejemplo más completo). Al dárselas, mirar los `fase == AIRE` de su script
   (escoba de la bruja) y pasar `prueba_bordillos` con su carpeta.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,

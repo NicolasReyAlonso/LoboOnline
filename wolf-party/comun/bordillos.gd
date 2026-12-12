@@ -10,6 +10,9 @@ extends RefCounted
 ##    rejas, campanas).
 ## Lo que hace con él depende de esa altura: hasta SALTITO_MAX, un saltito; hasta ENCARAMARSE_HASTA de "canto_m",
 ## encaramarse; más, colgarse (si cabe colgado y no tiene el suelo justo debajo).
+## También valen los aleros de los tejados (_alero): el borde de una cubierta inclinada (hasta TEJADO_MAX) que vuela por
+## delante, sin pared debajo, y que sube alejándose de él. Se sube encima, al faldón (Personaje anda por él: ver
+## PENDIENTE_MAX en personaje.gd).
 
 const ALCANCE := 0.30                ## m por delante de la cápsula a los que busca la pared
 const HOLGURA := 0.15                ## m por encima de "canto_m" a los que aún llega con las manos
@@ -19,13 +22,23 @@ const ENCARAMARSE_HASTA := 0.72      ## fracción de "canto_m"
 const ANCHO := 0.18                  ## m a cada lado donde apoya las manos
 const DENTRO := 0.06                 ## m dentro de la pared a los que se mira el canto desde arriba
 const SUELO_LIBRE := 0.30            ## m libres que necesita bajo los pies para colgarse
+const TEJADO_MAX := 48.0             ## grados: la pendiente más fuerte de un tejado al que se sube (los del pueblo, unos 45)
+const VUELO := 0.60                  ## m más allá de ALCANCE a los que busca un alero que vuela por delante de la pared
+const PASO_ALERO := 0.05             ## m entre los rayos con los que busca el alero (luego lo afina)
 
 
 ## El canto que "p" tiene delante ("frente": hacia donde mira), o {} si no hay. "d" es su _datos_trepar(). Devuelve
 ## {"tipo": &"saltito" | &"encaramarse" | &"colgar", "borde": el punto del borde, "normal": hacia fuera de la pared
 ## (horizontal), "alto": m del canto sobre los pies, "colgado": dónde se ponen los pies para colgarse o para empezar a
-## encaramarse, "arriba": dónde acaban de pie encima}.
+## encaramarse, "arriba": dónde acaban de pie encima, "pendiente": lo que sube el canto por cada m hacia dentro (0 si es
+## plano; en un alero, la del tejado)}.
 static func buscar(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
+	var c := _plano_canto(p, d, frente)
+	return c if not c.is_empty() else _alero(p, d, frente)
+
+
+# un canto plano encima de una pared casi vertical
+static func _plano_canto(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
 	var o := p.global_position
 	var canto: float = d.canto_m
 	var largo: float = float(d.radio_capsula_m) + ALCANCE
@@ -59,7 +72,7 @@ static func buscar(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
 		return {}
 	n = Vector3(borde.normal.x, 0.0, borde.normal.z).normalized()
 	var e := Vector3(borde.position.x, t, borde.position.z)
-	var c := {"borde": e, "normal": n, "alto": alto}
+	var c := {"borde": e, "normal": n, "alto": alto, "pendiente": 0.0}
 	if not sigue(p, c):
 		return {}
 	var lado := n.cross(Vector3.UP)
@@ -70,6 +83,87 @@ static func buscar(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
 	if not _plano(p, arriba, t) or not cabe(p, arriba):
 		return {}
 	c.arriba = arriba
+	return _que_hacer(p, d, c)
+
+
+# El alero de un tejado: delante, a la altura de las manos, el borde de una cubierta inclinada que sube alejándose y bajo
+# la que no hay nada (vuela por delante de la pared, o no hay pared). Se busca con rayos hacia abajo, de cerca a lejos: el
+# primero que da en el tejado, después de uno que no da en nada, está justo pasado el borde.
+static func _alero(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
+	var o := p.global_position
+	var canto: float = d.canto_m
+	var techo := o.y + canto + HOLGURA
+	var suelo := o.y + SALTITO_MIN
+	var lejos: float = float(d.radio_capsula_m) + ALCANCE + VUELO
+	var cerca := 0.0
+	var dio := {}
+	var s := 0.0
+	while s <= lejos:
+		var r := _abajo(p, o + frente * s, techo, suelo)
+		if not r.is_empty():
+			dio = r
+			break
+		cerca = s
+		s += PASO_ALERO
+	if dio.is_empty() or s == 0.0:                       # nada delante, o ya lo tiene encima
+		return {}
+	var lejos_e := s
+	for i in 4:                                          # el borde, afinado entre el último que no da y el primero que da
+		var m := (cerca + lejos_e) / 2.0
+		var r := _abajo(p, o + frente * m, techo, suelo)
+		if r.is_empty():
+			cerca = m
+		else:
+			lejos_e = m
+			dio = r
+	var nt: Vector3 = dio.normal
+	var min_ny := cos(deg_to_rad(TEJADO_MAX))
+	if not vale(dio.collider) or nt.y < min_ny or nt.y > 0.995:
+		return {}
+	var n := Vector3(nt.x, 0.0, nt.z).normalized()
+	if frente.dot(-n) < 0.6:                             # el tejado tiene que subir hacia donde mira (no un hastial)
+		return {}
+	var pend := sqrt(1.0 - nt.y * nt.y) / nt.y
+	var e: Vector3 = dio.position                       # el borde (a unos mm), y su altura
+	var t := e.y
+	var alto := t - o.y
+	if alto < SALTITO_MIN:
+		return {}
+	# hasta el borde, a la altura de las manos, no hay nada entre medias
+	var bajo := Vector3(o.x, t - 0.05, o.z)
+	var hasta := e + n * 0.04
+	hasta.y = bajo.y
+	if (hasta - bajo).dot(frente) > 0.0 and not _rayo(p, bajo, hasta).is_empty():
+		return {}
+	var c := {"borde": e, "normal": n, "alto": alto, "pendiente": pend}
+	if not sigue(p, c):
+		return {}
+	var lado := n.cross(Vector3.UP)
+	for k in [-1.0, 1.0]:
+		var q: Vector3 = e - n * DENTRO + lado * (float(k) * ANCHO)
+		if not _plano(p, q, t + DENTRO * pend, min_ny):
+			return {}
+	# de pie encima, en el faldón: la cápsula toca la pendiente un poco más arriba de lo que queda bajo sus pies
+	var dentro: float = d.arriba_m
+	var arriba := e - n * dentro
+	var bajo_pies := _abajo(p, arriba, t + dentro * pend + 0.4, t - 0.2)
+	if bajo_pies.is_empty() or (bajo_pies.normal as Vector3).y < min_ny or not vale(bajo_pies.collider):
+		return {}
+	arriba.y = (bajo_pies.position as Vector3).y + float(d.radio_capsula_m) * (1.0 / (bajo_pies.normal as Vector3).y - 1.0) + 0.01
+	if not cabe(p, arriba):
+		return {}
+	c.arriba = arriba
+	return _que_hacer(p, d, c)
+
+
+# saltito, encaramarse o colgarse, según lo alto que esté el canto "c"; {} si no cabe
+static func _que_hacer(p: Personaje, d: Dictionary, c: Dictionary) -> Dictionary:
+	var o := p.global_position
+	var canto: float = d.canto_m
+	var alto: float = c.alto
+	var e: Vector3 = c.borde
+	var n: Vector3 = c.normal
+	var t := e.y
 	if alto < SALTITO_MAX:
 		c.tipo = &"saltito"
 		return c
@@ -91,7 +185,10 @@ static func buscar(p: Personaje, d: Dictionary, frente: Vector3) -> Dictionary:
 ## ¿Sigue ahí el canto "c" (de buscar)? Se mira en cada paso mientras se está en él: una barricada se rompe.
 static func sigue(p: Personaje, c: Dictionary) -> bool:
 	var e: Vector3 = c.borde
-	return _plano(p, e - (c.normal as Vector3) * DENTRO, e.y)
+	var pend: float = c.get("pendiente", 0.0)
+	if pend == 0.0:
+		return _plano(p, e - (c.normal as Vector3) * DENTRO, e.y)
+	return _plano(p, e - (c.normal as Vector3) * DENTRO, e.y + DENTRO * pend, cos(deg_to_rad(TEJADO_MAX)))
 
 
 ## ¿Cabe la cápsula de "p" con los pies en "pies"? (un pelín más arriba, para que no cuente el suelo que pisa)
@@ -111,10 +208,15 @@ static func vale(cosa: Object) -> bool:
 		and not (cosa is Node and (cosa as Node).is_in_group(&"sin_agarre"))
 
 
-# ¿hay suelo plano y quieto en "punto" a la altura "t"?
-static func _plano(p: Personaje, punto: Vector3, t: float) -> bool:
+# ¿hay suelo plano (o con la normal al menos "min_ny" hacia arriba) y quieto en "punto" a la altura "t"?
+static func _plano(p: Personaje, punto: Vector3, t: float, min_ny := 0.8) -> bool:
 	var r := _rayo(p, Vector3(punto.x, t + 0.25, punto.z), Vector3(punto.x, t - 0.10, punto.z))
-	return not r.is_empty() and vale(r.collider) and r.normal.y > 0.8 and absf(r.position.y - t) < 0.06
+	return not r.is_empty() and vale(r.collider) and r.normal.y > min_ny and absf(r.position.y - t) < 0.06
+
+
+# lo primero que hay bajo "punto" entre las alturas "desde" y "hasta"
+static func _abajo(p: Personaje, punto: Vector3, desde: float, hasta: float) -> Dictionary:
+	return _rayo(p, Vector3(punto.x, desde, punto.z), Vector3(punto.x, hasta, punto.z))
 
 
 static func _rayo(p: Personaje, desde: Vector3, hasta: Vector3) -> Dictionary:

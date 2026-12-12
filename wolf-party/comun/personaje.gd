@@ -107,12 +107,17 @@ var _forma_de_pie: Transform3D
 var _en_hielo := false
 var _dir_pedida := Vector3.ZERO          # hacia dónde pide ir (en el mundo), en este paso
 
+## Grados: lo más empinado que sigue siendo suelo. Un poco más de los 45 de Godot, para andar por los tejados del pueblo
+## (los faldones, de 44 a 46°), a los que se sube agarrándose al alero (Bordillos).
+const PENDIENTE_MAX := Bordillos.TEJADO_MAX
+
 
 func _ready() -> void:
 	add_to_group(&"personajes")
 	add_to_group(&"golpeables")
 	vida = vida_maxima
 	floor_snap_length = 0.3
+	floor_max_angle = deg_to_rad(PENDIENTE_MAX)
 	_preparar_modelo()
 	Toon.vestir(modelo)
 	if skin == &"" and ficha:

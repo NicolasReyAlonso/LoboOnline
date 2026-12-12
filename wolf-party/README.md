@@ -87,7 +87,7 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
 | Moverse / cámara | WASD o flechas / ratón | stick izquierdo / derecho |
 | Andar · trotar · correr | Ctrl · (nada) · Mayús | stick a medias · a fondo · pulsar stick izquierdo |
 | Saltar | Espacio | A |
-| Bordillos (elfo, Papá Noel, Baltasar y Cupido, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
+| Bordillos (elfo, Papá Noel, Baltasar, Cupido y los lobos, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -142,7 +142,7 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 | Barricada de tablas (90 de vida; vuelve a los 45 s) | cabaña, 112° | quien pegue de cerca; de lejos llega la cuarta parte del daño |
 | Reja con campana (20 s abierta) | cabaña, 103° | quien le dé a la campana: bala, carta, poción o rugido |
 | Canal helado de 4 m | alrededor de la plaza | el elfo lo salta; los demás, por los puentes o las rampas |
-| Tejados: regalo, toldo, cumbrera y pasarela | tienda, 72° | el elfo, hasta el mirador de la torre del reloj |
+| Tejados: regalo, toldo, cumbrera y pasarela | tienda, 72° | el elfo, hasta el mirador de la torre del reloj. A cualquier tejado se sube agarrándose al alero (ver «Bordillos») |
 | Regalos de 0,8 · 1,2 · 1,75 m | plaza y calles | cualquiera · el lobo y el elfo · el elfo |
 
 Por dentro, la barricada y la reja se abren solas: nadie se queda encerrado.
@@ -179,21 +179,24 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
 
 ## Bordillos
-Los personajes que tienen las animaciones (de momento, el elfo, Papá Noel, Baltasar y Cupido) se agarran solos a los cantos que tienen delante cuando están en
+Los personajes que tienen las animaciones (de momento, el elfo, Papá Noel, Baltasar, Cupido, el lobo y el albino) se agarran solos a los cantos que tienen delante cuando están en
 el aire, ya bajando: mientras suben no, y un doble salto pedido en el mismo instante gana al agarre. Ni con Ctrl / B mantenido
 ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pies:
 
 | Canto | Qué hace |
 |---|---|
 | hasta 0,3 m | un saltito que lo sube encima |
-| hasta el 72 % de lo que alcanza colgado (el elfo y Cupido: 1,08 y 1,01 m; Baltasar: 1,35 m; Papá Noel: 1,58 m) | se encarama (animación `encaramarse`) |
-| más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03 y Papá Noel 2,34) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
+| hasta el 72 % de lo que alcanza colgado (el elfo y Cupido: 1,08 y 1,01 m; Baltasar: 1,35 m; Papá Noel: 1,58 m; el lobo: 1,50 m) | se encarama (animación `encaramarse`) |
+| más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03, Papá Noel 2,34 y el lobo 2,23) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
 
 - **Colgado**: Espacio / A, o seguir empujando hacia la pared 0,3 s, lo sube (`subir`); Ctrl / B, o tirar hacia atrás, lo suelta.
   No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
   Si el canto desaparece (una barricada rota), se cae.
 - **Qué vale como canto**: una pared casi vertical con suelo plano encima, sitio para las dos manos y para estar de pie arriba.
-  No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
+  También **los aleros de los tejados** (y de los porches): el borde de una cubierta inclinada hasta 48° (`Bordillos.TEJADO_MAX`)
+  que vuela por delante, sin nada debajo, y sube alejándose (no los hastiales). Se sube al faldón, y por los faldones se anda:
+  `Personaje` cuenta como suelo hasta 48° (`PENDIENTE_MAX`; los tejados del pueblo tienen de 44 a 46°). El alero de las casas
+  está a unos 2,6-2,8 m: el elfo, Papá Noel, Baltasar y los lobos llegan con un salto; Cupido, con el aletazo. No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
   campanas).
 - **Código**: la parte «bordillos» de `comun/personaje.gd` (fases `COLGADO` y `SUBIENDO`) y `comun/bordillos.gd` (los rayos y la
   cápsula). Subiendo, el cuerpo sigue lo que avanza el hueso `Root` de la animación, que el `AnimationTree` no le aplica al modelo
@@ -245,6 +248,8 @@ cruceta; ver [Skins](#skins)).
   hasta `velocidad_salto` (4,2 m/s): sin ese tope cruzaba el canal del pueblo, que solo debe cruzar el elfo.
 - Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas (`fisica_carne.gd`; para más o menos,
   `intensidad`; con suspensorio, tanga e hilo se mueven más: `LoboSkins.SOLTURA`) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
+- **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»); en el canto ni zarpazos ni rugidos. Sus medidas,
+  en `BORDILLOS` de `lobo.gd` (de `informe.json`); las animaciones las hace `pipeline/bordillos.py` en `lobo-characters`.
 - Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v41`; `skins.gd` y `fisica_*.gd` son copias de
   `godot/prueba_rig`).
 
