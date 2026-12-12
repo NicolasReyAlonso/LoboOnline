@@ -18,6 +18,13 @@
   "trotar": 2.3,
   "correr": 4.0
  },
+ "bordillos": {
+  "pared_m": 0.38,
+  "canto_m": 1.88,
+  "encaramarse_canto_m": 0.85,
+  "arriba_m": 0.48,
+  "radio_capsula_m": 0.36
+ },
  "tiempos": {
   "saltar": {
    "duracion_s": 0.6,
@@ -55,6 +62,18 @@
    "duracion_s": 0.75,
    "suelta_s": 0.28,
    "acaba_s": 0.75
+  },
+  "agarrarse": {
+   "duracion_s": 0.317,
+   "acaba_s": 0.32
+  },
+  "subir": {
+   "duracion_s": 1.4,
+   "acaba_s": 1.4
+  },
+  "encaramarse": {
+   "duracion_s": 0.767,
+   "acaba_s": 0.76
   }
  }
 }

@@ -11,6 +11,8 @@ extends Personaje
 ##   R / X            beberse una poción de vitalidad (las recoge por las casas; ver Bebedor): le da "mana_pocion" de maná
 ##                    (no le cura). Mientras bebe guarda el bastón
 ##   rueda / cruceta  quitarse o ponerse la corona y el velo
+##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube y Ctrl / B suelta.
+##                    En el canto guarda el bastón (las dos manos agarradas)
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente: las piernas van hacia donde se va (o de espaldas) y el tronco
 ## se contragira (comun/torso.gd). Pegar parado es de cuerpo entero; en movimiento, de cintura para arriba.
@@ -41,7 +43,8 @@ const SUELTA_S := 0.28                                                    ## lan
 const DESPUES := {"bastonazo": "", "bastonazo_vuelta": "", "encarar_escudo": "apuntar_escudo", "lanzar_escudo": "apuntar_escudo"}
 const ESCUDO := ["encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
 
-const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
+const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
+	"encaramarse"]
 const ACCIONES := ["bastonazo", "bastonazo_vuelta", "encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
 const ATURDE_BASTON := 0.5              ## s que deja aturdido el bastonazo
 
@@ -181,6 +184,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 0.0)
@@ -202,7 +206,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar": e = "saltar"
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
-		&"aturdido": e = "aturdido"
+		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
 	arbol.set("parameters/estados/transition_request", e)
 
 
@@ -216,6 +220,17 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= SALTO_FIN - 0.03
+
+
+## Las medidas de sus animaciones de los cantos, de montaje.json (las saca exportar.py, en lobo-characters).
+func _datos_trepar() -> Dictionary:
+	return montaje.datos.get("bordillos", {})
+
+
+## Al agarrarse deja de pegar y de apuntar el escudo (la poción la corta el Bebedor).
+func _al_agarrarse() -> void:
+	_poner_accion("")
+	_pendiente = 0.0
 
 
 func _grueso() -> float:
@@ -235,6 +250,7 @@ func _physics_process(delta: float) -> void:
 	_actualizar_accion(delta)
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	_arbol_en_bordillo(arbol, delta)
 
 
 # --- lo que hace ---------------------------------------------------------------------------------------------------
@@ -254,7 +270,7 @@ func _accion_pulsada(cual: StringName) -> void:
 
 
 func _puede() -> bool:
-	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo()
+	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo() and not en_bordillo()
 
 
 ## Bastonazo (o el de vuelta, si acaba de dar uno), parado (de cuerpo entero) o no. En red lo decide el dueño y se da
@@ -349,7 +365,7 @@ func barra_estamina() -> Dictionary:
 func _actualizar_accion(delta: float) -> void:
 	if bebedor.pasar(self, delta):
 		mana = minf(mana + mana_pocion, mana_maximo)
-	montaje.baston.visible = not bebedor.bebiendo()
+	montaje.baston.visible = not bebedor.bebiendo() and not en_bordillo()      # en el canto, las dos manos agarradas
 	_t += delta
 	_pendiente = maxf(_pendiente - delta, 0.0)
 	_espera = maxf(_espera - delta, 0.0)

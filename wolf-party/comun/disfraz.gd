@@ -1,8 +1,8 @@
 class_name Disfraz
 extends Node3D
 ## Lo que ven los demás de un personaje disfrazado en una partida en red: un elfo con los colores de su jugador que hace
-## lo mismo que él (estar quieto, andar, correr, saltar, caer, aturdido, tumbarse en la cama). Solo se ve: ni choca ni
-## se le puede dar. Lo pone ReglasPartida en cada equipo, encima del personaje de verdad, cuyo modelo esconde; lo que
+## lo mismo que él (estar quieto, andar, correr, saltar, caer, aturdido, tumbarse en la cama, colgarse de un canto y
+## subirse). Solo se ve: ni choca ni se le puede dar. Lo pone ReglasPartida en cada equipo, encima del personaje de verdad, cuyo modelo esconde; lo que
 ## hace con su rol no lo imita (hacerlo a la vista de alguien lo delata y entonces se quita el disfraz).
 
 const MODELO := preload("res://personajes/elfo/modelo/elfo_v8.glb")
@@ -16,6 +16,8 @@ var montaje: Dictionary
 var marchas: Marchas
 var arbol: AnimationTree
 var _estado := ""
+## Las animaciones de los cantos que se estiran para durar lo mismo que las suyas.
+const ESTIRADAS: Array[String] = ["agarrarse", "subir", "encaramarse"]
 
 
 func _init(personaje: Personaje, colores: PaletaElfo) -> void:
@@ -48,6 +50,15 @@ func _crear_arbol(reproductor: AnimationPlayer) -> void:
 		cambio.add_input(e)
 		if e == "suelo":
 			raiz.add_node("e_suelo", marchas.crear_arbol(&"reposo"))
+		elif e in ESTIRADAS:
+			var a := AnimationNodeAnimation.new()
+			a.animation = Elfo.ESTADOS[e]
+			var lado := AnimationNodeBlendTree.new()              # la animación, a la velocidad que haga falta
+			lado.add_node("a", a)
+			lado.add_node("t", AnimationNodeTimeScale.new())
+			lado.connect_node("t", 0, "a")
+			lado.connect_node("output", 0, "t")
+			raiz.add_node("e_" + e, lado)
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = Elfo.ESTADOS[e]
@@ -60,6 +71,10 @@ func _crear_arbol(reproductor: AnimationPlayer) -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(reproductor)
+	var subir := reproductor.get_animation(&"subir")              # subiendo, lo que avanza lo pone el cuerpo de verdad
+	for i in subir.get_track_count():
+		if subir.track_get_type(i) == Animation.TYPE_POSITION_3D and String(subir.track_get_path(i).get_concatenated_subnames()) == "Root":
+			arbol.root_motion_track = subir.track_get_path(i)
 	arbol.tree_root = raiz
 	arbol.active = true
 	_estado = "suelo"
@@ -79,8 +94,59 @@ func _seguir(_delta: float) -> void:
 	if e != _estado:
 		_estado = e
 		arbol.set("parameters/estados/transition_request", e)
+		if e in ESTIRADAS:
+			var suya := de.anim_player.get_animation(StringName(e))
+			var mia := _reproductor().get_animation(StringName(e))
+			arbol.set("parameters/e_%s/t/scale" % e, mia.length / suya.length if suya and suya.length > 0.0 else 1.0)
+	modelo.position = de._desfase + _en_el_canto().rotated(Vector3.UP, giro.y) if de.en_bordillo() else Vector3.ZERO
 	marchas.actualizar(arbol, "parameters/e_suelo/", de.rapidez if e == "suelo" else 0.0)
 	Elfo.Montaje.estela(montaje, de.velocity)
+
+
+# En el canto: dónde va el elfo respecto al cuerpo de verdad (en sus ejes: +Z delante), que se cuelga con otras medidas.
+# El elfo va donde lo pondría su propia animación respecto al canto (colgado, con sus medidas; subiendo, con lo que haya
+# avanzado su hueso Root a la par que el de él): así tiene las manos en el canto y acaba de pie donde él.
+func _en_el_canto() -> Vector3:
+	var suyas: Dictionary = de._trepar
+	var mias: Dictionary = montaje.datos.get("bordillos", {})
+	if suyas.is_empty() or mias.is_empty():
+		return Vector3.ZERO
+	var alto := float(suyas.canto_m) - float(mias.canto_m)       # cuánto más arriba que los pies del elfo está el canto
+	var suyo := Vector3.ZERO                                       # lo que ha subido (y) y avanzado (z) él
+	var mio := Vector3.ZERO                                        # y el elfo
+	if de.fase == Personaje.Fase.SUBIENDO:
+		var anim: StringName = de._trepa_anim
+		var largo := de.anim_player.get_animation(anim).length
+		var t := minf(de._trepa_t, largo)
+		suyo = de.raiz_en(anim, t)
+		var mi_largo := _reproductor().get_animation(anim).length
+		mio = _raiz(anim, t / largo * mi_largo)
+		if anim == &"encaramarse":                               # él sube a escala hasta el canto que haya (_subiendo)
+			var cuanto := float(de._canto.alto)
+			alto = cuanto - float(mias.encaramarse_canto_m)
+			suyo.y *= cuanto / de.raiz_en(anim, largo).y
+	return Vector3(0.0, alto - suyo.y + mio.y, float(suyas.pared_m) - float(mias.pared_m) + mio.z - suyo.z)
+
+
+func _reproductor() -> AnimationPlayer:
+	return arbol.get_node(arbol.anim_player) as AnimationPlayer
+
+
+var _raices := {}
+
+# lo que han avanzado (z) y subido (y) los pies del elfo en "anim" a los t s (como Personaje.raiz_en)
+func _raiz(anim: StringName, t: float) -> Vector3:
+	if not _raices.has(anim):
+		var rp := _reproductor()
+		var a := rp.get_animation(anim)
+		var i := -1
+		for k in a.get_track_count():
+			if a.track_get_type(k) == Animation.TYPE_POSITION_3D and String(a.track_get_path(k).get_concatenated_subnames()) == "Root":
+				i = k
+		var sk := rp.get_node(rp.root_node).get_node(NodePath(String(a.track_get_path(i).get_concatenated_names()))) as Node3D
+		_raices[anim] = [a, i, (modelo.global_transform.affine_inverse() * sk.global_transform).basis]
+	var r: Array = _raices[anim]
+	return (r[2] as Basis) * (r[0] as Animation).position_track_interpolate(r[1], t)
 
 
 static func _estado_de(p: Personaje) -> String:
@@ -92,7 +158,7 @@ static func _estado_de(p: Personaje) -> String:
 	if e.begins_with("saltar"):
 		return "saltar_doble" if e == "saltar_doble" else "saltar"
 	match e:
-		"suelo", "caer", "aturdido":
+		"suelo", "caer", "aturdido", "agarrarse", "colgado", "subir", "encaramarse":
 			return e
 		"pisar_suelo":
 			return "aterrizar"

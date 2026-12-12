@@ -801,6 +801,17 @@ func sabe_trepar() -> bool:
 	return not _trepar.is_empty()
 
 
+## Para el final del _physics_process de cada personaje, con su AnimationTree. Subiendo, el cuerpo avanza lo que el hueso
+## Root de la animación en cada paso de física: el árbol avanza a mano en ese mismo paso, justo después, para que las manos
+## no se despeguen del canto (al dibujar, con pocos fps, iría por detrás).
+func _arbol_en_bordillo(arbol: AnimationTree, delta: float) -> void:
+	if en_bordillo():
+		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		arbol.advance(delta)
+	elif arbol.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
+		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+
+
 ## La pista de posición del hueso Root (para AnimationTree.root_motion_track: así no mueve el modelo, lo mueve el cuerpo).
 func pista_raiz() -> NodePath:
 	var a := anim_player.get_animation(&"subir")

@@ -1,37 +1,59 @@
-# Prueba de los bordillos con el elfo, con teclado como el de verdad: agarrarse solo al saltar contra un muro, quedarse
-# colgado sin límite, soltarse (Ctrl, tirar hacia atrás), subirse (Espacio, o empujando hacia la pared), que un golpe lo
-# suelte (también subiendo), que se caiga si el canto desaparece, encaramarse a un canto bajo, el saltito a un escalón, y
-# que no se agarre a lo que no debe (un muro demasiado alto, uno sin sitio encima, con Ctrl mantenido). Los muros los
-# pone ella, en un rincón vacío del entorno de pruebas. Guarda fotos y secuencias (<carpeta>/<seccion>_NNN.png, para GIFs)
-# y dice qué falla. Sin pantalla (--headless) no saca fotos y va mucho más deprisa.
-#   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_bordillos.tscn -- <carpeta de fotos>
+# Prueba de los bordillos con un personaje (el elfo si no se dice otro: la carpeta de personajes/), con teclado como el de
+# verdad: agarrarse solo al saltar contra un muro, quedarse colgado sin límite, soltarse (Ctrl, tirar hacia atrás),
+# subirse (Espacio, o empujando hacia la pared), que un golpe lo suelte (también subiendo), que se caiga si el canto
+# desaparece, encaramarse a un canto bajo, el saltito a un escalón, y que no se agarre a lo que no debe (un muro demasiado
+# alto, uno sin sitio encima, con Ctrl mantenido); y, disfrazado de elfo (lo que ven los demás en red), que el elfo
+# también se cuelga y se sube con las manos en el canto. Los muros los pone ella, en un rincón vacío del entorno de pruebas, a
+# la medida del personaje (su salto y sus "bordillos"). Guarda fotos y secuencias (<carpeta>/<seccion>_NNN.png, para
+# GIFs) y dice qué falla. Sin pantalla (--headless) no saca fotos y va mucho más deprisa.
+#   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_bordillos.tscn -- <carpeta de fotos> [personaje]
 extends "res://pruebas/automaticas/prueba_juego.gd"
 
 const Z_PARED := -30.0                   ## los muros, con la cara en z = Z_PARED (mirando a +Z)
 const DESDE := 1.6                       ## m de la pared a los que empieza a correr
 
-var v: Elfo
+var v: Personaje
 var muros := {}
+var d := {}                              ## sus medidas de los cantos (_datos_trepar)
+# alturas de los muros, según lo que salta y sus medidas: COLGAR le queda, en lo más alto del salto, a 0,86 de "canto_m"
+# (se cuelga); ENCARAMA, a 0,4 m (se encarama); ESCALON, a 0,2 m (con el salto no llega, con el saltito sí)
+var COLGAR := 2.3
+var ENCARAMA := 1.5
+var ESCALON := 1.3
 
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0] if args.size() > 0 else "user://prueba_bordillos"
+	var quien: String = args[1] if args.size() > 1 else "elfo"
 	DirAccess.make_dir_recursive_absolute(out)
 	juego = (load("res://pruebas/entorno_lobo/entorno_lobo.tscn") as PackedScene).instantiate()
 	add_child(juego)
 	await seg(1.0)
-	for i in 5:
+	var i := -1
+	for k in juego.fichas.size():
+		if juego.fichas[k].resource_path == "res://personajes/%s/ficha.tres" % quien:
+			i = k
+	for k in maxi(i, 0):
 		await boton(JOY_BUTTON_DPAD_DOWN)
-	v = juego.personaje as Elfo
-	if v == null:
-		comprobar("en el menú, el elfo", false, juego.personaje)
+	v = juego.personaje
+	if i < 0 or v == null or v.ficha.resource_path.get_base_dir().get_file() != quien:
+		comprobar("en el menú, " + quien, false, juego.personaje)
 		print("FALLOS ", fallos)
 		get_tree().quit()
 		return
 	await boton(JOY_BUTTON_A)
 	await seg(1.0)
-	comprobar("jugando con el elfo, que sabe agarrarse", v.controlable and v.sabe_trepar(), v._datos_trepar())
+	d = v._datos_trepar()
+	comprobar("jugando con %s, que sabe agarrarse" % quien, v.controlable and v.sabe_trepar(), d)
+	if d.is_empty():
+		print("FALLOS ", fallos)
+		get_tree().quit()
+		return
+	COLGAR = snappedf(v.altura_salto + 0.86 * float(d.canto_m), 0.05)
+	ENCARAMA = snappedf(v.altura_salto + 0.4, 0.05)
+	ESCALON = snappedf(v.altura_salto + 0.2, 0.05)
+	print("muros: colgar %.2f, encaramarse %.2f, escalón %.2f" % [COLGAR, ENCARAMA, ESCALON])
 	_poner_muros()
 	await seg(0.2)
 
@@ -41,6 +63,7 @@ func _ready() -> void:
 	await _golpes()
 	await _encaramarse()
 	await _no_se_agarra()
+	await _disfrazado()
 
 	print("FALLOS ", fallos)
 	get_tree().quit()
@@ -65,12 +88,12 @@ func _muro(nombre: String, x: float, alto: float, encima := 0.0, atras := 0.0) -
 
 
 func _poner_muros() -> void:
-	_muro("colgar", -30.0, 2.3)
-	_muro("encaramarse", -25.0, 1.5)
-	_muro("escalon", -20.0, 1.3)
+	_muro("colgar", -30.0, COLGAR)
+	_muro("encaramarse", -25.0, ENCARAMA)
+	_muro("escalon", -20.0, ESCALON)
 	_muro("alto", -35.0, 4.5)
-	_muro("sin_sitio", -40.0, 2.3, 2.0, 0.2)
-	_muro("se_rompe", -45.0, 2.3)
+	_muro("sin_sitio", -40.0, COLGAR, 2.0, 0.2)
+	_muro("se_rompe", -45.0, COLGAR)
 
 
 # delante del muro (x), mirando a la pared y con la cámara detrás
@@ -80,6 +103,13 @@ func _delante(x: float) -> void:
 	v.modelo.rotation.y = PI
 	juego.camara.detras(PI)
 	await seg(0.4)
+
+
+func _raton(b: MouseButton, si: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	e.pressed = si
+	Input.parse_input_event(e)
 
 
 func _soltar_todo() -> void:
@@ -125,10 +155,12 @@ func _manos() -> Array:
 	return r
 
 
-# ¿las dos muñecas, encima del canto (a "alto"), junto al borde?
-func _manos_en(alto: float) -> bool:
-	for m: Vector3 in _manos():
-		if absf(m.y - alto - 0.035) > 0.04 or absf(m.z - (Z_PARED - 0.02)) > 0.05:
+# ¿las dos muñecas (las suyas, u otras), encima del canto (a "alto"), junto al borde?
+## Las muñecas, encima del canto y en su arista (las manos grandes, como las de Baltasar, la agarran con la muñeca
+## un poco por delante).
+func _manos_en(alto: float, manos := []) -> bool:
+	for m: Vector3 in manos if not manos.is_empty() else _manos():
+		if absf(m.y - alto - 0.04) > 0.05 or absf(m.z - Z_PARED) > 0.06:
 			return false
 	return true
 
@@ -141,15 +173,15 @@ func _secuencia(nombre: String, n: int, cada: float) -> void:
 
 func _colgarse() -> void:
 	var cuelga := await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
-	comprobar("saltando contra un muro de 2,3 m se agarra solo", cuelga, [Personaje.Fase.keys()[v.fase], v.global_position])
+	comprobar("saltando contra un muro de %.2f m se agarra solo" % COLGAR, cuelga, [Personaje.Fase.keys()[v.fase], v.global_position])
 	comprobar("primero agarrarse", v.estado_anim == &"agarrarse", v.estado_anim)
 	await seg(0.5)
 	var pies := v.global_position
-	comprobar("cuelga con los pies 1,5 m por debajo del canto", absf(pies.y - (2.3 - 1.5)) < 0.01, pies.y)
-	comprobar("pegado a la pared (0,26 m)", absf(pies.z - (Z_PARED + 0.26)) < 0.01, pies.z)
+	comprobar("cuelga con los pies %.2f m por debajo del canto" % d.canto_m, absf(pies.y - (COLGAR - d.canto_m)) < 0.01, pies.y)
+	comprobar("pegado a la pared (%.2f m)" % d.pared_m, absf(pies.z - (Z_PARED + d.pared_m)) < 0.01, pies.z)
 	comprobar("mirando a la pared", absf(angle_difference(v.modelo.rotation.y, PI)) < 0.05, v.modelo.rotation.y)
 	comprobar("luego colgado, en bucle", v.estado_anim == &"colgado", v.estado_anim)
-	comprobar("con las manos en el canto", _manos_en(2.3), _manos())
+	comprobar("con las manos en el canto", _manos_en(COLGAR), _manos())
 	comprobar("avisa de cómo subir y soltarse", v.aviso().contains("subir") and v.aviso().contains("soltarse"), v.aviso())
 	await foto("colgado")
 	await seg(5.0)
@@ -157,7 +189,15 @@ func _colgarse() -> void:
 		[Personaje.Fase.keys()[v.fase], v.global_position - pies])
 	comprobar("el modelo ya no está apartado del cuerpo", v.modelo.position.length() < 0.005, v.modelo.position)
 	await pulsar_tecla(KEY_E)
-	comprobar("colgado no hace nada más (E)", v.fase == Personaje.Fase.COLGADO and v.azada == null)
+	comprobar("colgado no hace nada más (E)", v.fase == Personaje.Fase.COLGADO and v.get(&"azada") == null)
+	for b in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:      # los botones de las habilidades (el arco, la escoba...): colgado, nada
+		_raton(b, true)
+		await seg(0.4)
+		var ac = v.get(&"accion")
+		comprobar("ni con el botón %d del ratón" % b, v.fase == Personaje.Fase.COLGADO and not v.usando_habilidad()
+			and (ac == null or String(ac) == ""), [Personaje.Fase.keys()[v.fase], ac])
+		_raton(b, false)
+		await seg(0.1)
 
 
 func _soltarse() -> void:
@@ -189,19 +229,19 @@ func _subir() -> void:
 	comprobar("Espacio: se sube", v.fase == Personaje.Fase.SUBIENDO and v.estado_anim == &"subir", [Personaje.Fase.keys()[v.fase], v.estado_anim])
 	await seg(0.3)
 	await _pose_al_dia()
-	comprobar("tirando, las manos siguen en el canto", _manos_en(2.3), _manos())
+	comprobar("tirando, las manos siguen en el canto", _manos_en(COLGAR), _manos())
 	await _secuencia("subir", 8, 0.13)
 	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 1.5)
 	await seg(0.3)
 	var pies := v.global_position
-	comprobar("acaba de pie encima del muro", arriba and absf(pies.y - 2.3) < 0.02 and v.is_on_floor(), pies)
-	comprobar("a 0,36 m del borde", absf(pies.z - (Z_PARED - 0.36)) < 0.02, pies.z)
+	comprobar("acaba de pie encima del muro", arriba and absf(pies.y - COLGAR) < 0.02 and v.is_on_floor(), pies)
+	comprobar("a %.2f m del borde" % d.arriba_m, absf(pies.z - (Z_PARED - d.arriba_m)) < 0.02, pies.z)
 	comprobar("y en reposo", v.estado_anim == &"suelo" and v.modelo.position.length() < 0.01, [v.estado_anim, v.modelo.position])
 	await foto("arriba")
 	# empujando hacia la pared, sin pulsar nada más
 	var subido := await _saltar_contra(-30.0, Personaje.Fase.SUELO, 4.0, false)
 	tecla(KEY_W, false)
-	comprobar("manteniendo W se agarra y se sube solo", subido and v.global_position.y > 2.2, v.global_position)
+	comprobar("manteniendo W se agarra y se sube solo", subido and v.global_position.y > COLGAR - 0.1, v.global_position)
 	await seg(0.5)
 
 
@@ -226,15 +266,17 @@ func _golpes() -> void:
 	await seg(0.2)
 	v.recibir_golpe(5.0, Vector3.ZERO)
 	await seg(0.05)
-	comprobar("golpe al empezar a subir: se cae", v.fase == Personaje.Fase.AIRE and v.global_position.y < 1.0, [Personaje.Fase.keys()[v.fase], v.global_position])
+	comprobar("golpe al empezar a subir: se cae", v.fase == Personaje.Fase.AIRE and v.global_position.y < COLGAR - d.canto_m + 0.2,
+		[Personaje.Fase.keys()[v.fase], v.global_position])
 	await seg(1.5)
 	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
 	await seg(0.6)
 	await pulsar_tecla(KEY_SPACE)
-	await seg(0.8)
+	await seg(0.67 * v.anim_player.get_animation(&"subir").length)
 	v.recibir_golpe(5.0, Vector3.ZERO)
 	await seg(0.1)
-	comprobar("golpe casi arriba: acaba arriba", v.fase != Personaje.Fase.SUBIENDO and v.global_position.y > 2.25, [Personaje.Fase.keys()[v.fase], v.global_position])
+	comprobar("golpe casi arriba: acaba arriba", v.fase != Personaje.Fase.SUBIENDO and v.global_position.y > COLGAR - 0.05,
+		[Personaje.Fase.keys()[v.fase], v.global_position])
 	v.curar(100.0)
 	await seg(0.5)
 	# el canto desaparece
@@ -248,21 +290,21 @@ func _golpes() -> void:
 
 func _encaramarse() -> void:
 	var sube := await _saltar_contra(-25.0, Personaje.Fase.SUBIENDO, 2.0, false)
-	comprobar("a un canto de 1,5 m se encarama sin colgarse", sube and v._trepa_anim == &"encaramarse", [Personaje.Fase.keys()[v.fase], v._trepa_anim])
+	comprobar("a un canto de %.2f m se encarama sin colgarse" % ENCARAMA, sube and v._trepa_anim == &"encaramarse", [Personaje.Fase.keys()[v.fase], v._trepa_anim])
 	tecla(KEY_W, false)
 	await seg(0.12)                              # lo que tarda en fundirse con lo que estuviera haciendo
 	await _pose_al_dia()
-	comprobar("apoya las manos en el canto", _manos_en(1.5), _manos())
+	comprobar("apoya las manos en el canto", _manos_en(ENCARAMA), _manos())
 	await _secuencia("encaramarse", 5, 0.1)
 	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 1.5)
 	await seg(0.3)
-	comprobar("y acaba de pie encima", arriba and absf(v.global_position.y - 1.5) < 0.02 and v.is_on_floor(), v.global_position)
-	# escalón de 1,3 m: con el salto (1,1 m) no llega, con el saltito sí
+	comprobar("y acaba de pie encima", arriba and absf(v.global_position.y - ENCARAMA) < 0.02 and v.is_on_floor(), v.global_position)
+	# escalón: con el salto no llega, con el saltito sí
 	await _saltar_contra(-20.0, Personaje.Fase.SUELO, 0.3, false)
 	await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO and v.global_position.y > 0.5, 2.0)
 	tecla(KEY_W, false)
 	await seg(0.3)
-	comprobar("a un escalón de 1,3 m sube con un saltito", absf(v.global_position.y - 1.3) < 0.03, v.global_position)
+	comprobar("a un escalón de %.2f m sube con un saltito" % ESCALON, absf(v.global_position.y - ESCALON) < 0.03, v.global_position)
 
 
 func _no_se_agarra() -> void:
@@ -281,3 +323,35 @@ func _no_se_agarra() -> void:
 	comprobar("con Ctrl mantenido no se agarra", not cuelga, Personaje.Fase.keys()[v.fase])
 	_soltar_todo()
 	await seg(1.0)
+
+
+# con el disfraz de elfo puesto (lo que ven los demás jugadores), el elfo se cuelga y se sube como él, con las manos en el canto
+func _disfrazado() -> void:
+	var dz := Disfraz.new(v, PaletaElfo.new())
+	v.add_child(dz)
+	await seg(0.2)
+	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
+	await seg(0.8)
+	comprobar("disfrazado: el elfo también se cuelga", dz._estado == "colgado", dz._estado)
+	comprobar("con las manos en el canto", _manos_en(COLGAR, _manos_de(dz)), _manos_de(dz))
+	await pulsar_tecla(KEY_SPACE)
+	await seg(0.2)
+	comprobar("y se sube", dz._estado == "subir", dz._estado)
+	comprobar("tirando, sus manos siguen en el canto", _manos_en(COLGAR, _manos_de(dz)), _manos_de(dz))
+	await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 2.0)
+	await seg(0.4)
+	comprobar("arriba, el elfo de pie donde él", dz._estado == "suelo" and dz.modelo.position.length() < 0.01, [dz._estado, dz.modelo.position])
+	await _saltar_contra(-25.0, Personaje.Fase.SUBIENDO, 2.0, false)
+	tecla(KEY_W, false)
+	await seg(0.15)
+	comprobar("encaramándose, el elfo apoya las manos", dz._estado == "encaramarse" and _manos_en(ENCARAMA, _manos_de(dz)), _manos_de(dz))
+	await seg(1.0)
+	dz.queue_free()
+
+
+func _manos_de(dz: Disfraz) -> Array:
+	var sk := dz.modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var r := []
+	for h in ["LeftHand", "RightHand"]:
+		r.append(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(h)).origin)
+	return r

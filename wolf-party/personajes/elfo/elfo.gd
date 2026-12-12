@@ -263,13 +263,7 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	Montaje.estela(montaje, velocity)
 	montaje.azada.get_parent().visible = not en_bordillo()      # colgado o subiendo, con las dos manos libres
-	# Subiendo, el cuerpo avanza lo que el hueso Root de la animación en cada paso de física: el árbol avanza a mano en
-	# ese mismo paso, justo después, para que las manos no se despeguen del canto (al dibujar, con pocos fps, iría por detrás).
-	if en_bordillo():
-		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		arbol.advance(delta)
-	elif arbol.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
-		arbol.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	_arbol_en_bordillo(arbol, delta)
 
 
 func _antes_de_moverse(delta: float) -> void:

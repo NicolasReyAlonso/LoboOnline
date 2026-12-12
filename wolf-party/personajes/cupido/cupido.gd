@@ -13,8 +13,10 @@ extends Personaje
 ##   Espacio / A      saltar; otra vez en el aire, un aletazo (doble salto), con al menos "doble_salto_umbral" de estamina
 ##   Espacio mantenido, en el aire y bajando: planear con las alas, que gasta estamina (planeando también apunta y
 ##                    dispara; las alas siguen abiertas)
+##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube (de un aletazo) y
+##                    Ctrl / B suelta. En el canto no se ve el arco
 ##
-## La estamina solo se recupera con los pies en el suelo.
+## La estamina solo se recupera con los pies en el suelo (colgado, no).
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente, como Baltasar (comun/torso.gd contragira el tronco). Árbol
 ## de animación (montado en _crear_arbol), como el de Baltasar:
@@ -47,7 +49,8 @@ const ARCO := ["encarar_arco", "apuntar_arco", "disparar_arco"]
 
 # estado de Personaje -> animación
 const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto", "caer": "caer", "planear": "planear",
-	"aterrizar": "aterrizar", "caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido"}
+	"aterrizar": "aterrizar", "caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido", "agarrarse": "agarrarse",
+	"colgado": "colgado", "subir": "subir", "encaramarse": "encaramarse"}
 
 @export_group("Arco")
 @export var max_flechas := 10
@@ -97,6 +100,7 @@ var _piernas := 0.0
 var _de_espaldas := false
 var _levantandose := -1.0
 var _marca := Sprite3D.new()            # corazón sobre "primera"
+var _arco: Array[Node3D] = []           # el arco y su cuerda: en el canto no se ven
 
 
 func _preparar_modelo() -> void:
@@ -112,6 +116,10 @@ func _preparar_modelo() -> void:
 	flechas = clampi(flechas_al_empezar, 0, max_flechas)
 	_control_aire = control_aire
 	Montaje.carcaj(montaje, flechas)
+	for n in ["Bufon_Arco", "Bufon_Cuerda"]:
+		var m := modelo.find_child(n, true, false) as Node3D
+		if m:
+			_arco.append(m)
 	_crear_arbol()
 	_crear_marca()
 
@@ -179,6 +187,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 0.0)
@@ -197,7 +206,8 @@ func _poner_estado(estado: StringName) -> void:
 		return
 	var e := "suelo"
 	match estado:
-		&"saltar", &"saltar_doble", &"caer", &"planear", &"aturdido": e = String(estado)
+		&"saltar", &"saltar_doble", &"caer", &"planear", &"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse":
+			e = String(estado)
 		&"pisar_suelo": e = "aterrizar"
 	arbol.set("parameters/estados/transition_request", e)
 
@@ -212,6 +222,18 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= (DOBLE_FIN if estado_anim == &"saltar_doble" else SALTO_FIN) - 0.03
+
+
+## Las medidas de sus animaciones de los cantos, de montaje.json (las saca exportar.py, en lobo-characters).
+func _datos_trepar() -> Dictionary:
+	return montaje.datos.get("bordillos", {})
+
+
+## Al agarrarse deja de apuntar y de planear.
+func _al_agarrarse() -> void:
+	_poner_accion("")
+	_pendiente = 0.0
+	_planear(false)
 
 
 func _grueso() -> float:
@@ -244,6 +266,9 @@ func _antes_de_moverse(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	for m in _arco:                                             # colgado o subiendo, con las dos manos en el canto
+		m.visible = not en_bordillo()
+	_arbol_en_bordillo(arbol, delta)
 
 
 func _process(_delta: float) -> void:
@@ -255,7 +280,7 @@ func _process(_delta: float) -> void:
 
 func _actualizar_estamina(delta: float) -> void:
 	_desde_gasto += delta
-	if _desde_gasto >= espera_recuperar and fase != Fase.AIRE:
+	if _desde_gasto >= espera_recuperar and fase != Fase.AIRE and not en_bordillo():
 		estamina = minf(estamina + recuperacion * delta, estamina_maxima)
 	if agotado_ and estamina >= doble_salto_umbral * estamina_maxima:
 		agotado_ = false
@@ -343,7 +368,7 @@ func _accion_pulsada(cual: StringName) -> void:
 
 
 func _puede() -> bool:
-	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido()
+	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not en_bordillo()
 
 
 func _actualizar_accion(delta: float) -> void:
