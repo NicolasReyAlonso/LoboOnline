@@ -87,7 +87,7 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
 | Moverse / cámara | WASD o flechas / ratón | stick izquierdo / derecho |
 | Andar · trotar · correr | Ctrl · (nada) · Mayús | stick a medias · a fondo · pulsar stick izquierdo |
 | Saltar | Espacio | A |
-| Bordillos (elfo, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
+| Bordillos (elfo, Papá Noel, Baltasar y Cupido, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -179,15 +179,15 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
 
 ## Bordillos
-Los personajes que tienen las animaciones (de momento, el elfo) se agarran solos a los cantos que tienen delante cuando están en
+Los personajes que tienen las animaciones (de momento, el elfo, Papá Noel, Baltasar y Cupido) se agarran solos a los cantos que tienen delante cuando están en
 el aire, ya bajando: mientras suben no, y un doble salto pedido en el mismo instante gana al agarre. Ni con Ctrl / B mantenido
 ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pies:
 
 | Canto | Qué hace |
 |---|---|
 | hasta 0,3 m | un saltito que lo sube encima |
-| hasta el 72 % de lo que alcanza colgado (el elfo: 1,08 m) | se encarama (animación `encaramarse`) |
-| más, hasta lo que alcanza con los brazos (el elfo: 1,65 m) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
+| hasta el 72 % de lo que alcanza colgado (el elfo y Cupido: 1,08 y 1,01 m; Baltasar: 1,35 m; Papá Noel: 1,58 m) | se encarama (animación `encaramarse`) |
+| más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03 y Papá Noel 2,34) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
 
 - **Colgado**: Espacio / A, o seguir empujando hacia la pared 0,3 s, lo sube (`subir`); Ctrl / B, o tirar hacia atrás, lo suelta.
   No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
@@ -300,6 +300,8 @@ jugando con la rueda o la cruceta).
   `golpe_parado(posicion, autor)` y `parry_hecho(posicion, autor)` para colgar efectos y sonidos.
 - Física de la barba, la punta del gorro con el pompón y el faldón: `montaje.gd` con `modelo/fisica.json`. `AJUSTES` la
   retoca sin volver a exportar el modelo.
+- **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»), con lo que tenga en las manos (la guardia y
+  el combo se cortan). Subir le lleva 1,5 s: es el que más pesa.
 - Modelo y animaciones vienen de `lobo-characters` (`papanoel/export/papanoel_v14`).
 
 ## El elfo

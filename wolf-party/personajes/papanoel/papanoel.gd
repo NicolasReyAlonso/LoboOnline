@@ -10,6 +10,8 @@ extends Personaje
 ##                    cuerpo a cuerpo sale empujado y se queda aturdido un momento
 ##   R / X            beberse una poción de vitalidad (las recoge por las casas, como la bruja; ver Bebedor)
 ##   rueda / cruceta  cambiar de skin (sin camisa, chaqueta)
+##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube y Ctrl / B suelta.
+##                    En el canto ni pega ni se cubre (las dos manos agarradas)
 ##
 ## Cubierto se anda hacia cualquier lado mirando hacia donde mira la cámara: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd). Pegar parado es de cuerpo entero, con un paso adelante; en
@@ -41,7 +43,8 @@ const DESPUES := {"golpe_1": "recoger", "golpe_2": "recoger", "golpe_3": "recoge
 	"guardia_entrar": "guardia", "guardia_golpe": "guardia", "parry": "guardia", "guardia_salir": ""}
 const EN_GUARDIA := ["guardia_entrar", "guardia", "guardia_golpe", "parry"]
 
-const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
+const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
+	"encaramarse"]
 ## Aturdido (ver Mareo): grogui, como un boxeador tocado
 const MAREO := {"periodo": 1.9, "baja": 0.075, "abre": 0.045, "vaiven": 0.05, "cadera": 6.0, "encorva": 14.0, "tronco": 11.0,
 	"cabeza": 16.0, "brazos": 12.0, "separa": -9.0, "codos": 16.0}
@@ -179,6 +182,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 0.0)
@@ -205,7 +209,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar": e = "saltar"
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
-		&"aturdido": e = "aturdido"
+		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
 	arbol.set("parameters/estados/transition_request", e)
 
 
@@ -219,6 +223,21 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= SALTO_FIN - 0.03
+
+
+## Las medidas de sus animaciones de los cantos, de montaje.json (las saca bordillos.py, en lobo-characters).
+func _datos_trepar() -> Dictionary:
+	return montaje.datos.get("bordillos", {})
+
+
+## Al agarrarse deja el combo y la guardia de golpe: con las dos manos en el canto no se puede mezclar la pelea encima.
+func _al_agarrarse() -> void:
+	_pendiente = 0.0
+	_poner_pelea("")
+	_arriba = 0.0
+	_abajo = 0.0
+	arbol.set("parameters/arriba/blend_amount", 0.0)
+	arbol.set("parameters/piernas/blend_amount", 0.0)
 
 
 func _grueso() -> float:
@@ -238,6 +257,7 @@ func _physics_process(delta: float) -> void:
 	_actualizar_pelea(delta)
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	_arbol_en_bordillo(arbol, delta)
 
 
 # --- pelea ---------------------------------------------------------------------------------------------------------
@@ -261,7 +281,7 @@ func _accion_pulsada(cual: StringName) -> void:
 
 # ¿puede salir ya un golpe?
 func _puede_pegar() -> bool:
-	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo() \
+	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo() and not en_bordillo() \
 		and (pelea == "" or pelea in ["recoger", "guardia_salir", "guardia_entrar", "guardia"]
 		or (pelea in GOLPES and _t >= ENCADENA[pelea]) or (pelea in ["parry", "guardia_golpe"] and _t >= 0.2))
 
@@ -363,7 +383,7 @@ func _actualizar_pelea(delta: float) -> void:
 		_dar(golpe_n)
 
 	# cubrirse: en el suelo, y pegando solo cuando el golpe ya ha llegado
-	var puede := not esta_derribado() and not esta_aturdido() and _levantandose < 0.0 and not bebedor.bebiendo()
+	var puede := not esta_derribado() and not esta_aturdido() and _levantandose < 0.0 and not bebedor.bebiendo() and not en_bordillo()
 	var pide := puede and pide(&"accion_secundaria")
 	var en_suelo := fase == Fase.SUELO or fase == Fase.ATERRIZA
 	if pide and not _cubrirse_antes:                # recién pulsado: empieza la ventana del parry

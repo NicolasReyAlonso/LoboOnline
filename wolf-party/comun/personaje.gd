@@ -600,12 +600,15 @@ func _physics_process(delta: float) -> void:
 	_agarre_espera = maxf(_agarre_espera - delta, 0.0)
 	apuntado = Interactuable.apuntado_por(self) if controlable and not en_bordillo() else null
 	_antes_de_moverse(delta)
-	if fase == Fase.AIRE:
+	var en_el_aire := fase == Fase.AIRE
+	if en_el_aire:
 		_buscar_bordillo()   # después de _antes_de_moverse: un doble salto pedido en este frame gana al agarre
 	else:
 		_saltito_usado = false
 	if en_bordillo():
-		_en_bordillo(delta)
+		# recién agarrado (en este paso): sin adelantar el tiempo, que su animación también empieza en 0 y si no iría un
+		# paso por detrás del cuerpo todo el rato (encaramándose, las manos un par de cm por encima del canto)
+		_en_bordillo(0.0 if en_el_aire else delta)
 		return
 
 	# entrada, relativa a la cámara

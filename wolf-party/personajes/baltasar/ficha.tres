@@ -10,7 +10,7 @@ descripcion = "El rey mago, protector del pueblo. Pone un escudo a un aliado o a
 escena = ExtResource("2")
 orden = 6
 habilidades = Array[StringName]([&"escudo", &"beber"])
-controles = "Baltasar: clic izq. / RT bastonazo (aparta y aturde; combo de 2) · clic der. / LT apuntar el escudo (mantenido) y clic izq. / RT ponerlo, al aliado que señales o a ti (gasta maná) · R / X beber poción de vitalidad (maná) · rueda / cruceta ←→ quitarse la corona"
+controles = "Baltasar: clic izq. / RT bastonazo (aparta y aturde; combo de 2) · clic der. / LT apuntar el escudo (mantenido) y clic izq. / RT ponerlo, al aliado que señales o a ti (gasta maná) · R / X beber poción de vitalidad (maná) · rueda / cruceta ←→ quitarse la corona · saltando contra un canto, se agarra solo"
 skins = Dictionary[StringName, String]({
 &"base": "Con corona",
 &"sin_corona": "Sin corona"

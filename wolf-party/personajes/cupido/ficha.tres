@@ -10,6 +10,6 @@ descripcion = "El bufón cupido de Navidad. Sus flechas no hacen daño: enamoran
 escena = ExtResource("2")
 orden = 8
 habilidades = Array[StringName]([&"flechas"])
-controles = "Cupido: clic der. / LT apuntar el arco (mantenido) y clic izq. / RT disparar: una flecha a cada uno de la pareja · Espacio / A en el aire: aletazo; mantenido, bajando: planear · E / X recoger flechas"
+controles = "Cupido: clic der. / LT apuntar el arco (mantenido) y clic izq. / RT disparar: una flecha a cada uno de la pareja · Espacio / A en el aire: aletazo; mantenido, bajando: planear · E / X recoger flechas · saltando contra un canto, se agarra solo"
 camara_altura = 1.3
 camara_distancia = 4.5
