@@ -197,8 +197,10 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
   campanas).
 - **Código**: la parte «bordillos» de `comun/personaje.gd` (fases `COLGADO` y `SUBIENDO`) y `comun/bordillos.gd` (los rayos y la
   cápsula). Subiendo, el cuerpo sigue lo que avanza el hueso `Root` de la animación, que el `AnimationTree` no le aplica al modelo
-  (`root_motion_track`). Para dárselo a otro personaje: sus cuatro animaciones y medidas (`lobo-characters`, `ANIMACIONES.md`,
-  sección 6) y `_datos_trepar()` en su script. Lo prueba `prueba_bordillos`.
+  (`root_motion_track`); mientras está en el canto, el árbol avanza a mano (`advance`) en el mismo paso de física, para que con
+  pocos fps las manos no se despeguen del canto. Para dárselo a otro personaje: sus cuatro animaciones y medidas
+  (`lobo-characters`, `ANIMACIONES.md`, sección 6), `_datos_trepar()` en su script y lo del árbol (ver `elfo.gd`). Lo prueba
+  `prueba_bordillos`.
 
 ## Vida y golpes
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la

@@ -109,6 +109,13 @@ func _esperar(que: Callable, s: float) -> bool:
 	return que.call()
 
 
+# Con pantalla y --fixed-fps bajo hay varios pasos de física por frame dibujado: el cuerpo ya ha subido y el esqueleto
+# aún tiene la pose del último frame. Leyendo justo después de dibujar, van a la par. Sin pantalla no hace falta.
+func _pose_al_dia() -> void:
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+
+
 # dónde están las muñecas (en el mundo)
 func _manos() -> Array:
 	var sk: Skeleton3D = v.montaje.esqueleto
@@ -175,14 +182,14 @@ func _subir() -> void:
 	# con Espacio
 	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
 	await seg(0.6)
-	# se espera a que pase, en vez de contar frames: con pantalla y --fixed-fps bajo, la tecla y el esqueleto
-	# llegan unos frames de física tarde
+	# se espera a que pase, en vez de contar frames: con pantalla y --fixed-fps bajo, la tecla llega unos frames tarde
 	tecla(KEY_SPACE, true)
 	await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUBIENDO, 0.3)
 	tecla(KEY_SPACE, false)
 	comprobar("Espacio: se sube", v.fase == Personaje.Fase.SUBIENDO and v.estado_anim == &"subir", [Personaje.Fase.keys()[v.fase], v.estado_anim])
-	await seg(0.25)
-	comprobar("tirando, las manos siguen en el canto", await _esperar(func() -> bool: return _manos_en(2.3), 0.2), _manos())
+	await seg(0.3)
+	await _pose_al_dia()
+	comprobar("tirando, las manos siguen en el canto", _manos_en(2.3), _manos())
 	await _secuencia("subir", 8, 0.13)
 	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 1.5)
 	await seg(0.3)
@@ -244,7 +251,8 @@ func _encaramarse() -> void:
 	comprobar("a un canto de 1,5 m se encarama sin colgarse", sube and v._trepa_anim == &"encaramarse", [Personaje.Fase.keys()[v.fase], v._trepa_anim])
 	tecla(KEY_W, false)
 	await seg(0.12)                              # lo que tarda en fundirse con lo que estuviera haciendo
-	comprobar("apoya las manos en el canto", await _esperar(func() -> bool: return _manos_en(1.5), 0.1), _manos())
+	await _pose_al_dia()
+	comprobar("apoya las manos en el canto", _manos_en(1.5), _manos())
 	await _secuencia("encaramarse", 5, 0.1)
 	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 1.5)
 	await seg(0.3)
