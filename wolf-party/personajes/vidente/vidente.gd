@@ -6,6 +6,8 @@ extends Personaje
 ##   clic der. / LT   apuntar (cámara al hombro; la carta aparece en la mano junto a la mejilla)
 ##   clic izq. / RT   lanzar la carta, recta y rápida, al centro de la pantalla: se clava donde da
 ##   cargador de CARGADOR cartas; se reponen solas, una cada reponer_s segundos
+##   en el aire, contra un canto: se agarra sola (Personaje, «bordillos»). Colgada, Espacio / A sube y Ctrl / B suelta.
+##   En el canto ni apunta ni lanza (las dos manos agarradas)
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente, como el cazador: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd) y se inclina con la cámara.
@@ -45,7 +47,10 @@ const LEVANTARSE_S := 1.3
 const INSPECCION_RADIO := 3.0        ## m: a quién puede mirar con la bola
 const BOLA_S := 1.6                  ## s que enseña la bola al mirar con ella
 
-const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido"]
+const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
+	"encaramarse"]
+## Las medidas de sus animaciones de los cantos (lobo-characters, vidente/pipeline/bordillos.py; export/vidente_v18/informe.json)
+const BORDILLOS := {"pared_m": 0.37, "canto_m": 1.75, "encaramarse_canto_m": 0.8, "arriba_m": 0.47, "radio_capsula_m": 0.35}
 ## Aturdida (ver Mareo): se lleva la mano izquierda a la sien
 const MAREO := {"periodo": 2.0, "baja": 0.045, "abre": 0.02, "vaiven": 0.035, "encorva": 10.0, "tronco": 8.0, "cuelga": 12.0,
 	"cabeza": 13.0, "brazos": 12.0, "mano": "Left"}
@@ -151,6 +156,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 0.0)
@@ -172,7 +178,7 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar", &"saltar_corriendo": e = "saltar"
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
-		&"aturdido": e = "aturdido"
+		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)
 
@@ -187,6 +193,18 @@ func _salto(_con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= SALTO_FIN - 0.03
+
+
+func _datos_trepar() -> Dictionary:
+	return BORDILLOS
+
+
+## Al agarrarse deja de apuntar y de lanzar: las dos manos van al canto.
+func _al_agarrarse() -> void:
+	_pendiente = false
+	_poner_brazos("")
+	_arriba = 0.0
+	arbol.set("parameters/arriba/blend_amount", 0.0)
 
 
 func _grueso() -> float:
@@ -210,6 +228,7 @@ func _physics_process(delta: float) -> void:
 			accesorio("bola", false)
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	_arbol_en_bordillo(arbol, delta)
 
 
 # --- apuntar y lanzar ---------------------------------------------------------------------------------------------
@@ -288,6 +307,8 @@ func _actualizar_brazos(delta: float) -> void:
 
 
 func _accion_pulsada(cual: StringName) -> void:
+	if en_bordillo():
+		return
 	if cual == &"accion_principal" and not apuntando and puede_inspeccionar():
 		var o := a_quien_inspecciona()
 		if o:

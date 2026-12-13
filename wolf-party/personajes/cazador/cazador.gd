@@ -9,6 +9,8 @@ extends Personaje
 ##   rifle:     clic der. / LT  apuntar (mira fina, la cámara cierra) · clic izq. / RT  disparar (lejos) y palanca · 7 balas
 ##   rueda / cruceta izq.-der.: cambiar de arma (coge la nueva de la espalda) · R / X: recargar (también si se dispara sin
 ##   balas; el rifle mete bala a bala, y disparar o apuntar lo corta tras la que esté metiendo)
+##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube y Ctrl / B suelta.
+##   En el canto guarda el arma (las dos manos agarradas) y al volver al suelo la coge otra vez
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente, como la bruja: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd); además se inclina con la cámara para que el arma siga la mira.
@@ -41,7 +43,9 @@ const ENTRA_BALA_S := 0.50           ## recargar_rifle_cartucho: la bala dentro
 const LEVANTARSE_S := 1.3
 
 const ESTADOS := ["suelo", "saltar", "saltar_corriendo", "caer", "caer_corriendo", "aterrizar", "aterrizar_corriendo",
-	"caerse", "levantarse", "aturdido"]
+	"caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir", "encaramarse"]
+## Las medidas de sus animaciones de los cantos (lobo-characters, cazador/pipeline/bordillos.py; export/cazador_v84/informe.json)
+const BORDILLOS := {"pared_m": 0.42, "canto_m": 1.98, "encaramarse_canto_m": 0.92, "arriba_m": 0.52, "radio_capsula_m": 0.4}
 ## Aturdido (ver Mareo): sin soltar el arma; los brazos van con el tronco
 const MAREO := {"periodo": 1.8, "baja": 0.06, "abre": 0.03, "vaiven": 0.045, "cadera": 6.0, "encorva": 13.0, "tronco": 12.0, "cuelga": 4.0, "cabeza": 14.0,
 	"brazos": 0.0}
@@ -85,6 +89,7 @@ var _piernas := 0.0
 var _de_espaldas := false
 var _arriba := 1.0
 var _levantandose := -1.0
+var _en_canto := false               # en un canto: sin arma en la mano
 
 
 func _preparar_modelo() -> void:
@@ -167,6 +172,7 @@ func _crear_arbol() -> void:
 	arbol.name = "AnimationTree"
 	modelo.add_child(arbol)
 	arbol.anim_player = arbol.get_path_to(anim_player)
+	arbol.root_motion_track = pista_raiz()          # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	arbol.tree_root = raiz
 	arbol.active = true
 	arbol.set("parameters/arriba/blend_amount", 1.0)
@@ -184,7 +190,7 @@ func _poner_estado(estado: StringName) -> void:
 	match estado:
 		&"saltar", &"saltar_corriendo": e = String(estado)
 		&"caer": e = "caer_corriendo" if _estado == "saltar_corriendo" else "caer"
-		&"aturdido": e = "aturdido"
+		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
 		&"pisar_suelo": e = "aterrizar_corriendo" if _estado == "caer_corriendo" else "aterrizar"
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)
@@ -200,6 +206,17 @@ func _salto(con_carrerilla: bool) -> Array:
 
 func _salto_acabado() -> bool:
 	return _salto_t >= (SALTO_C_FIN if _salto_con_carrerilla else SALTO_FIN) - 0.03
+
+
+func _datos_trepar() -> Dictionary:
+	return BORDILLOS
+
+
+## Al agarrarse deja lo que hiciera con el arma (apuntar, recargar, el hachazo) y la guarda: las dos manos van al canto.
+func _al_agarrarse() -> void:
+	_cortar_recarga = false
+	_arriba = 0.0
+	arbol.set("parameters/arriba/blend_amount", 0.0)
 
 
 func _grueso() -> float:
@@ -222,6 +239,7 @@ func _physics_process(delta: float) -> void:
 	_actualizar_brazos(delta)
 	super(delta)
 	Montaje.estela(montaje, velocity)
+	_arbol_en_bordillo(arbol, delta)
 
 
 # --- brazos: armas, apuntar, disparar, recargar -------------------------------------------------------------------
@@ -256,13 +274,20 @@ func _recargando() -> bool:
 
 func _actualizar_brazos(delta: float) -> void:
 	_brazos_t += delta
+	if en_bordillo() != _en_canto:                  # en el canto, sin arma; al bajar, la coge otra vez de la espalda
+		_en_canto = en_bordillo()
+		if _en_canto:
+			Montaje.arma(montaje, "")
+			_poner_brazos(_reposo_del_arma())
+		elif not esta_derribado():
+			_coger(arma)
 	if _levantandose >= 0.0:
 		_levantandose += delta
 		if _levantandose >= LEVANTARSE_S:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 			_coger(arma)
-	var quiere_arriba := 0.0 if esta_derribado() or _levantandose >= 0.0 or cama else 1.0
+	var quiere_arriba := 0.0 if esta_derribado() or _levantandose >= 0.0 or cama or _en_canto else 1.0
 	_arriba = move_toward(_arriba, quiere_arriba, delta / 0.2)
 	arbol.set("parameters/arriba/blend_amount", _arriba)
 	var a := String(arma)
@@ -322,7 +347,7 @@ func _actualizar_brazos(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	super(event)
-	if not controlable or esta_derribado() or esta_aturdido() or _levantandose >= 0.0:
+	if not controlable or esta_derribado() or esta_aturdido() or _levantandose >= 0.0 or en_bordillo():
 		return
 	if event.is_action_pressed(&"arma_siguiente"):
 		_cambiar_arma(1)
@@ -333,7 +358,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _accion_pulsada(cual: StringName) -> void:
-	if cual != &"accion_principal" or _levantandose >= 0.0:
+	if cual != &"accion_principal" or _levantandose >= 0.0 or _en_canto:
 		return
 	if arma == &"hacha":
 		if brazos == "guardia_hacha" or (brazos == "hachazo" and _brazos_t >= 1.0):
@@ -391,7 +416,7 @@ func _coger(cual: StringName) -> void:
 
 
 func _recargar() -> void:
-	if not _de_fuego() or _recargando() or brazos.begins_with("coger") or balas[arma] >= int(_datos().cargador):
+	if not _de_fuego() or _recargando() or _en_canto or brazos.begins_with("coger") or balas[arma] >= int(_datos().cargador):
 		return
 	_cortar_recarga = false
 	_poner_brazos("recargar_escopeta" if arma == &"escopeta" else "recargar_rifle_empieza")

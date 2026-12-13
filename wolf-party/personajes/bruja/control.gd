@@ -11,7 +11,8 @@ signal pocion_rota(tipo: String, posicion: Vector3, normal: Vector3)
 
 const Montaje = preload("montaje.gd")
 const Pocion = preload("pocion.gd")
-const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo", "saltar_escoba", "aturdido"]
+const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo", "saltar_escoba", "aturdido",
+	"agarrarse", "colgado", "subir", "encaramarse"]
 const VELOCIDADES = {"reposo": 0.0, "andar": 0.909, "trotar": 2.2, "correr": 3.8}      # m/s sin que patinen los pies
 # tiempos de las animaciones (s), de bruja/export/*/informe.json
 const SALTO_DESPEGUE = 0.28

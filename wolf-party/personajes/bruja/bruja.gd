@@ -1,7 +1,8 @@
 class_name Bruja
 extends Personaje
 ## La bruja (modelo de juego bruja_v30 del repo lobo-characters). El movimiento y el salto a pie son los de Personaje;
-## aquí van su montaje (física de la ropa y el pelo, ojos), sus animaciones (control.gd) y la escoba:
+## aquí van su montaje (física de la ropa y el pelo, ojos), sus animaciones (control.gd) y la escoba. Saltando contra un
+## canto se agarra sola (BORDILLOS, Personaje), y colgada no apunta, ni lanza, ni bebe:
 ##
 ##   a pie --E sobre una escoba--> MONTANDO --> VOLANDO --E cerca del suelo--> POSANDOSE --> DESMONTANDO --> a pie
 ##                                              VOLANDO --E en alto, o escoba agotada--> a pie, cayendo
@@ -34,6 +35,8 @@ const TIRO_S := 0.47
 const SALIDA := Vector3(-0.30, 1.50, 0.37)
 const SALIDA_VOLANDO := Vector3(-0.39, 1.46, 0.59)
 const MODELO := "res://personajes/bruja/modelo/"
+## Bordillos (Personaje): de las animaciones agarrarse, colgado, subir y encaramarse (bordillos.py de su pipeline)
+const BORDILLOS := {"pared_m": 0.34, "canto_m": 1.72, "encaramarse_canto_m": 0.78, "arriba_m": 0.44, "radio_capsula_m": 0.32}
 ## Aturdida (ver Mareo): se lleva la mano derecha a la frente
 const MAREO := {"periodo": 1.8, "baja": 0.045, "abre": 0.02, "vaiven": 0.04, "encorva": 9.0, "tronco": 9.0, "cabeza": 14.0, "brazos": 14.0,
 	"mano": "Right"}
@@ -108,6 +111,7 @@ func _preparar_modelo() -> void:
 		Montaje.leer(MODELO + "props.json"), marchas.crear_arbol(&"reposo"))
 	animador.montada.connect(_montada)
 	animador.desmontada.connect(_desmontada)
+	animador.arbol.root_motion_track = pista_raiz()   # subir y encaramarse: el que sube es el cuerpo (Personaje._subiendo)
 	animador.estado("suelo")
 	animador.arbol.advance(0.0)       # pose de reposo desde el primer fotograma
 
@@ -160,8 +164,22 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar": animador.saltar()
 		&"caer": animador.caer()
 		&"pisar_suelo": animador.aterrizar("suelo")
-		&"aturdido": animador.estado("aturdido")
+		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": animador.estado(String(estado))
 		_: animador.estado("suelo")
+
+
+func _datos_trepar() -> Dictionary:
+	return BORDILLOS
+
+
+## Al agarrarse deja el tiro y el trago a medias: las dos manos van al canto.
+func _al_agarrarse() -> void:
+	if _tiro_t >= 0.0:
+		_tiro_t = -1.0
+		animador.cortar_tiro()
+	if _bebe_t >= 0.0:
+		_bebe_t = -1.0
+		animador.beber(false)
 
 
 func _animar_marchas(v: float) -> void:
@@ -203,6 +221,7 @@ func _physics_process(delta: float) -> void:
 		rapidez = Vector2(velocity.x, velocity.z).length()
 	Montaje.estela(montaje, velocity)     # el aire empuja la ropa al avanzar
 	_actualizar_tiro(delta)
+	_arbol_en_bordillo(animador.arbol, delta)
 
 
 # la escoba del mapa acompaña a la de la animación al montar y al desmontar (los huesos se mueven fuera de la física)
@@ -483,7 +502,7 @@ func _elegir_pocion(cual: String) -> void:
 func _tragar(delta: float) -> void:
 	var antes := _bebe_t
 	_bebe_t += delta
-	if esta_derribado() or esta_aturdido() or modo != Modo.A_PIE or fase == Fase.AIRE:
+	if esta_derribado() or esta_aturdido() or modo != Modo.A_PIE or fase == Fase.AIRE or en_bordillo():
 		_bebe_t = -1.0
 		animador.beber(false)
 	elif antes < Beber.LLEGA + 0.35 and _bebe_t >= Beber.LLEGA + 0.35:

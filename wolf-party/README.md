@@ -87,7 +87,7 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
 | Moverse / cámara | WASD o flechas / ratón | stick izquierdo / derecho |
 | Andar · trotar · correr | Ctrl · (nada) · Mayús | stick a medias · a fondo · pulsar stick izquierdo |
 | Saltar | Espacio | A |
-| Bordillos (elfo, Papá Noel, Baltasar, Cupido y los lobos, de momento): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
+| Bordillos (todos): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -179,15 +179,15 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   `_crear_animaciones_extra`) a partir de las animaciones del `.glb`.
 
 ## Bordillos
-Los personajes que tienen las animaciones (de momento, el elfo, Papá Noel, Baltasar, Cupido, el lobo y el albino) se agarran solos a los cantos que tienen delante cuando están en
+Todos los personajes se agarran solos a los cantos que tienen delante cuando están en
 el aire, ya bajando: mientras suben no, y un doble salto pedido en el mismo instante gana al agarre. Ni con Ctrl / B mantenido
 ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pies:
 
 | Canto | Qué hace |
 |---|---|
 | hasta 0,3 m | un saltito que lo sube encima |
-| hasta el 72 % de lo que alcanza colgado (el elfo y Cupido: 1,08 y 1,01 m; Baltasar: 1,35 m; Papá Noel: 1,58 m; el lobo: 1,50 m) | se encarama (animación `encaramarse`) |
-| más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03, Papá Noel 2,34 y el lobo 2,23) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
+| hasta el 72 % de lo que alcanza colgado (el elfo y Cupido: 1,08 y 1,01 m; Baltasar: 1,35 m; Papá Noel: 1,58 m; el lobo: 1,50 m; el cazador: 1,53 m; la vidente: 1,37 m; la bruja: 1,35 m) | se encarama (animación `encaramarse`) |
+| más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03, Papá Noel 2,34, el lobo 2,23, el cazador 2,13, la vidente 1,90 y la bruja 1,87) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
 
 - **Colgado**: Espacio / A, o seguir empujando hacia la pared 0,3 s, lo sube (`subir`); Ctrl / B, o tirar hacia atrás, lo suelta.
   No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
@@ -196,7 +196,7 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
   También **los aleros de los tejados** (y de los porches): el borde de una cubierta inclinada hasta 48° (`Bordillos.TEJADO_MAX`)
   que vuela por delante, sin nada debajo, y sube alejándose (no los hastiales). Se sube al faldón, y por los faldones se anda:
   `Personaje` cuenta como suelo hasta 48° (`PENDIENTE_MAX`; los tejados del pueblo tienen de 44 a 46°). El alero de las casas
-  está a unos 2,6-2,8 m: el elfo, Papá Noel, Baltasar y los lobos llegan con un salto; Cupido, con el aletazo. No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
+  está a unos 2,6-2,8 m: llegan todos con un salto, menos Cupido, que necesita el aletazo. No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
   campanas).
 - **Código**: la parte «bordillos» de `comun/personaje.gd` (fases `COLGADO` y `SUBIENDO`) y `comun/bordillos.gd` (los rayos y la
   cápsula). Subiendo, el cuerpo sigue lo que avanza el hueso `Root` de la animación, que el `AnimationTree` no le aplica al modelo
@@ -270,6 +270,8 @@ cambia de arma (la coge de la espalda: `coger_*`).
 - Modelo, armas y animaciones vienen de `lobo-characters` (`cazador/export/cazador_v84`); `montaje.gd`, `fisica.gd` y
   `mirada.gd` son copias de `godot/prueba_rig` (cazador.gd, cazador_camisa.gd, mirada.gd). Animaciones: piernas (reposo
   y marchas, saltos, caídas, caerse, levantarse) y, de cintura para arriba, lo que hace con el arma.
+- **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»). Al agarrarse guarda el arma (las dos manos van
+  al canto) y la vuelve a coger arriba; colgado no apunta, ni dispara, ni recarga. Medidas en `BORDILLOS` de `cazador.gd`.
 
 ## La vidente
 Lanza cartas: shooter en tercera persona, como el cazador.
@@ -288,6 +290,8 @@ Lanza cartas: shooter en tercera persona, como el cazador.
 - Modelo, carta, bola, vela y animaciones vienen de `lobo-characters` (`vidente/export/vidente_v18` y
   `vidente/export/accesorios`). Animaciones: piernas (reposo y marchas, salto, caída, caerse, levantarse) y, de cintura
   para arriba, apuntar y lanzar la carta.
+- **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»); colgada no apunta ni lanza cartas. Medidas en
+  `BORDILLOS` de `vidente.gd`.
 
 ## Papá Noel
 Boxeador, cuerpo a cuerpo. El segundo más grande después del lobo. Skins: sin camisa y con chaqueta (en el selector, o
@@ -455,6 +459,8 @@ después de un cambio.
 ## La bruja
 Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bruja/export`); `montaje.gd`, `control.gd`,
 `mirada.gd` y `pocion.gd` son copias de `godot/prueba_rig`, y la versión del juego es esta.
+- **Bordillos**: a pie, se agarra, se cuelga, se sube y se encarama (ver «Bordillos»); al agarrarse deja a medias el tiro y el
+  trago, y colgada no apunta, ni lanza, ni bebe, ni monta en la escoba. Medidas en `BORDILLOS` de `bruja.gd`.
 
 ## Pendiente
 En [TODO.md](TODO.md).
