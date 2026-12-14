@@ -35,7 +35,7 @@ func _ready() -> void:
 	await seg(1.0)
 	_max = 0.0
 	await seg(1.5)
-	comprobar("quieta: el pecho casi no se mueve", _max < 1.5, _max)
+	comprobar("quieta: el pecho apenas se mueve", _max < 4.0, _max)
 	await foto("pecho_reposo")
 
 	_max = 0.0
@@ -46,14 +46,14 @@ func _ready() -> void:
 	await foto("pecho_andar_b")
 	await seg(1.4)
 	tecla(KEY_S, false)
-	comprobar("andando: se mueve, pero poco", _max > 0.3 and _max < 18.0, _max)
+	comprobar("andando: se bambolea (3-40°)", _max > 3.0 and _max < 40.0, _max)
 
 	_max = 0.0
 	await boton(JOY_BUTTON_A)
 	await seg(0.25)
 	await foto("pecho_salto")
 	await seg(1.2)
-	comprobar("saltando: se mueve, pero poco", _max > 0.3 and _max < 18.0, _max)
+	comprobar("saltando: se bambolea (3-40°)", _max > 3.0 and _max < 40.0, _max)
 
 	# volando en escoba
 	var escoba := juego.get_node("Escobas/Escoba1") as Escoba
@@ -73,7 +73,7 @@ func _ready() -> void:
 	await foto("pecho_vuelo_rapido")
 	tecla(KEY_SHIFT, false)
 	tecla(KEY_S, false)
-	comprobar("volando: se mueve, pero poco", _max > 0.3 and _max < 18.0, _max)
+	comprobar("volando: se bambolea (3-40°)", _max > 3.0 and _max < 40.0, _max)
 
 	# gráficos Baja: sin física del pecho (se monta de nuevo con otro nivel)
 	var nivel_antes: int = Graficos.nivel
