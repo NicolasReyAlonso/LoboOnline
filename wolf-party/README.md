@@ -81,6 +81,17 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
   puede llamar como un uniform, aunque esté en otro archivo; Godot usa el uniform sin avisar.
 - `Toon.activo = false`, antes de cargar los personajes, los deja como estaban.
 
+## Gráficos (móvil)
+`comun/graficos.gd` (autoload `Graficos`) tiene tres niveles: **Alta** (el juego tal cual, sin tocar nada: es el del
+escritorio), **Media** y **Baja** (para móviles). Se elige en el menú principal (*Gráficos*; se guarda en
+`user://graficos.cfg`). En **Automático**, el escritorio va en Alta y un móvil en Media, con resolución dinámica: el 3D se
+pinta entre el 55 % y el 75 % de la pantalla y sube o baja solo según los fps (la interfaz siempre a la nativa).
+Media y Baja: sin MSAA (el proyecto lo tiene en 4x), filtrado anisotrópico y LOD más bajos, sombra del sol en un solo corte
+y más corta, sin glow, y menos césped y nieve. Lo de cada nivel está en `PERFILES`; las luces, el entorno, el césped y la
+nieve se ajustan al entrar en el árbol, sin tocar las escenas.
+Para probarlo en el escritorio: `--wp-movil` (simula un móvil), `--wp-graficos=alta|media|baja` y `--wp-fps` (fps, % de
+resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el menú). Prueba: `pruebas/automaticas/prueba_graficos.tscn`.
+
 ## Controles
 | Acción | Teclado y ratón | Mando Xbox |
 |---|---|---|

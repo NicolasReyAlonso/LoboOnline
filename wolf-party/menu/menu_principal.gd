@@ -9,6 +9,8 @@ const WOLF_PARTY_RED := "res://red/sala_red.tscn"
 
 var _descripcion: Label
 var _primero: Button
+var _graficos: Button
+var _fps: Button
 
 
 func _ready() -> void:
@@ -22,7 +24,7 @@ func _ready() -> void:
 	add_child(centro)
 	var caja := VBoxContainer.new()
 	caja.custom_minimum_size.x = 420
-	caja.add_theme_constant_override(&"separation", 14)
+	caja.add_theme_constant_override(&"separation", 8)
 	centro.add_child(caja)
 
 	var titulo := TemaLobo.texto("LOBO", 72, TemaLobo.ACENTO)
@@ -31,13 +33,14 @@ func _ready() -> void:
 	var sub := TemaLobo.texto("Elige cómo jugar", 18, TemaLobo.APAGADO)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(sub)
-	caja.add_child(_hueco(18))
+	caja.add_child(_hueco(10))
 
 	_primero = _opcion(caja, "Clásico", "El juego del Lobo de siempre, online. Puedes jugar en la misma sala que quien entre desde la web.",
 		_ir.bind(CLASICO))
 	_opcion(caja, "Wolf Party", "El modo nuevo, en 3D. Todavía en desarrollo.", _ir.bind(WOLF_PARTY))
 	_opcion(caja, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
 		_ir.bind(WOLF_PARTY_RED))
+	_ajustes_graficos(caja)
 	if OS.get_name() != "Web":
 		_opcion(caja, "Salir", "Cerrar el juego.", get_tree().quit)
 
@@ -67,6 +70,32 @@ func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar
 	b.pressed.connect(al_pulsar)
 	caja.add_child(b)
 	return b
+
+
+## Dos botones pequeños: la calidad de los gráficos (Automático: el móvil va más ligero) y el contador de fps.
+func _ajustes_graficos(caja: VBoxContainer) -> void:
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override(&"separation", 10)
+	_graficos = TemaLobo.boton("", 44)
+	_graficos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_graficos.focus_entered.connect(func() -> void: _descripcion.text = "Calidad de los gráficos. Automático: en el móvil baja la resolución y los efectos para ir más fluido; en el ordenador, todo al máximo.")
+	_graficos.pressed.connect(func() -> void:
+		Graficos.siguiente_modo()
+		_poner_textos_graficos())
+	fila.add_child(_graficos)
+	_fps = TemaLobo.boton("", 44)
+	_fps.focus_entered.connect(func() -> void: _descripcion.text = "Enseña los fotogramas por segundo arriba a la derecha (para ver si va fluido).")
+	_fps.pressed.connect(func() -> void:
+		Graficos.poner_fps(not Graficos.mostrar_fps)
+		_poner_textos_graficos())
+	fila.add_child(_fps)
+	caja.add_child(fila)
+	_poner_textos_graficos()
+
+
+func _poner_textos_graficos() -> void:
+	_graficos.text = "Gráficos: %s" % Graficos.texto_modo()
+	_fps.text = "FPS: %s" % ("sí" if Graficos.mostrar_fps else "no")
 
 
 func _ir(escena: String) -> void:

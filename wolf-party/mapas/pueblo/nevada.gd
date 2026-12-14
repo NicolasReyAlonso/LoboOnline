@@ -1,3 +1,4 @@
+class_name Nevada
 extends GPUParticles3D
 ## Nieve que cae alrededor de la cámara. Bajo techo no se ve.
 

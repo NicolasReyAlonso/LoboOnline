@@ -23,6 +23,7 @@ MCPRuntime="*uid://cwvptllbj4frg"
 ServidorLobo="*res://clasico/servidor_lobo.gd"
 Red="*res://red/red.gd"
 Tactil="*res://comun/controles_tactiles.gd"
+Graficos="*res://comun/graficos.gd"
 
 [display]
 
