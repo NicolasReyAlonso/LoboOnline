@@ -504,7 +504,7 @@ func _murallas() -> void:
 	comprobar("de dentro sale cualquiera por los regalos", r3.z > 5.4, [r1, r2, r3])
 
 
-## Lo que solo se pasa saltando no se agarra; lo demás (regalos bajos, tejados) sí.
+## Los muros, que solo se pasan saltando, no se agarran; los regalos fijos, los tejados y los aleros, sí.
 func _sin_agarre() -> void:
 	var sin := 0
 	var con_agarre := 0
@@ -521,10 +521,10 @@ func _sin_agarre() -> void:
 				sin += 1
 				if not no:
 					comprobar("%s/%s no se agarra" % [sitio, n.name], false)
-			elif nombre in ["RegaloBajo"]:
+			elif nombre in ["RegaloBajo", "RegaloMedio", "RegaloAlto"]:
 				con_agarre += 1
 				comprobar("%s/%s sí se agarra" % [sitio, n.name], cuerpos.any(func(c: Node) -> bool: return Bordillos.vale(c)))
-	comprobar("hay muros y regalos altos sin agarre, y regalos bajos con él", sin >= 30 and con_agarre >= 4, [sin, con_agarre])
+	comprobar("hay muros sin agarre, y todos los regalos fijos con él", sin >= 30 and con_agarre >= 10, [sin, con_agarre])
 	var casa: Node3D = casas[18]
 	# el que más llega agarrándose (el lobo) tampoco sube a un muro de 3,08 m, que antes ya no pasaba nadie
 	var alto: Node3D = juego.get_node("Obstaculos/MuroAlto")
@@ -533,6 +533,19 @@ func _sin_agarre() -> void:
 	var ini := alto.global_position + u * 2.5
 	var r: Vector3 = await saltar_a(suelo(ini.x, ini.z), alto.global_position, 1.0, false, 2.0)
 	comprobar("muro de 3,08: el lobo no se sube", r.y < 1.0 and v.fase != Personaje.Fase.COLGADO, r)
+	# a un regalo de 1,2 m, en cambio, se sube hasta quien salta menos (el cazador, 1,0 m): agarrándose al borde
+	var regalo: Node3D = juego.get_node("Adornos/RegaloMedio")
+	await con("cazador")
+	var d := regalo.global_basis.z
+	ini = regalo.global_position + d * 2.7                # el regalo mide 2,1 m: la cara, a 1,05 m del centro
+	r = await saltar_a(suelo(ini.x, ini.z), regalo.global_position, 0.5, false, 3.0)
+	comprobar("regalo de 1,2 m: el cazador se sube al borde y pasa por encima", regalo.to_local(r).z < -1.2, regalo.to_local(r))
+	# y al de 1,75 m, el más alto de los fijos, el lobo (que es de los que más llegan)
+	var alto_r: Node3D = juego.get_node("Obstaculos/RegaloAlto")
+	await con("lobo")
+	ini = alto_r.global_position + alto_r.global_basis.z * 3.0
+	r = await saltar_a(suelo(ini.x, ini.z), alto_r.global_position, 0.5, false, 3.0)
+	comprobar("regalo de 1,75 m: el lobo se sube al borde y pasa por encima", alto_r.to_local(r).z < -1.4, alto_r.to_local(r))
 
 
 func _barricada() -> void:

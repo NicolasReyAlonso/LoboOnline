@@ -9,8 +9,8 @@ extends "res://pruebas/entorno_lobo/entorno_lobo.gd"
 ## agarrar (grupo "sin_agarre", ver Bordillos). Con el agarre, a una muralla de 1,75 m (y hasta a la de 3,08) se sube cualquiera:
 ## agarrándose se llega hasta 3,1 m (la bruja, 2,8) y el elfo, que salta más, solo a 3,7. Subir más la muralla no separa al
 ## elfo de los demás (el lobo llega a 3,5), por eso no se agarran: cuentan los saltos, como antes (prueba_alturas.tscn).
-## Los demás regalos (0,8 m y lo que queda hundido en la nieve), los tejados y los aleros, sí.
-const SIN_AGARRE := [&"MuroNieve", &"MuroGatera", &"MuroAlto", &"RegaloMedio", &"RegaloAlto", &"ArcoBarricada", &"ArcoReja"]
+## Los regalos fijos (de 0,8, 1,2 y 1,75 m), los tejados y los aleros, sí: cualquiera se sube a sus cantos.
+const SIN_AGARRE := [&"MuroNieve", &"MuroGatera", &"MuroAlto", &"ArcoBarricada", &"ArcoReja"]
 
 
 func _ready() -> void:

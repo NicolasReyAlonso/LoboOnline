@@ -4,8 +4,8 @@
 Ninguno apuntado.
 
 ## El pueblo
-- [x] Obstáculos de altura (murallas, regalos de 1,2 y 1,75 m): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo los pasa
-  el elfo, como antes. El canal ya iba bien. Pendiente: Cupido también los pasa (salta y da el doble salto igual que el elfo).
+- [x] Obstáculos de altura (murallas y muros altos): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo la muralla de 1,75 m la pasa
+  el elfo, como antes. Los regalos fijos sí se agarran: cualquiera se sube a ellos. El canal ya iba bien. Pendiente: Cupido también los pasa (salta y da el doble salto igual que el elfo).
 - [ ] Sonidos: puertas, campana, reja, barricada, hielo, recoger, beber y ambiente.
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
