@@ -50,6 +50,8 @@ static func montar(inst: Node3D, fisica: Dictionary) -> Dictionary:
 	for i in fisica.cadenas.size():
 		var c: Dictionary = fisica.cadenas[i]
 		var gr: Dictionary = fisica.grupos[c.grupo]
+		if c.grupo == "pecho" and Graficos.nivel == Graficos.Nivel.BAJA:
+			continue          # el balanceo del pecho es un detalle: en móviles flojos el pecho va rígido
 		if sk.find_bone(c.raiz) < 0 or sk.find_bone(c.fin) < 0:
 			faltan.append(c.nombre)
 			continue

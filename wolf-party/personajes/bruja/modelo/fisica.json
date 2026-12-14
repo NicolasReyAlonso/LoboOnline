@@ -60,16 +60,16 @@
   "pecho": {
    "hueso": "UpperChest",
    "a": [
-    -0.062,
-    -0.068,
-    1.283
+    -0.064,
+    -0.076,
+    1.281
    ],
    "b": [
-    0.062,
-    -0.068,
-    1.283
+    0.064,
+    -0.076,
+    1.281
    ],
-   "radio": 0.07
+   "radio": 0.08
   },
   "cuello": {
    "hueso": "Neck",
@@ -241,6 +241,13 @@
    "rigidez": 1.2,
    "arrastre": 0.35,
    "gravedad": 3.0,
+   "radio": 0.01,
+   "colisiones": []
+  },
+  "pecho": {
+   "rigidez": 6.0,
+   "arrastre": 0.6,
+   "gravedad": 0.05,
    "radio": 0.01,
    "colisiones": []
   },
@@ -493,6 +500,18 @@
    "grupo": "botellas",
    "raiz": "Bolsa_0",
    "fin": "Bolsa_fin"
+  },
+  {
+   "nombre": "PechoLeft",
+   "grupo": "pecho",
+   "raiz": "PechoLeft_0",
+   "fin": "PechoLeft_fin"
+  },
+  {
+   "nombre": "PechoRight",
+   "grupo": "pecho",
+   "raiz": "PechoRight_0",
+   "fin": "PechoRight_fin"
   },
   {
    "nombre": "SombreroPunta",

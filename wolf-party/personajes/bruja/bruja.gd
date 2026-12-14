@@ -1,6 +1,6 @@
 class_name Bruja
 extends Personaje
-## La bruja (modelo de juego bruja_v30 del repo lobo-characters). El movimiento y el salto a pie son los de Personaje;
+## La bruja (modelo de juego del repo lobo-characters: exportado de la v33 y guardado como bruja_v30.glb; pecho mayor y con física). El movimiento y el salto a pie son los de Personaje;
 ## aquí van su montaje (física de la ropa y el pelo, ojos), sus animaciones (control.gd) y la escoba. Saltando contra un
 ## canto se agarra sola (BORDILLOS, Personaje), y colgada no apunta, ni lanza, ni bebe:
 ##
