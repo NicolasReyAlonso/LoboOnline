@@ -245,9 +245,9 @@
    "colisiones": []
   },
   "pecho": {
-   "rigidez": 0.9,
-   "arrastre": 0.15,
-   "gravedad": 0.05,
+   "rigidez": 0.4,
+   "arrastre": 0.09,
+   "gravedad": 0.045,
    "radio": 0.01,
    "colisiones": []
   },
