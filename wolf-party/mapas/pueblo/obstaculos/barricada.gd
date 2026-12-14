@@ -27,6 +27,7 @@ var _tiembla: Tween
 func _ready() -> void:
 	add_to_group(&"golpeables")
 	add_to_group(&"reponibles")
+	add_to_group(&"sin_agarre")                   # se rompe y vuelve: nadie se agarra a ella (Bordillos)
 	vida = vida_maxima
 	var caja := BoxShape3D.new()
 	caja.size = HUECO

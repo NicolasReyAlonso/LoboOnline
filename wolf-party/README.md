@@ -150,6 +150,7 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 | Obstáculo | Dónde | Quién |
 |---|---|---|
 | Muralla de 1,75 m con un agujero | cabaña, rumbo 247° | el elfo, con la voltereta o por el agujero; la bruja, volando. Se sale por unos regalos |
+| Muros altos de 3,08 m, arcos y barricada | cabañas, 103° y 112° | nadie (la bruja, volando) |
 | Barricada de tablas (90 de vida; vuelve a los 45 s) | cabaña, 112° | quien pegue de cerca; de lejos llega la cuarta parte del daño |
 | Reja con campana (20 s abierta) | cabaña, 103° | quien le dé a la campana: bala, carta, poción o rugido |
 | Canal helado de 4 m | alrededor de la plaza | el elfo lo salta; los demás, por los puentes o las rampas |
@@ -157,6 +158,13 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 | Regalos de 0,8 · 1,2 · 1,75 m | plaza y calles | cualquiera · el lobo y el elfo · el elfo |
 
 Por dentro, la barricada y la reja se abren solas: nadie se queda encerrado.
+
+**Los obstáculos de altura no se agarran** (`SIN_AGARRE` en `pueblo.gd`: muros, arcos, regalos de 1,2 y de 1,75 m, más la reja
+y la barricada, que ya lo hacen ellas): se pasan por encima de un salto, no con el agarre de los bordillos. Agarrándose
+se sube hasta 3,1 m (el lobo, 3,5; Papá Noel, 3,4; la bruja, 2,8) y el elfo solo llega a 3,7 (Cupido, 3,6), así que ninguna
+altura deja pasar al elfo y no a los demás; sin agarre, cuentan los saltos de siempre. Lo marca `pueblo.gd` por el nombre
+del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a generar el mapa. Los regalos de 0,8 m, los tejados y los
+aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
 ## La escoba
 Instancias de `objetos/escoba/escoba.tscn` puestas en el mapa (el nodo va a ras de suelo). Solo la monta quien tenga la

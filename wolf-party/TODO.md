@@ -4,8 +4,8 @@
 Ninguno apuntado.
 
 ## El pueblo
-- [ ] Rehacer los obstáculos pensados por altura (murallas, regalos de 1,75 m, el canal) ahora que todos se podrán
-  agarrar a los cantos. Las casas, como están.
+- [x] Obstáculos de altura (murallas, regalos de 1,2 y 1,75 m): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo los pasa
+  el elfo, como antes. El canal ya iba bien. Pendiente: Cupido también los pasa (salta y da el doble salto igual que el elfo).
 - [ ] Sonidos: puertas, campana, reja, barricada, hielo, recoger, beber y ambiente.
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 

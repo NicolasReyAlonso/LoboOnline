@@ -4,7 +4,7 @@
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- <carpeta de fotos> [solo=camas,bruja]
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
 
-const SECCIONES := ["entrada", "puertas", "camas", "reparto", "lobos", "bruja", "vidente", "murallas", "barricada", "campana", "canal", "tejados", "cajas"]
+const SECCIONES := ["entrada", "puertas", "camas", "reparto", "lobos", "bruja", "vidente", "murallas", "sin_agarre", "barricada", "campana", "canal", "tejados", "cajas"]
 
 var v: Personaje
 var casas: Array
@@ -484,6 +484,8 @@ func _murallas() -> void:
 		if q == "elfo":
 			await foto("dentro_de_la_muralla")
 		comprobar("muralla de 1,75: %s %s" % [q, "la salta" if q == "elfo" else "no pasa"], dentro == (q == "elfo"), r)
+		if q != "elfo":
+			comprobar("muralla de 1,75: %s no se agarra ni se sube encima" % q, r.y < 1.0 and v.fase != Personaje.Fase.COLGADO, [r, Personaje.Fase.keys()[v.fase]])
 		# el agujero
 		ini = casa.to_global(Vector3(-1.5, 0, 7.6))
 		await poner(suelo(ini.x, ini.z), casa.to_global(Vector3(-1.5, 0, 0)))
@@ -500,6 +502,37 @@ func _murallas() -> void:
 	var r2 := casa.to_local(await saltar_a(v.global_position, casa.to_global(Vector3(5.0, 0, 3.75)), 0.0, false, 1.4))
 	var r3 := casa.to_local(await saltar_a(casa.to_global(Vector3(4.6, 1.22, 3.15)), casa.to_global(Vector3(4.6, 0, 8.0)), 0.25, false, 1.8))
 	comprobar("de dentro sale cualquiera por los regalos", r3.z > 5.4, [r1, r2, r3])
+
+
+## Lo que solo se pasa saltando no se agarra; lo demás (regalos bajos, tejados) sí.
+func _sin_agarre() -> void:
+	var sin := 0
+	var con_agarre := 0
+	for sitio in ["Obstaculos", "Adornos"]:
+		for n in juego.get_node(sitio).get_children():
+			var nombre := String(n.name).rstrip("0123456789")
+			var cuerpos := n.find_children("*", "CollisionObject3D", true, false)
+			if n is CollisionObject3D:
+				cuerpos.append(n)
+			if cuerpos.is_empty():
+				continue
+			var no := cuerpos.all(func(c: Node) -> bool: return not Bordillos.vale(c))
+			if nombre in juego.SIN_AGARRE:
+				sin += 1
+				if not no:
+					comprobar("%s/%s no se agarra" % [sitio, n.name], false)
+			elif nombre in ["RegaloBajo"]:
+				con_agarre += 1
+				comprobar("%s/%s sí se agarra" % [sitio, n.name], cuerpos.any(func(c: Node) -> bool: return Bordillos.vale(c)))
+	comprobar("hay muros y regalos altos sin agarre, y regalos bajos con él", sin >= 30 and con_agarre >= 4, [sin, con_agarre])
+	var casa: Node3D = casas[18]
+	# el que más llega agarrándose (el lobo) tampoco sube a un muro de 3,08 m, que antes ya no pasaba nadie
+	var alto: Node3D = juego.get_node("Obstaculos/MuroAlto")
+	await con("lobo")
+	var u := -alto.global_basis.z                    # hacia donde mira el muro (su cara)
+	var ini := alto.global_position + u * 2.5
+	var r: Vector3 = await saltar_a(suelo(ini.x, ini.z), alto.global_position, 1.0, false, 2.0)
+	comprobar("muro de 3,08: el lobo no se sube", r.y < 1.0 and v.fase != Personaje.Fase.COLGADO, r)
 
 
 func _barricada() -> void:
