@@ -36,6 +36,10 @@ const SIMULADORES = {
 	"FisicaCapucha": [["capelina", "capucha"], 0.06, 0.14],
 }
 const CON_SUELO = ["falda", "capa"]       # chocan con el plano del suelo
+# la capa cuelga en semicírculo de la espalda a los costados y nunca debe pasar por delante: un plano pegado al pecho, a la
+# altura del costado (z en reposo, el personaje mira a +z), que la deja detrás. Las cápsulas solo la paran por las
+# articulaciones y, al flotar tanto, daba la vuelta por delante y la tela entre dos cadenas cruzaba brazos, cintura y falda
+const ESPALDA = {"capa": {"hueso": "UpperChest", "z": 0.04}}
 const PRENDAS = {
 	"Interior": ["Vidente_Interior"],
 	"Corpino": ["Vidente_Corpino"],
@@ -127,6 +131,18 @@ static func _fisica(inst: Node3D, sk: Skeleton3D, fisica: Dictionary, nombre: St
 	suelo.position_offset = raiz * Vector3(0, 0.015, 0)
 	suelo.rotation_offset = Quaternion(Vector3.UP, (raiz.basis * Vector3.UP).normalized())
 	capsulas["suelo"] = suelo
+	for grupo in ESPALDA:
+		if grupo in grupos:
+			var e: Dictionary = ESPALDA[grupo]
+			var plano := SpringBoneCollisionPlane3D.new()
+			plano.name = "espalda_" + grupo
+			sim.add_child(plano)
+			plano.bone_name = e.hueso
+			var rest := sk.get_bone_global_rest(sk.find_bone(e.hueso))
+			var inv := rest.affine_inverse()
+			plano.position_offset = inv * Vector3(0.0, rest.origin.y, e.z)
+			plano.rotation_offset = Quaternion(Vector3.UP, (inv.basis * Vector3(0.0, 0.0, -1.0)).normalized())    # normal: atrás
+			capsulas["espalda_" + grupo] = plano
 	sim.setting_count = cadenas.size()
 	var faltan := []
 	for i in cadenas.size():
@@ -151,6 +167,8 @@ static func _fisica(inst: Node3D, sk: Skeleton3D, fisica: Dictionary, nombre: St
 		var choques: Array = gr.colisiones.duplicate()
 		if c.grupo in CON_SUELO:
 			choques.append("suelo")
+		if ESPALDA.has(c.grupo):
+			choques.append("espalda_" + c.grupo)
 		sim.set_collision_count(i, choques.size())
 		for k in choques.size():
 			sim.set_collision_path(i, k, sim.get_path_to(capsulas[choques[k]]))
@@ -161,8 +179,11 @@ static func _fisica(inst: Node3D, sk: Skeleton3D, fisica: Dictionary, nombre: St
 
 # el aire al avanzar: empuja la ropa hacia atrás según la velocidad (m/s, en el mundo); llamar cada vez que cambie
 static func estela(montaje: Dictionary, velocidad: Vector3) -> void:
+	# el simulador toma la fuerza en el espacio del esqueleto, que gira con el modelo: sin pasarla, el aire solo empujaba
+	# hacia atrás yendo hacia +z (hacia -z metía la capa por el cuerpo)
+	var al_esqueleto := (montaje.esqueleto as Skeleton3D).global_basis.get_rotation_quaternion().inverse()
 	for f in montaje.fisicas:
-		(f.fisica as SpringBoneSimulator3D).external_force = (-velocidad * f.estela).limit_length(f.tope)
+		(f.fisica as SpringBoneSimulator3D).external_force = al_esqueleto * (-velocidad * f.estela).limit_length(f.tope)
 
 
 ## Vuelve a poner la ropa en reposo (al teletransportar o levantarse).

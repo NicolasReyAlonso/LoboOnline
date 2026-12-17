@@ -92,4 +92,7 @@ static func montar(inst: Node3D, fisica: Dictionary) -> Dictionary:
 
 # empuja la camisa hacia atrás según la velocidad del personaje (m/s, en el mundo); llamar cada vez que cambie
 static func estela(montaje: Dictionary, velocidad: Vector3) -> void:
-	montaje.fisica.external_force = (-velocidad * montaje.estela).limit_length(ESTELA_MAXIMA)
+	# el simulador toma la fuerza en el espacio del esqueleto, que gira con el modelo: sin pasarla, el aire solo empujaba
+	# hacia atrás yendo hacia +z (hacia -z metía la capa por el cuerpo)
+	var al_esqueleto := (montaje.esqueleto as Skeleton3D).global_basis.get_rotation_quaternion().inverse()
+	montaje.fisica.external_force = al_esqueleto * (-velocidad * montaje.estela).limit_length(ESTELA_MAXIMA)

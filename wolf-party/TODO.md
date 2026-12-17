@@ -26,8 +26,12 @@ Ninguno apuntado.
 - [x] La ropa suelta atravesaba el cuerpo al dar la vuelta, pararse o girar (el `SpringBoneSimulator3D` solo choca por las
   articulaciones): `comun/ropa_colisiones.gd` en la vidente, la bruja, Baltasar y el elfo, prueba `prueba_ropa_mov`. Peor
   penetración de 5–9 cm a 0–3 cm y de ~150 fotogramas por escena con más de 1 cm a 0–8; cuesta 0,3–0,45 ms por personaje
-  cercano y visible (medido en el editor). Pendiente: la capa de la vidente da la vuelta por delante del cuerpo al girar
-  (lo rodea, no lo atraviesa), y medir el coste con ~20 personajes en una partida en red.
+  cercano y visible (medido en el editor). Pendiente: medir el coste con ~20 personajes en una partida en red.
+- [x] La capa de la vidente se metía por delante del cuerpo andando en ciertas direcciones: el aire de `estela()` se daba
+  en el espacio del mundo y el simulador lo toma en el del esqueleto (solo empujaba hacia atrás yendo hacia +z). Ahora se
+  gira al esqueleto en todos los personajes, y la capa lleva un plano en el pecho que no la deja pasar por delante
+  (`prueba_ropa_mov ... direcciones` y `giros`: la capa no pasa de 2,4 cm por delante del pecho en ninguna dirección).
+  Ojo: en la bruja el pecho va en el mismo simulador, así que su balanceo con el aire ya no depende de hacia dónde corre.
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,

@@ -42,7 +42,11 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
   simuladores, `RopaColisiones` (`comun/ropa_colisiones.gd`, lo crea el `montaje.gd` de la vidente, la bruja, Baltasar y
   el elfo con los grupos de ropa de su `fisica.json`; a Papá Noel y al cazador no les hace falta) mira también el medio de
   cada tramo contra las mismas cápsulas y gira el hueso hacia fuera; solo con los personajes que están cerca de la cámara
-  y dentro de ella, y se apaga con el ragdoll. El pelo y las físicas de pecho, culo y paquete no pasan por ahí.
+  y dentro de ella, y se apaga con el ragdoll. El pelo y las físicas de pecho, culo y paquete no pasan por ahí. La capa de la vidente lleva además, en su simulador, un plano
+  pegado al pecho (`ESPALDA`, `montaje.gd`) que no la deja pasar por delante de los costados.
+- El aire al avanzar (`Montaje.estela()` de cada personaje) es `external_force` del simulador, que va **en el espacio del
+  esqueleto** (gira con el modelo): la velocidad del mundo hay que girarla antes. Si no, solo empuja hacia atrás yendo
+  hacia +z; hacia -z mete la ropa por el cuerpo.
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
 ## Añadir un personaje
@@ -477,7 +481,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- /r
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_toon.tscn -- /ruta/para/fotos   # todos, de día, al ocaso y de noche; "antes" sin toon, solo=lobo,bruja, horas=10,0
 ```
 ```bash
-godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa_mov.tscn -- /ruta vidente 0 -1   # cuánto se mete la ropa en el cuerpo corriendo y girando; "sin" sin RopaColisiones, "fotos" del giro
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa_mov.tscn -- /ruta vidente 0 -1   # cuánto se mete la ropa en el cuerpo corriendo y girando; "sin" sin RopaColisiones, "fotos" del giro, "direcciones" fotos en 8 direcciones, "giros"
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente

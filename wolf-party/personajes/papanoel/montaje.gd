@@ -122,9 +122,12 @@ static func _fisica(inst: Node3D, sk: Skeleton3D, fisica: Dictionary, grupo: Str
 
 # el aire al avanzar: empuja hacia atrás según la velocidad (m/s, en el mundo)
 static func estela(montaje: Dictionary, velocidad: Vector3) -> void:
+	# el simulador toma la fuerza en el espacio del esqueleto, que gira con el modelo: sin pasarla, el aire solo empujaba
+	# hacia atrás yendo hacia +z (hacia -z metía la capa por el cuerpo)
+	var al_esqueleto := (montaje.esqueleto as Skeleton3D).global_basis.get_rotation_quaternion().inverse()
 	for grupo in montaje.fisicas:
 		var e: Array = ESTELA[grupo]
-		(montaje.fisicas[grupo].fisica as SpringBoneSimulator3D).external_force = (-velocidad * e[0]).limit_length(e[1])
+		(montaje.fisicas[grupo].fisica as SpringBoneSimulator3D).external_force = al_esqueleto * (-velocidad * e[0]).limit_length(e[1])
 
 
 ## Vuelve a poner barba, gorro y faldón en reposo (al teletransportarlo).
