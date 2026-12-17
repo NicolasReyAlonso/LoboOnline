@@ -346,7 +346,7 @@ func _delatado(peer: int) -> void:
 	_delatados[peer] = true
 	var p := partida.personaje_de(peer)
 	if p:
-		_vestir(p)
+		NubeRevelar.lanzar(p, _vestir.bind(p))
 	_avisar("¡Has visto a %s usar su habilidad! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre])
 
 
@@ -356,7 +356,7 @@ func _delatado(peer: int) -> void:
 func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
 	if es_mio(vidente):
 		_vistos[peer_de(objetivo)] = true
-		_vestir(objetivo)
+		NubeRevelar.lanzar(objetivo, _vestir.bind(objetivo), false)   # la nube morada de la bola ya lo tapa
 		_avisar("La bola te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre])
 	elif es_mio(objetivo):
 		_avisar("¡La vidente te ha descubierto! Sabe lo que eres.")
