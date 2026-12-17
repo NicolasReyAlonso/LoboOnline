@@ -71,6 +71,7 @@ static func montar(inst: Node3D, fisica: Dictionary) -> Dictionary:
 		for k in gr.colisiones.size():
 			sim.set_collision_path(i, k, sim.get_path_to(capsulas[gr.colisiones[k]]))
 	sim.reset()
+	RopaColisiones.crear(sk, fisica, ["falda", "capa"], g)      # después del simulador: aparta la tela del cuerpo
 	return {"estela": float(fisica.get("estela", 0.25)), "esqueleto": sk, "fisica": sim, "mirada": mirada, "capsulas": capsulas, "cadenas_sin_huesos": faltan,
 		"superficies_ocultas": ocultas}
 

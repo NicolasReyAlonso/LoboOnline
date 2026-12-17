@@ -23,6 +23,11 @@ Ninguno apuntado.
   partida. En Godot ya es su propio personaje (`personajes/lobo_albino`).
 - [x] Ragdoll al morir en los nueve (`comun/ragdoll.gd`, gancho `Personaje._cuerpo_muerto`, prueba `prueba_ragdoll`). Pendiente: afinar
   cápsulas y límites por personaje (el lobo, grande, se ve más tosco), probarlo en partida en red y que en la cama se quede en ella.
+- [x] La ropa suelta atravesaba el cuerpo al dar la vuelta, pararse o girar (el `SpringBoneSimulator3D` solo choca por las
+  articulaciones): `comun/ropa_colisiones.gd` en la vidente, la bruja, Baltasar y el elfo, prueba `prueba_ropa_mov`. Peor
+  penetración de 5–9 cm a 0–3 cm y de ~150 fotogramas por escena con más de 1 cm a 0–8; cuesta 0,3–0,45 ms por personaje
+  cercano y visible (medido en el editor). Pendiente: la capa de la vidente da la vuelta por delante del cuerpo al girar
+  (lo rodea, no lo atraviesa), y medir el coste con ~20 personajes en una partida en red.
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,

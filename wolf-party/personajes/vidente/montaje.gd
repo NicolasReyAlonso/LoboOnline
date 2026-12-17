@@ -77,6 +77,7 @@ static func montar(inst: Node3D, carpeta: String) -> Dictionary:
 		var f := _fisica(inst, sk, fisica, n)
 		fisicas.append(f)
 		faltan.append_array(f.faltan)
+	RopaColisiones.crear(sk, fisica, ["capa", "falda", "capelina"], g)      # después de los simuladores: aparta la tela del cuerpo
 	var montaje := {"esqueleto": sk, "mirada": mirada, "fisicas": fisicas, "cadenas_sin_huesos": faltan, "inst": inst, "puestas": {}, "nada": _nada(), "piel_bajo": datos.piel_bajo,
 		"pies": datos.pies, "accesorios": {}, "huesos_accesorio": datos.accesorios}
 	for p in PRENDAS:

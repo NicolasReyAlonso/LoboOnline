@@ -39,6 +39,7 @@ static func montar(inst: Node3D) -> Dictionary:
 	var faltan := []
 	for grupo in fisica.grupos:
 		fisicas[grupo] = _fisica(inst, sk, fisica, grupo, faltan)
+	RopaColisiones.crear(sk, fisica, ["faldon", "chaleco", "bajos"], g)      # después de los simuladores: aparta la tela del cuerpo
 	var mano := BoneAttachment3D.new()
 	mano.name = "Azada"
 	sk.add_child(mano)

@@ -35,8 +35,14 @@ Al exportar para Android hay que marcar el permiso **INTERNET**.
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `mareo.gd` (la animación de aturdido), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
   (mira, avisos, durabilidad, vida, estamina y munición), `torso.gd` (contragira el tronco al apuntar andando), `diana.gd`
-  (muñeco de prácticas), `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry) y `toon/` (el
-  sombreado de los personajes, ver [El toon](#el-toon-de-los-personajes)).
+  (muñeco de prácticas), `diana_que_pega.gd` (el sparring: avisa y pega, para practicar la guardia y el parry),
+  `ropa_colisiones.gd` (ver abajo) y `toon/` (el sombreado de los personajes, ver [El toon](#el-toon-de-los-personajes)).
+- La ropa suelta (capas, faldas, faldones) va con `SpringBoneSimulator3D`, que solo choca con el cuerpo por las
+  articulaciones: un tramo largo entre dos se cuela por un muslo o el torso al dar la vuelta o pararse. Detrás de los
+  simuladores, `RopaColisiones` (`comun/ropa_colisiones.gd`, lo crea el `montaje.gd` de la vidente, la bruja, Baltasar y
+  el elfo con los grupos de ropa de su `fisica.json`; a Papá Noel y al cazador no les hace falta) mira también el medio de
+  cada tramo contra las mismas cápsulas y gira el hueso hacia fuera; solo con los personajes que están cerca de la cámara
+  y dentro de ella, y se apaga con el ragdoll. El pelo y las físicas de pecho, culo y paquete no pasan por ahí.
 - `personajes/<nombre>/`: escena, script y `ficha.tres` de cada uno.
 
 ## Añadir un personaje
@@ -469,6 +475,12 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- /r
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_toon.tscn -- /ruta/para/fotos   # todos, de día, al ocaso y de noche; "antes" sin toon, solo=lobo,bruja, horas=10,0
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa_mov.tscn -- /ruta vidente 0 -1   # cuánto se mete la ropa en el cuerpo corriendo y girando; "sin" sin RopaColisiones, "fotos" del giro
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

@@ -47,6 +47,8 @@ static func activar_personaje(p: Personaje) -> PhysicalBoneSimulator3D:
 	for m in sk.get_children():
 		if m is SkeletonModifier3D and m.get_script() and (m.get_script() as Script).resource_path.get_file() == "mirada.gd":
 			(m as SkeletonModifier3D).active = false
+		elif m is RopaColisiones:              # va antes del ragdoll: apartaría la tela del cuerpo de antes de caer
+			(m as SkeletonModifier3D).active = false
 	return activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z))
 
 
