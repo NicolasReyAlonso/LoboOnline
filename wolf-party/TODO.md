@@ -31,7 +31,8 @@ Ninguno apuntado.
   en el espacio del mundo y el simulador lo toma en el del esqueleto (solo empujaba hacia atrás yendo hacia +z). Ahora se
   gira al esqueleto en todos los personajes, y la capa lleva un plano en el pecho que no la deja pasar por delante
   (`prueba_ropa_mov ... direcciones` y `giros`: la capa no pasa de 2,4 cm por delante del pecho en ninguna dirección).
-  Ojo: en la bruja el pecho va en el mismo simulador, así que su balanceo con el aire ya no depende de hacia dónde corre.
+  En la bruja el pecho va en el mismo simulador, así que su balanceo con el aire ya no depende de hacia dónde corre; de
+  paso, rebote algo más exagerado (rigidez 0,32, arrastre 0,075, gravedad 0,036: andando 50° frente a 39°, igual en reposo).
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,
