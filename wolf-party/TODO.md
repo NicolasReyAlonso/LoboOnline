@@ -10,7 +10,6 @@ Ninguno apuntado.
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
 ## Personajes
-- [ ] Vidente: el poder especial. La bola de cristal y la vela ya se recogen por las casas, pero no hacen nada.
 - [ ] Vidente: efectos de las cartas.
 - [ ] Bruja: poción verde.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
@@ -22,6 +21,8 @@ Ninguno apuntado.
 - [ ] Lobo albino: su rol en el Backend. Es un lobo del bando del poblado (`team: 'village'`), pero no existe ese rol
   (`Backend/src/game/types.ts`: solo `werewolf` y los del poblado). Falta decidir si tiene poder y cuántos puede haber por
   partida. En Godot ya es su propio personaje (`personajes/lobo_albino`).
+- [ ] Ragdoll al morir: hecho en el elfo (`comun/ragdoll.gd`, prueba `prueba_ragdoll`). Falta ponérselo al resto (los nombres de huesos son
+  los mismos; hay que revisar cápsulas y límites, y el lobo y la bruja con sus físicas), y que en la cama se quede en ella.
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
 - [ ] Morir al caer de muy alto.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,

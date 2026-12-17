@@ -388,7 +388,14 @@ func _morir() -> void:
 	collision_layer = 0
 	if escudo:
 		escudo.quitar()
+	if cama == null:
+		_cuerpo_muerto()
 	ha_muerto.emit()
+
+
+## Qué se le queda de cuerpo al morir. Por defecto, el modelo tumbado de _derribar; los que tienen ragdoll lo ponen aquí.
+func _cuerpo_muerto() -> void:
+	pass
 
 
 ## (servidor) Muere sin más, en todos los equipos: la noche le pilla fuera de la cama, o lo echan en una votación.
