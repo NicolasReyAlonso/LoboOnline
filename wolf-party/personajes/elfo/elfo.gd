@@ -546,12 +546,6 @@ func _derribar(si: bool) -> void:
 		_levantandose = 0.0
 
 
-## Al morir se queda ragdoll: sin animaciones y con huesos físicos (comun/ragdoll.gd).
-func _cuerpo_muerto() -> void:
-	var arboles: Array[Node] = [arbol, anim_player]
-	Ragdoll.activar(montaje.esqueleto, arboles, Vector3(velocity.x, 0.0, velocity.z))
-
-
 # --- marcador y cambios de golpe -------------------------------------------------------------------------------------
 
 func info() -> String:

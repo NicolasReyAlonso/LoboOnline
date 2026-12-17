@@ -95,6 +95,7 @@ var escudo: Escudo                       ## el que le ha puesto Baltasar, mientr
 var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
 var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
 var asesino: Node                        ## (servidor) quien le ha dado el golpe que lo ha matado (null: la noche, una votación)
+var _tween_derribo: Tween                # el de _derribar (el ragdoll lo corta)
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -174,6 +175,7 @@ func _bloqueado() -> bool:
 ## Caer al suelo (si) o levantarse (no) con la vida a 0. Por defecto se tumba el modelo de espaldas.
 func _derribar(si: bool) -> void:
 	var t := create_tween()
+	_tween_derribo = t
 	t.tween_property(modelo, "rotation:x", -PI / 2.0 if si else 0.0, 0.45 if si else 0.6) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if si else Tween.EASE_IN_OUT)
 
@@ -393,9 +395,12 @@ func _morir() -> void:
 	ha_muerto.emit()
 
 
-## Qué se le queda de cuerpo al morir. Por defecto, el modelo tumbado de _derribar; los que tienen ragdoll lo ponen aquí.
+## Qué se le queda de cuerpo al morir: un ragdoll (comun/ragdoll.gd) que sigue de donde estuviera.
 func _cuerpo_muerto() -> void:
-	pass
+	if _tween_derribo and _tween_derribo.is_valid():
+		_tween_derribo.kill()
+	modelo.rotation.x = 0.0
+	Ragdoll.activar_personaje(self)
 
 
 ## (servidor) Muere sin más, en todos los equipos: la noche le pilla fuera de la cama, o lo echan en una votación.

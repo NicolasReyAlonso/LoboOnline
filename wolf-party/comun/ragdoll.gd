@@ -7,6 +7,9 @@ extends RefCounted
 ## Vale para cualquier esqueleto con los nombres humanoides (Hips, Spine, LeftUpperLeg...). Lo demás (faldas, capas,
 ## pelo...) cuelga de estos huesos y se va con ellos.
 
+## Alto de la cabeza del elfo, con el que están medidas las cápsulas: en los demás se escalan según su altura.
+const ALTO_REF := 1.24
+
 ## Una cápsula por hueso: "hasta" es el hueso hacia donde se estira (sin él, una esfera), "r" el radio (m), "masa" (kg)
 ## y la articulación con su padre: "cono" (swing y twist, en grados), "bisagra" (de "min" a "max", en grados) o nada.
 const HUESOS: Array[Dictionary] = [
@@ -15,7 +18,7 @@ const HUESOS: Array[Dictionary] = [
 	{"hueso": "Chest", "hasta": "UpperChest", "r": 0.14, "masa": 8.0, "cono": [20.0, 15.0]},
 	{"hueso": "UpperChest", "hasta": "Neck", "r": 0.15, "masa": 8.0, "cono": [20.0, 15.0]},
 	{"hueso": "Neck", "hasta": "Head", "r": 0.06, "masa": 1.5, "cono": [35.0, 30.0]},
-	{"hueso": "Head", "hasta": "Gorro_0", "r": 0.11, "masa": 4.0, "cono": [35.0, 30.0]},
+	{"hueso": "Head", "hasta": "", "arriba": 0.11, "r": 0.11, "masa": 4.0, "cono": [35.0, 30.0]},
 	{"hueso": "LeftUpperArm", "hasta": "LeftLowerArm", "r": 0.05, "masa": 2.0, "cono": [80.0, 40.0]},
 	{"hueso": "LeftLowerArm", "hasta": "LeftHand", "r": 0.045, "masa": 1.5, "cono": [60.0, 25.0]},
 	{"hueso": "LeftHand", "hasta": "LeftMiddleProximal", "r": 0.04, "masa": 0.6, "cono": [40.0, 20.0]},
@@ -31,6 +34,22 @@ const HUESOS: Array[Dictionary] = [
 ]
 
 
+## Deja a "p" hecho un ragdoll: el primer esqueleto de su modelo y todo lo que lo anima. Lo que lo mira (Mirada) se apaga,
+## que movería la cabeza; las físicas de faldas, pelo y demás siguen.
+static func activar_personaje(p: Personaje) -> PhysicalBoneSimulator3D:
+	var sks := p.modelo.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return null
+	var sk := sks[0] as Skeleton3D
+	var arboles: Array[Node] = []
+	arboles.append_array(p.modelo.find_children("*", "AnimationTree", true, false))
+	arboles.append_array(p.modelo.find_children("*", "AnimationPlayer", true, false))
+	for m in sk.get_children():
+		if m is SkeletonModifier3D and m.get_script() and (m.get_script() as Script).resource_path.get_file() == "mirada.gd":
+			(m as SkeletonModifier3D).active = false
+	return activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z))
+
+
 ## Deja a "esqueleto" hecho un ragdoll. "arboles": lo que anima (AnimationTree, AnimationPlayer...), que se para.
 ## "impulso": la velocidad que llevaba, para que siga cayendo hacia donde iba.
 static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vector3.ZERO) -> PhysicalBoneSimulator3D:
@@ -39,6 +58,7 @@ static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vect
 			(a as AnimationTree).active = false
 		elif a is AnimationPlayer:
 			(a as AnimationPlayer).stop()
+	var k := maxf(esqueleto.get_bone_global_rest(maxi(esqueleto.find_bone("Head"), 0)).origin.y / ALTO_REF, 0.3)
 	var sim := PhysicalBoneSimulator3D.new()
 	sim.name = "Ragdoll"
 	esqueleto.add_child(sim)
@@ -47,7 +67,7 @@ static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vect
 		var i := esqueleto.find_bone(h.hueso)
 		if i < 0:
 			continue
-		var fisico := _hueso_fisico(esqueleto, i, h)
+		var fisico := _hueso_fisico(esqueleto, i, h, k)
 		sim.add_child(fisico)
 		cuerpos[h.hueso] = fisico
 	sim.physical_bones_start_simulation()
@@ -58,11 +78,11 @@ static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vect
 	return sim
 
 
-static func _hueso_fisico(sk: Skeleton3D, i: int, h: Dictionary) -> PhysicalBone3D:
+static func _hueso_fisico(sk: Skeleton3D, i: int, h: Dictionary, k: float) -> PhysicalBone3D:
 	var f := PhysicalBone3D.new()
 	f.name = "Fisico_" + String(h.hueso)
 	f.bone_name = h.hueso
-	f.mass = h.masa
+	f.mass = h.masa * k * k
 	f.linear_damp = 0.15
 	f.angular_damp = 2.0
 	f.friction = 0.9
@@ -74,16 +94,19 @@ static func _hueso_fisico(sk: Skeleton3D, i: int, h: Dictionary) -> PhysicalBone
 	if j >= 0:
 		var pose := sk.get_bone_global_rest(i)
 		al_hijo = pose.basis.inverse() * (sk.get_bone_global_rest(j).origin - pose.origin)
+	var r: float = h.r * k
 	if al_hijo.length() > 0.02:
 		var c := CapsuleShape3D.new()
-		c.radius = h.r
-		c.height = maxf(al_hijo.length() + h.r * 2.0, h.r * 2.0 + 0.01)
+		c.radius = r
+		c.height = maxf(al_hijo.length() + r * 2.0, r * 2.0 + 0.01)
 		forma.shape = c
 		forma.transform = Transform3D(Basis(Quaternion(Vector3.UP, al_hijo.normalized())), al_hijo / 2.0)
 	else:
 		var s := SphereShape3D.new()
-		s.radius = h.r
+		s.radius = r
 		forma.shape = s
+		if h.has("arriba"):            # una esfera encima del hueso (la cabeza)
+			forma.position = sk.get_bone_global_rest(i).basis.inverse() * Vector3.UP * float(h.arriba) * k
 	f.add_child(forma)
 	if h.has("cono"):
 		f.joint_type = PhysicalBone3D.JOINT_TYPE_CONE

@@ -13,10 +13,10 @@ func _ready() -> void:
 	var suelo := StaticBody3D.new()
 	var c := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(40, 1, 40)
+	caja.size = Vector3(40, 1, 120)
 	c.shape = caja
 	suelo.add_child(c)
-	suelo.position.y = -0.5
+	suelo.position = Vector3(0, -0.5, -30)
 	var m := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = caja.size
@@ -26,24 +26,30 @@ func _ready() -> void:
 	var sol := DirectionalLight3D.new()
 	sol.rotation_degrees = Vector3(-50, 30, 0)
 	add_child(sol)
-	var e := (load("res://personajes/elfo/elfo.tscn") as PackedScene).instantiate() as Elfo
-	add_child(e)
+	var nombres := ["lobo", "lobo_albino", "bruja", "cazador", "vidente", "papanoel", "baltasar", "cupido", "elfo"]
+	var todos: Array[Personaje] = []
+	for k in nombres.size():
+		var p := (load("res://personajes/%s/%s.tscn" % [nombres[k], nombres[k]]) as PackedScene).instantiate() as Personaje
+		add_child(p)
+		p.position = Vector3((k % 3 - 1) * 3.0, 0.05, -(k / 3) * 12.0)
+		todos.append(p)
 	var cam := Camera3D.new()
 	add_child(cam)
-	cam.look_at_from_position(Vector3(1.6, 1.4, 1.9), Vector3(0, 0.3, -0.6))
+	cam.fov = 38.0
 	cam.current = true
-	await seg(1.0)
-	await foto("0_de_pie")
-	e.velocity = Vector3(0, 0, -2.0)
-	e._morir()
-	var n := 0
-	for t in [0.3, 0.7, 1.2, 2.5, 5.0]:
-		await seg(t - (0.0 if n == 0 else [0.3, 0.7, 1.2, 2.5, 5.0][n - 1]))
-		await foto("%d_muerto_%.1fs" % [n + 1, t])
-		n += 1
-	var sk: Skeleton3D = e.montaje.esqueleto
-	var hips := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Hips")).origin
-	print("caderas ", hips, " ragdoll: ", sk.get_node_or_null("Ragdoll"))
+	await seg(1.2)
+	await foto_grupos("0_de_pie", cam)
+	for p in todos:
+		p.velocity = Vector3(0, 0, -1.5)
+		p._morir()
+	var antes := 0.0
+	for t in [0.4, 0.9, 2.0, 5.0]:
+		await seg(t - antes)
+		antes = t
+		await foto_grupos("muertos_%.1fs" % t, cam)
+	for k in todos.size():
+		var sk := todos[k].modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		print(nombres[k], " ragdoll: ", sk.get_node_or_null("Ragdoll") != null, " caderas y=%.2f" % (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Hips")).origin).y)
 	get_tree().quit()
 
 
@@ -54,3 +60,9 @@ func seg(s: float) -> void:
 func foto(nombre: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, nombre])
+
+
+func foto_grupos(nombre: String, cam: Camera3D) -> void:
+	for g in 3:
+		cam.look_at_from_position(Vector3(0, 2.6, -g * 12.0 + 6.0), Vector3(0, 0.3, -g * 12.0))
+		await foto("%s_g%d" % [nombre, g])
