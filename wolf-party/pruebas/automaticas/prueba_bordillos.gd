@@ -216,13 +216,36 @@ func _de_lado() -> void:
 	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
 	await seg(0.6)
 	var ini := v.global_position
+	var con_anim := d.has("lateral_anim_m_s")
 	tecla(KEY_D, true)
-	await seg(1.0)
+	await seg(0.4)
+	if con_anim:
+		comprobar("yendo a la derecha, anima colgado_lateral_der", v.estado_anim == &"colgado_lateral_der", v.estado_anim)
+		var sin_mano := 0                              # fotogramas en los que ninguna muñeca está en el canto
+		var alta := 0.0
+		for i in 30:
+			await _pose_al_dia()
+			var ms := _manos()
+			var en_canto := 0
+			for m: Vector3 in ms:
+				alta = maxf(alta, m.y - COLGAR - 0.04)
+				if absf(m.y - COLGAR - 0.04) < 0.05 and absf(m.z - Z_PARED) < 0.08:
+					en_canto += 1
+			sin_mano += 1 if en_canto == 0 else 0
+			await seg(0.02)
+		comprobar("mano sobre mano: siempre una muñeca en el canto (y la otra se levanta hasta %.0f cm)" % (alta * 100.0), sin_mano == 0 and alta > 0.04, [sin_mano, alta])
+		await foto("colgado_de_lado_andando")
+	tecla(KEY_D, true)
+	await seg(0.6)
 	tecla(KEY_D, false)
+	await seg(0.4)
 	await _pose_al_dia()
+	if con_anim:
+		comprobar("al parar vuelve a colgado", v.estado_anim == &"colgado", v.estado_anim)
 	var dx := v.global_position.x - ini.x
-	comprobar("colgado, D lo lleva a la derecha a %.1f m/s (%.2f m en 1 s)" % [v_lat, dx], v.fase == Personaje.Fase.COLGADO
-		and absf(dx - v_lat) < 0.12 * v_lat + 0.05, [Personaje.Fase.keys()[v.fase], dx])
+	var t_d := 1.4 if con_anim else 1.0            # con animaciones propias se pulsa D 0,4 s más (para fotografiarlas)
+	comprobar("colgado, D lo lleva a la derecha a %.1f m/s (%.2f m en %.1f s)" % [v_lat, dx, t_d], v.fase == Personaje.Fase.COLGADO
+		and absf(dx - v_lat * t_d) < 0.2 * v_lat * t_d + 0.05, [Personaje.Fase.keys()[v.fase], dx])
 	comprobar("sin cambiar de altura ni de pared", absf(v.global_position.y - ini.y) < 0.01 and absf(v.global_position.z - ini.z) < 0.01,
 		v.global_position - ini)
 	comprobar("con las manos en el canto", _manos_en(COLGAR), _manos())
@@ -234,7 +257,10 @@ func _de_lado() -> void:
 	comprobar("sin pulsar nada, se queda donde está", v.global_position.distance_to(quieto) < 0.001, v.global_position - quieto)
 	await foto("colgado_de_lado")
 	tecla(KEY_A, true)                                  # a la izquierda hasta que se acabe el muro (3 m de ancho)
-	await seg(4.0)
+	await seg(0.4)
+	if con_anim:
+		comprobar("yendo a la izquierda, anima colgado_lateral_izq", v.estado_anim == &"colgado_lateral_izq", v.estado_anim)
+	await seg(3.6)
 	tecla(KEY_A, false)
 	var x_izq := v.global_position.x
 	comprobar("A: va a la izquierda y se para antes del final del muro (x %.2f)" % x_izq, v.fase == Personaje.Fase.COLGADO

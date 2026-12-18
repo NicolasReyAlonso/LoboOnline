@@ -223,8 +223,10 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
   metro que alcanza colgado (`Personaje.velocidad_lateral`: el lobo 0,7 m/s, el elfo y Cupido 0,5; con `"lateral_m_s"` en sus medidas
   se cambia, y 0 lo desactiva): en cada paso se vuelve a buscar el canto en el sitio
   nuevo (mismos rayos que al agarrarse) y solo se mueve si sigue habiendo uno del que colgarse, a la misma altura y en la
-  misma pared; donde se acaba el muro, una esquina o algo en medio, se para. No tiene animación propia: se desliza con la
-  pose de `colgado`.
+  misma pared; donde se acaba el muro, una esquina o algo en medio, se para. Los personajes con animaciones propias de ir de
+  lado (hoy solo el lobo y el albino: `colgado_lateral_der` y `colgado_lateral_izq`, mano sobre mano) las ponen con
+  `"lateral_anim_m_s"` en sus medidas (lo que avanza el cuerpo en un ciclo); el ritmo de la animación se ajusta a
+  `velocidad_lateral()` con un `TimeScale` y, al soltar A / D, vuelve a `colgado`. Los demás se deslizan con la pose de `colgado`.
   No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
   Si el canto desaparece (una barricada rota), se cae.
 - **Qué vale como canto**: una pared casi vertical con suelo plano encima, sitio para las dos manos y para estar de pie arriba.

@@ -984,14 +984,18 @@ func _en_bordillo(delta: float) -> void:
 			dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
 		hacia = -dir.dot(n)
 		de_lado = dir.dot(Vector3.UP.cross(n))
-	_empuja_t = _empuja_t + delta if hacia > 0.5 and estado_anim == &"colgado" else 0.0
+	var quieto_colgado := estado_anim == &"colgado" or estado_anim.begins_with("colgado_lateral")
+	_empuja_t = _empuja_t + delta if hacia > 0.5 and quieto_colgado else 0.0
 	if controlable and (tecla(&"descender") or hacia < -0.5):
 		_soltarse()
 	elif controlable and (tecla_recien(&"saltar") or _empuja_t >= EMPUJA_S) and Bordillos.cabe(self, _canto.arriba):
 		_empezar_subida(_canto, &"subir")
 	else:
-		if controlable and estado_anim == &"colgado" and absf(hacia) < LATERAL_HACIA_MAX and absf(de_lado) > LATERAL_MIN:
-			_desplazarse_colgado(de_lado * velocidad_lateral() * delta)
+		var movio := false
+		if controlable and quieto_colgado and absf(hacia) < LATERAL_HACIA_MAX and absf(de_lado) > LATERAL_MIN:
+			movio = _desplazarse_colgado(de_lado * velocidad_lateral() * delta)
+		if quieto_colgado and _trepar.has("lateral_anim_m_s"):      # con animaciones propias para ir de lado
+			_viajar((&"colgado_lateral_der" if de_lado > 0.0 else &"colgado_lateral_izq") if movio else &"colgado")
 		_seguir_desfase(delta)
 
 
@@ -1004,10 +1008,10 @@ func velocidad_lateral() -> float:
 ## Colgado, un paso de "paso" m a lo largo del canto (con signo: hacia la derecha de quien mira la pared es el sentido de
 ## Vector3.UP.cross(normal)): si en el sitio nuevo sigue habiendo un canto del que colgarse, a la misma altura y en la
 ## misma pared (se mira con los mismos rayos que al agarrarse), se pasa a él; si no (se acaba el canto, una esquina, algo
-## en medio), se queda donde está.
-func _desplazarse_colgado(paso: float) -> void:
+## en medio), se queda donde está. Devuelve si se ha movido.
+func _desplazarse_colgado(paso: float) -> bool:
 	if paso == 0.0:
-		return
+		return false
 	var antes := global_position
 	var n: Vector3 = _canto.normal
 	global_position = antes + Vector3.UP.cross(n) * paso
@@ -1015,9 +1019,10 @@ func _desplazarse_colgado(paso: float) -> void:
 	global_position = antes
 	if c.is_empty() or c.tipo != &"colgar" or (c.normal as Vector3).dot(n) < 0.9 \
 			or absf((c.colgado as Vector3).y - antes.y) > LATERAL_ALTURA_MAX:
-		return
+		return false
 	_canto = c
 	global_position = c.colgado
+	return true
 
 
 func _subiendo(delta: float) -> void:

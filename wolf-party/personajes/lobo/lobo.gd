@@ -38,9 +38,11 @@ const MAREO := {"periodo": 2.1, "baja": 0.07, "abre": 0.05, "vaiven": 0.05, "enc
 
 # Fundido al entrar en cada estado de la máquina de estados (s)
 const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06,
-	&"agarrarse": 0.08, &"colgado": 0.15, &"subir": 0.1, &"encaramarse": 0.1}
+	&"agarrarse": 0.08, &"colgado": 0.15, &"subir": 0.1, &"encaramarse": 0.1,
+	&"colgado_lateral_der": 0.12, &"colgado_lateral_izq": 0.12}
 ## Las medidas de sus animaciones de los cantos (lobo-characters, pipeline/bordillos.py; export/lobo_v41/informe.json)
-const BORDILLOS := {"pared_m": 0.52, "canto_m": 2.08, "encaramarse_canto_m": 1.05, "arriba_m": 0.62, "radio_capsula_m": 0.5}
+const BORDILLOS := {"pared_m": 0.52, "canto_m": 2.08, "encaramarse_canto_m": 1.05, "arriba_m": 0.62, "radio_capsula_m": 0.5,
+	"lateral_anim_m_s": 0.6667}   # y a lo que avanzan por el canto sus animaciones colgado_lateral_der / _izq (una vuelta: 0,4 m en 0,6 s)
 ## Su ragdoll (Ragdoll.activar): es grande y pesado, y con los límites de un humano normal se doblaba por la espalda y
 ## acababa hecho un ovillo. Columna y cuello más rígidos, y los giros se frenan más.
 const RAGDOLL := {
@@ -176,8 +178,17 @@ func _crear_arbol() -> void:
 	for i in 4:
 		var e: StringName = [&"agarrarse", &"colgado", &"subir", &"encaramarse"][i]
 		estados.add_node(e, _nodo_anim(e), Vector2(1200, 100 * i))
+	for i in 2:                                  # de lado por el canto: a la velocidad a la que va el cuerpo (ver _poner_estado)
+		var e: StringName = [&"colgado_lateral_der", &"colgado_lateral_izq"][i]
+		var ritmo := AnimationNodeBlendTree.new()
+		var marcha := AnimationNodeTimeScale.new()
+		ritmo.add_node(&"anim", _nodo_anim(e), Vector2(0, 0))
+		ritmo.add_node(&"ritmo", marcha, Vector2(250, 0))
+		ritmo.connect_node(&"ritmo", 0, &"anim")
+		ritmo.connect_node(&"output", 0, &"ritmo")
+		estados.add_node(e, ritmo, Vector2(1500, 100 * i))
 	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo", &"aturdido",
-		&"agarrarse", &"colgado", &"subir", &"encaramarse"]
+		&"agarrarse", &"colgado", &"subir", &"encaramarse", &"colgado_lateral_der", &"colgado_lateral_izq"]
 	for a in nombres:
 		for b in nombres:
 			if a == b:
@@ -232,6 +243,8 @@ func _crear_arbol() -> void:
 # --- lo que pide Personaje --------------------------------------------------------------------------------------
 
 func _poner_estado(estado: StringName) -> void:
+	if estado.begins_with("colgado_lateral"):    # el ciclo avanza lo que el cuerpo: más lento o más rápido según su velocidad
+		arbol.set("parameters/estados/%s/ritmo/scale" % estado, velocidad_lateral() / float(BORDILLOS.lateral_anim_m_s))
 	if estado == &"subir":                       # empieza en la pose de colgado: ya, sin esperar al viaje de la máquina
 		reproduccion.start(estado)               # (si no, el esqueleto va por detrás del cuerpo y las manos se despegan)
 	else:

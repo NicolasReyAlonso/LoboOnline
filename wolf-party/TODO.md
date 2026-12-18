@@ -45,7 +45,11 @@ Ninguno apuntado.
 - [x] Bordillos: moverse de lado colgado (A / D, `_desplazarse_colgado` en `personaje.gd`, en todos los personajes: 0,34 m/s por
   cada m que alcanzan colgados, `velocidad_lateral()`). Se desliza con la pose de colgado, sin mover las manos ni los pies.
   Probarlo en red.
-- [ ] Animaciones de moverse de lado colgado (una por personaje, hoy se desliza con la pose de `colgado`): las manos tienen
-  que ir pasando por el canto, una por delante de la otra, y el cuerpo y las piernas acompañar. Hay que hacerlas (en
-  `lobo-characters`, como `agarrarse`, `colgado`, `subir` y `encaramarse`) y engancharlas en el árbol de cada personaje, con la
-  velocidad de la animación atada a `velocidad_lateral()`.
+- [x] Animaciones de moverse de lado colgado del lobo y el albino (`colgado_lateral_der_loop` / `_izq_loop` en
+  `lobo-characters`, `pipeline/bordillos.py`; en `lobo.gd`, estados `colgado_lateral_der` / `_izq` con el ritmo atado a
+  `velocidad_lateral()`). Probado con `prueba_bordillos`.
+- [ ] Animaciones de moverse de lado colgado del resto (cazador, vidente, bruja, elfo, Cupido, Baltasar y Papá Noel; hoy se
+  deslizan con la pose de `colgado`): las manos pasando por el canto, una por delante de la otra, y el cuerpo y las piernas
+  acompañando. Se hacen en `lobo-characters` como las del lobo y se enganchan en el árbol de cada uno poniendo
+  `"lateral_anim_m_s"` en sus medidas.
+- [ ] Daño por caída: morir (o perder vida) al caer de muy alto.
