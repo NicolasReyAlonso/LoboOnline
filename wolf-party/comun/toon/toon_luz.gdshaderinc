@@ -2,6 +2,10 @@
 // contraluz del terciopelo, reflejo pintado del metal). Los valores son los de un EstiloToon (estilo_toon.gd).
 // Quien lo incluya pone TOON(color, rugosidad, metal, oclusion) en fragment().
 
+// El destello rojo al perder vida (Personaje._destello_golpe): una variable por modelo, no por material, que los materiales se
+// reparten entre todos los que los comparten. 0 = nada, 1 = todo rojo.
+instance uniform float golpe : hint_range(0.0, 1.0) = 0.0;
+
 group_uniforms luz;
 uniform float corte : hint_range(-1.0, 1.0) = 0.05;                // dónde empieza la sombra (0: justo de perfil a la luz)
 uniform float suave : hint_range(0.001, 0.5) = 0.03;               // lo difuminado del paso de luz a sombra
@@ -62,7 +66,7 @@ float toon_relleno(vec3 n, vec3 arriba, float ocl) {
 
 // (las varyings solo se pueden escribir dentro de fragment(); la respuesta a la luz es toda de aquí: el motor solo pone la luz
 // ambiente, que se regula con AO, y una pizca de luz propia para que de noche, a contraluz, no se queden en negro)
-#define TOON(c, rug, met, ocl) 	t_datos = vec3(rug, met, ocl); 	t_arriba = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz; 	t_color = toon(c, NORMAL, VIEW, t_datos.y, INV_VIEW_MATRIX); 	ALBEDO = t_color; 	ROUGHNESS = 1.0; 	SPECULAR = 0.0; 	AO = ambiente * mix(1.0, t_datos.z, 0.5) * toon_relleno(NORMAL, t_arriba, t_datos.z); 	EMISSION = t_color * 0.045;
+#define TOON(c, rug, met, ocl) 	t_datos = vec3(rug, met, ocl); 	t_arriba = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz; 	t_color = toon(c, NORMAL, VIEW, t_datos.y, INV_VIEW_MATRIX); 	ALBEDO = mix(t_color, t_color * vec3(0.6, 0.25, 0.25), golpe); 	ROUGHNESS = 1.0; 	SPECULAR = 0.0; 	AO = ambiente * mix(1.0, t_datos.z, 0.5) * toon_relleno(NORMAL, t_arriba, t_datos.z); 	EMISSION = t_color * 0.045 + vec3(0.6, 0.03, 0.02) * golpe;
 
 void light() {
 	float met = t_datos.y;

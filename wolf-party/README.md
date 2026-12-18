@@ -261,6 +261,12 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vid
 | Elfo: azadazo | 0; aturde 1,5 s | poco |
 | Baltasar: bastonazo · de vuelta | 16 · 22 (38 el combo) | poco · fuerte, aparta a todos los que tiene delante |
 
+Al perder vida, el personaje **destella en rojo** (`Personaje._destello_golpe`): sube de golpe y se apaga en 0,4 s, más fuerte
+cuanto más daño (de 0,55 a 1; llega a 1 con un cuarto de la vida máxima de un solo golpe). Lo pinta cada equipo por su cuenta con el
+uniforme de instancia `golpe` de la luz toon (`comun/toon/toon_luz.gdshaderinc`), puesto en cada malla del modelo, así que sirve
+con cualquier material toon (el del elfo también) sin tocar los materiales, que se comparten. No destella si el escudo se come el
+golpe ni derribado, y sin pantalla (`--headless`) no hace nada. Lo prueba `prueba_destello`.
+
 `aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
 parry de Papá Noel y el azadazo del elfo. Corta lo que estuviera haciendo (el golpe a medias no llega), y a la bruja la
 tira de la escoba. La animación es el estado `aturdido`: el elfo y Baltasar la traen en su modelo y a los demás se la hace
@@ -488,6 +494,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_toon.tscn -- /rut
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa_mov.tscn -- /ruta vidente 0 -1   # cuánto se mete la ropa en el cuerpo corriendo y girando; "sin" sin RopaColisiones, "fotos" del giro, "direcciones" fotos en 8 direcciones, "giros"
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_destello.tscn -- /ruta/para/fotos lobo,elfo   # el destello rojo al perder vida: fotos antes, en el golpe y después
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente

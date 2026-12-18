@@ -180,6 +180,35 @@ func _derribar(si: bool) -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if si else Tween.EASE_IN_OUT)
 
 
+## El destello rojo al perder vida: sube de golpe y se apaga en DESTELLO_S (más fuerte cuanto más daño). Es el uniforme
+## "golpe" de las superficies toon (toon_luz.gdshaderinc), puesto en cada malla del modelo; en todos los equipos, que cada
+## uno lo pinta por su cuenta.
+const DESTELLO_S := 0.4
+const DESTELLO_MIN := 0.55               ## intensidad del golpe más flojo; el que quita DESTELLO_DANIO de vida, o más, llega a 1
+const DESTELLO_DANIO := 0.25             ## fracción de la vida máxima
+
+var _destello: Tween
+var _mallas_destello: Array[GeometryInstance3D] = []
+
+
+func _destello_golpe(perdida: float) -> void:
+	if DisplayServer.get_name() == "headless":       # sin pantalla no se ve, y las pruebas no tienen por qué pagarlo
+		return
+	var fuerza := lerpf(DESTELLO_MIN, 1.0, clampf(perdida / (vida_maxima * DESTELLO_DANIO), 0.0, 1.0))
+	if _destello and _destello.is_valid():
+		_destello.kill()
+	if _mallas_destello.is_empty():
+		for m in modelo.find_children("*", "MeshInstance3D", true, false):
+			_mallas_destello.append(m)
+	_destello = create_tween()
+	_destello.tween_method(_poner_destello, fuerza, 0.0, DESTELLO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _poner_destello(v: float) -> void:
+	for m in _mallas_destello:
+		m.set_instance_shader_parameter(&"golpe", v)
+
+
 ## Lo que haga cada personaje al recibir un golpe (cortar lo que estuviera haciendo...).
 func _golpeado(_danio: float, _empuje: Vector3) -> void:
 	pass
@@ -369,8 +398,11 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 	if danio <= 0.0:
 		return
 	var ya_derribado := esta_derribado()
+	var perdida := vida - nueva
 	vida = nueva
 	vida_cambiada.emit(vida, vida_maxima)
+	if perdida > 0.0:
+		_destello_golpe(perdida)
 	if ya_derribado:
 		return
 	_golpeado(danio, empuje)

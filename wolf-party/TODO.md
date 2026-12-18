@@ -10,6 +10,8 @@ Ninguno apuntado.
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
 ## Personajes
+- [x] Destello rojo al perder vida, en todos (`_destello_golpe`, prueba `prueba_destello`). Pendiente: probarlo en una partida
+  en red y con el ragdoll (muere destellando).
 - [ ] Vidente: efectos de las cartas.
 - [ ] Bruja: poción verde.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
