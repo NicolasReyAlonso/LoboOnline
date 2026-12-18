@@ -37,7 +37,7 @@ Ninguno apuntado.
   En la bruja el pecho va en el mismo simulador, así que su balanceo con el aire ya no depende de hacia dónde corre; de
   paso, rebote algo más exagerado (rigidez 0,32, arrastre 0,075, gravedad 0,036: andando 50° frente a 39°, igual en reposo).
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
-- [ ] Morir al caer de muy alto.
+- [x] Daño por caída (`_vigilar_caida` en `personaje.gd`: nada hasta 4,5 m, mata a 12 m). Pendiente: probarlo en red, con la bruja volando en escoba y en el pueblo (¿son justas esas alturas?).
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,
   «tirando, sus manos siguen en el canto» y «encaramándose, el elfo apoya las manos»), con Papá Noel y con Baltasar.
   Miran las manos a un tiempo fijo (`seg(0.12)`, `seg(0.2)`, `seg(0.15)`) y a 12 fps cae un fotograma más tarde. A 60 fps
@@ -52,4 +52,3 @@ Ninguno apuntado.
   deslizan con la pose de `colgado`): las manos pasando por el canto, una por delante de la otra, y el cuerpo y las piernas
   acompañando. Se hacen en `lobo-characters` como las del lobo y se enganchan en el árbol de cada uno poniendo
   `"lateral_anim_m_s"` en sus medidas.
-- [ ] Daño por caída: morir (o perder vida) al caer de muy alto.

@@ -375,6 +375,23 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 	_aplicar_golpe(nueva, empuje, aturde, danio)
 
 
+## Daño por caída de "caida" m (la mide el dueño al aterrizar, ver _vigilar_caida; en red llega por Red.caida): de CAIDA_SEGURA
+## m para abajo no pasa nada, y de ahí va subiendo hasta matar a CAIDA_MORTAL m. No lo frena el escudo, ni se rebaja en
+## partida, ni se comparte con la pareja: cae uno solo. No empuja ni aturde (pisar_suelo ya hace su animación).
+func recibir_caida(caida: float) -> void:
+	if not multiplayer.is_server() or esta_derribado():
+		return
+	var danio := clampf((caida - CAIDA_SEGURA) / (CAIDA_MORTAL - CAIDA_SEGURA), 0.0, 1.0) * vida_maxima
+	if danio <= 0.0:
+		return
+	var nueva := maxf(vida - danio, 0.0)
+	if nueva <= 0.0 and vida > 0.0:
+		asesino = null
+	if Red.activa():
+		_golpe_red.rpc(nueva, Vector3.ZERO, 0.0, danio, -1.0)
+	_aplicar_golpe(nueva, Vector3.ZERO, 0.0, danio)
+
+
 ## Lo que hace un golpe ya decidido ("nueva" es la vida que le deja), en todos los equipos: al dueño lo empuja y lo
 ## saca de la cama; a todos les pone la vida, el aturdimiento y el derribo.
 func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) -> void:
@@ -728,6 +745,7 @@ func _physics_process(delta: float) -> void:
 	_empujar_cuerpos(delta)
 	_mirar_si_hay_hielo()
 	var en_suelo := is_on_floor()
+	_vigilar_caida(en_suelo)
 
 	_encarar(dir, delta)
 
@@ -736,6 +754,28 @@ func _physics_process(delta: float) -> void:
 	if _desfase != Vector3.ZERO:
 		_seguir_desfase(delta)
 	_animar_marchas(rapidez)
+
+
+## Lo más alto que ha estado desde que pisó suelo por última vez. Colgado, subiendo o con una habilidad que lo sostiene en
+## el aire (la escoba) se empieza de cero; al volver a pisar suelo se mide lo que ha caído.
+const CAIDA_SEGURA := 4.5      ## m que se puede caer sin hacerse daño (un salto doble del elfo, un muro de 3 m...)
+const CAIDA_MORTAL := 12.0     ## m a los que la caída mata a quien tenga la vida llena
+var _y_alto := -1.0e9
+var _en_el_aire := false       # el cuadro anterior estaba en el aire (si no, un teletransporte a un suelo más bajo no cuenta como caída)
+
+
+func _vigilar_caida(en_suelo: bool) -> void:
+	var y := global_position.y
+	if en_suelo:
+		var caida := _y_alto - y
+		_y_alto = y
+		if _en_el_aire and caida > CAIDA_SEGURA and not muerto and not esta_derribado():
+			Red.caida(self, caida)
+	elif en_bordillo() or usando_habilidad() or cama:
+		_y_alto = y
+	else:
+		_y_alto = maxf(_y_alto, y)
+	_en_el_aire = not en_suelo
 
 
 ## Hacia dónde mira el modelo (+Z = delante): hacia donde se va.

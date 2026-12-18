@@ -652,6 +652,16 @@ func golpe(autor: Node, n: Node, danio: float, empuje: Vector3, aturde := 0.0) -
 		_pedir_golpe.rpc_id(1, autor.get_path(), n.get_path(), danio, empuje, aturde)
 
 
+## "n" ha caído "caida" m (la mide su dueño al aterrizar): el daño lo decide el servidor (n.recibir_caida).
+func caida(n: Node, caida_m: float) -> void:
+	if not is_instance_valid(n) or not n.has_method(&"recibir_caida"):
+		return
+	if not activa() or multiplayer.is_server():
+		n.recibir_caida(caida_m)
+	else:
+		_pedir_caida.rpc_id(1, n.get_path(), caida_m)
+
+
 ## "autor" cura a "n" (pociones de vitalidad).
 func curar(autor: Node, n: Node, cuanto: float) -> void:
 	if not is_instance_valid(n) or not n.has_method(&"curar"):
@@ -687,6 +697,13 @@ func _pedir_empujon(ruta_autor: NodePath, ruta: NodePath, impulso: Vector3, en: 
 	var rb := get_node_or_null(ruta) as RigidBody3D
 	if _autor_valido(ruta_autor) and rb:
 		rb.apply_impulse(impulso.limit_length(rb.mass * 15.0), en.limit_length(3.0))
+
+
+@rpc("any_peer", "reliable")
+func _pedir_caida(ruta: NodePath, caida_m: float) -> void:
+	var n := _autor_valido(ruta)                       # solo el dueño del personaje dice que ha caído
+	if n and n.has_method(&"recibir_caida"):
+		n.recibir_caida(clampf(caida_m, 0.0, 200.0))
 
 
 @rpc("any_peer", "reliable")

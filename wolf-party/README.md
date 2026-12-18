@@ -269,6 +269,8 @@ uniforme de instancia `golpe` de la luz toon (`comun/toon/toon_luz.gdshaderinc`)
 con cualquier material toon (el del elfo también) sin tocar los materiales, que se comparten. No destella si el escudo se come el
 golpe ni derribado, y sin pantalla (`--headless`) no hace nada. Lo prueba `prueba_destello`.
 
+**Daño por caída.** El dueño mide lo que ha caído desde lo más alto que estuvo desde que pisó suelo (`_vigilar_caida`; colgado, subiendo, en la cama o con una habilidad que lo sostiene, como la escoba, se empieza de cero) y, al aterrizar, se lo dice al servidor (`Red.caida` → `recibir_caida`). Hasta `CAIDA_SEGURA` (4,5 m: un doble salto del elfo, un muro de 3 m) no pasa nada; de ahí sube en línea recta y a `CAIDA_MORTAL` (12 m) mata con la vida llena. No lo frena el escudo, no se rebaja en partida ni se comparte con la pareja, y no empuja ni aturde. Un teletransporte a un suelo más bajo no cuenta, porque hace falta haber estado en el aire. Lo prueba `prueba_caida`.
+
 `aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
 parry de Papá Noel y el azadazo del elfo. Corta lo que estuviera haciendo (el golpe a medias no llega), y a la bruja la
 tira de la escoba. La animación es el estado `aturdido`: el elfo y Baltasar la traen en su modelo y a los demás se la hace
@@ -498,6 +500,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_toon.tscn -- /rut
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa_mov.tscn -- /ruta vidente 0 -1   # cuánto se mete la ropa en el cuerpo corriendo y girando; "sin" sin RopaColisiones, "fotos" del giro, "direcciones" fotos en 8 direcciones, "giros"
 ```
 ```bash
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_caida.tscn   # el daño por caída (1,5, 4, 8 y 15 m) en los nueve personajes
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_destello.tscn -- /ruta/para/fotos lobo,elfo   # el destello rojo al perder vida: fotos antes, en el golpe y después
 ```
 ```bash
