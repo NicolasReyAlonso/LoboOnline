@@ -43,9 +43,10 @@ const ENTRA_BALA_S := 0.50           ## recargar_rifle_cartucho: la bala dentro
 const LEVANTARSE_S := 1.3
 
 const ESTADOS := ["suelo", "saltar", "saltar_corriendo", "caer", "caer_corriendo", "aterrizar", "aterrizar_corriendo",
-	"caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir", "encaramarse"]
+	"caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
 ## Las medidas de sus animaciones de los cantos (lobo-characters, cazador/pipeline/bordillos.py; export/cazador_v84/informe.json)
-const BORDILLOS := {"pared_m": 0.42, "canto_m": 1.98, "encaramarse_canto_m": 0.92, "arriba_m": 0.52, "radio_capsula_m": 0.4}
+const BORDILLOS := {"pared_m": 0.42, "canto_m": 1.98, "encaramarse_canto_m": 0.92, "arriba_m": 0.52, "radio_capsula_m": 0.4,
+	"lateral_anim_m_s": 0.7}   # y lo que avanza por el canto en un ciclo de colgado_lateral_der / _izq (0,42 m en 0,6 s)
 ## Aturdido (ver Mareo): sin soltar el arma; los brazos van con el tronco
 const MAREO := {"periodo": 1.8, "baja": 0.06, "abre": 0.03, "vaiven": 0.045, "cadera": 6.0, "encorva": 13.0, "tronco": 12.0, "cuelga": 4.0, "cabeza": 14.0,
 	"brazos": 0.0}
@@ -150,6 +151,8 @@ func _crear_arbol() -> void:
 		estados.add_input(e)
 		if e == "suelo":
 			raiz.add_node("e_suelo", marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, "e_" + e, e)
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = _anim(e)
@@ -197,6 +200,9 @@ func _poner_estado(estado: StringName) -> void:
 		&"saltar", &"saltar_corriendo": e = String(estado)
 		&"caer": e = "caer_corriendo" if _estado == "saltar_corriendo" else "caer"
 		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			e = String(estado)
+			ritmo_lateral(arbol, "e_" + e)
 		&"pisar_suelo": e = "aterrizar_corriendo" if _estado == "caer_corriendo" else "aterrizar"
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)

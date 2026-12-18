@@ -99,6 +99,7 @@
   "canto_m": 2.19,
   "encaramarse_canto_m": 0.95,
   "arriba_m": 0.54,
-  "radio_capsula_m": 0.42
+  "radio_capsula_m": 0.42,
+  "lateral_anim_m_s": 0.7
  }
 }

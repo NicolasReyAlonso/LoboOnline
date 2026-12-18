@@ -1045,6 +1045,22 @@ func velocidad_lateral() -> float:
 	return float(_trepar.get("lateral_m_s", LATERAL_POR_ALCANCE * float(_trepar.get("canto_m", 0.0))))
 
 
+## Para los árboles con un nodo por estado (Transition): el nodo de un estado de ir de lado colgado (colgado_lateral_der /
+## _izq), que es su animación con un TimeScale detrás para llevarla al paso del cuerpo (ritmo_lateral).
+func nodo_lateral(raiz: AnimationNodeBlendTree, nombre: String, animacion: String) -> void:
+	var a := AnimationNodeAnimation.new()
+	a.animation = animacion
+	raiz.add_node(nombre + "_anim", a)
+	raiz.add_node(nombre, AnimationNodeTimeScale.new())
+	raiz.connect_node(nombre, 0, nombre + "_anim")
+
+
+## Al entrar en un estado de ir de lado, el ritmo de su animación: lo que avanza el cuerpo (velocidad_lateral) entre lo que
+## avanza la animación en un ciclo (lateral_anim_m_s de sus medidas).
+func ritmo_lateral(arbol: AnimationTree, nodo: String) -> void:
+	arbol.set("parameters/%s/scale" % nodo, velocidad_lateral() / maxf(float(_trepar.get("lateral_anim_m_s", 1.0)), 0.01))
+
+
 ## Colgado, un paso de "paso" m a lo largo del canto (con signo: hacia la derecha de quien mira la pared es el sentido de
 ## Vector3.UP.cross(normal)): si en el sitio nuevo sigue habiendo un canto del que colgarse, a la misma altura y en la
 ## misma pared (se mira con los mismos rayos que al agarrarse), se pasa a él; si no (se acaba el canto, una esquina, algo

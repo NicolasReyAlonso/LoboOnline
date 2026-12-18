@@ -44,7 +44,7 @@ const DESPUES := {"golpe_1": "recoger", "golpe_2": "recoger", "golpe_3": "recoge
 const EN_GUARDIA := ["guardia_entrar", "guardia", "guardia_golpe", "parry"]
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
-	"encaramarse"]
+	"encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
 ## Aturdido (ver Mareo): grogui, como un boxeador tocado
 const MAREO := {"periodo": 1.9, "baja": 0.075, "abre": 0.045, "vaiven": 0.05, "cadera": 6.0, "encorva": 14.0, "tronco": 11.0,
 	"cabeza": 16.0, "brazos": 12.0, "separa": -9.0, "codos": 16.0}
@@ -153,6 +153,8 @@ func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Arra
 		cambio.add_input(e)
 		if e == "suelo":
 			raiz.add_node(prefijo + e, marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, prefijo + e, e)
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = "extra/aturdido" if e == "aturdido" else e
@@ -210,6 +212,9 @@ func _poner_estado(estado: StringName) -> void:
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
 		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			e = String(estado)
+			ritmo_lateral(arbol, "e_" + e)
 	arbol.set("parameters/estados/transition_request", e)
 
 
