@@ -515,3 +515,92 @@ describe('temporizadores', () => {
     expect(game.viewFor('p1').endsAt).toBe(now() + game.settings.durations.wolves * 1000);
   });
 });
+
+describe('lobo albino', () => {
+  const roles = ['werewolf', 'werewolf', 'albino', 'villager', 'villager', 'villager', 'villager', 'villager'] as const;
+  const wolvesPick = (game: ReturnType<typeof setupGame>['game'], target: string) => {
+    game.act('p0', { type: 'wolf_vote', target });
+    game.act('p1', { type: 'wolf_vote', target });
+  };
+
+  it('despierta tras los lobos y solo puede elegir lobos', () => {
+    const { game } = setupGame([...roles]);
+    wolvesPick(game, 'p3');
+    expect(game.phase).toBe('night_albino');
+    expect(game.viewFor('p2').action).toEqual({ type: 'albino_kill', targets: ['p0', 'p1'] });
+    expect(game.viewFor('p3').action).toBeNull();
+    expect(() => game.act('p3', { type: 'albino_kill', target: 'p0' })).toThrow(/turno/);
+    expect(() => game.act('p2', { type: 'albino_kill', target: 'p4' })).toThrow(/solo puede matar a un lobo/);
+  });
+
+  it('mata a un lobo al amanecer, a la vez que la víctima de los lobos', () => {
+    const { game } = setupGame([...roles]);
+    wolvesPick(game, 'p3');
+    game.act('p2', { type: 'albino_kill', target: 'p1' });
+    const dawn = game.viewFor('p4').log.at(-1);
+    expect(dawn).toMatchObject({ kind: 'dawn' });
+    expect((dawn as { deaths: { playerId: string; cause: string }[] }).deaths).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ playerId: 'p3', cause: 'night' }),
+        expect.objectContaining({ playerId: 'p1', cause: 'night' }),
+      ]),
+    );
+    expect(game.viewFor('p2').privateLog).toContainEqual({ kind: 'albino_kill', night: 1, targetId: 'p1' });
+  });
+
+  it('descansa la noche siguiente (paso fantasma) y vuelve a matar a la tercera', () => {
+    const { game } = setupGame([...roles]);
+    wolvesPick(game, 'p3');
+    game.act('p2', { type: 'albino_kill', target: 'p1' });
+    passDay(game, ['p0', 'p2', 'p4', 'p5', 'p6', 'p7']);
+    // Noche 2: el paso se muestra, pero no actúa.
+    game.act('p0', { type: 'wolf_vote', target: 'p4' });
+    expect(game.phase).toBe('night_albino');
+    expect(game.viewFor('p2').action).toBeNull();
+    expect(() => game.act('p2', { type: 'albino_kill', target: 'p0' })).toThrow(/turno/);
+    game.timeout();
+    expect(game.phase).toBe('dawn');
+    passDay(game, ['p0', 'p2', 'p5', 'p6', 'p7']);
+    // Noche 3: le toca otra vez.
+    game.act('p0', { type: 'wolf_vote', target: 'p5' });
+    expect(game.phase).toBe('night_albino');
+    expect(game.viewFor('p2').action).toMatchObject({ type: 'albino_kill', targets: ['p0'] });
+  });
+
+  it('es del pueblo: si caen todos los lobos, gana el pueblo con él', () => {
+    const { game } = setupGame(['werewolf', 'albino', 'villager', 'villager', 'villager']);
+    game.act('p0', { type: 'wolf_vote', target: 'p2' });
+    game.act('p1', { type: 'albino_kill', target: 'p0' });
+    game.timeout(); // fin del amanecer
+    expect(game.phase).toBe('ended');
+    const view = game.viewFor('p1');
+    expect(view.winner?.side).toBe('village');
+    expect(view.winner?.playerIds).toContain('p1');
+  });
+
+  it('los lobos no pueden atacarle: para ellos es uno más', () => {
+    const { game } = setupGame([...roles]);
+    expect(() => game.act('p0', { type: 'wolf_vote', target: 'p2' })).toThrow(/otro lobo/);
+    expect(game.viewFor('p0').action).toMatchObject({ type: 'wolf_vote' });
+    const targets = (game.viewFor('p0').action as { targets: string[] }).targets;
+    expect(targets).not.toContain('p2');
+  });
+
+  it('los lobos lo ven como lobo y él conoce a los lobos; el pueblo no sabe nada', () => {
+    const { game } = setupGame([...roles]);
+    const wolfView = game.viewFor('p0').players;
+    expect(wolfView.find((p) => p.id === 'p2')?.role).toBe('werewolf');
+    expect(wolfView.find((p) => p.id === 'p1')?.role).toBe('werewolf');
+    const albinoView = game.viewFor('p2').players;
+    expect(albinoView.find((p) => p.id === 'p2')?.role).toBe('albino');
+    expect(albinoView.find((p) => p.id === 'p0')?.role).toBe('werewolf');
+    expect(game.viewFor('p3').players.find((p) => p.id === 'p2')?.role).toBeNull();
+  });
+
+  it('la vidente descubre su carta verdadera', () => {
+    const { game } = setupGame(['werewolf', 'albino', 'seer', 'villager', 'villager']);
+    expect(game.phase).toBe('night_seer');
+    game.act('p2', { type: 'see', target: 'p1' });
+    expect(game.viewFor('p2').players.find((p) => p.id === 'p1')?.role).toBe('albino');
+  });
+});

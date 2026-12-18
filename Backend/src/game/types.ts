@@ -9,7 +9,7 @@
 // Roles y bandos
 // ---------------------------------------------------------------------------
 
-export const ROLES = ['villager', 'werewolf', 'seer', 'witch', 'hunter', 'cupid', 'protector', 'santa'] as const;
+export const ROLES = ['villager', 'werewolf', 'seer', 'witch', 'hunter', 'cupid', 'protector', 'santa', 'albino'] as const;
 export type Role = (typeof ROLES)[number];
 
 /**
@@ -17,7 +17,7 @@ export type Role = (typeof ROLES)[number];
  * Algunos solo existen durante su temporada (ver `ROLE_INFO[role].season`).
  */
 export type PowerRole = Exclude<Role, 'villager' | 'werewolf'>;
-export const POWER_ROLES: readonly PowerRole[] = ['seer', 'witch', 'hunter', 'cupid', 'protector', 'santa'];
+export const POWER_ROLES: readonly PowerRole[] = ['seer', 'witch', 'hunter', 'cupid', 'protector', 'santa', 'albino'];
 
 // ---------------------------------------------------------------------------
 // Temporadas
@@ -56,7 +56,7 @@ export type WinningSide = 'village' | 'wolves' | 'lovers' | 'draw';
 // ---------------------------------------------------------------------------
 
 /** Pasos de la noche, en el orden en que se "despiertan" los roles. */
-export const NIGHT_PHASES = ['night_cupid', 'night_protector', 'night_seer', 'night_wolves', 'night_witch'] as const;
+export const NIGHT_PHASES = ['night_cupid', 'night_protector', 'night_seer', 'night_wolves', 'night_albino', 'night_witch'] as const;
 export type NightPhase = (typeof NIGHT_PHASES)[number];
 
 export type Phase =
@@ -131,6 +131,7 @@ export type GameAction =
   | { type: 'protect'; target: string }
   | { type: 'see'; target: string }
   | { type: 'wolf_vote'; target: string }
+  | { type: 'albino_kill'; target: string }
   | { type: 'witch'; heal: boolean; poison: string | null }
   | { type: 'shoot'; target: string }
   /** `target: null` = votar en blanco (no linchar a nadie). */
@@ -142,7 +143,7 @@ export type GameAction =
 // Vista del estado que recibe cada jugador
 // ---------------------------------------------------------------------------
 
-export type DeathCause = 'wolves' | 'poison' | 'grief' | 'lynch' | 'hunter';
+export type DeathCause = 'wolves' | 'poison' | 'albino' | 'grief' | 'lynch' | 'hunter';
 
 /** Las muertes nocturnas se anuncian como `night` para no delatar a la bruja. */
 export type PublicDeathCause = 'night' | 'lynch' | 'hunter' | 'grief';
@@ -178,6 +179,8 @@ export type PrivateEntry =
   | { kind: 'seen'; night: number }
   | { kind: 'protected'; night: number; targetId: string }
   | { kind: 'wolves_victim'; night: number; targetId: string | null }
+  /** El lobo albino ha matado a un lobo esa noche. Llega al amanecer. */
+  | { kind: 'albino_kill'; night: number; targetId: string }
   | { kind: 'witch'; night: number; healedId: string | null; poisonedId: string | null }
   /** Papá Noel: cada noche descubre la carta de un jugador vivo al azar (puede repetirse). */
   | { kind: 'gift'; night: number; targetId: string; role: Role };
@@ -188,6 +191,7 @@ export type PendingAction =
   | { type: 'protect'; targets: string[]; forbiddenId: string | null }
   | { type: 'see'; targets: string[] }
   | { type: 'wolf_vote'; targets: string[]; votes: Record<string, string> }
+  | { type: 'albino_kill'; targets: string[] }
   | { type: 'witch'; victimId: string | null; canHeal: boolean; canPoison: boolean; targets: string[] }
   | { type: 'shoot'; targets: string[] }
   | { type: 'vote'; targets: string[]; hasVoted: boolean; myVote: string | null }

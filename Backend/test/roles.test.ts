@@ -107,3 +107,14 @@ describe('createGame', () => {
     }
   });
 });
+
+describe('lobo albino (reparto)', () => {
+  it('es del pueblo, máximo uno, y no es lobo aunque lo parezca', async () => {
+    const { ROLE_INFO, isWolf, looksLikeWolf } = await import('../src/game/roles.js');
+    expect(ROLE_INFO.albino.team).toBe('village');
+    expect(ROLE_INFO.albino.max).toBe(1);
+    expect(isWolf('albino')).toBe(false);
+    expect(looksLikeWolf('albino')).toBe(true);
+    expect(looksLikeWolf('villager')).toBe(false);
+  });
+});

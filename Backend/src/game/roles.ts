@@ -72,6 +72,13 @@ export const ROLE_INFO: Record<Role, RoleInfo> = {
     description:
       'Cada noche protege a un jugador del ataque de los lobos. No puede proteger a la misma persona dos noches seguidas.',
   },
+  albino: {
+    name: 'Lobo albino',
+    team: 'village',
+    max: 1,
+    description:
+      'Es del pueblo, pero los lobos lo toman por uno de los suyos y él los conoce a todos. Una de cada dos noches puede matar a un lobo.',
+  },
   santa: {
     name: 'Papá Noel',
     team: 'village',
@@ -85,6 +92,18 @@ export const ROLE_INFO: Record<Role, RoleInfo> = {
 export function isWolf(role: Role): boolean {
   return ROLE_INFO[role].team === 'wolves';
 }
+
+/**
+ * Quien la manada cree uno de los suyos: los lobos y el lobo albino (que es del
+ * pueblo, pero para los lobos es un lobo más). Ven su carta como `werewolf`,
+ * pueden hablar con él en su chat y no lo atacan.
+ */
+export function looksLikeWolf(role: Role): boolean {
+  return isWolf(role) || role === 'albino';
+}
+
+/** Cada cuántas noches puede matar el lobo albino (mata una y descansa la siguiente). */
+export const ALBINO_COOLDOWN_NIGHTS = 2;
 
 /** Si el personaje se puede repartir en esta temporada (`null` = fuera de temporada). */
 export function isRoleAvailable(role: Role, season: Season | null): boolean {
@@ -100,6 +119,7 @@ export function defaultPowers(players: number, season: Season | null = null): Ro
   if (players >= 7) counts.hunter = 1;
   if (players >= 8) counts.cupid = 1;
   if (players >= 10) counts.protector = 1;
+  if (players >= 12) counts.albino = 1;
   return counts;
 }
 

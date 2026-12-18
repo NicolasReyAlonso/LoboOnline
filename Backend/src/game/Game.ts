@@ -1,5 +1,5 @@
 import { GameError } from './errors.js';
-import { isWolf } from './roles.js';
+import { ALBINO_COOLDOWN_NIGHTS, isWolf, looksLikeWolf } from './roles.js';
 import {
   NIGHT_PHASES,
   POWER_ROLES,
@@ -53,6 +53,8 @@ interface Death {
 interface NightState {
   wolfVotes: Map<string, string>;
   victimId: string | null;
+  /** Lobo al que mata el albino esta noche. */
+  albinoVictimId: string | null;
   protectedId: string | null;
   /** A quién ha mirado la carta la vidente (se le avisa al amanecer). */
   seenId: string | null;
@@ -66,6 +68,7 @@ type Resume = 'day' | 'night';
 const newNight = (): NightState => ({
   wolfVotes: new Map(),
   victimId: null,
+  albinoVictimId: null,
   protectedId: null,
   seenId: null,
   healed: false,
@@ -121,6 +124,8 @@ export class Game {
 
   private nightState: NightState = newNight();
   private lastProtectedId: string | null = null;
+  /** Última noche en la que el albino mató a alguien (0 = todavía no). */
+  private albinoLastKillNight = 0;
   private healPotion = true;
   private poisonPotion = true;
   private readonly dayVotes = new Map<string, string | null>();
@@ -222,6 +227,8 @@ export class Game {
         return this.actSee(p, action.target);
       case 'wolf_vote':
         return this.actWolfVote(p, action.target);
+      case 'albino_kill':
+        return this.actAlbinoKill(p, action.target);
       case 'witch':
         return this.actWitch(p, action.heal, action.poison);
       case 'shoot':
@@ -250,6 +257,7 @@ export class Game {
       case 'night_cupid':
       case 'night_protector':
       case 'night_seer':
+      case 'night_albino':
       case 'night_witch':
         this.nextNightStep();
         break;
@@ -355,7 +363,8 @@ export class Game {
   private actWolfVote(p: GamePlayer, targetId: string): void {
     this.assertNightTurn(p, 'night_wolves', isWolf(p.role));
     const t = this.aliveTarget(targetId);
-    if (isWolf(t.role)) throw new GameError('invalid_target', 'Los lobos no pueden atacar a otro lobo.');
+    // El albino cuenta: para ellos es uno de los suyos.
+    if (looksLikeWolf(t.role)) throw new GameError('invalid_target', 'Los lobos no pueden atacar a otro lobo.');
 
     this.nightState.wolfVotes.set(p.id, t.id);
     // Si todos los lobos vivos están de acuerdo, no hace falta esperar al final del tiempo.
@@ -364,6 +373,16 @@ export class Game {
       this.setVictim(t.id);
       this.nextNightStep();
     }
+  }
+
+  private actAlbinoKill(p: GamePlayer, targetId: string): void {
+    this.assertNightTurn(p, 'night_albino', p.role === 'albino');
+    const t = this.aliveTarget(targetId);
+    if (!isWolf(t.role)) throw new GameError('invalid_target', 'El lobo albino solo puede matar a un lobo.');
+    this.nightState.albinoVictimId = t.id;
+    this.albinoLastKillNight = this._night;
+    this.addPrivate(p.id, { kind: 'albino_kill', night: this._night, targetId: t.id });
+    this.nextNightStep();
   }
 
   private actWitch(p: GamePlayer, heal: boolean, poison: string | null): void {
@@ -511,11 +530,21 @@ export class Game {
         return this.roleStatus('seer');
       case 'night_wolves':
         return 'active';
+      case 'night_albino': {
+        const status = this.roleStatus('albino');
+        // Descansa una noche entre muerte y muerte: el paso se muestra igual, pero no actúa.
+        return status === 'active' && !this.albinoCanKill() ? 'phantom' : status;
+      }
       case 'night_witch': {
         const status = this.roleStatus('witch');
         return status === 'active' && !this.healPotion && !this.poisonPotion ? 'phantom' : status;
       }
     }
+  }
+
+  /** Mata una noche y descansa la siguiente. */
+  private albinoCanKill(): boolean {
+    return this.albinoLastKillNight === 0 || this._night - this.albinoLastKillNight >= ALBINO_COOLDOWN_NIGHTS;
   }
 
   private roleStatus(role: Role): StepStatus {
@@ -543,6 +572,7 @@ export class Game {
     const ns = this.nightState;
     const kills: [string, DeathCause][] = [];
     if (ns.victimId && ns.victimId !== ns.protectedId && !ns.healed) kills.push([ns.victimId, 'wolves']);
+    if (ns.albinoVictimId) kills.push([ns.albinoVictimId, 'albino']);
     if (ns.poisonedId) kills.push([ns.poisonedId, 'poison']);
     this.lastProtectedId = ns.protectedId;
     if (ns.seenId) this.addPrivate(ns.seenId, { kind: 'seen', night: this._night });
@@ -643,7 +673,7 @@ export class Game {
   private villageCanTurnItAround(alive: GamePlayer[]): boolean {
     return alive.some(
       (p) =>
-        p.role === 'hunter' || p.role === 'protector' || (p.role === 'witch' && (this.healPotion || this.poisonPotion)),
+        p.role === 'hunter' || p.role === 'protector' || p.role === 'albino' || (p.role === 'witch' && (this.healPotion || this.poisonPotion)),
     );
   }
 
@@ -697,6 +727,7 @@ export class Game {
       case 'night_cupid':
       case 'night_protector':
       case 'night_seer':
+      case 'night_albino':
       case 'night_witch':
         return d.nightAction;
       case 'dawn':
@@ -746,9 +777,13 @@ export class Game {
         return isWolf(me.role)
           ? {
               type: 'wolf_vote',
-              targets: alive.filter((p) => !isWolf(p.role)).map((p) => p.id),
+              targets: alive.filter((p) => !looksLikeWolf(p.role)).map((p) => p.id),
               votes: Object.fromEntries(this.nightState.wolfVotes),
             }
+          : null;
+      case 'night_albino':
+        return me.role === 'albino'
+          ? { type: 'albino_kill', targets: alive.filter((p) => isWolf(p.role)).map((p) => p.id) }
           : null;
       case 'night_witch':
         return me.role === 'witch'
@@ -782,8 +817,12 @@ export class Game {
     const known = new Map<string, Role>();
     if (!me) return known;
     known.set(me.id, me.role);
-    if (isWolf(me.role)) {
-      for (const p of this.players) if (isWolf(p.role)) known.set(p.id, p.role);
+    if (looksLikeWolf(me.role)) {
+      // La manada ve al albino como un lobo más; él conoce a los lobos de verdad.
+      for (const p of this.players) {
+        if (isWolf(p.role)) known.set(p.id, p.role);
+        else if (p.role === 'albino' && me.role !== 'albino') known.set(p.id, 'werewolf');
+      }
     }
     const partner = me.loverId ? this.byId.get(me.loverId) : undefined;
     if (partner) known.set(partner.id, partner.role);
@@ -800,7 +839,7 @@ export class Game {
   }
 
   private publicDeath(d: Death, atNight: boolean): PublicDeath {
-    const cause: PublicDeathCause = atNight || d.cause === 'wolves' || d.cause === 'poison' ? 'night' : d.cause;
+    const cause: PublicDeathCause = atNight || d.cause === 'wolves' || d.cause === 'poison' || d.cause === 'albino' ? 'night' : d.cause;
     return { playerId: d.playerId, cause, role: this.settings.revealRoleOnDeath ? d.role : null };
   }
 

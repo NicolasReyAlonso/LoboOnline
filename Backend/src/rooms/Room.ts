@@ -3,7 +3,7 @@ import { AVATARS, type AvatarId } from '../avatars.js';
 import { createGame } from '../game/createGame.js';
 import { GameError } from '../game/errors.js';
 import type { Game } from '../game/Game.js';
-import { isWolf, MAX_PLAYERS, MIN_PLAYERS, planComposition } from '../game/roles.js';
+import { looksLikeWolf, MAX_PLAYERS, MIN_PLAYERS, planComposition } from '../game/roles.js';
 import { seasonAt } from '../game/seasons.js';
 import { DEFAULT_SETTINGS, validateSettings } from '../game/settings.js';
 import { isNightPhase, type GameAction, type GameSettings, type Season } from '../game/types.js';
@@ -321,7 +321,7 @@ export class Room {
       case 'general':
         return true;
       case 'wolves':
-        return info.alive ? isWolf(info.role) : !info.pendingShot && game.settings.deadSeeEverything;
+        return info.alive ? looksLikeWolf(info.role) : !info.pendingShot && game.settings.deadSeeEverything;
       case 'dead':
         // El cazador no entra con los muertos hasta haber disparado: le chivarían a quién apuntar.
         return !info.alive && !info.pendingShot;
@@ -338,7 +338,7 @@ export class Room {
       case 'general':
         return info.alive && !night;
       case 'wolves':
-        return info.alive && isWolf(info.role) && night;
+        return info.alive && looksLikeWolf(info.role) && night;
       case 'dead':
         return !info.alive && !info.pendingShot;
     }

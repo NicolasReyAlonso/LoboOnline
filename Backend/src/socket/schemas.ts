@@ -33,6 +33,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('protect'), target: playerId }),
   z.object({ type: z.literal('see'), target: playerId }),
   z.object({ type: z.literal('wolf_vote'), target: playerId }),
+  z.object({ type: z.literal('albino_kill'), target: playerId }),
   z.object({ type: z.literal('witch'), heal: z.boolean(), poison: playerId.nullable() }),
   z.object({ type: z.literal('shoot'), target: playerId }),
   z.object({ type: z.literal('vote'), target: playerId.nullable() }),
@@ -53,6 +54,7 @@ export const settingsSchema = z.strictObject({
       cupid: count(1).optional(),
       protector: count(1).optional(),
       santa: count(1).optional(),
+      albino: count(1).optional(),
     })
     .nullable()
     .optional(),
