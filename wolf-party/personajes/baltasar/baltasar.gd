@@ -44,7 +44,7 @@ const DESPUES := {"bastonazo": "", "bastonazo_vuelta": "", "encarar_escudo": "ap
 const ESCUDO := ["encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
-	"encaramarse"]
+	"encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
 const ACCIONES := ["bastonazo", "bastonazo_vuelta", "encarar_escudo", "apuntar_escudo", "lanzar_escudo"]
 const ATURDE_BASTON := 0.5              ## s que deja aturdido el bastonazo
 
@@ -160,6 +160,8 @@ func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Arra
 		cambio.add_input(e)
 		if e == "suelo":
 			raiz.add_node(prefijo + e, marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, prefijo + e, e)
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = e
@@ -212,6 +214,9 @@ func _poner_estado(estado: StringName) -> void:
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
 		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			e = String(estado)
+			ritmo_lateral(arbol, "e_" + e)
 	arbol.set("parameters/estados/transition_request", e)
 
 
