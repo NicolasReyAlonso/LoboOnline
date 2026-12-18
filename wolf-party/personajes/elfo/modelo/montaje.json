@@ -60,7 +60,8 @@
   "canto_m": 1.5,
   "encaramarse_canto_m": 0.7,
   "arriba_m": 0.36,
-  "radio_capsula_m": 0.24
+  "radio_capsula_m": 0.24,
+  "lateral_anim_m_s": 0.5
  },
  "tiempos": {
   "saltar": {

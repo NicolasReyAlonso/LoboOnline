@@ -260,7 +260,12 @@ func _de_lado() -> void:
 	await seg(0.4)
 	if con_anim:
 		comprobar("yendo a la izquierda, anima colgado_lateral_izq", v.estado_anim == &"colgado_lateral_izq", v.estado_anim)
-	await seg(3.6)
+	var antes_x := v.global_position.x                  # sigue hasta que se para (los lentos tardan más en llegar al final del muro)
+	for i in 40:
+		await seg(0.3)
+		if absf(v.global_position.x - antes_x) < 0.01:
+			break
+		antes_x = v.global_position.x
 	tecla(KEY_A, false)
 	var x_izq := v.global_position.x
 	comprobar("A: va a la izquierda y se para antes del final del muro (x %.2f)" % x_izq, v.fase == Personaje.Fase.COLGADO

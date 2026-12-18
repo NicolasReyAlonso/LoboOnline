@@ -39,7 +39,7 @@ const EN_MANO_S := 0.26
 const ZANCADAS := {&"andar": 1.06, &"trotar": 1.46, &"correr": 1.96, &"esprintar": 2.52}
 const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto", "caer": "caer", "aterrizar": "aterrizar",
 	"caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido", "agarrarse": "agarrarse", "colgado": "colgado",
-	"subir": "subir", "encaramarse": "encaramarse"}
+	"subir": "subir", "encaramarse": "encaramarse", "colgado_lateral_der": "colgado_lateral_der", "colgado_lateral_izq": "colgado_lateral_izq"}
 const ACCIONES := {"azadazo": "azadazo", "coger_azada": "coger_azada"}
 
 @export_group("Marchas")                 # m/s. Los pies no patinan aunque se cambien
@@ -166,6 +166,8 @@ func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Dict
 		cambio.add_input(e)
 		if e == "suelo":
 			raiz.add_node(prefijo + e, marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, prefijo + e, animaciones[e])
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = animaciones[e]
@@ -222,6 +224,9 @@ func _poner_estado(estado: StringName) -> void:
 		return
 	match estado:
 		&"saltar", &"saltar_doble", &"caer", &"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": _pedir_estado(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			ritmo_lateral(arbol, "e_" + estado)
+			_pedir_estado(estado)
 		&"pisar_suelo": _pedir_estado("aterrizar")
 		_: _pedir_estado("suelo")
 

@@ -50,7 +50,8 @@ const ARCO := ["encarar_arco", "apuntar_arco", "disparar_arco"]
 # estado de Personaje -> animación
 const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto", "caer": "caer", "planear": "planear",
 	"aterrizar": "aterrizar", "caerse": "caerse", "levantarse": "levantarse", "aturdido": "aturdido", "agarrarse": "agarrarse",
-	"colgado": "colgado", "subir": "subir", "encaramarse": "encaramarse"}
+	"colgado": "colgado", "subir": "subir", "encaramarse": "encaramarse", "colgado_lateral_der": "colgado_lateral_der",
+	"colgado_lateral_izq": "colgado_lateral_izq"}
 
 @export_group("Arco")
 @export var max_flechas := 10
@@ -162,6 +163,8 @@ func _transicion(raiz: AnimationNodeBlendTree, nombre: String, animaciones: Dict
 		cambio.add_input(e)
 		if e == "suelo":
 			raiz.add_node(prefijo + e, marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, prefijo + e, animaciones[e])
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = animaciones[e]
@@ -217,6 +220,9 @@ func _poner_estado(estado: StringName) -> void:
 	match estado:
 		&"saltar", &"saltar_doble", &"caer", &"planear", &"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse":
 			e = String(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			e = String(estado)
+			ritmo_lateral(arbol, "e_" + e)
 		&"pisar_suelo": e = "aterrizar"
 	arbol.set("parameters/estados/transition_request", e)
 
