@@ -41,6 +41,13 @@
           </ul>
         }
       }
+      @case ('albino_kill') {
+        <h2>{{ roleIcon('albino') }} ¿A qué lobo matas?</h2>
+        <p class="muted">Toca a un lobo para acabar con él. Mañana descansas: solo matas una noche de cada dos.</p>
+        <button class="btn btn-primary btn-block" [disabled]="!target() || busy()" (click)="confirm()">
+          {{ target() ? 'Matar a ' + name(target()) : 'Elige a un lobo' }}
+        </button>
+      }
       @case ('witch') {
         <h2>🧪 Tus pociones</h2>
         @if (a.victimId) {

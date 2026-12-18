@@ -93,6 +93,8 @@ export function describePrivate(entry: PrivateEntry, nameOf: NameOf): LogLine {
           ? `Noche ${entry.night}: la manada ataca a ${nameOf(entry.targetId)}.`
           : `Noche ${entry.night}: la manada no ataca a nadie.`,
       };
+    case 'albino_kill':
+      return { icon: roleIcon('albino'), text: `Noche ${entry.night}: matas a ${nameOf(entry.targetId)}.` };
     case 'witch': {
       const parts: string[] = [];
       if (entry.healedId) parts.push(`salvas a ${nameOf(entry.healedId)}`);

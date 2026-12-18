@@ -13,6 +13,7 @@ const PHASE_INFO: Record<Phase, PhaseInfo> = {
   night_protector: { icon: '🛡️', title: 'Noche', narration: 'El protector vela por alguien del pueblo…' },
   night_seer: { icon: '🔮', title: 'Noche', narration: 'La vidente consulta su bola de cristal…' },
   night_wolves: { icon: '🐺', title: 'Noche', narration: 'Los lobos salen de caza…' },
+  night_albino: { icon: '🐺', title: 'Noche', narration: 'Un lobo blanco acecha entre las sombras…' },
   night_witch: { icon: '🧪', title: 'Noche', narration: 'La bruja remueve sus pociones…' },
   dawn: { icon: '🌅', title: 'Amanecer', narration: 'El pueblo despierta y descubre lo ocurrido.' },
   hunter: { icon: '🏹', title: 'El cazador', narration: 'En su último aliento, el cazador levanta la escopeta…' },

@@ -1,6 +1,6 @@
 import { isNightPhase } from '@lobo/game/types';
 import type { ChatChannel, RoomState } from '@lobo/protocol';
-import { isWolfRole } from './roles';
+import { isPackRole } from './roles';
 
 /*
  * Copia de las reglas del chat del servidor (Backend/src/rooms/Room.ts), solo
@@ -23,7 +23,7 @@ export function readableChannels(state: RoomState | null): ChatChannel[] {
   const channels: ChatChannel[] = ['general'];
   // El cazador que aún no ha disparado no ve lo que ven los muertos.
   if (me.pendingShot) return channels;
-  if (me.alive ? isWolfRole(me.role) : state.settings.deadSeeEverything) channels.push('wolves');
+  if (me.alive ? isPackRole(me.role) : state.settings.deadSeeEverything) channels.push('wolves');
   if (!me.alive) channels.push('dead');
   return channels;
 }
@@ -48,7 +48,7 @@ export function writeBlockReason(state: RoomState | null, channel: ChatChannel):
       return night ? 'De noche el pueblo duerme. Podrás hablar al amanecer.' : null;
     case 'wolves':
       if (!me.alive) return 'Solo los lobos vivos pueden hablar en la manada.';
-      if (!isWolfRole(me.role)) return 'Solo para lobos.';
+      if (!isPackRole(me.role)) return 'Solo para lobos.';
       return night ? null : 'La manada solo se reúne de noche.';
     case 'dead':
       if (me.pendingShot) return 'Aún no: primero te toca llevarte a alguien contigo.';

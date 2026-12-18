@@ -1,4 +1,4 @@
-import { isRoleAvailable, isWolf } from '@lobo/game/roles';
+import { isRoleAvailable, isWolf, looksLikeWolf } from '@lobo/game/roles';
 import { roleInfo } from '@lobo/game/seasons';
 import {
   POWER_ROLES,
@@ -25,6 +25,7 @@ const ICON: Record<Role, string> = {
   cupid: '💘',
   protector: '🛡️',
   santa: '🎅',
+  albino: '🐺',
 };
 
 /** Iconos de los personajes que se disfrazan en cada temporada. */
@@ -33,7 +34,7 @@ const SEASON_ICON: Record<Season, Partial<Record<Role, string>>> = {
 };
 
 /** Orden en el que se muestran los roles. */
-const ROLE_ORDER: readonly Role[] = ['werewolf', 'seer', 'santa', 'witch', 'hunter', 'cupid', 'protector', 'villager'];
+const ROLE_ORDER: readonly Role[] = ['werewolf', 'seer', 'santa', 'witch', 'hunter', 'cupid', 'protector', 'albino', 'villager'];
 
 export function roleIcon(role: Role, season: Season | null = activeSeason()): string {
   return (season && SEASON_ICON[season][role]) || ICON[role];
@@ -55,6 +56,11 @@ export function villagersName(season: Season | null = activeSeason()): string {
 
 export function isWolfRole(role: Role): boolean {
   return isWolf(role);
+}
+
+/** Lobos y lobo albino: quienes entran en el chat de la manada. */
+export function isPackRole(role: Role): boolean {
+  return looksLikeWolf(role);
 }
 
 /** Los personajes que existen en la temporada, en el orden en que se muestran. */

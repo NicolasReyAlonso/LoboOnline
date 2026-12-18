@@ -90,6 +90,7 @@ export class ActionPanel {
         if (first && second) action = { type: 'cupid', targets: [first, second] };
         break;
       case 'protect':
+      case 'albino_kill':
       case 'see':
       case 'shoot':
         if (first) action = { type: a.type, target: first };
