@@ -36,7 +36,8 @@ const SALIDA := Vector3(-0.30, 1.50, 0.37)
 const SALIDA_VOLANDO := Vector3(-0.39, 1.46, 0.59)
 const MODELO := "res://personajes/bruja/modelo/"
 ## Bordillos (Personaje): de las animaciones agarrarse, colgado, subir y encaramarse (bordillos.py de su pipeline)
-const BORDILLOS := {"pared_m": 0.34, "canto_m": 1.72, "encaramarse_canto_m": 0.78, "arriba_m": 0.44, "radio_capsula_m": 0.32}
+const BORDILLOS := {"pared_m": 0.34, "canto_m": 1.72, "encaramarse_canto_m": 0.78, "arriba_m": 0.44, "radio_capsula_m": 0.32,
+	"lateral_anim_m_s": 0.5833}   # y lo que avanza por el canto en un ciclo de colgado_lateral_der / _izq (0,35 m en 0,6 s)
 ## Aturdida (ver Mareo): se lleva la mano derecha a la frente
 const MAREO := {"periodo": 1.8, "baja": 0.045, "abre": 0.02, "vaiven": 0.04, "encorva": 9.0, "tronco": 9.0, "cabeza": 14.0, "brazos": 14.0,
 	"mano": "Right"}
@@ -165,6 +166,9 @@ func _poner_estado(estado: StringName) -> void:
 		&"caer": animador.caer()
 		&"pisar_suelo": animador.aterrizar("suelo")
 		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": animador.estado(String(estado))
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			animador.estado(String(estado))
+			animador.ritmo_lateral(velocidad_lateral() / float(BORDILLOS.lateral_anim_m_s))
 		_: animador.estado("suelo")
 
 

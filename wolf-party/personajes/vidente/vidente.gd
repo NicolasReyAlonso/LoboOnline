@@ -48,9 +48,10 @@ const INSPECCION_RADIO := 3.0        ## m: a quién puede mirar con la bola
 const BOLA_S := 1.6                  ## s que enseña la bola al mirar con ella
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
-	"encaramarse"]
+	"encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
 ## Las medidas de sus animaciones de los cantos (lobo-characters, vidente/pipeline/bordillos.py; export/vidente_v18/informe.json)
-const BORDILLOS := {"pared_m": 0.37, "canto_m": 1.75, "encaramarse_canto_m": 0.8, "arriba_m": 0.47, "radio_capsula_m": 0.35}
+const BORDILLOS := {"pared_m": 0.37, "canto_m": 1.75, "encaramarse_canto_m": 0.8, "arriba_m": 0.47, "radio_capsula_m": 0.35,
+	"lateral_anim_m_s": 0.6}   # y lo que avanza por el canto en un ciclo de colgado_lateral_der / _izq (0,36 m en 0,6 s)
 ## Aturdida (ver Mareo): se lleva la mano izquierda a la sien
 const MAREO := {"periodo": 2.0, "baja": 0.045, "abre": 0.02, "vaiven": 0.035, "encorva": 10.0, "tronco": 8.0, "cuelga": 12.0,
 	"cabeza": 13.0, "brazos": 12.0, "mano": "Left"}
@@ -128,6 +129,8 @@ func _crear_arbol() -> void:
 		estados.add_input(e)
 		if e == "suelo":
 			raiz.add_node("e_suelo", marchas.crear_arbol(&"reposo"))
+		elif e.begins_with("colgado_lateral"):
+			nodo_lateral(raiz, "e_" + e, e)
 		else:
 			var a := AnimationNodeAnimation.new()
 			a.animation = "extra/aturdido" if e == "aturdido" else e
@@ -179,6 +182,9 @@ func _poner_estado(estado: StringName) -> void:
 		&"caer": e = "caer"
 		&"pisar_suelo": e = "aterrizar"
 		&"aturdido", &"agarrarse", &"colgado", &"subir", &"encaramarse": e = String(estado)
+		&"colgado_lateral_der", &"colgado_lateral_izq":
+			e = String(estado)
+			ritmo_lateral(arbol, "e_" + e)
 	_estado = e
 	arbol.set("parameters/estados/transition_request", e)
 

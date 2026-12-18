@@ -12,7 +12,7 @@ signal pocion_rota(tipo: String, posicion: Vector3, normal: Vector3)
 const Montaje = preload("montaje.gd")
 const Pocion = preload("pocion.gd")
 const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo", "saltar_escoba", "aturdido",
-	"agarrarse", "colgado", "subir", "encaramarse"]
+	"agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
 const VELOCIDADES = {"reposo": 0.0, "andar": 0.909, "trotar": 2.2, "correr": 3.8}      # m/s sin que patinen los pies
 # tiempos de las animaciones (s), de bruja/export/*/informe.json
 const SALTO_DESPEGUE = 0.28
@@ -154,6 +154,11 @@ func _arbol(sk: Skeleton3D) -> void:
 			continue
 		var a := AnimationNodeAnimation.new()
 		a.animation = {"suelo": "reposo", "saltar_escoba": "extra/saltar_escoba", "aturdido": "extra/aturdido"}.get(ESTADOS[i], ESTADOS[i])
+		if ESTADOS[i].begins_with("colgado_lateral"):       # con un TimeScale detrás, para llevarla al paso del cuerpo (ritmo_lateral)
+			raiz.add_node("a_" + ESTADOS[i] + "_anim", a)
+			raiz.add_node("a_" + ESTADOS[i], AnimationNodeTimeScale.new())
+			raiz.connect_node("a_" + ESTADOS[i], 0, "a_" + ESTADOS[i] + "_anim")
+			continue
 		raiz.add_node("a_" + ESTADOS[i], a)
 	raiz.add_node("estado", cambio)
 	for i in ESTADOS.size():
@@ -215,6 +220,11 @@ func estado(nombre: String) -> void:
 	actual = nombre
 	_t_estado = 0.0
 	arbol.set("parameters/estado/transition_request", nombre)
+
+
+## Colgado y yendo de lado: el ritmo de la animación (lo que avanza el cuerpo entre lo que avanza ella en un ciclo).
+func ritmo_lateral(escala: float) -> void:
+	arbol.set("parameters/a_%s/scale" % actual, escala)
 
 
 func saltar() -> void:
