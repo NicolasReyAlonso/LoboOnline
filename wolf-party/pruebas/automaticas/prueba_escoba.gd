@@ -96,7 +96,7 @@ func _ready() -> void:
 	await foto("quieta_en_el_aire")
 
 	# bajarse en alto (sobre suelo llano: la escoba bajará hasta lo que tenga debajo)
-	p.global_position = Vector3(-24.0, p.global_position.y, -20.0)
+	p.global_position = Vector3(-24.0, maxf(p.global_position.y, 9.0), -20.0)       # a 9 m, para que la caída duela
 	await seg(0.5)
 	var alto := p.global_position.y
 	var queda := e1.durabilidad
@@ -106,6 +106,11 @@ func _ready() -> void:
 	await foto("salta_de_la_escoba")
 	await seg(1.5)
 	comprobar("cae y aterriza", p.is_on_floor() and p.estado_anim == &"suelo" and p.modo == Bruja.Modo.A_PIE, [p.global_position.y, p.estado_anim])
+	var caida := alto - p.global_position.y
+	var esperada := maxf(100.0 * clampf((caida - Personaje.CAIDA_SEGURA) / (Personaje.CAIDA_MORTAL - Personaje.CAIDA_SEGURA), 0.0, 1.0), 0.0)
+	comprobar("volando no se ha hecho daño, y al saltar desde %.1f m pierde lo de una caída de esa altura (%.0f)" % [caida, esperada],
+		absf((100.0 - p.vida) - esperada) < 3.0, [p.vida, esperada])
+	p.vida = p.vida_maxima                    # (que no la tumbe para lo que sigue)
 	var flota := e1.cuerpo.global_position.y
 	comprobar("la escoba se queda flotando en alto", flota > alto, flota)
 	await seg(22.0)
@@ -132,6 +137,7 @@ func _ready() -> void:
 		await seg(0.1)
 		if i in [1, 4, 6, 8, 11]:
 			await foto("desmonta_%02d" % i)
+	comprobar("bajar volando hasta el suelo con B no hace daño", p.vida == p.vida_maxima, p.vida)
 	comprobar("desmonta y queda a pie", p.modo == Bruja.Modo.A_PIE and p.estado_anim == &"suelo" and p.animador.actual == "suelo", [p.modo, p.animador.actual])
 	comprobar("la escoba queda a su lado", e1.estado == Escoba.Estado.LIBRE and e1.cuerpo.visible and e1.cuerpo.global_position.distance_to(p.global_position) < 2.0,
 		e1.cuerpo.global_position - p.global_position)

@@ -37,7 +37,7 @@ Ninguno apuntado.
   En la bruja el pecho va en el mismo simulador, así que su balanceo con el aire ya no depende de hacia dónde corre; de
   paso, rebote algo más exagerado (rigidez 0,32, arrastre 0,075, gravedad 0,036: andando 50° frente a 39°, igual en reposo).
 - [ ] Lobo y bruja: animaciones de derribo (ahora se tumba el modelo).
-- [x] Daño por caída (`_vigilar_caida` en `personaje.gd`: nada hasta 4,5 m, mata a 12 m). Pendiente: probarlo en red, con la bruja volando en escoba y en el pueblo (¿son justas esas alturas?).
+- [x] Daño por caída (`_vigilar_caida` en `personaje.gd`: nada hasta 4,5 m, mata a 12 m). Probado con la bruja en escoba (volar y bajar con B no hace daño; saltar desde 9 m quita lo que toca) y medido el pueblo con `medir_alturas_pueblo` (tejados de 4 a 8 m: de nada a la mitad; el mirador de la torre del reloj, a 11,35 m, deja ~9 de vida). Pendiente: probarlo en red.
 - [ ] `prueba_bordillos` con pantalla a 12 fps: fallan tres comprobaciones de manos («apoya las manos en el canto»,
   «tirando, sus manos siguen en el canto» y «encaramándose, el elfo apoya las manos»), con Papá Noel y con Baltasar.
   Miran las manos a un tiempo fijo (`seg(0.12)`, `seg(0.2)`, `seg(0.15)`) y a 12 fps cae un fotograma más tarde. A 60 fps
