@@ -219,6 +219,12 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
 | más, hasta lo que alcanza con los brazos (`canto_m` de `montaje.json` + 0,15: el elfo 1,65 m, Cupido 1,55, Baltasar 2,03, Papá Noel 2,34, el lobo 2,23, el cazador 2,13, la vidente 1,90 y la bruja 1,87) | se cuelga (`agarrarse` y luego `colgado`), sin límite de tiempo |
 
 - **Colgado**: Espacio / A, o seguir empujando hacia la pared 0,3 s, lo sube (`subir`); Ctrl / B, o tirar hacia atrás, lo suelta.
+  A / D (empujando hacia un lado, sin apenas empujar hacia la pared ni hacia atrás) lo llevan por el canto, a 0,34 m/s por cada
+  metro que alcanza colgado (`Personaje.velocidad_lateral`: el lobo 0,7 m/s, el elfo y Cupido 0,5; con `"lateral_m_s"` en sus medidas
+  se cambia, y 0 lo desactiva): en cada paso se vuelve a buscar el canto en el sitio
+  nuevo (mismos rayos que al agarrarse) y solo se mueve si sigue habiendo uno del que colgarse, a la misma altura y en la
+  misma pared; donde se acaba el muro, una esquina o algo en medio, se para. No tiene animación propia: se desliza con la
+  pose de `colgado`.
   No puede hacer nada más. Cualquier golpe, o un aturdimiento, lo suelta; subiendo, si le queda menos del 40 %, acaba arriba.
   Si el canto desaparece (una barricada rota), se cae.
 - **Qué vale como canto**: una pared casi vertical con suelo plano encima, sitio para las dos manos y para estar de pie arriba.

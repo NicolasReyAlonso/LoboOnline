@@ -63,6 +63,7 @@ func _ready() -> void:
 	await seg(0.2)
 
 	await _colgarse()
+	await _de_lado()
 	await _soltarse()
 	await _subir()
 	await _golpes()
@@ -204,6 +205,50 @@ func _colgarse() -> void:
 			and (ac == null or String(ac) == ""), [Personaje.Fase.keys()[v.fase], ac])
 		_raton(b, false)
 		await seg(0.1)
+
+
+# colgado, A / D lo llevan por el canto (Personaje.velocidad_lateral): a su velocidad, sin cambiar de altura ni de
+# pared, con las manos en el canto, y se para donde se acaba el muro; sin pedir nada, se queda quieto
+func _de_lado() -> void:
+	var v_lat := v.velocidad_lateral()
+	if v_lat <= 0.0:
+		return
+	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)
+	await seg(0.6)
+	var ini := v.global_position
+	tecla(KEY_D, true)
+	await seg(1.0)
+	tecla(KEY_D, false)
+	await _pose_al_dia()
+	var dx := v.global_position.x - ini.x
+	comprobar("colgado, D lo lleva a la derecha a %.1f m/s (%.2f m en 1 s)" % [v_lat, dx], v.fase == Personaje.Fase.COLGADO
+		and absf(dx - v_lat) < 0.12 * v_lat + 0.05, [Personaje.Fase.keys()[v.fase], dx])
+	comprobar("sin cambiar de altura ni de pared", absf(v.global_position.y - ini.y) < 0.01 and absf(v.global_position.z - ini.z) < 0.01,
+		v.global_position - ini)
+	comprobar("con las manos en el canto", _manos_en(COLGAR), _manos())
+	comprobar("sigue en la pose de colgado y mirando a la pared", v.estado_anim == &"colgado"
+		and absf(angle_difference(v.modelo.rotation.y, PI)) < 0.05, [v.estado_anim, v.modelo.rotation.y])
+	await seg(0.1)                                      # (la tecla suelta tarda un paso en notarse)
+	var quieto := v.global_position
+	await seg(0.5)
+	comprobar("sin pulsar nada, se queda donde está", v.global_position.distance_to(quieto) < 0.001, v.global_position - quieto)
+	await foto("colgado_de_lado")
+	tecla(KEY_A, true)                                  # a la izquierda hasta que se acabe el muro (3 m de ancho)
+	await seg(4.0)
+	tecla(KEY_A, false)
+	var x_izq := v.global_position.x
+	comprobar("A: va a la izquierda y se para antes del final del muro (x %.2f)" % x_izq, v.fase == Personaje.Fase.COLGADO
+		and x_izq < ini.x - 0.8 and x_izq > -31.5, x_izq)
+	var parado := v.global_position
+	tecla(KEY_A, true)
+	await seg(0.5)
+	tecla(KEY_A, false)
+	comprobar("en el extremo no sigue", v.global_position.distance_to(parado) < 0.02, v.global_position - parado)
+	comprobar("y las manos siguen en el canto", _manos_en(COLGAR), _manos())
+	tecla(KEY_D, true)
+	await seg(0.8)
+	tecla(KEY_D, false)
+	comprobar("vuelve hacia la derecha", v.global_position.x > x_izq + 0.3 and v.fase == Personaje.Fase.COLGADO, v.global_position.x - x_izq)
 
 
 func _soltarse() -> void:

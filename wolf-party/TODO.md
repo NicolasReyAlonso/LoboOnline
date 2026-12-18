@@ -40,4 +40,10 @@ Ninguno apuntado.
   «tirando, sus manos siguen en el canto» y «encaramándose, el elfo apoya las manos»), con Papá Noel y con Baltasar.
   Miran las manos a un tiempo fijo (`seg(0.12)`, `seg(0.2)`, `seg(0.15)`) y a 12 fps cae un fotograma más tarde. A 60 fps
   y sin pantalla pasan.
-- [ ] Bordillos: moverse de lado colgado.
+- [x] Bordillos: moverse de lado colgado (A / D, `_desplazarse_colgado` en `personaje.gd`, en todos los personajes: 0,34 m/s por
+  cada m que alcanzan colgados, `velocidad_lateral()`). Se desliza con la pose de colgado, sin mover las manos ni los pies.
+  Probarlo en red.
+- [ ] Animaciones de moverse de lado colgado (una por personaje, hoy se desliza con la pose de `colgado`): las manos tienen
+  que ir pasando por el canto, una por delante de la otra, y el cuerpo y las piernas acompañar. Hay que hacerlas (en
+  `lobo-characters`, como `agarrarse`, `colgado`, `subir` y `encaramarse`) y engancharlas en el árbol de cada personaje, con la
+  velocidad de la animación atada a `velocidad_lateral()`.

@@ -801,6 +801,10 @@ func _empujar_cuerpos(delta: float) -> void:
 
 const AGARRE_ESPERA := 0.4               ## s sin volver a agarrarse después de soltarse
 const EMPUJA_S := 0.3                    ## s empujando hacia la pared, ya colgado, para subirse sin pulsar nada
+const LATERAL_POR_ALCANCE := 0.34        ## m/s por cada m que alcanza colgado (el lobo, 2,08 m: 0,7 m/s; el elfo, 1,5: 0,5)
+const LATERAL_MIN := 0.3                 ## lo que tiene que empujar hacia un lado, colgado, para ir por el canto
+const LATERAL_HACIA_MAX := 0.7           ## y lo poco que puede empujar a la vez contra la pared (subirse) o hacia atrás (soltarse)
+const LATERAL_ALTURA_MAX := 0.12         ## m que puede cambiar el canto de altura de un paso al siguiente, yendo de lado
 const SUBIR_ACABA := 0.6                 ## si le dan subiendo después de esta fracción, acaba arriba; antes, se cae
 
 var _trepar := {}                        # _datos_trepar()
@@ -940,19 +944,48 @@ func _en_bordillo(delta: float) -> void:
 	if estado_anim == &"agarrarse" and _trepa_t >= anim_player.get_animation(&"agarrarse").length:
 		_viajar(&"colgado")
 	var hacia := 0.0
+	var de_lado := 0.0
 	if controlable:
 		var e := mover_pedido()
 		var dir := Vector3(e.x, 0.0, e.y)
 		if camara:
 			dir = dir.rotated(Vector3.UP, camara.global_rotation.y)
 		hacia = -dir.dot(n)
+		de_lado = dir.dot(Vector3.UP.cross(n))
 	_empuja_t = _empuja_t + delta if hacia > 0.5 and estado_anim == &"colgado" else 0.0
 	if controlable and (tecla(&"descender") or hacia < -0.5):
 		_soltarse()
 	elif controlable and (tecla_recien(&"saltar") or _empuja_t >= EMPUJA_S) and Bordillos.cabe(self, _canto.arriba):
 		_empezar_subida(_canto, &"subir")
 	else:
+		if controlable and estado_anim == &"colgado" and absf(hacia) < LATERAL_HACIA_MAX and absf(de_lado) > LATERAL_MIN:
+			_desplazarse_colgado(de_lado * velocidad_lateral() * delta)
 		_seguir_desfase(delta)
+
+
+## m/s a los que va por el canto colgado: "lateral_m_s" de sus medidas (_datos_trepar), o, si no lo dice, LATERAL_POR_ALCANCE
+## de lo que alcanza con los brazos ("canto_m"). 0 = no se mueve de lado.
+func velocidad_lateral() -> float:
+	return float(_trepar.get("lateral_m_s", LATERAL_POR_ALCANCE * float(_trepar.get("canto_m", 0.0))))
+
+
+## Colgado, un paso de "paso" m a lo largo del canto (con signo: hacia la derecha de quien mira la pared es el sentido de
+## Vector3.UP.cross(normal)): si en el sitio nuevo sigue habiendo un canto del que colgarse, a la misma altura y en la
+## misma pared (se mira con los mismos rayos que al agarrarse), se pasa a él; si no (se acaba el canto, una esquina, algo
+## en medio), se queda donde está.
+func _desplazarse_colgado(paso: float) -> void:
+	if paso == 0.0:
+		return
+	var antes := global_position
+	var n: Vector3 = _canto.normal
+	global_position = antes + Vector3.UP.cross(n) * paso
+	var c := Bordillos.buscar(self, _trepar, -n)
+	global_position = antes
+	if c.is_empty() or c.tipo != &"colgar" or (c.normal as Vector3).dot(n) < 0.9 \
+			or absf((c.colgado as Vector3).y - antes.y) > LATERAL_ALTURA_MAX:
+		return
+	_canto = c
+	global_position = c.colgado
 
 
 func _subiendo(delta: float) -> void:
