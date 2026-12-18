@@ -41,6 +41,12 @@ const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_ca
 	&"agarrarse": 0.08, &"colgado": 0.15, &"subir": 0.1, &"encaramarse": 0.1}
 ## Las medidas de sus animaciones de los cantos (lobo-characters, pipeline/bordillos.py; export/lobo_v41/informe.json)
 const BORDILLOS := {"pared_m": 0.52, "canto_m": 2.08, "encaramarse_canto_m": 1.05, "arriba_m": 0.62, "radio_capsula_m": 0.5}
+## Su ragdoll (Ragdoll.activar): es grande y pesado, y con los límites de un humano normal se doblaba por la espalda y
+## acababa hecho un ovillo. Columna y cuello más rígidos, y los giros se frenan más.
+const RAGDOLL := {
+	"Spine": {"cono": [12.0, 10.0]}, "Chest": {"cono": [12.0, 10.0]}, "UpperChest": {"cono": [12.0, 10.0]},
+	"Neck": {"cono": [25.0, 20.0]}, "amortiguacion": 3.0,
+}
 const ACCION_FUNDIDO_ENTRADA := 0.15
 const ACCION_FUNDIDO_SALIDA := 0.3
 
@@ -79,6 +85,7 @@ var _duraciones := {}
 
 
 func _preparar_modelo() -> void:
+	ragdoll_ajustes = RAGDOLL
 	marchas = Marchas.new(anim_player, ZANCADA)
 	_montar_fisica()
 	_crear_animaciones_extra()

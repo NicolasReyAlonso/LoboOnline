@@ -103,7 +103,16 @@ var _marca := Sprite3D.new()            # corazón sobre "primera"
 var _arco: Array[Node3D] = []           # el arco y su cuerda: en el canto no se ven
 
 
+## Su ragdoll (Ragdoll.activar): es rechoncho (la chaqueta mide ~0,25 m de radio y las cápsulas de serie 0,12), así que el tronco
+## y la cabeza llevan cápsulas más gordas, y el arco de la mano izquierda, que si no se queda tieso en el aire.
+const RAGDOLL := {
+	"Hips": {"r": 0.22}, "Spine": {"r": 0.22}, "Chest": {"r": 0.23}, "UpperChest": {"r": 0.22}, "Head": {"r": 0.16, "arriba": 0.14},
+	"objetos": [{"hueso": "LeftHand", "malla": "Bufon_Arco"}],
+}
+
+
 func _preparar_modelo() -> void:
+	ragdoll_ajustes = RAGDOLL
 	var zancadas := {}
 	for m in Marchas.NOMBRES:
 		zancadas[m] = VELOCIDADES[m] * anim_player.get_animation(m).length

@@ -395,6 +395,10 @@ func _morir() -> void:
 	ha_muerto.emit()
 
 
+## Lo que cambia su ragdoll de la tabla general (Ragdoll.HUESOS): cápsulas y límites de cada hueso. Cada personaje lo ajusta.
+var ragdoll_ajustes := {}
+
+
 ## Qué se le queda de cuerpo al morir: un ragdoll (comun/ragdoll.gd) que sigue de donde estuviera.
 func _cuerpo_muerto() -> void:
 	if _tween_derribo and _tween_derribo.is_valid():

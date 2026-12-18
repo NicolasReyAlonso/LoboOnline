@@ -18,11 +18,12 @@ Ninguno apuntado.
 - [ ] Elfo: efectos y sonidos, también los de la azada y el aturdimiento.
 - [ ] Baltasar: sonidos, y los efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional).
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
-- [ ] Lobo albino: su rol en el Backend. Es un lobo del bando del poblado (`team: 'village'`), pero no existe ese rol
-  (`Backend/src/game/types.ts`: solo `werewolf` y los del poblado). Falta decidir si tiene poder y cuántos puede haber por
-  partida. En Godot ya es su propio personaje (`personajes/lobo_albino`).
-- [x] Ragdoll al morir en los nueve (`comun/ragdoll.gd`, gancho `Personaje._cuerpo_muerto`, prueba `prueba_ragdoll`). Pendiente: afinar
-  cápsulas y límites por personaje (el lobo, grande, se ve más tosco), probarlo en partida en red y que en la cama se quede en ella.
+- [x] Lobo albino en el Backend (modo clásico): del pueblo, máximo 1, los lobos lo ven como uno más (y en su chat), él los conoce y
+  mata a un lobo una noche de cada dos (`night_albino`, `ALBINO_COOLDOWN_NIGHTS`). Hecho también en el Frontend. Pendiente: su
+  tarjeta dibujada (ahora sale la provisional) y que el albino de Godot use la misma cadencia si se quiere igualar.
+- [x] Ragdoll al morir en los nueve (`comun/ragdoll.gd`, gancho `Personaje._cuerpo_muerto`, prueba `prueba_ragdoll`). Cada personaje puede
+  retocar cápsulas y límites con `ragdoll_ajustes` (`Ragdoll.activar`); hecho en el lobo (y el albino): columna y cuello más
+  rígidos y más freno al giro, y ya cae tendido en vez de hecho un ovillo. El elfo y Papá Noel se revisaron y no necesitan ajustes. El cazador: su arma quedaba tiesa en el aire con la mano en el suelo; ahora el hueso de la mano lleva una caja del tamaño del arma (`objetos` en `ragdoll_ajustes`) y cae tumbada. Igual en Baltasar (el bastón, con `nodo` en vez de `malla`); la vidente se revisó y no necesita ajustes. Cupido: cápsulas del tronco y la cabeza más gordas (es rechoncho) y el arco con `objetos`. La bruja no necesita ajustes. Los nueve revisados. Pendiente: probarlo en partida en red y que en la cama se quede en ella.
 - [x] La ropa suelta atravesaba el cuerpo al dar la vuelta, pararse o girar (el `SpringBoneSimulator3D` solo choca por las
   articulaciones): `comun/ropa_colisiones.gd` en la vidente, la bruja, Baltasar y el elfo, prueba `prueba_ropa_mov`. Peor
   penetración de 5–9 cm a 0–3 cm y de ~150 fotogramas por escena con más de 1 cm a 0–8; cuesta 0,3–0,45 ms por personaje

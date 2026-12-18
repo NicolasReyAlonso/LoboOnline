@@ -98,7 +98,12 @@ var _levantandose := -1.0
 var _marca := MeshInstance3D.new()      # aro a los pies del señalado
 
 
+## Su ragdoll (Ragdoll.activar): el bastón de la mano derecha, que si no se queda tieso en el aire.
+const RAGDOLL := {"objetos": [{"hueso": "RightHand", "nodo": "Baston"}]}
+
+
 func _preparar_modelo() -> void:
+	ragdoll_ajustes = RAGDOLL
 	var zancadas := {}
 	for m in Marchas.NOMBRES:
 		zancadas[m] = VELOCIDADES[m] * anim_player.get_animation(m).length

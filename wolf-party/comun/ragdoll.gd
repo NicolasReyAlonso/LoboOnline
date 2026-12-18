@@ -49,12 +49,18 @@ static func activar_personaje(p: Personaje) -> PhysicalBoneSimulator3D:
 			(m as SkeletonModifier3D).active = false
 		elif m is RopaColisiones:              # va antes del ragdoll: apartaría la tela del cuerpo de antes de caer
 			(m as SkeletonModifier3D).active = false
-	return activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z))
+	return activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z), p.ragdoll_ajustes)
 
 
 ## Deja a "esqueleto" hecho un ragdoll. "arboles": lo que anima (AnimationTree, AnimationPlayer...), que se para.
-## "impulso": la velocidad que llevaba, para que siga cayendo hacia donde iba.
-static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vector3.ZERO) -> PhysicalBoneSimulator3D:
+## "impulso": la velocidad que llevaba, para que siga cayendo hacia donde iba. "ajustes": lo que cambia en este personaje
+## de la tabla HUESOS, por hueso ({"Spine": {"cono": [10.0, 8.0], "r": 0.12}}); la clave "amortiguacion" es lo que frena el
+## giro de todos los huesos (por defecto 2). "objetos": lo que lleva en la mano y se ve pegado a un hueso ([{"hueso":
+## "RightHand", "malla": "Cazador_Hacha"}]): si el hueso no lo lleva en cuenta, el arma queda tiesa en el aire con la mano
+## en el suelo; así se le pone una caja del tamaño de la malla (solo si se ve) y la mano se apoya en ella. Si el objeto
+## no es una malla del esqueleto sino un nodo colgado del hueso (un BoneAttachment3D, como el bastón de Baltasar), en vez de
+## "malla" va "nodo" con su nombre y se mide con todas las mallas que tenga dentro.
+static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vector3.ZERO, ajustes := {}) -> PhysicalBoneSimulator3D:
 	for a in arboles:
 		if a is AnimationTree:
 			(a as AnimationTree).active = false
@@ -69,7 +75,14 @@ static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vect
 		var i := esqueleto.find_bone(h.hueso)
 		if i < 0:
 			continue
-		var fisico := _hueso_fisico(esqueleto, i, h, k)
+		var fisico := _hueso_fisico(esqueleto, i, h.merged(ajustes.get(h.hueso, {}), true), k)
+		fisico.angular_damp = ajustes.get("amortiguacion", 2.0)
+		for o: Dictionary in ajustes.get("objetos", []):
+			if o.hueso == h.hueso:
+				if o.has("nodo"):
+					_cajas_del_nodo(esqueleto, i, fisico, o.nodo)
+				else:
+					_caja_del_objeto(esqueleto, i, fisico, o.malla)
 		sim.add_child(fisico)
 		cuerpos[h.hueso] = fisico
 	sim.physical_bones_start_simulation()
@@ -124,6 +137,41 @@ static func _hueso_fisico(sk: Skeleton3D, i: int, h: Dictionary, k: float) -> Ph
 		var lateral := sk.get_bone_global_rest(i).basis.inverse() * Vector3.RIGHT
 		f.joint_offset = Transform3D(_eje_z_hacia(lateral), Vector3.ZERO)
 	return f
+
+
+## Una caja del tamaño de la malla "malla" (la del objeto, pegada a un hueso) en el hueso físico "f", si la malla se ve.
+static func _caja_del_objeto(sk: Skeleton3D, i: int, f: PhysicalBone3D, malla: String) -> void:
+	var raiz: Node = sk.get_parent() if sk.get_parent() else sk
+	for mi: MeshInstance3D in raiz.find_children(malla, "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree():
+			continue
+		var caja := mi.get_aabb()          # en el espacio del esqueleto, como está de reposo
+		var forma := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = caja.size
+		forma.shape = b
+		forma.transform = sk.get_bone_global_rest(i).affine_inverse() * Transform3D(Basis.IDENTITY, caja.get_center())
+		f.add_child(forma)
+
+
+## Una caja por cada malla visible dentro del nodo "nodo" (colgado de un hueso), con la forma que tiene ahora, en el hueso "i".
+static func _cajas_del_nodo(sk: Skeleton3D, i: int, f: PhysicalBone3D, nodo: String) -> void:
+	var raiz: Node = sk.get_parent() if sk.get_parent() else sk
+	var cuelga := raiz.find_child(nodo, true, false)
+	if cuelga == null:
+		return
+	var al_hueso := sk.get_bone_global_pose(i).affine_inverse() * sk.global_transform.affine_inverse()
+	for mi: MeshInstance3D in cuelga.find_children("*", "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree():
+			continue
+		var caja := mi.get_aabb()
+		var mundo := mi.global_transform
+		var forma := CollisionShape3D.new()
+		var b := BoxShape3D.new()
+		b.size = caja.size * mundo.basis.get_scale()
+		forma.shape = b
+		forma.transform = al_hueso * Transform3D(mundo.basis.orthonormalized(), mundo * caja.get_center())
+		f.add_child(forma)
 
 
 static func _eje_x_hacia(d: Vector3) -> Basis:

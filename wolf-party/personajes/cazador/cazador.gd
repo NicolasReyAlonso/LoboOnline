@@ -92,7 +92,13 @@ var _levantandose := -1.0
 var _en_canto := false               # en un canto: sin arma en la mano
 
 
+## Su ragdoll (Ragdoll.activar): la mano derecha lleva el arma que tenga, que si no se queda tiesa en el aire.
+const RAGDOLL := {"objetos": [{"hueso": "RightHand", "malla": "Cazador_Hacha"},
+		{"hueso": "RightHand", "malla": "Cazador_Escopeta"}, {"hueso": "RightHand", "malla": "Cazador_Rifle"}]}
+
+
 func _preparar_modelo() -> void:
+	ragdoll_ajustes = RAGDOLL
 	var zancadas := {}
 	for m in Marchas.NOMBRES:
 		zancadas[m] = VELOCIDADES[m] * anim_player.get_animation(m).length
