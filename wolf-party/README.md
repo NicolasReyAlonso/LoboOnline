@@ -302,9 +302,12 @@ cruceta; ver [Skins](#skins)).
   hasta `velocidad_salto` (4,2 m/s): sin ese tope cruzaba el canal del pueblo, que solo debe cruzar el elfo.
 - Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas (`fisica_carne.gd`; para más o menos,
   `intensidad`; con suspensorio, tanga e hilo se mueven más: `LoboSkins.SOLTURA`) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
+- **Estela de las garras** (`estela_garras.gd`): al dar el zarpazo, una cinta detrás de cada garra, clara con el borde rojo, mientras
+  la mano barre (0,35 a 0,54 s). Se hace en el momento con las puntas de las garras, así que sigue a la animación que haya. Ancho,
+  colores y duración, en sus constantes; es igual en el albino, para que los lobos no lo distingan. Lo prueba `prueba_zarpazo`.
 - **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»); en el canto ni zarpazos ni rugidos. Sus medidas,
   en `BORDILLOS` de `lobo.gd` (de `informe.json`); las animaciones las hace `pipeline/bordillos.py` en `lobo-characters`.
-- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v41`; `skins.gd` y `fisica_*.gd` son copias de
+- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v42`, aunque aquí el archivo se siga llamando `lobo_v41.glb`; `skins.gd` y `fisica_*.gd` son copias de
   `godot/prueba_rig`).
 
 ## El cazador
@@ -576,6 +579,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- 
 ```
 ```bash
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido.tscn   # las flechas, los enamorados y el haz; con ventana y una carpeta, fotos
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /ruta/para/fotos   # la estela de las garras del lobo; vale con --headless
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos

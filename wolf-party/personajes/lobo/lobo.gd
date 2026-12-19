@@ -73,6 +73,7 @@ var fisica_paquete: FisicaPaquete
 var fisica_carne: FisicaCarne
 var fisica_perneras: FisicaPerneras
 var reproduccion: AnimationNodeStateMachinePlayback
+var estela: EstelaGarras             ## la de las garras al dar el zarpazo
 var _accion_nodo: AnimationNodeOneShot
 
 var accion: StringName = &""       # acción en curso ("" = ninguna)
@@ -93,6 +94,8 @@ func _preparar_modelo() -> void:
 	_montar_fisica()
 	_crear_animaciones_extra()
 	_crear_arbol()
+	estela = EstelaGarras.new(self, modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D)
+	add_child(estela)                           # después del árbol: lee la pose ya puesta
 	golpe.connect(func(_p: Vector3) -> void: sacudida.emit(0.025, 0.25))
 	rugido.connect(func(_p: Vector3) -> void: sacudida.emit(0.06, 1.0))
 
@@ -391,6 +394,7 @@ func _empezar_accion(nombre: StringName, quieto: bool) -> void:
 	_accion_t = 0.0
 	_accion_duracion = _duraciones[nombre]
 	_accion_efecto_hecho = false
+	estela.empezar(nombre)
 	if nombre == &"rugir":     # crece hasta la boca abierta del todo (RUGIDO_FUERTE_S)
 		sonar(&"rugido", global_position + Vector3.UP * 1.8, 0.0, true, true)
 
