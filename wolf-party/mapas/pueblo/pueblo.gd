@@ -25,6 +25,7 @@ func _ready() -> void:
 					c.add_to_group(&"sin_agarre")
 			if String(n.name).begins_with("MuroGatera"):
 				_estrechar_gatera(n as Node3D)
+	Ambiente.poner(self, get_node_or_null(^"CicloDia") as CicloDia)     # el viento de día y de noche
 	super()
 
 

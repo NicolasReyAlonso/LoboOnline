@@ -16,6 +16,7 @@ var cuerpo: Node3D                    ## lo que se balancea: el pivote de donde 
 var toques := 0
 var _vaiven := 0.0
 var _t := 0.0
+var _lado := 0.0                     # hacia dónde iba el balanceo (para tañer al llegar a cada lado)
 
 
 func _ready() -> void:
@@ -50,6 +51,8 @@ func _tocar() -> void:
 	toques += 1
 	_vaiven = 0.55
 	_t = 0.0
+	_lado = 0.0
+	_tanir()
 
 
 func _process(delta: float) -> void:
@@ -58,3 +61,16 @@ func _process(delta: float) -> void:
 	_t += delta
 	_vaiven *= exp(-0.7 * delta)
 	cuerpo.rotation.x = _vaiven * sin(_t * 4.5)
+	_tanir_al_llegar()
+
+
+# un tañido: al tocarla y cada vez que el balanceo llega a un lado, más flojo según se va parando
+func _tanir() -> void:
+	Sonidos.tocar(&"campana_torre", global_position + Vector3.UP * 0.4, linear_to_db(clampf(_vaiven / 0.55, 0.05, 1.0)) - 2.0)
+
+
+func _tanir_al_llegar() -> void:
+	var va := signf(cos(_t * 4.5))
+	if _lado != 0.0 and va != _lado and _vaiven > 0.08:
+		_tanir()
+	_lado = va

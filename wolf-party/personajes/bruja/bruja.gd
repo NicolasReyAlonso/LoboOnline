@@ -83,6 +83,7 @@ var _soltada := false
 var _piernas := 0.0                  # lo que se desvían las piernas de la puntería (rad)
 var _de_espaldas := false
 var animador: Control_
+var _viento: Node                       # el bucle del viento mientras vuela (Sonidos.bucle)
 var modo := Modo.A_PIE
 var escoba: Escoba                   ## la que se lleva
 
@@ -234,6 +235,7 @@ func _physics_process(delta: float) -> void:
 
 # la escoba del mapa acompaña a la de la animación al montar y al desmontar (los huesos se mueven fuera de la física)
 func _process(delta: float) -> void:
+	_sonar_viento(delta)
 	if escoba == null:
 		return
 	if modo in [Modo.MONTANDO, Modo.DESMONTANDO]:
@@ -592,6 +594,21 @@ func _montada() -> void:
 func _cambiar(nuevo: Modo) -> void:
 	modo = nuevo
 	_modo_t = 0.0
+	if nuevo == Modo.VOLANDO and not is_instance_valid(_viento):
+		_viento = Sonidos.bucle(&"bucle_escoba", self, -40.0, Vector3.UP)
+	elif nuevo != Modo.VOLANDO and is_instance_valid(_viento):
+		_viento.queue_free()
+		_viento = null
+
+
+# el viento de ir en escoba: más fuerte y más agudo cuanto más deprisa
+func _sonar_viento(delta: float) -> void:
+	if not is_instance_valid(_viento):
+		return
+	var r := clampf(velocity.length() / 14.0, 0.0, 1.3)
+	var p := _viento as AudioStreamPlayer3D
+	p.volume_db = move_toward(p.volume_db, lerpf(-22.0, 0.0, minf(r, 1.0)), 40.0 * delta)
+	p.pitch_scale = lerpf(0.8, 1.25, minf(r, 1.0))
 
 
 func _quieta(delta: float) -> void:

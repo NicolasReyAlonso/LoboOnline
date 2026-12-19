@@ -1,5 +1,5 @@
 """Efectos de sonido provisionales del juego: los del cuerpo (pasos, saltos, aterrizajes, golpes, caídas, agarrarse y
-trepar, aquí) y los de lo que hace cada personaje (efectos_personajes.py).
+trepar, aquí), los de lo que hace cada personaje (efectos_personajes.py) y los del pueblo (efectos_pueblo.py).
 
     python3 sound/herramientas/hacer_efectos.py [--meta <carpeta ogg del Oculus Audio Pack>] [--solo prefijo,prefijo...]
 
@@ -267,7 +267,7 @@ def familias():
     for k in ("debil", "medio", "fuerte"):
         f.append(("golpe_%s" % k, lambda m, k=k: golpe(m, k), 0.13))
     f.append(("agarrar", agarrar, 0.08)); f.append(("trepar", trepar, 0.06))
-    return f + efectos_personajes.familias()
+    return f + efectos_personajes.familias() + efectos_pueblo.familias()
 
 
 def ogg(x, ruta):
@@ -293,10 +293,11 @@ def main():
             cat.get(nombre, {}).pop(origen, None)
             RNG = np.random.default_rng(zlib.crc32(("%s/%s" % (origen, nombre)).encode()))
             hechos = 0
-            for v in range(VARIANTES):
+            bucle = nombre.startswith("bucle_")           # una sola pieza que empalma consigo misma: tal cual
+            for v in range(1 if bucle else VARIANTES):
                 x = fn(m)
                 if x is None: break
-                x = recortar(normal(tono(x, 1 + RNG.uniform(-0.03, 0.03)), sonoridad))
+                x = normal(x, sonoridad) if bucle else recortar(normal(tono(x, 1 + RNG.uniform(-0.03, 0.03)), sonoridad))
                 ogg(x, os.path.join(carpeta, nombre, "%02d.ogg" % (v + 1))); hechos += 1
             if hechos:
                 cat.setdefault(nombre, {})[origen] = hechos
@@ -325,6 +326,7 @@ Para quitarlos: borrar esta carpeta; el juego usa entonces los sintetizados de s
 sys.modules.setdefault("hacer_efectos", sys.modules[__name__])   # efectos_personajes usa este mismo módulo
 sys.path.insert(0, AQUI)
 import efectos_personajes
+import efectos_pueblo
 
 if __name__ == "__main__":
     main()

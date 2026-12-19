@@ -110,7 +110,23 @@
   "meta": 5,
   "sint": 5
  },
+ "azada_rota": {
+  "meta": 5,
+  "sint": 5
+ },
  "azadazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "barricada_golpe": {
+  "meta": 5,
+  "sint": 5
+ },
+ "barricada_montar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "barricada_rota": {
   "meta": 5,
   "sint": 5
  },
@@ -125,6 +141,22 @@
  "beber": {
   "meta": 5,
   "sint": 5
+ },
+ "bucle_dia": {
+  "meta": 1,
+  "sint": 1
+ },
+ "bucle_escoba": {
+  "meta": 1,
+  "sint": 1
+ },
+ "bucle_noche": {
+  "meta": 1,
+  "sint": 1
+ },
+ "bucle_reloj": {
+  "meta": 1,
+  "sint": 1
  },
  "caida_cuerpo_hielo": {
   "meta": 5,
@@ -143,6 +175,18 @@
   "sint": 5
  },
  "caida_cuerpo_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "cama": {
+  "meta": 5,
+  "sint": 5
+ },
+ "campana_pequena": {
+  "meta": 5,
+  "sint": 5
+ },
+ "campana_torre": {
   "meta": 5,
   "sint": 5
  },
@@ -223,6 +267,14 @@
   "sint": 5
  },
  "hachazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "hallazgo_roto": {
+  "meta": 5,
+  "sint": 5
+ },
+ "hielo_resbalar": {
   "meta": 5,
   "sint": 5
  },
@@ -440,6 +492,14 @@
   "meta": 5,
   "sint": 5
  },
+ "puerta_abrir": {
+  "meta": 5,
+  "sint": 5
+ },
+ "puerta_cerrar": {
+  "meta": 5,
+  "sint": 5
+ },
  "punetazo": {
   "meta": 5,
   "sint": 5
@@ -448,11 +508,39 @@
   "meta": 5,
   "sint": 5
  },
+ "reaparecer": {
+  "meta": 5,
+  "sint": 5
+ },
  "recargar_abrir": {
   "meta": 5,
   "sint": 5
  },
  "recargar_cerrar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "recoger": {
+  "meta": 5,
+  "sint": 5
+ },
+ "recoger_flechas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "recoger_pocion": {
+  "meta": 5,
+  "sint": 5
+ },
+ "reja_bajar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "reja_golpe": {
+  "meta": 5,
+  "sint": 5
+ },
+ "reja_subir": {
   "meta": 5,
   "sint": 5
  },

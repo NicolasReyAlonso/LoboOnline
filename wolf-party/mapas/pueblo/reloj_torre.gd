@@ -20,6 +20,7 @@ func _ready() -> void:
 	_ciclo = get_node_or_null(ciclo)
 	_borrar_agujas_pintadas()
 	_colgar_campana()
+	Sonidos.bucle(&"bucle_reloj", self, -6.0, Vector3(0.0, CENTRO.y, 0.0))      # tic... tac, dentro de la torre
 	var madera := StandardMaterial3D.new()
 	madera.albedo_color = Color(0.09, 0.05, 0.04)
 	madera.roughness = 0.5

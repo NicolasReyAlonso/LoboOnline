@@ -82,6 +82,20 @@ func _probar(nombre: String) -> void:
 			func(e: Dictionary) -> bool: return String(e.nombre).contains("_%s_" % s[0])), _nombres(pasos))
 		await seg(0.6)
 
+	# resbalar en el hielo: corre y tuerce de golpe
+	p.global_position = Vector3(30, 0.1, 0)
+	await seg(0.5)
+	Input.action_press(&"mover_adelante")
+	Input.action_press(&"correr")
+	await seg(0.9)
+	r = await _durante(0.9, func() -> void:
+		Input.action_release(&"mover_adelante")
+		Input.action_press(&"mover_derecha"))
+	for t: StringName in [&"mover_derecha", &"correr"]:
+		Input.action_release(t)
+	comprobar("%s: corre por el hielo, tuerce y resbala" % nombre, not _de(r, "hielo_resbalar").is_empty(), _nombres(r))
+	await seg(0.8)
+
 	# saltar
 	p.global_position = CAMINO + Vector3(0, 0.05, 0)
 	await seg(0.6)
@@ -163,6 +177,14 @@ func _acciones(p: Personaje, nombre: String) -> void:
 		p.bebedor.cuantas = maxi(p.bebedor.cuantas, 1)
 		lista.append(["beber", func() -> void: p._empezar_a_beber(), ["beber", "curar"], 2.5])
 	lista.append(["aturdido", func() -> void: p.aturdir(0.6), ["aturdido"], 1.2])
+	if nombre == "bruja":            # el viento mientras vuela, y se calla al bajar
+		Sonidos.registro.clear()
+		p._cambiar(Bruja.Modo.VOLANDO)            # (sin escoba: se baja en el mismo paso, antes de que vuele)
+		comprobar("bruja: volando suena el viento", not _de(Sonidos.registro, "bucle_escoba").is_empty()
+			and is_instance_valid(p._viento), _nombres(Sonidos.registro))
+		p._cambiar(Bruja.Modo.A_PIE)
+		await seg(0.1)
+		comprobar("y al bajar se calla", not is_instance_valid(p._viento))
 	for a: Array in lista:
 		var r := await _durante(a[3], a[1])
 		var faltan: Array = (a[2] as Array).filter(func(n: String) -> bool: return _de(r, n).is_empty())

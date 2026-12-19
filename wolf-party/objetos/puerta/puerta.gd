@@ -17,6 +17,7 @@ var _hoja := Node3D.new()
 var _solida := CollisionShape3D.new()
 var _area := CollisionShape3D.new()
 var _giro: Tween
+var _callada := false                ## reponer(): se cierra sin sonar
 
 
 func _ready() -> void:
@@ -84,6 +85,13 @@ func _girar(hasta: float) -> void:
 	_giro.tween_property(_hoja, "rotation:y", hasta, TARDA).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_area.transform = Transform3D(Basis(Vector3.UP, hasta), Basis(Vector3.UP, hasta) * Vector3(HOJA.x / 2.0, HOJA.y / 2.0, 0.0))
 	movida.emit(abierta)
+	if _callada:
+		return
+	var centro := global_transform * Vector3(HOJA.x / 2.0, 1.3, 0.0)
+	if abierta:
+		Sonidos.tocar(&"puerta_abrir", centro, -2.0)
+	else:                                    # al llegar al marco
+		_giro.tween_callback(func() -> void: Sonidos.tocar(&"puerta_cerrar", centro, -1.0))
 
 
 func punto_de_uso() -> Vector3:
@@ -103,4 +111,6 @@ func _physics_process(_delta: float) -> void:
 
 ## Al volver a empezar: cerrada.
 func reponer() -> void:
+	_callada = true
 	cerrar()
+	_callada = false

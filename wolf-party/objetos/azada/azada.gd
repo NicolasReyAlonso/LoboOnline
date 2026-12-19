@@ -68,6 +68,7 @@ func usable(quien: Personaje) -> bool:
 
 
 func usar(quien: Personaje) -> void:
+	Sonidos.tocar(&"coger_arma", global_position + Vector3.UP * 0.5, -4.0)
 	quien.coger(self)
 
 
@@ -109,6 +110,7 @@ func romper(donde: Vector3, hasta_manana := false) -> void:
 	cuerpo.visible = false
 	_falta = INF if hasta_manana else reaparece_en
 	rota.emit(donde)
+	Sonidos.tocar(&"azada_rota", donde + Vector3.UP * 0.3, -1.0)
 
 
 ## Un zarpazo de un lobo la rompe si está por ahí (lo decide el servidor: Red.golpe); los golpes de los demás, no.
@@ -137,6 +139,7 @@ func _physics_process(delta: float) -> void:
 		if _falta <= 0.0:
 			devolver()
 			reaparecida.emit(global_position)
+			Sonidos.tocar(&"reaparecer", global_position + Vector3.UP * 0.4, -3.0)
 	elif _posar:
 		_posar = false
 		_bajar_al_suelo()

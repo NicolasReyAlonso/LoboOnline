@@ -496,7 +496,17 @@ Provisional, pero cada cosa suena a lo que es. Solo efectos, sin voces.
   - Baltasar: `bastonazo`, `bastonazo_da` (si da a alguien), `escudo_lanzar`; el escudo (`comun/escudo.gd`):
     `escudo_puesto`, `escudo_golpeado`, `escudo_roto` y `escudo_fin`.
   - Todos: `beber` y `curar` (la bruja y `Bebedor`), y `aturdido` (`Personaje.aturdir`).
-- Para añadir uno: una función en `hacer_efectos.py` o `efectos_personajes.py` (y en su `familias()`),
+- **El pueblo** (`sound/herramientas/efectos_pueblo.py`): `puerta_abrir` y `puerta_cerrar` (al llegar al marco; al
+  volver a empezar se cierran sin sonar), `campana_torre` y `campana_pequena` (un tañido al darles y otro cada vez que el
+  balanceo llega a un lado, más flojo según se paran), `reja_subir`, `reja_bajar` y `reja_golpe` (al llegar abajo),
+  `barricada_golpe`, `barricada_rota` y `barricada_montar`, `hielo_resbalar` (`SonidoCuerpo`: en el hielo, deprisa, al
+  frenar o torcer), `recoger`, `recoger_pocion`, `recoger_flechas` (`Hallazgo`), `hallazgo_roto`, `azada_rota`,
+  `reaparecer` y `cama`.
+- **Bucles** (`bucle_*`, una pieza que empalma consigo misma; `Sonidos.bucle(nombre, sigue, volumen_db, donde)`): el
+  ambiente (`comun/sonido/ambiente.gd`, lo pone el pueblo: `bucle_dia` y `bucle_noche`, que se funden en una hora
+  alrededor de AMANECE y ANOCHECE, en el bus «Ambiente»), el tic tac de la torre (`bucle_reloj`) y el viento de la escoba
+  (`bucle_escoba`, más fuerte y agudo cuanto más deprisa vuela).
+- Para añadir uno: una función en `hacer_efectos.py`, `efectos_personajes.py` o `efectos_pueblo.py` (y en su `familias()`),
   `python3 sound/herramientas/hacer_efectos.py --meta <carpeta> --solo <nombre>`, `godot --headless --path . --import`,
   y `sonar(&"nombre", ...)` donde toque.
 
@@ -557,7 +567,8 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_destello.tscn -- 
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente
 ```
 ```bash
-godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes y el cuerpo al caer derribado
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo y lo de cada personaje
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

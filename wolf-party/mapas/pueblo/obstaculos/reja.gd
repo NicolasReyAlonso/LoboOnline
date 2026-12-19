@@ -8,6 +8,7 @@ extends StaticBody3D
 @export var sube := 2.75             ## m
 
 const HUECO := Vector3(2.7, 2.75, 0.2)
+var _iba := 0.0                       ## 1 subiendo, -1 bajando, 0 quieta
 
 var _queda := 0.0
 var _alto := 0.0                     # 0 abajo .. 1 arriba
@@ -51,9 +52,22 @@ func _physics_process(delta: float) -> void:
 			abrir(1.5)
 		debajo = debajo or absf(d.z) < 0.75
 	var quiere := 1.0 if _queda > 0.0 or (debajo and _alto > 0.05) else 0.0
+	var va := 0.0
 	if not is_equal_approx(_alto, quiere):
+		va = signf(quiere - _alto)
 		_alto = move_toward(_alto, quiere, delta / (0.9 if quiere > 0.5 else 2.2))
 		_colocar()
+	_sonar(va)
+
+
+# al echar a subir o a bajar, su ruido de cadenas; al llegar abajo, el golpe
+func _sonar(va: float) -> void:
+	var donde := global_position + Vector3.UP * 1.5
+	if va != _iba and va != 0.0:
+		Sonidos.tocar(&"reja_subir" if va > 0.0 else &"reja_bajar", donde, -2.0)
+	elif _iba < 0.0 and va == 0.0 and _alto <= 0.001:
+		Sonidos.tocar(&"reja_golpe", global_position + Vector3.UP * 0.3, -1.0)
+	_iba = va
 
 
 func _colocar() -> void:

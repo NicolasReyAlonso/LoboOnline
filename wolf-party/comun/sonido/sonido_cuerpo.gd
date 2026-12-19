@@ -4,6 +4,7 @@ extends Node
 ## cuando cae hecho un ragdoll. Mira los huesos, no la física: así suena igual en el dueño y en las copias de la red.
 ##   - pasos: cuando un pie (LeftFoot / RightFoot) baja hasta el suelo después de haberse levantado, andando o corriendo
 ##     (estado "suelo" con algo de velocidad), suena paso_<pie>_<suelo>_<andar|correr>; el suelo lo dice Suelos.
+##   - hielo: en el suelo del grupo "hielo", si va deprisa y frena o tuerce (cuesta, y patina), resbala: hielo_resbalar.
 ##   - caída: derribado, cuando la cadera, que bajaba deprisa, se frena de golpe: caida_cuerpo_<suelo>, más fuerte cuanto
 ##     más deprisa caía.
 ## El volumen y el tono van con el peso del personaje (Personaje.peso): el lobo retumba, el elfo apenas se oye.
@@ -27,6 +28,11 @@ var _cadera_y := NAN
 var _cadera_vy := 0.0
 var _ultima_caida := -1.0
 var _cadera_fisica: PhysicalBone3D
+var _suelo_t := 0.0
+var _suelo_ahora := &""                  # lo que pisa (se mira cada 0,25 s)
+var _rapidez_antes := 0.0
+var _v_antes := Vector3.ZERO
+var _resbala_t := -1.0
 
 
 static func crear(p: Personaje) -> SonidoCuerpo:
@@ -61,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	if not esqueleto.is_inside_tree():
 		return
 	_vigilar_caida(delta)
+	_vigilar_hielo(delta)
 	if _huesos.has(-1):
 		return
 	var andando := personaje.estado_anim == &"suelo" and personaje.rapidez > MIN_V and not personaje.esta_derribado() \
@@ -90,6 +97,28 @@ func _paso(i: int) -> void:
 	var correr := personaje.rapidez >= personaje.marchas.velocidad(&"trotar") * 0.95 if personaje.marchas else false
 	Sonidos.tocar(&"paso_%s_%s_%s" % [personaje.pie_sonido, suelo, "correr" if correr else "andar"], donde,
 		volumen(-1.0 if not correr else 1.0), tono())
+
+
+# resbalar en el hielo: cuando, deprisa, va frenando o torciendo (en el hielo cuesta, y los pies patinan)
+func _vigilar_hielo(delta: float) -> void:
+	_suelo_t -= delta
+	if _suelo_t <= 0.0:
+		_suelo_t = 0.25
+		_suelo_ahora = _suelo() if personaje.estado_anim == &"suelo" else &""
+	var v := Vector3(personaje.velocity.x, 0.0, personaje.velocity.z)
+	var rapidez := v.length()
+	var frena := (_rapidez_antes - rapidez) / maxf(delta, 1e-3)
+	var gira := 0.0
+	if rapidez > 0.3 and _v_antes.length() > 0.3:
+		gira = rad_to_deg(_v_antes.angle_to(v)) / maxf(delta, 1e-3)
+	_rapidez_antes = rapidez
+	_v_antes = v
+	if _suelo_ahora != Suelos.HIELO or rapidez < 1.2 or personaje.esta_derribado():
+		return
+	if (frena > 0.5 or gira > 25.0) and _t - _resbala_t > 0.45:
+		_resbala_t = _t
+		Sonidos.tocar(&"hielo_resbalar", personaje.global_position + Vector3.UP * 0.1, volumen(-6.0 + minf(rapidez, 6.0)),
+			tono(), personaje)
 
 
 ## El suelo que tiene debajo ("" si no hay: está en el aire).

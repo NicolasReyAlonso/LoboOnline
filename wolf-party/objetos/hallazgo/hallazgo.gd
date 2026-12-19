@@ -119,6 +119,8 @@ func _es_de(quien: Personaje) -> bool:
 func usar(quien: Personaje) -> void:
 	if quien.recoger(tipo):
 		recogido.emit(self, quien)
+		var son := {&"vitalidad": &"recoger_pocion", &"flechas": &"recoger_flechas"}.get(tipo, &"recoger") as StringName
+		Sonidos.tocar(son, global_position + Vector3.UP * 0.3, -3.0)
 		queue_free()
 
 
@@ -143,6 +145,7 @@ func recibir_golpe(_danio: float, _empuje: Vector3, autor: Node = null, _aturde 
 
 ## Se hace añicos: unas chispas de su color donde estaba.
 func estallar() -> void:
+	Sonidos.tocar(&"hallazgo_roto", global_position + Vector3.UP * 0.3, -1.0)
 	var chispas := CPUParticles3D.new()
 	chispas.one_shot = true
 	chispas.emitting = true

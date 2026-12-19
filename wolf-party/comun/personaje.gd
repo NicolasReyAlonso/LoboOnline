@@ -602,6 +602,7 @@ func acostarse(en: Cama) -> void:
 	if not (usando_en_red or puede_acostarse()):
 		return
 	cama = en
+	sonar(&"cama", en.global_position + Vector3.UP * 0.5, -2.0)
 	en.ocupante = self
 	_cama_t = 0.0
 	_saliendo = false

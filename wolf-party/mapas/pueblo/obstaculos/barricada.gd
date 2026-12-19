@@ -60,6 +60,7 @@ func _temblar() -> void:
 	if _tiembla:
 		_tiembla.kill()
 	_tiembla = create_tween()
+	Sonidos.tocar(&"barricada_golpe", global_position + Vector3.UP * 1.5, -2.0)
 	for k in 4:
 		_tiembla.tween_property(_cuerpo, "rotation:x", [0.05, -0.04, 0.02, 0.0][k], 0.05)
 
@@ -74,6 +75,7 @@ func romper() -> void:
 	_forma.set_deferred(&"disabled", true)
 	remove_from_group(&"golpeables")
 	_astillas()
+	Sonidos.tocar(&"barricada_rota", global_position + Vector3.UP * 1.5)
 	rota.emit()
 
 
@@ -90,6 +92,8 @@ func _reponer_red() -> void:
 func reponer() -> void:
 	if Red.activa() and multiplayer.is_server():
 		_reponer_red.rpc()
+	if _falta > 0.0:                         # estaba rota: la vuelven a montar
+		Sonidos.tocar(&"barricada_montar", global_position + Vector3.UP * 1.5, -3.0)
 	_falta = 0.0
 	vida = vida_maxima
 	_cuerpo.visible = true

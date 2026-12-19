@@ -12,6 +12,7 @@ var toques := 0
 var _cuerpo: Node3D
 var _vaiven := 0.0
 var _t := 0.0
+var _lado := 0.0                     # hacia dónde iba el balanceo (para tañer al llegar a cada lado)
 
 
 func _ready() -> void:
@@ -43,6 +44,8 @@ func _tocar() -> void:
 	if reja:
 		reja.abrir()
 	tocada.emit()
+	_lado = 0.0
+	_tanir()
 
 
 func _process(delta: float) -> void:
@@ -50,3 +53,16 @@ func _process(delta: float) -> void:
 		_t += delta
 		_vaiven *= exp(-0.9 * delta)
 		_cuerpo.rotation.x = _vaiven * sin(_t * 6.0)
+		_tanir_al_llegar()
+
+
+# un tañido: al tocarla y cada vez que el balanceo llega a un lado, más flojo según se va parando
+func _tanir() -> void:
+	Sonidos.tocar(&"campana_pequena", global_position + Vector3.UP * 0.4, linear_to_db(clampf(_vaiven / 0.8, 0.05, 1.0)) - 2.0)
+
+
+func _tanir_al_llegar() -> void:
+	var va := signf(cos(_t * 6.0))
+	if _lado != 0.0 and va != _lado and _vaiven > 0.08:
+		_tanir()
+	_lado = va
