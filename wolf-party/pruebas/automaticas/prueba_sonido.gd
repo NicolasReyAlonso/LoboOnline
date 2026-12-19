@@ -102,6 +102,9 @@ func _probar(nombre: String) -> void:
 	comprobar("%s: uno fuerte, fuerte" % nombre, not _de(r, "golpe_fuerte").is_empty(), _nombres(r))
 	await seg(0.6)
 
+	# lo suyo
+	await _acciones(p, nombre)
+
 	# derribado: el cuerpo contra el suelo
 	r = await _durante(2.0, func() -> void: p._aplicar_golpe(0.0, Vector3(0, 1.5, 5.0) * p.peso, 0.0, p.vida))
 	comprobar("%s: derribado no suena aterrizar (suena el cuerpo)" % nombre, _de(r, "aterrizar_").is_empty(), _nombres(r))
@@ -109,6 +112,64 @@ func _probar(nombre: String) -> void:
 	comprobar("%s: tirado en el suelo no suenan pasos" % nombre, _de(r, "paso_").is_empty(), _nombres(r))
 	p.queue_free()
 	await seg(0.3)
+
+
+# cada acción de cada uno: [qué hace, cómo, lo que tiene que sonar, cuánto esperar]
+func _acciones(p: Personaje, nombre: String) -> void:
+	var delante := p.global_position + p.modelo.global_basis.z.normalized() * 6.0
+	var abajo := (delante - (p.global_position + Vector3.UP * 1.5)).normalized()
+	var lista := []
+	match nombre:
+		"lobo", "lobo_albino":
+			lista = [["zarpazo", func() -> void: p._empezar_accion(&"zarpazo_der", true), ["zarpazo"], 1.2],
+				["rugido", func() -> void: p._empezar_accion(&"rugir", true), ["rugido", "rugido_onda"], 2.0]]
+		"cazador":
+			lista = [["escopeta", func() -> void: p._tiro_hecho(&"escopeta", p.global_position + Vector3.UP * 1.5, delante, []),
+					["disparo_escopeta"], 0.8],
+				["recarga de la escopeta", func() -> void: p._recargar(), ["recargar_abrir", "recargar_cerrar"], 2.5],
+				["coger el rifle", func() -> void: p._coger(&"rifle"), ["coger_arma"], 1.5],
+				["rifle", func() -> void: p._tiro_hecho(&"rifle", p.global_position + Vector3.UP * 1.5, delante, []),
+					["disparo_rifle"], 1.2],
+				["recarga del rifle", func() -> void: p._recargar(), ["recargar_abrir", "cartucho"], 2.5]]
+		"bruja":
+			lista = [["poción roja", func() -> void: p._soltar_pocion(p.global_position + Vector3.UP * 1.6, abajo * 6.0, "roja"),
+					["pocion_lanzar", "pocion_roja"], 2.0],
+				["poción azul", func() -> void: p._soltar_pocion(p.global_position + Vector3.UP * 1.6, abajo * 6.0, "azul"),
+					["pocion_lanzar", "pocion_azul"], 2.0],
+				["beber", func() -> void: p._empezar_a_beber(), ["beber", "curar"], 2.5]]
+		"cupido":
+			lista = [["flecha", func() -> void: p._lanzar_flecha(p.global_position + Vector3.UP * 1.5, abajo * 25.0),
+					["arco", "flecha_clavada"], 1.5]]
+		"elfo":
+			lista = [["azadazo", func() -> void: p._azadazo(true), ["azadazo"], 1.5]]
+		"papanoel":
+			lista = [["puñetazo", func() -> void: p._pegar(1, true), ["punetazo"], 1.2],
+				["el tercero, fuerte", func() -> void: p._pegar(3, true), ["punetazo_fuerte"], 1.5],
+				["parry", func() -> void: p._parada(true, NodePath()), ["parry"], 0.8],
+				["guardia", func() -> void: p._parada(false, NodePath()), ["parada"], 0.8]]
+		"vidente":
+			lista = [["carta", func() -> void: p._lanzar(), ["carta_lanzar", "carta_clavada"], 2.5],
+				["bola", func() -> void: p._inspeccionar(NodePath()), ["inspeccion"], 1.0]]
+		"baltasar":
+			lista = [["bastonazo", func() -> void: p._pegar(true, ""), ["bastonazo"], 1.5],
+				["escudo", func() -> void: p._lanzar(NodePath()), ["escudo_lanzar", "escudo_puesto"], 2.5],
+				["el escudo para un golpe", func() -> void: if p.escudo: p.escudo._parado(1.0, Vector3.FORWARD),
+					["escudo_golpeado"], 0.5],
+				["el escudo se rompe", func() -> void: if p.escudo: p.escudo._acabar(true), ["escudo_roto"], 0.8]]
+	var muro := _suelo("Muro", delante + Vector3.UP * 2.0, Vector3(5, 4, 5))   # para que se claven flechas y cartas
+	if p.get(&"flechas") != null:
+		p.flechas = maxi(p.flechas, 3)
+	if p.get(&"bebedor") != null:
+		p.bebedor.cuantas = maxi(p.bebedor.cuantas, 1)
+		lista.append(["beber", func() -> void: p._empezar_a_beber(), ["beber", "curar"], 2.5])
+	lista.append(["aturdido", func() -> void: p.aturdir(0.6), ["aturdido"], 1.2])
+	for a: Array in lista:
+		var r := await _durante(a[3], a[1])
+		var faltan: Array = (a[2] as Array).filter(func(n: String) -> bool: return _de(r, n).is_empty())
+		comprobar("%s: %s suena %s" % [nombre, a[0], a[2]], faltan.is_empty(), _nombres(r))
+		p.vida = p.vida_maxima
+		await seg(0.3)
+	muro.queue_free()
 
 
 # lo que suena mientras se hace "que" y se esperan "s" segundos

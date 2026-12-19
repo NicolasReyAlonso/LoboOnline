@@ -1,6 +1,9 @@
-"""Efectos de sonido provisionales del juego (pasos, saltos, aterrizajes, golpes, caídas, agarrarse y trepar).
+"""Efectos de sonido provisionales del juego: los del cuerpo (pasos, saltos, aterrizajes, golpes, caídas, agarrarse y
+trepar, aquí) y los de lo que hace cada personaje (efectos_personajes.py).
 
-    python3 sound/herramientas/hacer_efectos.py [--meta <carpeta ogg del Oculus Audio Pack>] [--demo salida.wav]
+    python3 sound/herramientas/hacer_efectos.py [--meta <carpeta ogg del Oculus Audio Pack>] [--solo prefijo,prefijo...]
+
+--solo rehace solo los sonidos cuyo nombre empieza por alguno de esos prefijos y deja los demás como estén.
 
 Cada sonido sale en sound/efectos/sint/<nombre>/NN.ogg (sintetizado aquí, nuestro) y, si se da --meta, también en
 sound/efectos/meta/<nombre>/NN.ogg (hecho con grabaciones del Oculus Audio Pack 01 de Meta, CC BY 4.0: ver
@@ -10,9 +13,9 @@ con borrar esa carpeta (y con ella la obligación de citarlos). sound/efectos/ca
 Los pasos son dos capas mezcladas aquí: el suelo (nieve, piedra, madera, tejas, hielo) y el pie de cada personaje
 (pezuña, bota pesada, bota, tacón, zapatito), que en la nieve suena amortiguado y en lo duro nítido. Todo es mono a 48 kHz,
 con la misma sonoridad (RMS) en cada familia: el volumen de cada personaje lo pone el juego (Sonidos.gd).
-Semilla fija: rehacerlo da los mismos archivos.
+Semilla fija por sonido: rehacerlo da los mismos archivos, y añadir sonidos nuevos no cambia los que ya había.
 """
-import os, sys, json, glob, shutil, subprocess, tempfile
+import os, sys, json, glob, shutil, subprocess, tempfile, zlib
 import numpy as np
 from scipy import signal
 import soundfile as sf
@@ -264,7 +267,7 @@ def familias():
     for k in ("debil", "medio", "fuerte"):
         f.append(("golpe_%s" % k, lambda m, k=k: golpe(m, k), 0.13))
     f.append(("agarrar", agarrar, 0.08)); f.append(("trepar", trepar, 0.06))
-    return f
+    return f + efectos_personajes.familias()
 
 
 def ogg(x, ruta):
@@ -275,16 +278,20 @@ def ogg(x, ruta):
 
 
 def main():
-    a = sys.argv[1:]; meta = None; demo = None
+    global RNG
+    a = sys.argv[1:]; meta = None; solo = None
     if "--meta" in a: meta = a[a.index("--meta") + 1]
-    if "--demo" in a: demo = a[a.index("--demo") + 1]
-    cat = {}
+    if "--solo" in a: solo = tuple(a[a.index("--solo") + 1].split(","))
+    ruta_cat = os.path.join(EFECTOS, "catalogo.json")
+    cat = json.load(open(ruta_cat)) if solo and os.path.exists(ruta_cat) else {}
     for origen, m in (("sint", None),) + ((("meta", meta),) if meta else ()):
         carpeta = os.path.join(EFECTOS, origen)
-        if os.path.isdir(carpeta):
-            for d in glob.glob(os.path.join(carpeta, "*")):
-                if os.path.isdir(d): shutil.rmtree(d)
         for nombre, fn, sonoridad in familias():
+            if solo and not nombre.startswith(solo):
+                continue
+            shutil.rmtree(os.path.join(carpeta, nombre), ignore_errors=True)
+            cat.get(nombre, {}).pop(origen, None)
+            RNG = np.random.default_rng(zlib.crc32(("%s/%s" % (origen, nombre)).encode()))
             hechos = 0
             for v in range(VARIANTES):
                 x = fn(m)
@@ -298,7 +305,8 @@ def main():
         lic = os.path.join(meta, "..", "LICENSE")
         if os.path.exists(lic): shutil.copy(lic, os.path.join(EFECTOS, "meta", "LICENSE.txt"))
         open(os.path.join(EFECTOS, "meta", "CREDITOS.md"), "w").write(CREDITOS)
-    json.dump(cat, open(os.path.join(EFECTOS, "catalogo.json"), "w"), indent=1, sort_keys=True)
+    cat = {k: v for k, v in cat.items() if v}
+    json.dump(cat, open(ruta_cat, "w"), indent=1, sort_keys=True)
 
 
 CREDITOS = """# Créditos de los sonidos de esta carpeta
@@ -309,10 +317,14 @@ Todo lo que hay en `sound/efectos/meta/` está hecho con grabaciones de:
 > licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Files renamed to the UCS naming convention;
 > OGG previews transcoded from the original WAVs.
 
-Cambios: mezcladas con capas sintetizadas (el pie de cada personaje), recortadas, cambiadas de tono y de volumen
+Cambios: mezcladas con capas sintetizadas (el pie de cada personaje, gruñidos, cuerdas, magia...), recortadas, cambiadas de tono y de volumen
 (sound/herramientas/hacer_efectos.py). Mientras el juego lleve esta carpeta, el crédito tiene que salir en el juego.
 Para quitarlos: borrar esta carpeta; el juego usa entonces los sintetizados de sound/efectos/sint/.
 """
+
+sys.modules.setdefault("hacer_efectos", sys.modules[__name__])   # efectos_personajes usa este mismo módulo
+sys.path.insert(0, AQUI)
+import efectos_personajes
 
 if __name__ == "__main__":
     main()

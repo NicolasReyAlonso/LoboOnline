@@ -504,6 +504,7 @@ func _dar() -> void:
 		golpear(quien, 0.0, frente * empuje_azada, aturdimiento)
 	var punto := global_position + frente * 1.1 + Vector3.UP * 0.7
 	azadazo_dado.emit(punto, alcanzados)
+	sonar(&"azadazo", punto, -1.0)
 	if alcanzados.is_empty() or es_copia():         # si ha dado a alguien lo dice el dueño
 		return
 	sacudida.emit(0.02, 0.15)
@@ -581,3 +582,10 @@ func _exit_tree() -> void:
 	if azada and is_instance_valid(azada) and azada.is_inside_tree():
 		azada.dejar(global_position, global_rotation.y + modelo.rotation.y)
 		azada = null
+
+
+# el doble salto suena a voltereta (en todos: el estado viaja por la red)
+func _sonar_estado(estado: StringName) -> void:
+	super(estado)
+	if estado == &"saltar_doble":
+		sonar(&"voltereta", Vector3.INF, 0.0, true, true)

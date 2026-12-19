@@ -13,8 +13,8 @@ Ninguno apuntado.
 - [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el
   cuerpo al caer derribado (ver «Sonido» en el README, prueba `prueba_sonido`). Pendiente: oírlo y ajustar; el elfo
   disfrazado sigue sonando a elfo; probarlo en red.
-- [ ] Sonido, tanda 2: lo de cada personaje (rugido y zarpazo del lobo, pociones, disparos, cartas, bastonazo y escudo,
-  azada). Sin voces por ahora.
+- [x] Sonido, tanda 2 (provisional): lo de cada personaje (ver «Sonido» en el README), beber, curarse y quedarse aturdido.
+  Sin voces. Pendiente: oírlo y ajustar; el viento de ir en escoba (un sonido que se repita mientras vuela).
 - [x] Destello rojo al perder vida, en todos (`_destello_golpe`, prueba `prueba_destello`). Pendiente: probarlo en una partida
   en red y con el ragdoll (muere destellando).
 - [ ] Vidente: efectos de las cartas.
@@ -22,8 +22,8 @@ Ninguno apuntado.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
-- [ ] Elfo: efectos y sonidos, también los de la azada y el aturdimiento.
-- [ ] Baltasar: sonidos, y los efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional).
+- [ ] Elfo: efectos de la azada y del aturdimiento (los sonidos ya están).
+- [ ] Baltasar: efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional). Los sonidos ya están.
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
 - [x] Lobo albino en el Backend (modo clásico): del pueblo, máximo 1, los lobos lo ven como uno más (y en su chat), él los conoce y
   mata a un lobo una noche de cada dos (`night_albino`, `ALBINO_COOLDOWN_NIGHTS`). Hecho también en el Frontend. Pendiente: su

@@ -402,6 +402,7 @@ func _soltar_pocion(desde := Vector3.INF, v := Vector3.ZERO, cual := "") -> void
 	p.reset_physics_interpolation()
 	p.lanzar(v)
 	p.rota.connect(_estallido if cual == "roja" else _estallido_azul)
+	sonar(&"pocion_lanzar", desde, -2.0)
 	if cual == "azul":
 		_gastar_vitalidad()
 
@@ -409,6 +410,7 @@ func _soltar_pocion(desde := Vector3.INF, v := Vector3.ZERO, cual := "") -> void
 # la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
 func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 	pocion_rota.emit(donde, normal)
+	sonar(&"pocion_roja", donde)
 	for par in golpeables_cerca(donde, radio_estallido + 1.0):
 		var n: Node3D = par[0]
 		var d := n.global_position + Vector3.UP - donde
@@ -441,6 +443,7 @@ func _estallido_azul(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 				dar_mana_a(n, mana_vitalidad)
 			curados.append(n)
 	vitalidad_rota.emit(donde, curados)
+	sonar(&"pocion_azul", donde)
 	_mancha(donde, normal, Color(0.15, 0.45, 1.0, 0.75), 1.1)
 
 
@@ -500,6 +503,7 @@ func beber() -> void:
 func _empezar_a_beber() -> void:
 	_bebe_t = 0.0
 	animador.beber()
+	sonar(&"beber", Vector3.INF, -4.0, false, true)
 
 
 func _elegir_pocion(cual: String) -> void:
@@ -517,6 +521,7 @@ func _tragar(delta: float) -> void:
 		_gastar_vitalidad()
 		curar(cura_vitalidad)
 		vitalidad_bebida.emit()
+		sonar(&"curar", Vector3.INF, -3.0, false, true)
 	elif _bebe_t >= Beber.DURA:
 		_bebe_t = -1.0
 
@@ -579,6 +584,7 @@ func montar(cual: Escoba) -> void:
 
 func _montada() -> void:
 	_cual_se_ve(true)
+	sonar(&"escoba_montar", Vector3.INF, -2.0, false, true)
 	_cambiar(Modo.VOLANDO)
 	camara.alejar(1.3)
 
@@ -707,6 +713,7 @@ func _bajar_al_suelo(durabilidad := -1.0) -> void:
 
 
 func _desmontada() -> void:
+	sonar(&"escoba_bajar", Vector3.INF, -2.0, false, true)
 	var dejada := escoba
 	_cual_se_ve(false)
 	_a_pie()

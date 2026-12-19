@@ -3,6 +3,14 @@
   "meta": 5,
   "sint": 5
  },
+ "aletazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "arco": {
+  "meta": 5,
+  "sint": 5
+ },
  "aterrizar_bota_hielo": {
   "sint": 5
  },
@@ -98,6 +106,26 @@
   "meta": 5,
   "sint": 5
  },
+ "aturdido": {
+  "meta": 5,
+  "sint": 5
+ },
+ "azadazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "bastonazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "bastonazo_da": {
+  "meta": 5,
+  "sint": 5
+ },
+ "beber": {
+  "meta": 5,
+  "sint": 5
+ },
  "caida_cuerpo_hielo": {
   "meta": 5,
   "sint": 5
@@ -118,6 +146,70 @@
   "meta": 5,
   "sint": 5
  },
+ "carta_clavada": {
+  "meta": 5,
+  "sint": 5
+ },
+ "carta_lanzar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "cartucho": {
+  "meta": 5,
+  "sint": 5
+ },
+ "coger_arma": {
+  "meta": 5,
+  "sint": 5
+ },
+ "curar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "disparo_escopeta": {
+  "meta": 5,
+  "sint": 5
+ },
+ "disparo_rifle": {
+  "meta": 5,
+  "sint": 5
+ },
+ "enamorados": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escoba_bajar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escoba_montar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escudo_fin": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escudo_golpeado": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escudo_lanzar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escudo_puesto": {
+  "meta": 5,
+  "sint": 5
+ },
+ "escudo_roto": {
+  "meta": 5,
+  "sint": 5
+ },
+ "flecha_clavada": {
+  "meta": 5,
+  "sint": 5
+ },
  "golpe_debil": {
   "meta": 5,
   "sint": 5
@@ -127,6 +219,22 @@
   "sint": 5
  },
  "golpe_medio": {
+  "meta": 5,
+  "sint": 5
+ },
+ "hachazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "inspeccion": {
+  "meta": 5,
+  "sint": 5
+ },
+ "parada": {
+  "meta": 5,
+  "sint": 5
+ },
+ "parry": {
   "meta": 5,
   "sint": 5
  },
@@ -320,6 +428,42 @@
   "meta": 5,
   "sint": 5
  },
+ "pocion_azul": {
+  "meta": 5,
+  "sint": 5
+ },
+ "pocion_lanzar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "pocion_roja": {
+  "meta": 5,
+  "sint": 5
+ },
+ "punetazo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "punetazo_fuerte": {
+  "meta": 5,
+  "sint": 5
+ },
+ "recargar_abrir": {
+  "meta": 5,
+  "sint": 5
+ },
+ "recargar_cerrar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "rugido": {
+  "meta": 5,
+  "sint": 5
+ },
+ "rugido_onda": {
+  "meta": 5,
+  "sint": 5
+ },
  "saltar_hielo": {
   "sint": 5
  },
@@ -340,6 +484,14 @@
   "sint": 5
  },
  "trepar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "voltereta": {
+  "meta": 5,
+  "sint": 5
+ },
+ "zarpazo": {
   "meta": 5,
   "sint": 5
  }

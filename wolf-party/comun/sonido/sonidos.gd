@@ -16,7 +16,13 @@ const BUS := &"Efectos"
 ## Cuánto llega cada familia (por el principio del nombre): metros a los que suena al volumen de la muestra
 ## (unit_size) y hasta dónde se oye (max_distance).
 const ALCANCE := {"paso": [2.5, 30.0], "aterrizar": [3.0, 40.0], "saltar": [2.0, 25.0], "golpe": [4.0, 50.0],
-	"caida_cuerpo": [4.0, 45.0], "agarrar": [2.0, 25.0], "trepar": [2.0, 25.0]}
+	"caida_cuerpo": [4.0, 45.0], "agarrar": [2.0, 25.0], "trepar": [2.0, 25.0],
+	# tanda 2: lo que hace cada personaje
+	"disparo": [10.0, 150.0], "rugido": [6.0, 80.0], "pocion": [4.0, 50.0], "hachazo": [4.0, 45.0],
+	"zarpazo": [3.5, 40.0], "bastonazo": [3.5, 40.0], "punetazo": [3.0, 35.0], "parry": [4.0, 45.0],
+	"escudo": [3.5, 40.0], "enamorados": [3.0, 35.0], "arco": [3.0, 35.0], "flecha": [2.5, 30.0],
+	"carta": [2.0, 25.0], "inspeccion": [1.5, 12.0], "recargar": [2.0, 20.0], "cartucho": [1.5, 15.0],
+	"coger": [1.5, 15.0], "beber": [1.5, 15.0], "curar": [2.5, 25.0], "aturdido": [2.0, 25.0]}
 
 ## El crédito que pide la licencia de los de meta/ (CC BY 4.0). Sale en el menú principal mientras estén (creditos()).
 const CREDITO_META := "Efectos de sonido hechos con el «Oculus Audio Pack 01» de Oculus VR, LLC (CC BY 4.0)"

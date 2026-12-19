@@ -481,8 +481,24 @@ Provisional, pero cada cosa suena a lo que es. Solo efectos, sin voces.
 - **Otros**: `saltar_<suelo>` al despegar, `aterrizar_<pie>_<suelo>` al caer, `agarrar` y `trepar` en los bordillos,
   `golpe_debil|medio|fuerte` según lo que quita el golpe, y `caida_cuerpo_<suelo>` cuando el ragdoll da contra el suelo.
   Se cuelgan de `Personaje._sonar_estado` (los estados que ya viajan por la red) y `_sonar_golpe`.
-- Para añadir uno: una función en `hacer_efectos.py`, se vuelve a lanzar, `godot --headless --path . --import`, y
-  `Sonidos.tocar(&"nombre", ...)` donde toque.
+- **Lo de cada personaje** (`sound/herramientas/efectos_personajes.py`): suena con `Personaje.sonar(nombre, donde,
+  extra_db, del_cuerpo, sigue)`, colgado de lo que ya se hace en todos los equipos (los métodos de `metodos_red`), así que
+  también se oye en red. Quien hace la acción suena con su arma, el aire o la magia; quien la recibe, con `golpe_*`.
+  - Lobo: `zarpazo` (silbido y garras), `rugido` (crece hasta la boca abierta) y `rugido_onda` (el empujón).
+  - Bruja: `pocion_lanzar`, `pocion_roja` (cristal, líquido y explosión pequeña), `pocion_azul` (cristal y brillo que
+    cura), `escoba_montar` y `escoba_bajar`.
+  - Cazador: `disparo_escopeta`, `disparo_rifle` (con eco de monte), `recargar_abrir`, `cartucho`, `recargar_cerrar`,
+    `coger_arma` y `hachazo`.
+  - Cupido: `aletazo` (su doble salto), `arco`, `flecha_clavada` y `enamorados` (en los dos).
+  - Elfo: `voltereta` (su doble salto) y `azadazo`.
+  - Papá Noel: `punetazo`, `punetazo_fuerte` (el tercero), `parada` y `parry`.
+  - Vidente: `carta_lanzar`, `carta_clavada` e `inspeccion` (flojo, que no la delate de lejos).
+  - Baltasar: `bastonazo`, `bastonazo_da` (si da a alguien), `escudo_lanzar`; el escudo (`comun/escudo.gd`):
+    `escudo_puesto`, `escudo_golpeado`, `escudo_roto` y `escudo_fin`.
+  - Todos: `beber` y `curar` (la bruja y `Bebedor`), y `aturdido` (`Personaje.aturdir`).
+- Para añadir uno: una función en `hacer_efectos.py` o `efectos_personajes.py` (y en su `familias()`),
+  `python3 sound/herramientas/hacer_efectos.py --meta <carpeta> --solo <nombre>`, `godot --headless --path . --import`,
+  y `sonar(&"nombre", ...)` donde toque.
 
 ## Pruebas
 ```bash

@@ -106,9 +106,12 @@ func pasar(p: Personaje, delta: float) -> bool:
 		return false
 	var antes := _t
 	_t += delta
+	if antes <= 0.0:
+		p.sonar(&"beber", Vector3.INF, -4.0, false, true)
 	var traga := antes < TRAGA and _t >= TRAGA
 	if traga:
 		cuantas = maxi(cuantas - 1, 0)
+		p.sonar(&"curar", Vector3.INF, -3.0, false, true)
 	botella.visible = _t > 0.12 and _t < Beber.DURA - 0.15
 	if _t >= Beber.DURA:
 		_t = -1.0

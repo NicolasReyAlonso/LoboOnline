@@ -368,8 +368,11 @@ func _soltar_carta(desde: Vector3, dir: Vector3) -> void:
 	c.excluir = [get_rid()]
 	get_parent().add_child(c)
 	c.lanzar(desde, dir)
-	c.clavada.connect(func(p: Vector3, n: Vector3, q: Node) -> void: carta_clavada.emit(p, n, q))
+	c.clavada.connect(func(p: Vector3, n: Vector3, q: Node) -> void:
+		carta_clavada.emit(p, n, q)
+		Sonidos.tocar(&"carta_clavada", p, -3.0))
 	carta_lanzada.emit(c)
+	sonar(&"carta_lanzar", desde, -2.0)
 	sacudida.emit(0.008, 0.1)
 
 
@@ -451,6 +454,7 @@ func _inspeccionar(ruta: NodePath) -> void:
 	inspeccion_hoy = true
 	_bola_t = 0.0
 	accesorio("bola", true)
+	sonar(&"inspeccion", Vector3.INF, -6.0, false, true)    # flojo: que no la delate de lejos
 	var o := get_node_or_null(ruta) as Personaje
 	if o == null:
 		return

@@ -261,6 +261,12 @@ func _poner_brazos(nombre: String) -> void:
 	_hecho = false
 	arbol.set("parameters/brazos/transition_request", nombre)
 	Montaje.cartuchos(montaje, nombre.begins_with("recargar"))
+	if nombre == "recargar_escopeta" or nombre == "recargar_rifle_empieza":   # abre la escopeta o tira del cerrojo
+		sonar(&"recargar_abrir", Vector3.INF, -4.0, false, true)
+	elif nombre == "recargar_rifle_acaba":
+		sonar(&"recargar_cerrar", Vector3.INF, -4.0, false, true)
+	elif nombre.begins_with("coger_"):
+		sonar(&"coger_arma", Vector3.INF, -5.0, false, true)
 
 
 func _reposo_del_arma() -> String:
@@ -312,9 +318,11 @@ func _actualizar_brazos(delta: float) -> void:
 			_golpe_hacha()
 		elif brazos == "recargar_escopeta" and _brazos_t >= ENTRAN_CARTUCHOS_S:
 			_hecho = true
+			sonar(&"recargar_cerrar", Vector3.INF, -4.0, false, true)    # los dos cartuchos dentro: la cierra
 			balas[&"escopeta"] = int(escopeta.cargador)
 		elif brazos.begins_with("recargar_rifle_cartucho") and _brazos_t >= ENTRA_BALA_S:
 			_hecho = true
+			sonar(&"cartucho", Vector3.INF, -4.0, false, true)
 			balas[&"rifle"] = mini(balas[&"rifle"] + 1, int(rifle.cargador))
 
 	# al acabar la de una vez, la siguiente
@@ -468,6 +476,7 @@ func _tiro_hecho(con: StringName, desde: Vector3, hacia: Vector3, impactos: Arra
 		_coger(con)
 	balas[arma] = maxi(balas[arma] - 1, 0)
 	_poner_brazos("disparar_" + String(arma))
+	sonar(&"disparo_%s" % arma, desde)
 	for i in impactos:
 		_marca(i[0], i[1])
 	disparo.emit(desde, hacia, impactos.map(func(i: Array) -> Vector3: return i[0]))
@@ -489,6 +498,7 @@ func _golpe_hacha() -> void:
 	var frente := modelo.global_basis.z.normalized()
 	var centro := global_position + frente * 1.0 + Vector3.UP * 1.0
 	hachazo.emit(centro)
+	sonar(&"hachazo", centro + Vector3.DOWN * 0.6)
 	sacudida.emit(0.02, 0.2)
 	for par in golpeables_cerca(global_position, alcance_hacha + 0.5):
 		var n: Node3D = par[0]

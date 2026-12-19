@@ -477,6 +477,7 @@ func _dar(cual: int) -> void:
 			empujar(rb, empuje * rb.mass * 0.6)
 	if not alcanzados.is_empty():
 		sacudida.emit([0.012, 0.016, 0.035][cual - 1], 0.12 if cual < 3 else 0.25)
+	sonar(&"punetazo_fuerte" if cual == 3 else &"punetazo", global_position + frente * 0.8 + Vector3.UP * 1.5, 0.0, true)
 	punetazo.emit(cual, global_position + frente * 1.1 + Vector3.UP * 1.6, alcanzados)
 
 
@@ -512,9 +513,11 @@ func _parada(parry: bool, de: NodePath) -> void:
 		_poner_pelea("parry")
 		sacudida.emit(0.02, 0.15)
 		parry_hecho.emit(punto, autor)
+		sonar(&"parry", punto)
 	elif not esta_derribado():
 		_poner_pelea("guardia_golpe")
 		golpe_parado.emit(punto, autor)
+		sonar(&"parada", punto, 0.0, true)
 
 
 # de dónde viene: al revés de hacia donde empuja (vale para lo que se lanza y lo que estalla); si no empuja, de su autor

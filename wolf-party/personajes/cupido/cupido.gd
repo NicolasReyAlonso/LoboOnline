@@ -509,6 +509,7 @@ func _lanzar_flecha(cola: Vector3, vel: Vector3) -> void:
 	f.clavada.connect(_flecha_clavada)
 	sacudida.emit(0.006, 0.1)
 	flecha_disparada.emit(f)
+	sonar(&"arco", Vector3.INF, -2.0)
 
 
 # solo cuenta la flecha de su dueño, que dice a todos a quién ha dado; las de las copias son de adorno
@@ -523,6 +524,7 @@ func _flecha_clavada(quien: Node3D, punto: Vector3) -> void:
 ## todos los equipos, en el mismo orden, así que todos tienen el mismo vínculo (el daño lo comparte el del servidor).
 func _clavada(ruta: NodePath, punto: Vector3) -> void:
 	var quien := get_node_or_null(ruta) as Node3D if not ruta.is_empty() else null
+	sonar(&"flecha_clavada", punto, -3.0)
 	if quien == null or quien == self or not Vinculo.vale_para(quien):
 		flecha_clavada.emit(null, punto)
 		return
@@ -531,6 +533,9 @@ func _clavada(ruta: NodePath, punto: Vector3) -> void:
 		var v := Vinculo.unir(primera, quien, vinculo_dura, self)
 		primera = null
 		enamorados.emit(v)
+		for n: Node3D in [v.a, v.b]:
+			if is_instance_valid(n):
+				sonar(&"enamorados", n.global_position + Vector3.UP * 1.8, -2.0)
 	else:
 		primera = quien
 		_primera_t = espera_segunda
@@ -656,3 +661,10 @@ func _nombre(n: Node3D) -> String:
 func info() -> String:
 	return super() + "\nacción: %s (%.2f s)   flechas: %d   estamina: %d%s%s" % [accion if accion != "" else "-", _t, flechas,
 		roundi(estamina), "  PLANEA" if planeando else "", "   espera: %s %.1f s" % [_nombre(primera), _primera_t] if primera else ""]
+
+
+# el doble salto suena a aletazo (en todos: el estado viaja por la red)
+func _sonar_estado(estado: StringName) -> void:
+	super(estado)
+	if estado == &"saltar_doble":
+		sonar(&"aletazo", Vector3.INF, 0.0, true, true)

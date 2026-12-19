@@ -39,6 +39,7 @@ static func poner(a: Node3D, cuanto: float, segundos: float, de: Node3D = null) 
 	e.dura_s = segundos
 	a.escudo = e
 	a.add_child(e)
+	Sonidos.tocar(&"escudo_puesto", a.global_position + Vector3.UP, -3.0, 1.0, a)
 	return e
 
 
@@ -92,6 +93,8 @@ func _parado(para: float, empuje: Vector3) -> void:
 	create_tween().tween_property(_material, "shader_parameter/golpe", 0.0, 0.45)
 	_material.set_shader_parameter(&"queda", queda / aguanta)
 	golpeado.emit(para)
+	if queda > 0.0:
+		Sonidos.tocar(&"escudo_golpeado", global_position + Vector3.UP, -2.0)
 	if queda <= 0.0:
 		_acabar(true)
 
@@ -114,6 +117,7 @@ func _acabar(se_rompe: bool) -> void:
 	_soltar()
 	_malla.visible = true
 	acabado.emit(se_rompe)
+	Sonidos.tocar(&"escudo_roto" if se_rompe else &"escudo_fin", global_position + Vector3.UP, -2.0 if se_rompe else -5.0)
 	var t := create_tween()
 	if se_rompe:
 		t.tween_property(_material, "shader_parameter/roto", 1.0, 0.45).set_ease(Tween.EASE_OUT)

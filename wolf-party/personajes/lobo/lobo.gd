@@ -391,6 +391,8 @@ func _empezar_accion(nombre: StringName, quieto: bool) -> void:
 	_accion_t = 0.0
 	_accion_duracion = _duraciones[nombre]
 	_accion_efecto_hecho = false
+	if nombre == &"rugir":     # crece hasta la boca abierta del todo (RUGIDO_FUERTE_S)
+		sonar(&"rugido", global_position + Vector3.UP * 1.8, 0.0, true, true)
 
 
 func _actualizar_accion(delta: float) -> void:
@@ -431,6 +433,7 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 	var barrido := izquierda if brazo_derecho else -izquierda
 	var centro := global_position + frente * 1.1 + Vector3.UP * 1.2
 	golpe.emit(centro)
+	sonar(&"zarpazo", centro, 0.0, true)
 	for par in golpeables_cerca(global_position, 3.0):
 		var n: Node3D = par[0]
 		var d := n.global_position - global_position
@@ -457,6 +460,7 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 ## Rugido: onda que empuja lo que haya cerca, más cuanto más cerca.
 func _onda_rugido() -> void:
 	rugido.emit(global_position + Vector3.UP * 1.8)
+	sonar(&"rugido_onda", global_position + Vector3.UP * 1.2, 0.0, true)
 	for par in golpeables_cerca(global_position, 6.0):
 		var n: Node3D = par[0]
 		var d := n.global_position - global_position

@@ -570,6 +570,7 @@ func aturdir(s: float) -> void:
 	if en_bordillo() and not es_copia():
 		_soltar_por_golpe()
 	aturdido.emit(s)
+	sonar(&"aturdido", global_position + Vector3.UP * 1.8, -3.0, false, true)
 
 
 func esta_aturdido() -> bool:
@@ -937,7 +938,7 @@ func _sonar_estado(estado: StringName) -> void:
 		&"subir", &"encaramarse":
 			Sonidos.tocar(&"trepar", aqui + Vector3.UP, sonido.volumen(-3.0), sonido.tono(), self)
 		_:
-			if String(estado).begins_with("saltar"):
+			if String(estado).begins_with("saltar") and estado != &"saltar_doble" and estado != &"saltar_escoba":   # del suelo
 				var s := _salto(estado != &"saltar")
 				var espera: float = s[1] if s[0] == estado else 0.0
 				var suelo := _suelo_sonido()
@@ -945,6 +946,17 @@ func _sonar_estado(estado: StringName) -> void:
 					await get_tree().create_timer(espera, false, true).timeout
 				if is_inside_tree():
 					Sonidos.tocar(&"saltar_%s" % suelo, global_position, sonido.volumen(-2.0), sonido.tono())
+
+
+## Suena "nombre" (Sonidos) en "donde" (si no, a media altura del personaje). "del_cuerpo": el volumen y el tono van con
+## su peso (un rugido, un aletazo); si no, suena igual en todos (un disparo, una poción). "sigue": va pegado a él.
+## Lo hacen todos los equipos: los sonidos de las acciones se cuelgan de lo que ya se hace en todos (en_todos).
+func sonar(nombre: StringName, donde := Vector3.INF, extra_db := 0.0, del_cuerpo := false, sigue := false) -> void:
+	if sonido == null:
+		return
+	var aqui := global_position + Vector3.UP if donde == Vector3.INF else donde
+	Sonidos.tocar(nombre, aqui, sonido.volumen(extra_db) if del_cuerpo else extra_db, sonido.tono() if del_cuerpo else 1.0,
+		self if sigue else null)
 
 
 func _suelo_sonido() -> StringName:

@@ -462,6 +462,9 @@ func _dar(cual: int) -> void:
 	if not alcanzados.is_empty():
 		sacudida.emit(0.014 if cual == 1 else 0.028, 0.15 if cual == 1 else 0.22)
 	bastonazo_dado.emit(cual, global_position + frente * 1.6 + Vector3.UP * 1.1, alcanzados)
+	sonar(&"bastonazo", global_position + frente * 1.2 + Vector3.UP * 1.2, 0.0 if cual == 1 else 2.0, true)
+	if not alcanzados.is_empty():           # el palo que da (la carne la pone quien lo recibe)
+		sonar(&"bastonazo_da", global_position + frente * 1.6 + Vector3.UP * 1.1, -2.0)
 
 
 # --- escudo --------------------------------------------------------------------------------------------------------
@@ -529,6 +532,7 @@ func _luz(c: Color) -> StandardMaterial3D:
 ## Sale de la palma: para sí mismo es al momento; para un aliado, una luz que va hasta él.
 func _soltar_escudo() -> void:
 	sacudida.emit(0.010, 0.15)
+	sonar(&"escudo_lanzar", Vector3.INF, -3.0, false, true)
 	if not is_instance_valid(_para) or not Escudo.vale_para(_para):
 		_para = self
 	escudo_lanzado.emit(_para)
