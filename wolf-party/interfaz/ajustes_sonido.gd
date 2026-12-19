@@ -8,7 +8,6 @@ const FILAS := [[&"Master", "General"], [&"Musica", "Música"], [&"Efectos", "Ef
 
 var barras := {}                    ## bus -> HSlider
 var _foco: Control                  # quien tenía el foco al abrir
-var _muestra: AudioStreamPlayer
 
 
 static func abrir(desde: Node) -> AjustesSonido:
@@ -55,11 +54,6 @@ func _ready() -> void:
 	volver.focus_neighbor_left = ^"."
 	volver.focus_neighbor_right = ^"."
 	controles[0].grab_focus()
-	# en el menú no suena ningún efecto: al mover su barra, uno de muestra
-	_muestra = AudioStreamPlayer.new()
-	_muestra.bus = Sonidos.BUS
-	_muestra.stream = Sonidos.muestra(&"recoger")
-	add_child(_muestra)
 
 
 func _exit_tree() -> void:
@@ -69,6 +63,7 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu_volver") or event.is_action_pressed(&"menu"):
 		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
 		cerrar()
 
 
@@ -102,9 +97,7 @@ func _fila(caja: VBoxContainer, bus: StringName, nombre: String) -> HSlider:
 	barra.focus_exited.connect(func() -> void: titulo.add_theme_color_override(&"font_color", TemaLobo.TEXTO))
 	barra.value_changed.connect(func(v: float) -> void:
 		Sonidos.poner_volumen(bus, v)
-		cuanto.text = _texto(v)
-		if bus == Sonidos.BUS and _muestra.stream and not _muestra.playing:
-			_muestra.play())
+		cuanto.text = _texto(v))             # (cada paso suena, SonidosMenu: así se oye cómo queda el de los efectos)
 	barras[bus] = barra
 	return barra
 

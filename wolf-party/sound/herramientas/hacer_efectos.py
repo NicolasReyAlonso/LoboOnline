@@ -1,6 +1,6 @@
 """Efectos de sonido provisionales del juego: los del cuerpo (pasos, saltos, aterrizajes, golpes, caídas, agarrarse y
-trepar, aquí), los de lo que hace cada personaje (efectos_personajes.py), los del pueblo (efectos_pueblo.py) y los
-de la partida (efectos_partida.py).
+trepar, aquí), los de lo que hace cada personaje (efectos_personajes.py), los del pueblo (efectos_pueblo.py), los
+de la partida (efectos_partida.py) y los de los menús (efectos_menu.py).
 
     python3 sound/herramientas/hacer_efectos.py [--meta <carpeta ogg del Oculus Audio Pack>] [--solo prefijo,prefijo...]
 
@@ -268,7 +268,8 @@ def familias():
     for k in ("debil", "medio", "fuerte"):
         f.append(("golpe_%s" % k, lambda m, k=k: golpe(m, k), 0.13))
     f.append(("agarrar", agarrar, 0.08)); f.append(("trepar", trepar, 0.06))
-    return f + efectos_personajes.familias() + efectos_pueblo.familias() + efectos_partida.familias()
+    return f + efectos_personajes.familias() + efectos_pueblo.familias() + efectos_partida.familias() \
+        + efectos_menu.familias()
 
 
 def ogg(x, ruta):
@@ -299,7 +300,7 @@ def main():
             RNG = np.random.default_rng(zlib.crc32(("%s/%s" % (origen, nombre)).encode()))
             hechos = 0
             bucle = nombre.startswith("bucle_")           # una sola pieza que empalma consigo misma: tal cual
-            una = nombre in efectos_partida.UNA           # una melodía: una sola variante, afinada
+            una = nombre in efectos_partida.UNA + efectos_menu.UNA           # una melodía: una sola variante, afinada
             for v in range(1 if bucle or una else VARIANTES):
                 x = fn(m)
                 if x is None: break
@@ -334,6 +335,7 @@ sys.path.insert(0, AQUI)
 import efectos_personajes
 import efectos_pueblo
 import efectos_partida
+import efectos_menu
 
 if __name__ == "__main__":
     main()

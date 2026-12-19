@@ -94,6 +94,7 @@ func _flecha(t: String, paso: int) -> Button:
 	b.custom_minimum_size = Vector2(48, 44)
 	b.add_theme_font_size_override(&"font_size", 18)
 	b.pressed.connect(cambiar_skin.bind(paso))
+	b.set_meta(&"son", &"")                 # ya suena cambiar_skin
 	return b
 
 
@@ -146,6 +147,7 @@ func cambiar_skin(paso: int) -> void:
 	if _actual == null or _actual.skins.size() < 2:
 		return
 	_skins[_actual] = _actual.skin_vecina(skin_de(_actual), paso)
+	Sonidos.menu.tocar(&"menu_mover")
 	_pintar_skin()
 	skin_cambiada.emit(_actual, _skins[_actual])
 

@@ -10,6 +10,7 @@ var _jugadores: VBoxContainer
 var _estado: Label
 var _salir: Button
 var _visibilidad: Button
+var _estaban: Array = []              # los que había (para el sonido de entrar y salir)
 
 
 func _ready() -> void:
@@ -66,6 +67,9 @@ func _pintar(sala: Dictionary) -> void:
 	var jugadores: Array = sala.get("players", [])
 	_estado.text = "%d jugadores (de %d a %d) · %s" % [jugadores.size(), limites.get("minPlayers", 0),
 		limites.get("maxPlayers", 0), {"lobby": "esperando", "playing": "en partida", "ended": "terminada"}.get(sala.status, sala.status)]
+	var estan := jugadores.map(func(p: Dictionary) -> Variant: return p.id)
+	Sonidos.menu.sala(_estaban, estan)
+	_estaban = estan
 	for n in _jugadores.get_children():
 		n.queue_free()
 	for p: Dictionary in jugadores:
@@ -89,6 +93,7 @@ func _cambiar_visibilidad() -> void:
 	var res := await ServidorLobo.cambiar_visibilidad(not ServidorLobo.sala.get("isPublic", false))
 	if not res.ok:
 		_conexion.text = res.error
+		Sonidos.menu.error()
 	_pintar(ServidorLobo.sala)
 
 

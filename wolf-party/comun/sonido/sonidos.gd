@@ -40,6 +40,7 @@ var registrar := false
 var registro: Array[Dictionary] = []
 
 var musica: Musica              ## Sonidos.musica.poner(&"menu")
+var menu: SonidosMenu           ## los de los menús: suenan solos; Sonidos.menu.error(), volver()...
 var fichero := "user://sonido.cfg"      ## dónde se guardan los volúmenes (las pruebas lo cambian)
 
 var _volumenes := {}            # bus -> 0..1 (lo que no está, 1)
@@ -63,6 +64,9 @@ func _ready() -> void:
 	musica = Musica.new()
 	musica.name = "Musica"
 	add_child(musica)
+	menu = SonidosMenu.new()
+	menu.name = "Menu"
+	add_child(menu)
 
 
 # --- volúmenes ---------------------------------------------------------------------------------------------------------
@@ -94,12 +98,6 @@ func guardar_volumenes() -> void:
 	for b in BUSES:
 		cfg.set_value("volumen", String(b), volumen(b))
 	cfg.save(fichero)
-
-
-## Una variante de ese sonido, para tocarla uno mismo (null si no hay).
-func muestra(nombre: StringName) -> AudioStream:
-	var vs := _cargar(nombre)
-	return vs[0] if not vs.is_empty() else null
 
 
 ## ¿Hay algún sonido con este nombre?
@@ -160,11 +158,12 @@ func tocar(nombre: StringName, donde: Vector3, volumen_db := 0.0, tono := 1.0, s
 	p.play()
 
 
-## Un sonido de interfaz (los "partida_*"): igual en todas partes, tal cual y solo en este equipo. Si el mismo se pide
-## varias veces casi a la vez (tres muertes al anochecer), suena una. No cuenta para MAX_A_LA_VEZ: un aviso no se pierde.
-func avisar(nombre: StringName, volumen_db := 0.0) -> void:
+## Un sonido de interfaz (los "partida_*" y los "menu_*"): igual en todas partes, tal cual y solo en este equipo. Si el
+## mismo se pide otra vez en menos de "repite" s (tres muertes al anochecer), suena una. No cuenta para MAX_A_LA_VEZ: un
+## aviso no se pierde.
+func avisar(nombre: StringName, volumen_db := 0.0, repite := AVISO_REPITE_S) -> void:
 	var t := float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
-	if t - float(_avisado.get(nombre, -INF)) < AVISO_REPITE_S:
+	if t - float(_avisado.get(nombre, -INF)) < repite:
 		return
 	_avisado[nombre] = t
 	if registrar:

@@ -70,6 +70,15 @@ func _ready() -> void:
 			comprobar("hay partida_" + n, false)
 
 	juego.jugar(juego.fichas[0])
+	await seg(0.5)
+	await _menu_suena("Esc abre el menú de la partida", &"menu_aceptar", KEY_ESCAPE)
+	comprobar("y está abierto", juego.en_menu)
+	Sonidos.registro.clear()
+	juego.selector.cambiar_skin(1)
+	await seg(0.1)
+	comprobar("cambiar de skin suena", Sonidos.registro.any(func(e: Dictionary) -> bool: return e.nombre == &"menu_mover"))
+	await _menu_suena("Esc lo cierra", &"menu_volver", KEY_ESCAPE)
+	comprobar("y está cerrado", not juego.en_menu)
 	juego._abrir_menu_red(true)
 	await seg(0.2)
 	await _barras(juego._menu_red, "partida en red")
@@ -111,6 +120,14 @@ func _barras(menu: Node, donde: String) -> void:
 		Sonidos.poner_volumen(b, 1.0)
 	Sonidos.cargar_volumenes()
 	comprobar("%s: se ha guardado" % donde, is_equal_approx(Sonidos.volumen(&"Musica"), 0.5) and Sonidos.volumen(&"Ambiente") == 0.0, Sonidos._volumenes)
+
+
+func _menu_suena(que: String, cual: StringName, k: Key) -> void:
+	Sonidos.registro.clear()
+	await _tecla(k)
+	var r := Sonidos.registro.map(func(e: Dictionary) -> StringName: return e.nombre).filter(
+		func(n: StringName) -> bool: return n.begins_with("menu_"))
+	comprobar(que, r == [cual], r)
 
 
 func _suena() -> Array:

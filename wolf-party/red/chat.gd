@@ -133,6 +133,7 @@ func _input(event: InputEvent) -> void:
 		cerrar = true
 	if cerrar:
 		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
 		abrir(false)
 
 

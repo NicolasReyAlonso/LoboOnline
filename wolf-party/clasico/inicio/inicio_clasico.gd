@@ -122,6 +122,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu_volver"):
 		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
 		_volver()
 
 
@@ -212,5 +213,6 @@ func _actualizar() -> void:
 
 
 func _avisar(texto: String) -> void:
+	Sonidos.menu.error()
 	_estado.text = texto
 	_estado.add_theme_color_override(&"font_color", TemaLobo.PELIGRO)

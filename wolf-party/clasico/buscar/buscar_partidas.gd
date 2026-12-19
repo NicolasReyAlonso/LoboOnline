@@ -73,6 +73,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu_volver"):
 		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
 		_ir_al_inicio()
 
 
@@ -144,6 +145,7 @@ func _entrar(codigo: String) -> void:
 	_entrando = false
 	if is_inside_tree() and not res.ok:
 		_estado.text = res.error
+		Sonidos.menu.error()
 		_pedir()
 
 

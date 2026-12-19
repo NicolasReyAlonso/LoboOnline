@@ -31,6 +31,7 @@ var _empezar: Button
 var _espera: Label
 var _bots: HBoxContainer
 var _cuantos_bots: Label
+var _estaban: Array = []              # los que había en la sala (para el sonido de entrar y salir)
 
 
 func _ready() -> void:
@@ -60,9 +61,12 @@ func _ready() -> void:
 	Red.fallo.connect(_al_fallar)
 	Red.lan.cambiadas.connect(_pintar_lan)
 	Red.internet.cambiadas.connect(_pintar_lan)
+	_estaban = Red.jugadores.keys()       # al volver de una partida, los de siempre no acaban de entrar
 	(_pestana_internet if Red.pestana_internet else _pestana_lan).button_pressed = true
 	_poner_internet(Red.pestana_internet)
 	_aviso.text = Red.ultimo_fallo
+	if Red.ultimo_fallo != "":
+		Sonidos.menu.error()
 	var foco: Control = _nick if Red.nick == "" else _codigo
 	(func() -> void:
 		if foco.is_inside_tree() and foco.is_visible_in_tree():
@@ -209,6 +213,7 @@ func _conectando() -> void:
 func _al_fallar(texto: String) -> void:
 	_aviso.add_theme_color_override(&"font_color", TemaLobo.PELIGRO)
 	_aviso.text = texto
+	Sonidos.menu.error()
 	_pintar()
 
 
@@ -343,7 +348,10 @@ func _pintar() -> void:
 	Red.lan.escuchar(not dentro and not _internet)
 	Red.internet.buscar(not dentro and _internet)
 	if not dentro:
+		_estaban = []
 		return
+	Sonidos.menu.sala(_estaban, Red.jugadores.keys())
+	_estaban = Red.jugadores.keys()
 	if _aviso.text.begins_with("Conectando"):
 		_aviso.text = ""
 	# los roles se hicieron al cargar la escena: si ahora soy otro (anfitrión o no), se rehacen

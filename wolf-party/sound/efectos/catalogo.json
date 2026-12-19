@@ -282,6 +282,30 @@
   "meta": 5,
   "sint": 5
  },
+ "menu_aceptar": {
+  "sint": 1
+ },
+ "menu_desmarcar": {
+  "sint": 5
+ },
+ "menu_entra": {
+  "sint": 1
+ },
+ "menu_error": {
+  "sint": 5
+ },
+ "menu_marcar": {
+  "sint": 5
+ },
+ "menu_mover": {
+  "sint": 5
+ },
+ "menu_sale": {
+  "sint": 1
+ },
+ "menu_volver": {
+  "sint": 1
+ },
  "parada": {
   "meta": 5,
   "sint": 5

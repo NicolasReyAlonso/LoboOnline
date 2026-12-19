@@ -518,7 +518,13 @@ Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
   últimos 5 s antes de la noche y 10 de la votación), `partida_anochecer`, `partida_amanecer`, `partida_delatado` (te han
   visto), `partida_descubres` (has visto tú), `partida_muerte`, `partida_votacion`, `partida_voto`, `partida_echado`,
   `partida_nadie`, `partida_ganar` y `partida_perder` (con la música callada). Son todos sintetizados.
-- Para añadir uno: una función en `hacer_efectos.py`, `efectos_personajes.py`, `efectos_pueblo.py` o `efectos_partida.py` (y en su `familias()`),
+- **Los menús** (`sound/herramientas/efectos_menu.py`; `SonidosMenu`, que está en `Sonidos.menu`): se engancha solo a cada
+  botón, casilla, campo y barra, así que un menú nuevo suena sin hacer nada. `menu_mover`, `menu_aceptar`, `menu_volver` (los
+  botones de `VUELVEN` y Esc), `menu_marcar`, `menu_desmarcar`, `menu_error`, `menu_entra` y `menu_sale` (alguien entra o se
+  va de la sala). Solo suena lo que hace el jugador, no el foco que pone el juego, y uno por fotograma (`ORDEN`). Para que un
+  botón suene a otra cosa, o a nada: `set_meta(&"son", &"menu_volver")` o `&""`.
+- Para añadir uno: una función en `hacer_efectos.py`, `efectos_personajes.py`, `efectos_pueblo.py`, `efectos_partida.py` o
+  `efectos_menu.py` (y en su `familias()`),
   `python3 sound/herramientas/hacer_efectos.py --meta <carpeta> --solo <nombre>`, `godot --headless --path . --import`,
   y `sonar(&"nombre", ...)` donde toque.
 
@@ -582,6 +588,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /rut
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo, subirse a un tejado y volver, y lo de cada personaje
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio, los controles de volumen en los tres menús y los avisos
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_menus.tscn   # lo que suena en cada menú, y al entrar y salir alguien de la sala
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

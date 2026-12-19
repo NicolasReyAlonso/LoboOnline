@@ -146,11 +146,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"menu"):
 		if not en_menu:
+			Sonidos.menu.abrir()
 			abrir_menu()
 		elif jugando:
+			Sonidos.menu.volver()
 			jugar(jugando)
 	elif en_menu:
 		if jugando and (event.is_action_pressed(&"menu_volver") or event.is_action_pressed(&"ui_cancel")):
+			Sonidos.menu.volver()
 			jugar(jugando)
 	elif event.is_action_pressed(&"camara_lenta"):
 		Engine.time_scale = 0.25 if is_equal_approx(Engine.time_scale, 1.0) else 1.0
@@ -218,6 +221,10 @@ func jugar_en_red(p: Personaje) -> void:
 
 func _entrada_en_red(event: InputEvent) -> void:
 	if event.is_action_pressed(&"menu") or (_menu_red and (event.is_action_pressed(&"menu_volver") or event.is_action_pressed(&"ui_cancel"))):
+		if _menu_red:
+			Sonidos.menu.volver()
+		else:
+			Sonidos.menu.abrir()
 		_abrir_menu_red(_menu_red == null)
 
 
