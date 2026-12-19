@@ -5,11 +5,12 @@ extends Personaje
 ## la estamina (doble salto y planeo) y el arco:
 ##
 ##   clic der. / LT   apuntar el arco (mantenido, cámara al hombro)
-##   y clic izq./ RT  disparar una flecha. No hace daño: la primera que da a alguien lo deja esperando y la segunda, a
-##                    otro, los enamora (comun/vinculo.gd): durante "vinculo_dura" s el daño que recibe uno también se lo
-##                    lleva el otro. Si la segunda no llega en "espera_segunda" s, la primera se pierde; la que no da a
-##                    nadie, también. Lleva hasta "max_flechas" en el carcaj, empieza sin ninguna y las encuentra de dos
-##                    en dos por las casas (Hallazgo &"flechas", con E / X). No las pierde al caer
+##   y clic izq./ RT  disparar una flecha. Quita "danio_flecha" de vida; la primera que da a alguien lo deja esperando y
+##                    la segunda, a otro, los enamora (comun/vinculo.gd): el daño que recibe uno también se lo lleva el
+##                    otro, hasta que enamore a otros dos. Si la segunda no llega en "espera_segunda" s, la primera se
+##                    pierde; la que no da a nadie, también. Lleva hasta "max_flechas" en el carcaj, empieza sin ninguna
+##                    y las encuentra de "por_hallazgo" en "por_hallazgo" por las casas (Hallazgo &"flechas", con E / X).
+##                    No las pierde al caer
 ##   Espacio / A      saltar; otra vez en el aire, un aletazo (doble salto), con al menos "doble_salto_umbral" de estamina
 ##   Espacio mantenido, en el aire y bajando: planear con las alas, que gasta estamina (planeando también apunta y
 ##                    dispara; las alas siguen abiertas)
@@ -55,8 +56,8 @@ const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto"
 @export_group("Arco")
 @export var max_flechas := 10
 @export var flechas_al_empezar := 0
-@export var por_hallazgo := 2           ## flechas que trae cada par de las casas
-@export var vinculo_dura := 10.0        ## s que dura el enamoramiento
+@export var por_hallazgo := 5           ## flechas que trae cada haz de las casas
+@export var danio_flecha := 12.0        ## vida que quita cada una; en partida también (ver _flecha_clavada)
 @export var espera_segunda := 5.0       ## s que espera la primera flecha a la segunda
 @export var rapidez_flecha := 32.0      ## m/s
 @export var alcance_flecha := 60.0      ## m
@@ -86,6 +87,7 @@ var planeando := false
 var _alas: Array[NodePath] = []          # las pistas de las alas en la capa "arriba"
 var _alas_planeo := false
 var primera: Node3D                     ## el primero de la pareja, esperando la segunda flecha
+var enlace: Vinculo                     ## su última pareja de enamorados: solo tiene una
 
 var _t := 0.0                           # s dentro de "accion"
 var _hecho := false                     # la flecha del disparo en curso ya ha salido
@@ -390,7 +392,8 @@ func _actualizar_accion(delta: float) -> void:
 	_pendiente = maxf(_pendiente - delta, 0.0)
 	if primera:
 		_primera_t -= delta
-		if _primera_t <= 0.0 or not is_instance_valid(primera) or not primera.is_inside_tree():
+		if _primera_t <= 0.0 or not is_instance_valid(primera) or not primera.is_inside_tree() \
+				or (primera is Personaje and primera.muerto):
 			primera = null
 
 	if accion == "disparar_arco" and not _hecho and _t >= SUELTA_S:
@@ -517,11 +520,16 @@ func _flecha_clavada(quien: Node3D, punto: Vector3) -> void:
 	if es_copia():
 		return
 	var ruta := quien.get_path() if quien and quien.is_inside_tree() else NodePath()
+	# el daño va antes que el vínculo: la segunda flecha no le duele al primero. ReglasPartida.danio rebaja todos los golpes
+	# en partida; aquí se descuenta, para que quite lo que dice también en una
+	if quien and quien != self and Vinculo.vale_para(quien):
+		golpear(quien, danio_flecha / ReglasPartida.danio, Vector3.ZERO)
 	en_todos(&"_clavada", [ruta, punto])
 
 
 ## La flecha ha dado a "ruta" (vacía: a nada): la primera señala a uno, y la segunda, a otro, los enamora. Pasa igual en
-## todos los equipos, en el mismo orden, así que todos tienen el mismo vínculo (el daño lo comparte el del servidor).
+## todos los equipos, en el mismo orden, así que todos tienen el mismo vínculo (el daño lo comparte el del servidor). Si la
+## flecha ha matado a uno, no se mira aquí (cada equipo se entera en un momento distinto): el vínculo se quita solo.
 func _clavada(ruta: NodePath, punto: Vector3) -> void:
 	var quien := get_node_or_null(ruta) as Node3D if not ruta.is_empty() else null
 	sonar(&"flecha_clavada", punto, -3.0)
@@ -530,7 +538,10 @@ func _clavada(ruta: NodePath, punto: Vector3) -> void:
 		return
 	flecha_clavada.emit(quien, punto)
 	if primera and primera != quien:
-		var v := Vinculo.unir(primera, quien, vinculo_dura, self)
+		if is_instance_valid(enlace):
+			enlace.quitar()
+		var v := Vinculo.unir(primera, quien, self)
+		enlace = v
 		primera = null
 		enamorados.emit(v)
 		for n: Node3D in [v.a, v.b]:

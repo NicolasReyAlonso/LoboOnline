@@ -1,21 +1,20 @@
 class_name Vinculo
 extends Node3D
-## Dos enamorados: lo pone Cupido con dos flechas, una a cada uno. Mientras dura ("dura_s"), el daño que recibe uno se lo
-## llevan los dos: si a uno le quitan 20 de vida, al otro también (sin el empujón). Entre los dos se ve un hilo rosa, un
+## Dos enamorados: lo pone Cupido con dos flechas, una a cada uno. El daño que recibe uno se lo llevan los dos: si a uno le
+## quitan 20 de vida, al otro también (sin el empujón). No se pasa con el tiempo: dura hasta que Cupido enamora a otros dos,
+## o hasta que uno de los dos muere en la partida o se va. Entre los dos se ve un hilo rosa, un
 ## corazón encima de cada uno y corazoncitos que le salen alrededor; en una partida, solo lo ven los dos enamorados y
 ## Cupido (ReglasPartida.ve_vinculo). Lo lleva cualquiera que tenga una variable "vinculo" y la consulte en recibir_golpe
 ## (Personaje y Diana), como el escudo. Cada uno solo puede estar en un vínculo: uno nuevo deshace el que tuviera.
 
-signal acabado                        ## se ha pasado el tiempo, o uno de los dos ya no está
+signal acabado                        ## Cupido ha enamorado a otros dos, o uno de los dos ya no está
 
 const COLOR := Color(1.0, 0.36, 0.62)
-const AVISA_S := 1.5                  ## parpadea cuando le queda menos
 const ALTO := 1.05                    ## a qué altura de cada uno va el hilo
 
 var a: Node3D
 var b: Node3D
 var autor: Node3D                     ## quien lo ha puesto
-var dura_s := 10.0
 var tiempo := 0.0
 var _hilo := MeshInstance3D.new()
 var _corazones: Array[Sprite3D] = []
@@ -31,8 +30,8 @@ static func vale_para(n: Node) -> bool:
 	return n is Node3D and &"vinculo" in n and n.has_method(&"recibir_golpe")
 
 
-## Une a "uno" y "otro" durante "segundos". Si alguno ya estaba en otro vínculo, ese se deshace.
-static func unir(uno: Node3D, otro: Node3D, segundos: float, de: Node3D = null) -> Vinculo:
+## Une a "uno" y "otro". Si alguno ya estaba en otro vínculo, ese se deshace.
+static func unir(uno: Node3D, otro: Node3D, de: Node3D = null) -> Vinculo:
 	for n in [uno, otro]:
 		if n.vinculo:
 			n.vinculo.quitar()
@@ -41,7 +40,6 @@ static func unir(uno: Node3D, otro: Node3D, segundos: float, de: Node3D = null) 
 	v.a = uno
 	v.b = otro
 	v.autor = de
-	v.dura_s = segundos
 	uno.vinculo = v
 	otro.vinculo = v
 	var donde: Node = de.get_parent() if de and de.get_parent() else uno.get_parent()
@@ -150,7 +148,7 @@ func _corazoncitos() -> CPUParticles3D:
 
 func _process(delta: float) -> void:
 	tiempo += delta
-	if tiempo >= dura_s or not _vale(a) or not _vale(b):
+	if not _vale(a) or not _vale(b):
 		quitar()
 		return
 	_colocar()
@@ -158,16 +156,14 @@ func _process(delta: float) -> void:
 
 # sin tipo: si uno de los dos ya no existe (se ha ido de la partida), aquí llega liberado
 func _vale(n: Variant) -> bool:
-	return is_instance_valid(n) and (n as Node3D).is_inside_tree() and n.vinculo == self
+	return is_instance_valid(n) and (n as Node3D).is_inside_tree() and n.vinculo == self and not (n is Personaje and n.muerto)
 
 
 func _colocar() -> void:
 	var p := a.global_position + Vector3.UP * ALTO
 	var q := b.global_position + Vector3.UP * ALTO
 	var largo := p.distance_to(q)
-	var queda := dura_s - tiempo
-	var ve := queda > AVISA_S or fmod(queda, 0.3) > 0.12
-	_hilo.visible = ve and largo > 0.05
+	_hilo.visible = largo > 0.05
 	if _hilo.visible:
 		var y := (q - p) / largo
 		var x := y.cross(Vector3.UP if absf(y.y) < 0.95 else Vector3.RIGHT).normalized()
@@ -175,7 +171,6 @@ func _colocar() -> void:
 	var latido := 1.0 + 0.18 * maxf(sin(tiempo * 7.0), 0.0)
 	for i in 2:
 		var n: Node3D = a if i == 0 else b
-		_corazones[i].visible = ve
 		_corazones[i].global_position = n.global_position + Vector3.UP * (_alto(n) + 0.35)
 		_corazones[i].scale = Vector3.ONE * latido
 		_nubes[i].global_position = n.global_position + Vector3.UP * _alto(n) * 0.55

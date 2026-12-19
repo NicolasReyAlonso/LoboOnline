@@ -1,7 +1,7 @@
 class_name Reparto
 extends Node
 ## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: la bola de cristal,
-## la vela, las pociones de vitalidad, los pares de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
+## la vela, las pociones de vitalidad, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). La bola y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
@@ -19,7 +19,7 @@ signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada
 @export var azadas := 3
 @export var bolas := 1
 @export var velas := 1
-@export var flechas := 6              ## pares de flechas para Cupido
+@export var flechas := 6              ## haces de flechas para Cupido (Cupido.por_hallazgo en cada uno)
 @export var semilla := 0              ## 0: distinto cada vez
 
 var dias := 0                         ## repartos hechos (el primero y uno por amanecer)

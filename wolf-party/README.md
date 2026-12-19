@@ -268,6 +268,7 @@ cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golp
 | Cazador: rifle | 32 | poco |
 | Vidente: carta | 18 | poco |
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
+| Cupido: flecha | 12 (también en partida: no se rebaja) | nada |
 | Elfo: azadazo | 0; aturde 1,5 s | poco |
 | Baltasar: bastonazo · de vuelta | 16 · 22 (38 el combo) | poco · fuerte, aparta a todos los que tiene delante |
 
@@ -411,6 +412,14 @@ El protector de la temporada navideña. Skins: con corona y sin corona (la coron
   exportar el modelo y `ESTELA` es el aire al correr. La falda va rígida a propósito: más suelta, asoma la rodilla al correr.
 - Modelo, bastón y animaciones vienen de `lobo-characters` (`baltasar/export/baltasar_v5`). Al reexportar:
   `python juego/a_godot.py C:/ruta/a/wolf-party`, desde `baltasar/`.
+
+## Cupido
+- **Flechas**: clic der. / LT para apuntar y clic izq. / RT para disparar. Cada una quita 12 de vida (`danio_flecha`). La primera
+  deja esperando a quien le da y la segunda, a otro antes de 5 s (`espera_segunda`), los enamora. Lleva hasta 10 y
+  empieza sin ninguna: las encuentra por las casas en haces de 5 (`por_hallazgo`).
+- **Enamorados** (`comun/vinculo.gd`): el daño que recibe uno se lo lleva también el otro, el de las flechas incluido (el de caída,
+  no). No se pasa con el tiempo: dura hasta que Cupido enamora a otra pareja (solo tiene una, `enlace`) o uno de los dos muere.
+- Lo prueba `prueba_cupido`.
 
 ## La partida en red
 Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en una. Cada sala tiene un código de 6 letras:
@@ -564,6 +573,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_bordillos.tscn --
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_aturdido.tscn -- /ruta/para/fotos   # todos los personajes
+```
+```bash
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido.tscn   # las flechas, los enamorados y el haz; con ventana y una carpeta, fotos
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos

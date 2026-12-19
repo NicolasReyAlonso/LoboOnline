@@ -1,7 +1,7 @@
 extends Node3D
 ## La flecha de Cupido en vuelo: va recta (cae un poco) y en cada paso de física mira con un rayo si la punta ha dado con
-## algo. Al dar se queda clavada (en el personaje, si es uno, y se mueve con él) unos segundos. No hace daño: dice a quién
-## ha dado (señal clavada) y Cupido decide. El modelo mira a -Z con el origen en la cola.
+## algo. Al dar se queda clavada (en el personaje, si es uno, y se mueve con él) unos segundos. Dice a quién ha
+## dado (señal clavada) y Cupido decide: el daño y a quién enamora. El modelo mira a -Z con el origen en la cola.
 
 signal clavada(quien: Node3D, punto: Vector3)     ## quien: lo que ha tocado (null si se ha perdido a lo lejos)
 

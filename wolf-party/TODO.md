@@ -13,7 +13,7 @@ Ninguno apuntado.
   perder (ver «Sonido» en el README). Probado en red con `prueba_red`. Pendiente: oírlo y ajustar.
 - [x] Sonidos de los menús (tanda 5, provisional): moverse, aceptar, volver, casillas, errores y quién entra y sale de la sala
   (ver «Sonido» en el README, prueba `prueba_menus`). Pendiente: oírlo y ajustar.
-- [ ] Sonidos que faltan: el fin del enamoramiento de Cupido, los pasos del elfo disfrazado y las voces.
+- [ ] Sonidos que faltan: los pasos del elfo disfrazado y las voces.
 - [x] Música (menús, día y noche) y controles de volumen (ver «Sonido» en el README, prueba `prueba_musica`). Pendiente: oírla y
   ajustar los dB de `Musica.SITIOS`.
 - [ ] Mirar las licencias de sonido de lo generado con Gemini: las dos canciones de `sound/music` (`Beneath_the_Pine_Boughs` y
