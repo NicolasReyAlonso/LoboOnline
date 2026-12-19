@@ -33,7 +33,6 @@ const VELOCIDADES := {&"andar": 0.997, &"trotar": 2.3, &"correr": 4.0}    ## sin
 const SALTO_DESPEGUE := 0.20
 const SALTO_FIN := 0.60
 const ATERRIZAJE_FIN := 0.50
-const LEVANTARSE_S := 1.55
 const GOLPES := ["bastonazo", "bastonazo_vuelta"]
 const IMPACTO := {"bastonazo": 0.36, "bastonazo_vuelta": 0.24}
 const ENCADENA := {"bastonazo": 0.45, "bastonazo_vuelta": 0.60}           ## desde aquí sale el siguiente
@@ -381,7 +380,7 @@ func _actualizar_accion(delta: float) -> void:
 	_espera = maxf(_espera - delta, 0.0)
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 
@@ -602,7 +601,7 @@ func _dejarlo() -> void:
 
 
 func _derribar(si: bool) -> void:
-	arbol.set("parameters/estados/transition_request", "caerse" if si else "levantarse")
+	arbol.set("parameters/estados/transition_request", "caerse" if si else _estado_levantarse(arbol))
 	if si:
 		_dejarlo()
 		_piernas = 0.0

@@ -40,7 +40,6 @@ const SALTO_DESPEGUE := 0.18
 const SALTO_FIN := 0.55
 const DOBLE_FIN := 0.50
 const ATERRIZAJE_FIN := 0.50
-const LEVANTARSE_S := 1.40
 const ENCARADO_S := 0.40              ## encarar_arco: ya se puede disparar
 const SUELTA_S := 0.03                ## disparar_arco: sale la flecha
 const MONTADA := {"encarar_arco": 0.30, "disparar_arco": 0.55}            ## desde aquí se ve la flecha en la cuerda
@@ -68,7 +67,7 @@ const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto"
 @export var estamina_maxima := 100.0
 @export var recuperacion := 20.0            ## por segundo, en el suelo
 @export var espera_recuperar := 0.6         ## s sin gastar antes de empezar a recuperar
-@export var altura_doble_salto := 1.0       ## m que sube desde donde lo da
+@export var altura_doble_salto := 0.5       ## m que sube desde donde lo da (menos que el elfo: la muralla de 1,75 m es suya)
 @export_range(0.0, 1.0) var doble_salto_umbral := 0.25      ## fracción de estamina que hace falta
 @export_range(0.0, 1.0) var doble_salto_coste := 0.25       ## fracción que gasta
 @export var gasto_planeo := 18.0            ## por segundo
@@ -266,7 +265,7 @@ func _bloqueado() -> bool:
 func _antes_de_moverse(delta: float) -> void:
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 	_actualizar_estamina(delta)
@@ -599,7 +598,7 @@ func _dejarlo() -> void:
 
 
 func _derribar(si: bool) -> void:
-	arbol.set("parameters/estados/transition_request", "caerse" if si else "levantarse")
+	arbol.set("parameters/estados/transition_request", "caerse" if si else _estado_levantarse(arbol))
 	if si:
 		_dejarlo()
 		_piernas = 0.0

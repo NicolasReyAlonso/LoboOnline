@@ -44,12 +44,38 @@ static func activar_personaje(p: Personaje) -> PhysicalBoneSimulator3D:
 	var arboles: Array[Node] = []
 	arboles.append_array(p.modelo.find_children("*", "AnimationTree", true, false))
 	arboles.append_array(p.modelo.find_children("*", "AnimationPlayer", true, false))
+	var apagados: Array[SkeletonModifier3D] = []
 	for m in sk.get_children():
-		if m is SkeletonModifier3D and m.get_script() and (m.get_script() as Script).resource_path.get_file() == "mirada.gd":
-			(m as SkeletonModifier3D).active = false
+		if m is PoseCongelada:
+			m.queue_free()
+		elif not (m is SkeletonModifier3D and (m as SkeletonModifier3D).active):
+			continue
+		elif m.get_script() and (m.get_script() as Script).resource_path.get_file() == "mirada.gd":
+			apagados.append(m)
 		elif m is RopaColisiones:              # va antes del ragdoll: apartaría la tela del cuerpo de antes de caer
-			(m as SkeletonModifier3D).active = false
-	return activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z), p.ragdoll_ajustes)
+			apagados.append(m)
+	for m in apagados:
+		m.active = false
+	var sim := activar(sk, arboles, Vector3(p.velocity.x, 0.0, p.velocity.z), p.ragdoll_ajustes)
+	sim.set_meta(&"apagados", apagados)
+	for f in sim.get_children():               # derribado, su cápsula se queda donde estaba: que no lo aparte
+		if f is PhysicalBone3D:
+			(f as PhysicalBone3D).add_collision_exception_with(p)
+	return sim
+
+
+## Deshace activar_personaje (al levantarse del derribo): quita los huesos físicos y vuelve a encender lo que animaba.
+## Las poses vuelven a ser las de la animación: quien llama guarda antes las del ragdoll (Derribo.capturar).
+static func desactivar(sim: PhysicalBoneSimulator3D) -> void:
+	sim.physical_bones_stop_simulation()
+	for a: Node in sim.get_meta(&"arboles", []):
+		if is_instance_valid(a):
+			(a as AnimationTree).active = true
+	for m: Node in sim.get_meta(&"apagados", []):
+		if is_instance_valid(m):
+			(m as SkeletonModifier3D).active = true
+	sim.get_parent().remove_child(sim)
+	sim.queue_free()
 
 
 ## Deja a "esqueleto" hecho un ragdoll. "arboles": lo que anima (AnimationTree, AnimationPlayer...), que se para.
@@ -61,14 +87,18 @@ static func activar_personaje(p: Personaje) -> PhysicalBoneSimulator3D:
 ## no es una malla del esqueleto sino un nodo colgado del hueso (un BoneAttachment3D, como el bastón de Baltasar), en vez de
 ## "malla" va "nodo" con su nombre y se mide con todas las mallas que tenga dentro.
 static func activar(esqueleto: Skeleton3D, arboles: Array[Node], impulso := Vector3.ZERO, ajustes := {}) -> PhysicalBoneSimulator3D:
+	var parados: Array[Node] = []
 	for a in arboles:
 		if a is AnimationTree:
+			if (a as AnimationTree).active:
+				parados.append(a)
 			(a as AnimationTree).active = false
 		elif a is AnimationPlayer:
 			(a as AnimationPlayer).stop()
 	var k := maxf(esqueleto.get_bone_global_rest(maxi(esqueleto.find_bone("Head"), 0)).origin.y / ALTO_REF, 0.3)
 	var sim := PhysicalBoneSimulator3D.new()
 	sim.name = "Ragdoll"
+	sim.set_meta(&"arboles", parados)
 	esqueleto.add_child(sim)
 	var cuerpos := {}
 	for h in HUESOS:

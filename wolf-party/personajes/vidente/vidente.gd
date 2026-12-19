@@ -43,7 +43,6 @@ const ATERRIZAJE_FIN := 0.533
 const SUELTA_S := 0.12               ## lanzar_carta: la carta sale de la mano
 const REPUESTA_S := 0.42             ## lanzar_carta: la siguiente ya está en la mano
 const ENCARADA_S := 0.2              ## encarar_carta: ya se puede lanzar
-const LEVANTARSE_S := 1.3
 const INSPECCION_RADIO := 3.0        ## m: a quién puede mirar con la bola
 const BOLA_S := 1.6                  ## s que enseña la bola al mirar con ella
 
@@ -256,7 +255,7 @@ func _actualizar_brazos(delta: float) -> void:
 	_brazos_t += delta
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 
@@ -537,8 +536,8 @@ func _derribar(si: bool) -> void:
 		marcha_impuesta = &""
 		_piernas = 0.0
 	else:
-		_estado = "levantarse"
-		arbol.set("parameters/estados/transition_request", "levantarse")
+		_estado = _estado_levantarse(arbol)
+		arbol.set("parameters/estados/transition_request", _estado)
 		_levantandose = 0.0
 
 

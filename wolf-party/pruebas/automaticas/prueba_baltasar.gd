@@ -286,6 +286,7 @@ func _ready() -> void:
 	await grabar_lado("derribo", 3.1)
 	comprobar("se levanta con la vida llena", not v.esta_derribado() and v.vida == 100.0)
 	await grabar_lado("levantarse", 1.8)
+	await seg(maxf(0.0, v.levantarse_s - 1.7))   # cada forma de levantarse dura distinto
 	await boton_raton(MOUSE_BUTTON_LEFT)
 	comprobar("y vuelve a pegar", v.accion == "bastonazo", v.accion)
 	await seg(0.5)

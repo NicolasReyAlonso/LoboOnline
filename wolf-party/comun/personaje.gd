@@ -7,8 +7,8 @@ extends CharacterBody3D
 ## La escena de un personaje: raíz con su script, un CollisionShape3D y el modelo en un hijo "Modelo" que mira a +Z,
 ## con su AnimationPlayer.
 ##
-## Vida: cada golpe (recibir_golpe) quita vida y empuja el cuerpo; a 0 queda derribado DERRIBADO_S segundos y se
-## levanta con la vida llena (en una partida en red, a 0 muere: ver ReglasPartida). Los ataques buscan lo que pueden
+## Vida: cada golpe (recibir_golpe) quita vida y empuja el cuerpo; a 0 queda derribado DERRIBADO_S segundos, hecho un
+## ragdoll, y se levanta con la vida llena (Derribo: con la animación que va con cómo ha quedado tumbado) (en una partida en red, a 0 muere: ver ReglasPartida). Los ataques buscan lo que pueden
 ## golpear en el grupo "golpeables" y le dan con golpear(). La recuperan las pociones de vitalidad (curar). En las camas
 ## se duerme (no curan): acostarse() lo tumba en una, y mientras está en ella no es controlable.
 ##
@@ -96,6 +96,11 @@ var vinculo: Vinculo                     ## enamorado por Cupido: el daño que r
 var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
 var asesino: Node                        ## (servidor) quien le ha dado el golpe que lo ha matado (null: la noche, una votación)
 var _tween_derribo: Tween                # el de _derribar (el ragdoll lo corta)
+var _derribo_sim: PhysicalBoneSimulator3D   # derribado: su ragdoll
+## Al levantarse: la animación (de Derribo.LEVANTARSE; vacía si no tiene) y lo que dura (hasta entonces no se mueve).
+var levantarse_anim: StringName = &""
+var levantarse_s := 0.0
+var levantarse_error := 0.0               ## grados que le faltaban a esa animación para empezar como quedó el ragdoll
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
@@ -172,12 +177,81 @@ func _bloqueado() -> bool:
 	return esta_derribado() or esta_aturdido() or (fase == Fase.PREPARA_SALTO and not _salto_con_carrerilla) or en_bordillo()
 
 
-## Caer al suelo (si) o levantarse (no) con la vida a 0. Por defecto se tumba el modelo de espaldas.
-func _derribar(si: bool) -> void:
-	var t := create_tween()
-	_tween_derribo = t
-	t.tween_property(modelo, "rotation:x", -PI / 2.0 if si else 0.0, 0.45 if si else 0.6) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if si else Tween.EASE_IN_OUT)
+## Lo que hace cada personaje al caer derribado (si: cortar lo que estuviera haciendo; el cuerpo ya es un ragdoll) y al
+## levantarse (no: poner la animación levantarse_anim, que dura levantarse_s; ya está colocado donde quedó).
+func _derribar(_si: bool) -> void:
+	pass
+
+
+## A 0 de vida: el cuerpo cae hecho un ragdoll (Ragdoll), empujado hacia donde iba.
+func _tumbarse() -> void:
+	if _tween_derribo and _tween_derribo.is_valid():
+		_tween_derribo.kill()
+	modelo.rotation = Vector3(0.0, modelo.rotation.y, 0.0)
+	_derribar(true)
+	if _derribo_sim == null or not is_instance_valid(_derribo_sim):
+		_derribo_sim = Ragdoll.activar_personaje(self)
+
+
+## Se quita el ragdoll y se pone donde ha quedado, con la animación de levantarse que mejor le va (Derribo).
+func _salir_del_ragdoll() -> void:
+	levantarse_anim = &""
+	levantarse_s = 0.0
+	if _derribo_sim == null or not is_instance_valid(_derribo_sim):
+		return
+	var sk := _derribo_sim.get_parent() as Skeleton3D
+	var mundo := Derribo.capturar(sk)
+	var r := Derribo.elegir(sk, modelo, mundo, anim_player, Derribo.candidatas(anim_player))
+	_ponerse_donde_cayo(r)
+	Ragdoll.desactivar(_derribo_sim)
+	_derribo_sim = null
+	levantarse_anim = r.anim
+	levantarse_error = r.error
+	levantarse_s = anim_player.get_animation(levantarse_anim).length if levantarse_anim != &"" else Derribo.FUNDIDO_SIN_ANIM_S
+	PoseCongelada.poner(sk, Derribo.locales(sk, mundo), Derribo.FUNDIDO_S if levantarse_anim != &"" else Derribo.FUNDIDO_SIN_ANIM_S)
+
+
+## Para _derribar(false) de cada personaje: pone la animación elegida en el nodo "nodo" de su árbol (el del estado
+## "levantarse") y devuelve el estado al que ir: "levantarse", o "suelo" si no hay animación (se funde con la de pie).
+func _estado_levantarse(arbol: AnimationTree, nodo := "e_levantarse") -> String:
+	var raiz := arbol.tree_root as AnimationNodeBlendTree
+	if levantarse_anim == &"" or raiz == null or not raiz.has_node(nodo) or not raiz.get_node(nodo) is AnimationNodeAnimation:
+		return "suelo"
+	(raiz.get_node(nodo) as AnimationNodeAnimation).animation = levantarse_anim
+	return "levantarse"
+
+
+# el cuerpo, donde la animación de levantarse empieza como ha quedado el ragdoll: en el suelo que tenga debajo, si cabe;
+# si no (la cadera ha quedado contra una pared), lo que se pueda acercar sin atravesar nada
+func _ponerse_donde_cayo(r: Dictionary) -> void:
+	var meta: Vector3 = r.origen - modelo.position
+	var cadera: Vector3 = r.cadera
+	var q := PhysicsRayQueryParameters3D.create(Vector3(meta.x, cadera.y + 0.6, meta.z), Vector3(meta.x, cadera.y - 2.5, meta.z),
+		collision_mask, [get_rid()])
+	var suelo := get_world_3d().direct_space_state.intersect_ray(q)
+	if suelo:
+		meta.y = suelo.position.y
+	if _cabe_en(meta):
+		global_position = meta
+	else:
+		move_and_collide(Vector3(meta.x - global_position.x, 0.0, meta.z - global_position.z))
+	modelo.rotation = Vector3(0.0, r.giro, 0.0)
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	if es_copia():                      # hasta que llegue lo de su dueño, que ha hecho lo mismo
+		_red_pos = global_position
+		_red_vel = Vector3.ZERO
+		_red_modelo = modelo.transform
+
+
+func _cabe_en(pos: Vector3) -> bool:
+	var f := _forma()
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = f.shape
+	q.transform = Transform3D(f.global_basis, pos + f.position + Vector3.UP * 0.03)
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 ## El destello rojo al perder vida: sube de golpe y se apaga en DESTELLO_S (más fuerte cuanto más daño). Es el uniforme
@@ -425,7 +499,7 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 	_golpeado(danio, empuje)
 	if vida <= 0.0:
 		_derribado_t = 0.0
-		_derribar(true)
+		_tumbarse()
 		derribado.emit()
 		if ReglasPartida.a_muerte:
 			_morir()
@@ -453,7 +527,8 @@ func _cuerpo_muerto() -> void:
 	if _tween_derribo and _tween_derribo.is_valid():
 		_tween_derribo.kill()
 	modelo.rotation.x = 0.0
-	Ragdoll.activar_personaje(self)
+	if _derribo_sim == null or not is_instance_valid(_derribo_sim):     # derribado, ya lo es
+		_derribo_sim = Ragdoll.activar_personaje(self)
 
 
 ## (servidor) Muere sin más, en todos los equipos: la noche le pilla fuera de la cama, o lo echan en una votación.
@@ -503,6 +578,7 @@ func _levantarse() -> void:
 	_derribado_t = -1.0
 	vida = vida_maxima
 	vida_cambiada.emit(vida, vida_maxima)
+	_salir_del_ragdoll()
 	_derribar(false)
 	levantado.emit()
 
@@ -724,6 +800,14 @@ func _physics_process(delta: float) -> void:
 	hv = hv.move_toward(objetivo, acel * delta)
 	velocity.x = hv.x
 	velocity.z = hv.z
+	if _derribo_sim and is_instance_valid(_derribo_sim):     # derribado: la cápsula (y la cámara) va con el ragdoll
+		var h: Dictionary = Derribo.huesos_fisicos(_derribo_sim.get_parent() as Skeleton3D)
+		var sk := _derribo_sim.get_parent() as Skeleton3D
+		if h.has(sk.find_bone("Hips")):
+			var c: Vector3 = (h[sk.find_bone("Hips")] as Transform3D).origin
+			var ir := (Vector3(c.x - global_position.x, 0.0, c.z - global_position.z) * 0.25 / maxf(delta, 0.001)).limit_length(8.0)
+			velocity.x = ir.x
+			velocity.z = ir.z
 
 	# vertical: gravedad y salto
 	if not estaba_en_suelo:

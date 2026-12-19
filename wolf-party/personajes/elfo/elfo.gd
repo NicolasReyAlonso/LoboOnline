@@ -32,7 +32,6 @@ const SALTO_DESPEGUE := 0.15
 const SALTO_FIN := 0.56
 const VOLTERETA_FIN := 0.60
 const ATERRIZAJE_FIN := 0.46
-const LEVANTARSE_S := 1.45
 const GOLPE_S := 0.34
 const GOLPE_LIBRE_S := 0.62                  ## desde aquí se puede mover o dar otro
 const EN_MANO_S := 0.26
@@ -274,7 +273,7 @@ func _physics_process(delta: float) -> void:
 func _antes_de_moverse(delta: float) -> void:
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 	_actualizar_estamina(delta)
@@ -540,7 +539,7 @@ func _cortar() -> void:
 
 
 func _derribar(si: bool) -> void:
-	_pedir_estado("caerse" if si else "levantarse")
+	_pedir_estado("caerse" if si else _estado_levantarse(arbol))
 	if si:
 		_cortar()
 		if not Red.activa():

@@ -11,6 +11,10 @@ extends "res://pruebas/entorno_lobo/entorno_lobo.gd"
 ## elfo de los demás (el lobo llega a 3,5), por eso no se agarran: cuentan los saltos, como antes (prueba_alturas.tscn).
 ## Los regalos fijos (de 0,8, 1,2 y 1,75 m), los tejados y los aleros, sí: cualquiera se sube a sus cantos.
 const SIN_AGARRE := [&"MuroNieve", &"MuroGatera", &"MuroAlto", &"ArcoBarricada", &"ArcoReja"]
+## El agujero de la gatera se ve de 0,76 m de ancho y 1,52 de alto, y por él cabrían el elfo (cápsula de 0,48 m) y Cupido
+## (0,54): unas jambas invisibles lo dejan en GATERA_HUECO para chocar, y solo pasa el elfo, sin que rocen lo que se ve.
+const GATERA_HUECO := 0.52
+const GATERA := Vector2(0.76, 1.52)
 
 
 func _ready() -> void:
@@ -19,7 +23,24 @@ func _ready() -> void:
 			if StringName(String(n.name).rstrip("0123456789")) in SIN_AGARRE:
 				for c in n.find_children("*", "CollisionObject3D", true, false):
 					c.add_to_group(&"sin_agarre")
+			if String(n.name).begins_with("MuroGatera"):
+				_estrechar_gatera(n as Node3D)
 	super()
+
+
+func _estrechar_gatera(muro: Node3D) -> void:
+	var jambas := StaticBody3D.new()
+	jambas.name = "Jambas"
+	jambas.add_to_group(&"sin_agarre")
+	var ancho := (GATERA.x - GATERA_HUECO) / 2.0 + 0.02       # un poco dentro de la nieve, para que no quede rendija
+	for s in [-1.0, 1.0]:
+		var forma := CollisionShape3D.new()
+		var caja := BoxShape3D.new()
+		caja.size = Vector3(ancho, GATERA.y, 0.72)
+		forma.shape = caja
+		forma.position = Vector3(s * (GATERA_HUECO + ancho) / 2.0, GATERA.y / 2.0, 0.0)
+		jambas.add_child(forma)
+	muro.add_child(jambas)
 
 
 ## La primera vez se entra mirando al pueblo (en el menú se le ve de frente, con el pueblo detrás).

@@ -106,6 +106,26 @@
   "encaramarse": {
    "duracion_s": 0.683,
    "acaba_s": 0.68
+  },
+  "levantarse_boca_abajo": {
+   "duracion_s": 1.45,
+   "acaba_s": 1.45,
+   "tumbado_s": 0.1
+  },
+  "levantarse_lado_izq": {
+   "duracion_s": 1.783,
+   "acaba_s": 1.79,
+   "tumbado_s": 0.34
+  },
+  "levantarse_lado_der": {
+   "duracion_s": 1.783,
+   "acaba_s": 1.79,
+   "tumbado_s": 0.34
+  },
+  "levantarse_boca_arriba": {
+   "duracion_s": 1.45,
+   "acaba_s": 1.45,
+   "tumbado_s": 0.48
   }
  }
 }

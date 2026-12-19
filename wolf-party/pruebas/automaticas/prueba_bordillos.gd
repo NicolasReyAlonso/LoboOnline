@@ -172,6 +172,20 @@ func _manos_en(alto: float, manos := [], z := Z_PARED) -> bool:
 	return true
 
 
+## Espera (hasta "s" segundos de juego) a que las muñecas (las suyas o las del disfraz) lleguen al canto. Mirarlas a un tiempo
+## fijo fallaba con pantalla y --fixed-fps bajo: cada frame dibujado son varios pasos de física, y caía uno más tarde.
+func _manos_llegan(alto: float, dz: Disfraz = null, s := 0.5) -> bool:
+	var fin := Engine.get_physics_frames() + roundi(s * 60.0)
+	while true:
+		await _pose_al_dia()
+		if _manos_en(alto, _manos_de(dz) if dz else []):
+			return true
+		if Engine.get_physics_frames() >= fin:
+			return false
+		await get_tree().physics_frame
+	return false
+
+
 func _secuencia(nombre: String, n: int, cada: float) -> void:
 	for i in n:
 		await foto("%s_%03d" % [nombre, i])
@@ -218,6 +232,7 @@ func _de_lado() -> void:
 	var ini := v.global_position
 	var con_anim := d.has("lateral_anim_m_s")
 	tecla(KEY_D, true)
+	var f_d := Engine.get_physics_frames()          # cuánto se pulsa D de verdad (con pocos fps, las esperas se alargan)
 	await seg(0.4)
 	if con_anim:
 		comprobar("yendo a la derecha, anima colgado_lateral_der", v.estado_anim == &"colgado_lateral_der", v.estado_anim)
@@ -238,12 +253,13 @@ func _de_lado() -> void:
 	tecla(KEY_D, true)
 	await seg(0.6)
 	tecla(KEY_D, false)
+	f_d = Engine.get_physics_frames() - f_d
 	await seg(0.4)
 	await _pose_al_dia()
 	if con_anim:
 		comprobar("al parar vuelve a colgado", v.estado_anim == &"colgado", v.estado_anim)
 	var dx := v.global_position.x - ini.x
-	var t_d := 1.4 if con_anim else 1.0            # con animaciones propias se pulsa D 0,4 s más (para fotografiarlas)
+	var t_d := f_d / float(Engine.physics_ticks_per_second)
 	comprobar("colgado, D lo lleva a la derecha a %.1f m/s (%.2f m en %.1f s)" % [v_lat, dx, t_d], v.fase == Personaje.Fase.COLGADO
 		and absf(dx - v_lat * t_d) < 0.2 * v_lat * t_d + 0.05, [Personaje.Fase.keys()[v.fase], dx])
 	comprobar("sin cambiar de altura ni de pared", absf(v.global_position.y - ini.y) < 0.01 and absf(v.global_position.z - ini.z) < 0.01,
@@ -374,9 +390,8 @@ func _encaramarse() -> void:
 	var sube := await _saltar_contra(-25.0, Personaje.Fase.SUBIENDO, 2.0, false)
 	comprobar("a un canto de %.2f m se encarama sin colgarse" % ENCARAMA, sube and v._trepa_anim == &"encaramarse", [Personaje.Fase.keys()[v.fase], v._trepa_anim])
 	tecla(KEY_W, false)
-	await seg(0.12)                              # lo que tarda en fundirse con lo que estuviera haciendo
-	await _pose_al_dia()
-	comprobar("apoya las manos en el canto", _manos_en(ENCARAMA), _manos())
+	var apoya := await _manos_llegan(ENCARAMA)    # lo que tarda en fundirse con lo que estuviera haciendo
+	comprobar("apoya las manos en el canto", apoya, _manos())
 	await _secuencia("encaramarse", 5, 0.1)
 	var arriba := await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 1.5)
 	await seg(0.3)
@@ -417,16 +432,19 @@ func _disfrazado() -> void:
 	comprobar("disfrazado: el elfo también se cuelga", dz._estado == "colgado", dz._estado)
 	comprobar("con las manos en el canto", _manos_en(COLGAR, _manos_de(dz)), _manos_de(dz))
 	await pulsar_tecla(KEY_SPACE)
-	await seg(0.2)
+	await _esperar(func() -> bool: return dz._estado == "subir", 0.5)
+	await seg(0.1)
 	comprobar("y se sube", dz._estado == "subir", dz._estado)
-	comprobar("tirando, sus manos siguen en el canto", _manos_en(COLGAR, _manos_de(dz)), _manos_de(dz))
+	var siguen := await _manos_llegan(COLGAR, dz, 0.3)
+	comprobar("tirando, sus manos siguen en el canto", siguen, _manos_de(dz))
 	await _esperar(func() -> bool: return v.fase == Personaje.Fase.SUELO, 2.0)
 	await seg(0.4)
 	comprobar("arriba, el elfo de pie donde él", dz._estado == "suelo" and dz.modelo.position.length() < 0.01, [dz._estado, dz.modelo.position])
 	await _saltar_contra(-25.0, Personaje.Fase.SUBIENDO, 2.0, false)
 	tecla(KEY_W, false)
-	await seg(0.15)
-	comprobar("encaramándose, el elfo apoya las manos", dz._estado == "encaramarse" and _manos_en(ENCARAMA, _manos_de(dz)), _manos_de(dz))
+	await _esperar(func() -> bool: return dz._estado == "encaramarse", 0.5)
+	var apoya := await _manos_llegan(ENCARAMA, dz)
+	comprobar("encaramándose, el elfo apoya las manos", dz._estado == "encaramarse" and apoya, _manos_de(dz))
 	await seg(1.0)
 	dz.queue_free()
 

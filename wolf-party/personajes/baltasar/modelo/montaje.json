@@ -44,6 +44,26 @@
    "duracion_s": 1.55,
    "acaba_s": 1.55
   },
+  "levantarse_boca_abajo": {
+   "duracion_s": 1.55,
+   "acaba_s": 1.55,
+   "tumbado_s": 0.1
+  },
+  "levantarse_lado_izq": {
+   "duracion_s": 1.917,
+   "acaba_s": 1.9100000000000001,
+   "tumbado_s": 0.36
+  },
+  "levantarse_lado_der": {
+   "duracion_s": 1.917,
+   "acaba_s": 1.9100000000000001,
+   "tumbado_s": 0.36
+  },
+  "levantarse_boca_arriba": {
+   "duracion_s": 2.267,
+   "acaba_s": 2.27,
+   "tumbado_s": 0.72
+  },
   "bastonazo": {
    "duracion_s": 1.05,
    "golpe_s": 0.36,

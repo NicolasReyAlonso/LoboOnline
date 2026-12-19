@@ -16,6 +16,8 @@ var montaje: Dictionary
 var marchas: Marchas
 var arbol: AnimationTree
 var _estado := ""
+var _ragdoll: PhysicalBoneSimulator3D    # derribado: el elfo también cae hecho un ragdoll
+var _levantandose := 0.0                 # > 0: se está levantando (lo que le queda)
 ## Las animaciones de los cantos que se estiran para durar lo mismo que las suyas.
 const ESTIRADAS: Array[String] = ["agarrarse", "subir", "encaramarse"]
 
@@ -56,8 +58,10 @@ func _crear_arbol(reproductor: AnimationPlayer) -> void:
 			var lado := AnimationNodeBlendTree.new()              # la animación, a la velocidad que haga falta
 			lado.add_node("a", a)
 			lado.add_node("t", AnimationNodeTimeScale.new())
+			lado.add_node("s", AnimationNodeTimeSeek.new())       # subiendo, a la par que el cuerpo (con pocos fps, un cuadro tarde)
 			lado.connect_node("t", 0, "a")
-			lado.connect_node("output", 0, "t")
+			lado.connect_node("s", 0, "t")
+			lado.connect_node("output", 0, "s")
 			raiz.add_node("e_" + e, lado)
 		else:
 			var a := AnimationNodeAnimation.new()
@@ -87,10 +91,11 @@ func _process(delta: float) -> void:
 
 
 # mira hacia donde mira él (y tumbado, si está en la cama), en el estado que se le parezca y a su velocidad
-func _seguir(_delta: float) -> void:
+func _seguir(delta: float) -> void:
 	var giro := de.modelo.rotation
 	modelo.rotation = Vector3(giro.x if de.cama else 0.0, giro.y, 0.0)
-	var e := _estado_de(de)
+	_derribado(delta)
+	var e := "levantarse" if _levantandose > 0.0 else _estado_de(de)
 	if e != _estado:
 		_estado = e
 		arbol.set("parameters/estados/transition_request", e)
@@ -98,6 +103,11 @@ func _seguir(_delta: float) -> void:
 			var suya := de.anim_player.get_animation(StringName(e))
 			var mia := _reproductor().get_animation(StringName(e))
 			arbol.set("parameters/e_%s/t/scale" % e, mia.length / suya.length if suya and suya.length > 0.0 else 1.0)
+	if de.fase == Personaje.Fase.SUBIENDO and e == String(de._trepa_anim):
+		var largo := de.anim_player.get_animation(de._trepa_anim).length
+		var mia := _reproductor().get_animation(de._trepa_anim)
+		if mia and largo > 0.0:                                    # en los segundos de su animación (al buscar, "t" no escala)
+			arbol.set("parameters/e_%s/s/seek_request" % e, minf(de._trepa_t, largo) / largo * mia.length)
 	modelo.position = de._desfase + _en_el_canto().rotated(Vector3.UP, giro.y) if de.en_bordillo() else Vector3.ZERO
 	marchas.actualizar(arbol, "parameters/e_suelo/", de.rapidez if e == "suelo" else 0.0)
 	Elfo.Montaje.estela(montaje, de.velocity)
@@ -126,6 +136,32 @@ func _en_el_canto() -> Vector3:
 			alto = cuanto - float(mias.encaramarse_canto_m)
 			suyo.y *= cuanto / de.raiz_en(anim, largo).y
 	return Vector3(0.0, alto - suyo.y + mio.y, float(suyas.pared_m) - float(mias.pared_m) + mio.z - suyo.z)
+
+
+# derribado, el elfo es un ragdoll; al levantarse él, se levanta con la misma animación (si la tiene; si no, la que
+# mejor le vaya), desde como haya quedado el suyo: el cuerpo ya está donde ha decidido él
+func _derribado(delta: float) -> void:
+	_levantandose = maxf(_levantandose - delta, 0.0)
+	var sk := montaje.esqueleto as Skeleton3D
+	if de.esta_derribado() and _ragdoll == null:
+		var arboles: Array[Node] = [arbol]
+		_ragdoll = Ragdoll.activar(sk, arboles, Vector3(de.velocity.x, 0.0, de.velocity.z), {})
+		for f in _ragdoll.get_children():
+			if f is PhysicalBone3D:
+				(f as PhysicalBone3D).add_collision_exception_with(de)
+	elif not de.esta_derribado() and _ragdoll != null:
+		var mundo := Derribo.capturar(sk)
+		var rp := _reproductor()
+		var anim := de.levantarse_anim
+		if not rp.has_animation(anim):
+			anim = Derribo.elegir(sk, modelo, mundo, rp, Derribo.candidatas(rp)).anim
+		Ragdoll.desactivar(_ragdoll)
+		_ragdoll = null
+		var nodo := (arbol.tree_root as AnimationNodeBlendTree).get_node(&"e_levantarse") as AnimationNodeAnimation
+		if nodo and anim != &"":
+			nodo.animation = anim
+			_levantandose = rp.get_animation(anim).length
+		PoseCongelada.poner(sk, Derribo.locales(sk, mundo), Derribo.FUNDIDO_S if anim != &"" else Derribo.FUNDIDO_SIN_ANIM_S)
 
 
 func _reproductor() -> AnimationPlayer:

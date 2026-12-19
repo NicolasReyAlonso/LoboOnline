@@ -171,8 +171,10 @@ Por dentro, la barricada y la reja se abren solas: nadie se queda encerrado.
 
 **Los obstáculos de altura no se agarran** (`SIN_AGARRE` en `pueblo.gd`: muros, arcos, más la reja
 y la barricada, que ya lo hacen ellas): se pasan por encima de un salto, no con el agarre de los bordillos. Agarrándose
-se sube hasta 3,1 m (el lobo, 3,5; Papá Noel, 3,4; la bruja, 2,8) y el elfo solo llega a 3,7 (Cupido, 3,6), así que ninguna
-altura deja pasar al elfo y no a los demás; sin agarre, cuentan los saltos de siempre. Lo marca `pueblo.gd` por el nombre
+se sube hasta 3,1 m (el lobo, 3,5; Papá Noel, 3,4; la bruja, 2,8) y el elfo solo llega a 3,7 (Cupido, unos 3,1), así que ninguna
+altura deja pasar al elfo y no a los demás; sin agarre, cuentan los saltos de siempre. Cupido da el aletazo, pero sube 0,5 m
+(el elfo, 1 m con la voltereta): no pasa la muralla de 1,75. Ni la gatera: unas jambas invisibles (`GATERA_HUECO`, 0,52 m)
+la dejan para la cápsula del elfo (0,48 m) y no la de Cupido (0,54). Lo marca `pueblo.gd` por el nombre
 del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a generar el mapa. Los regalos fijos (0,8, 1,2 y 1,75 m), los tejados y los
 aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
@@ -246,8 +248,14 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
 Todos los personajes (`Personaje`) tienen vida (100), en el marcador como barra con números («55 / 100», abajo a la
 izquierda). `recibir_golpe(danio, empuje, autor, aturde)` quita vida y suma el empuje a la velocidad (dividido por `peso`: lobo
 1,8, Papá Noel 1,6, Baltasar 1,4, cazador 1,3, vidente 0,9, bruja 0,8, elfo 0,7), con un momento casi sin control; si el empuje sube, lo levanta del suelo. A 0 queda
-derribado `derribado_s` (3 s) y se levanta con la vida llena (el cazador, la vidente, Papá Noel, el elfo y Baltasar con sus animaciones
-`caerse` y `levantarse`; los demás, de momento, tumbando el modelo). Los ataques buscan a quién dar en el grupo `golpeables`
+derribado `derribado_s` (3 s) y se levanta con la vida llena. Derribado es un ragdoll (`Ragdoll.activar_personaje`; la cápsula
+va siguiendo su cadera, y con ella la cámara). Al levantarse (`Personaje._salir_del_ragdoll`, `comun/derribo.gd`) elige, de
+`levantarse_boca_arriba`, `levantarse_lado_izq`, `levantarse_lado_der` y `levantarse_boca_abajo`, la que empieza con la cadera más
+parecida a la del ragdoll (girada en vertical lo que mejor encaje), pone el cuerpo donde ha caído (sin meterlo en paredes) y funde en
+0,35 s la pose del ragdoll con la animación (`PoseCongelada`). Las traen el elfo, Cupido, Baltasar, Papá Noel, el cazador y la
+vidente; el lobo y la bruja, aún no, y se levantan fundiendo en 0,8 s su pose con la de pie. El disfraz de elfo hace lo mismo con su
+propio esqueleto. En red cada uno lo calcula por su cuenta. Lo prueba `prueba_derribo [personaje]` (empujado hacia delante, atrás, a
+cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):
 
 | Golpe | Daño | Empuje |

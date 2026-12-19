@@ -35,7 +35,6 @@ const VELOCIDADES := {&"andar": 0.983, &"trotar": 2.3, &"correr": 3.9}    ## sin
 const SALTO_DESPEGUE := 0.30
 const SALTO_FIN := 0.567
 const ATERRIZAJE_FIN := 0.633
-const LEVANTARSE_S := 1.3
 const GOLPES := ["golpe_1", "golpe_2", "golpe_3"]
 const IMPACTO := {"golpe_1": 0.17, "golpe_2": 0.20, "golpe_3": 0.27}
 const ENCADENA := {"golpe_1": 0.26, "golpe_2": 0.31, "golpe_3": 0.52}     ## desde aquí sale el siguiente o se puede cubrir
@@ -379,7 +378,7 @@ func _actualizar_pelea(delta: float) -> void:
 	_desde_guardia += delta
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 
@@ -548,7 +547,7 @@ func _encarar(dir: Vector3, delta: float) -> void:
 # --- golpes que recibe, derribo y cambios de golpe -----------------------------------------------------------------
 
 func _derribar(si: bool) -> void:
-	arbol.set("parameters/estados/transition_request", "caerse" if si else "levantarse")
+	arbol.set("parameters/estados/transition_request", "caerse" if si else _estado_levantarse(arbol))
 	if si:
 		_poner_pelea("")
 		_pendiente = 0.0

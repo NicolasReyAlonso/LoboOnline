@@ -40,7 +40,6 @@ const ATERRIZAJE_C_FIN := 0.30
 const GOLPE_HACHA_S := 0.56          ## hachazo: el filo abajo
 const ENTRAN_CARTUCHOS_S := 1.34     ## recargar_escopeta: los dos cartuchos dentro
 const ENTRA_BALA_S := 0.50           ## recargar_rifle_cartucho: la bala dentro
-const LEVANTARSE_S := 1.3
 
 const ESTADOS := ["suelo", "saltar", "saltar_corriendo", "caer", "caer_corriendo", "aterrizar", "aterrizar_corriendo",
 	"caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
@@ -295,7 +294,7 @@ func _actualizar_brazos(delta: float) -> void:
 			_coger(arma)
 	if _levantandose >= 0.0:
 		_levantandose += delta
-		if _levantandose >= LEVANTARSE_S:
+		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 			_coger(arma)
@@ -580,8 +579,8 @@ func _derribar(si: bool) -> void:
 		marcha_impuesta = &""
 		_piernas = 0.0
 	else:
-		_estado = "levantarse"
-		arbol.set("parameters/estados/transition_request", "levantarse")
+		_estado = _estado_levantarse(arbol)
+		arbol.set("parameters/estados/transition_request", _estado)
 		_levantandose = 0.0
 
 

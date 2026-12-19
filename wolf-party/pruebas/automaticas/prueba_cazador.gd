@@ -164,7 +164,7 @@ func _ready() -> void:
 	await grabar("derribo", 3.2)
 	comprobar("se levanta con la vida llena", not c.esta_derribado() and c.vida == 100.0)
 	await grabar("levantarse", 1.4)
-	await seg(1.2)
+	await seg(1.2 + maxf(0.0, c.levantarse_s - 1.4))   # cada forma de levantarse dura distinto
 	comprobar("y vuelve a coger el arma", c.brazos == "porte_escopeta" and c.montaje.arma == "Escopeta", c.brazos)
 
 	# --- el lobo, el que más pega --------------------------------------------------------------------------------

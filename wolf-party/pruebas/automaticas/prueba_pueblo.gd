@@ -448,7 +448,7 @@ func _vidente() -> void:
 	comprobar("y al día siguiente, sí", de_tipo(&"bola").size() == 1 and de_tipo(&"vela").size() == 1)
 
 
-## Corre hacia "hasta" saltando en el momento justo (y otra vez en lo alto, si es el elfo). Devuelve si ha llegado.
+## Corre hacia "hasta" saltando en el momento justo (y otra vez en lo alto, si es el elfo o Cupido). Devuelve si ha llegado.
 func saltar_a(desde_: Vector3, hasta: Vector3, salta_a: float, doble := true, segundos := 2.2) -> Vector3:
 	await poner(desde_, hasta)
 	tecla(KEY_W, true)
@@ -462,7 +462,7 @@ func saltar_a(desde_: Vector3, hasta: Vector3, salta_a: float, doble := true, se
 		if not saltado and Vector2(v.global_position.x - antes.x, v.global_position.z - antes.z).length() >= salta_a:
 			saltado = true
 			tecla(KEY_SPACE, true)
-		elif saltado and v.fase == Personaje.Fase.AIRE and not dos and doble and v is Elfo and v.velocity.y < 0.8:
+		elif saltado and v.fase == Personaje.Fase.AIRE and not dos and doble and (v is Elfo or v is Cupido) and v.velocity.y < 0.8:
 			dos = true
 			tecla(KEY_SPACE, false)
 			await get_tree().physics_frame
@@ -475,7 +475,7 @@ func saltar_a(desde_: Vector3, hasta: Vector3, salta_a: float, doble := true, se
 
 func _murallas() -> void:
 	var casa: Node3D = casas[18]
-	for q in ["lobo", "bruja", "cazador", "vidente", "papanoel", "elfo"]:
+	for q in ["lobo", "bruja", "cazador", "vidente", "papanoel", "cupido", "elfo"]:
 		await con(q)
 		var ini := casa.to_global(Vector3(4.2, 0, -7.4))
 		var fin := casa.to_global(Vector3(4.2, 0, 0.0))
