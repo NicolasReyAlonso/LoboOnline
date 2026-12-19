@@ -49,7 +49,9 @@ const STICK_ANDAR_PLENO := 0.35     ## a partir de aquí el stick pide la veloci
 
 @export_group("Vida")
 @export var vida_maxima := 100.0
-@export var peso := 1.0                 ## cuanto más, menos le mueven los golpes
+@export var peso := 1.0                 ## cuanto más, menos le mueven los golpes (y más fuerte suenan sus pasos)
+## Cómo suenan sus pies (sound/efectos: paso_<pie>_<suelo>_...): pezuna, bota_pesada, bota, tacon o zapatito.
+@export var pie_sonido := &"bota"
 @export var derribado_s := 3.0          ## en el suelo antes de levantarse
 
 @onready var modelo: Node3D = $Modelo
@@ -78,6 +80,7 @@ var fase := Fase.SUELO
 var estado_anim: StringName = &"suelo"
 var marcha: StringName = &"trotar"
 var rapidez := 0.0                       ## velocidad horizontal real (m/s)
+var sonido: SonidoCuerpo                 ## sus pasos y su caída (y el volumen y tono de sus sonidos)
 var mezcla_marchas: float:
 	get: return marchas.mezcla
 
@@ -125,6 +128,7 @@ func _ready() -> void:
 	floor_snap_length = 0.3
 	floor_max_angle = deg_to_rad(PENDIENTE_MAX)
 	_preparar_modelo()
+	sonido = SonidoCuerpo.crear(self)
 	Toon.vestir(modelo)
 	if skin == &"" and ficha:
 		skin = ficha.skin_por_defecto()
@@ -494,6 +498,7 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 	vida_cambiada.emit(vida, vida_maxima)
 	if perdida > 0.0:
 		_destello_golpe(perdida)
+		_sonar_golpe(perdida)
 	if ya_derribado:
 		return
 	_golpeado(danio, empuje)
@@ -914,12 +919,52 @@ func _actualizar_fase(delta: float, en_suelo: bool) -> void:
 				_viajar(&"suelo")
 
 
+# --- sonidos -------------------------------------------------------------------------------------------------------
+
+## Lo que suena al cambiar de estado (aquí pasan también las copias de la red): despegar al saltar (cuando el pie deja el
+## suelo), aterrizar, agarrarse al canto y subirse. Los pasos y la caída del ragdoll los suena SonidoCuerpo.
+func _sonar_estado(estado: StringName) -> void:
+	if sonido == null:
+		return
+	var aqui := global_position
+	match estado:
+		&"pisar_suelo":
+			if esta_derribado():         # el cuerpo cae hecho un ragdoll: ya suena él (SonidoCuerpo)
+				return
+			Sonidos.tocar(&"aterrizar_%s_%s" % [pie_sonido, _suelo_sonido()], aqui, sonido.volumen(), sonido.tono())
+		&"agarrarse":
+			Sonidos.tocar(&"agarrar", aqui + Vector3.UP * 1.6, sonido.volumen(-2.0), sonido.tono())
+		&"subir", &"encaramarse":
+			Sonidos.tocar(&"trepar", aqui + Vector3.UP, sonido.volumen(-3.0), sonido.tono(), self)
+		_:
+			if String(estado).begins_with("saltar"):
+				var s := _salto(estado != &"saltar")
+				var espera: float = s[1] if s[0] == estado else 0.0
+				var suelo := _suelo_sonido()
+				if espera > 0.02:
+					await get_tree().create_timer(espera, false, true).timeout
+				if is_inside_tree():
+					Sonidos.tocar(&"saltar_%s" % suelo, global_position, sonido.volumen(-2.0), sonido.tono())
+
+
+func _suelo_sonido() -> StringName:
+	var s := Suelos.debajo(get_world_3d(), global_position, [get_rid()])
+	return s if s != &"" else Suelos.NIEVE
+
+
+## Un golpe que le quita "perdida" de vida: más fuerte cuanto más quita (en todos los equipos, como el destello).
+func _sonar_golpe(perdida: float) -> void:
+	var fuerza := "debil" if perdida < 15.0 else "medio" if perdida < 35.0 else "fuerte"
+	Sonidos.tocar(&"golpe_%s" % fuerza, global_position + Vector3.UP * 1.2, clampf((perdida - 20.0) * 0.1, -4.0, 3.0))
+
+
 ## Cambia de estado de animación (y en red, también en las copias).
 func _viajar(estado: StringName) -> void:
 	if estado == estado_anim:
 		return
 	estado_anim = estado
 	_poner_estado(estado)
+	_sonar_estado(estado)
 	if Red.activa() and not es_copia():
 		_estado_red.rpc(estado)
 

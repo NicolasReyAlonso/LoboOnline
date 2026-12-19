@@ -11,6 +11,7 @@ height = 1.45
 script = ExtResource("1")
 altura_salto = 1.1
 peso = 0.8
+pie_sonido = &"zapatito"
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0)

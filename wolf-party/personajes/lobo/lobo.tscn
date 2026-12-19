@@ -14,6 +14,7 @@ frenado = 14.0
 gravedad = 22.0
 velocidad_salto = 4.2
 peso = 1.8
+pie_sonido = &"pezuna"
 
 [node name="Colision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)

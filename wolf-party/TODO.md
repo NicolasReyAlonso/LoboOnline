@@ -6,10 +6,15 @@ Ninguno apuntado.
 ## El pueblo
 - [x] Obstáculos de altura (murallas y muros altos): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo la muralla de 1,75 m la pasa
   el elfo, como antes. Los regalos fijos sí se agarran: cualquiera se sube a ellos. El canal ya iba bien. Cupido ya no: su aletazo sube 0,5 m y la gatera tiene jambas invisibles (`GATERA_HUECO`).
-- [ ] Sonidos: puertas, campana, reja, barricada, hielo, recoger, beber y ambiente.
+- [ ] Sonidos del pueblo: puertas, campana, reja, barricada, hielo, recoger, beber y ambiente (tanda 3 del sonido).
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
 ## Personajes
+- [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el
+  cuerpo al caer derribado (ver «Sonido» en el README, prueba `prueba_sonido`). Pendiente: oírlo y ajustar; el elfo
+  disfrazado sigue sonando a elfo; probarlo en red.
+- [ ] Sonido, tanda 2: lo de cada personaje (rugido y zarpazo del lobo, pociones, disparos, cartas, bastonazo y escudo,
+  azada). Sin voces por ahora.
 - [x] Destello rojo al perder vida, en todos (`_destello_golpe`, prueba `prueba_destello`). Pendiente: probarlo en una partida
   en red y con el ragdoll (muere destellando).
 - [ ] Vidente: efectos de las cartas.

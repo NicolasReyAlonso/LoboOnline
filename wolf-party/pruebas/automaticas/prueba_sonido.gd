@@ -1,0 +1,183 @@
+# Prueba de los sonidos del cuerpo (Sonidos, SonidoCuerpo, Suelos): andando y corriendo, cada pie que toca el suelo suena
+# una vez (los dos pies, al ritmo de la animación), con el pie del personaje y el suelo que pisa (adoquines y nieve del
+# terreno del pueblo, hielo y madera); parado no suena; saltar suena al despegar y al caer; un golpe suena más fuerte
+# cuanto más quita; derribado, el cuerpo suena al dar contra el suelo.
+#   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- <carpeta> [personaje,...]
+extends Node3D
+
+const CAMINO := Vector3(0, 0, 2.0)          # adoquines (terreno.png: el camino alrededor del centro)
+const NIEVE := Vector3(-8.3, 0, 24.0)       # nieve, 5 m a la redonda
+
+var fallos := 0
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	_suelo("Suelo", Vector3(0, -0.5, 0), Vector3(80, 1, 80))                   # se llama como el terreno del pueblo
+	var hielo := _suelo("Hielo", Vector3(30, -0.45, 0), Vector3(8, 1, 12))
+	hielo.add_to_group(&"hielo")
+	_suelo("Madera", Vector3(-30, -0.45, 0), Vector3(8, 1, 12)).set_meta(&"x", 1)
+	comprobar("hay sonidos", Sonidos.hay(&"paso_bota_nieve_andar") and Sonidos.hay(&"golpe_fuerte"))
+	comprobar("los de Meta, si están, van antes que los sintetizados",
+		Sonidos.origen(&"paso_bota_nieve_andar") == ("meta" if ResourceLoader.exists("res://sound/efectos/meta/paso_bota_nieve_andar/01.ogg") else "sint"),
+		Sonidos.origen(&"paso_bota_nieve_andar"))
+	comprobar("el hielo no tiene versión de Meta: suena la sintetizada", Sonidos.origen(&"paso_bota_hielo_andar") == "sint")
+	Sonidos.registrar = true
+	var nombres: Array = args[1].split(",") if args.size() > 1 else ["lobo", "bruja", "elfo"]
+	for n: String in nombres:
+		await _probar(n)
+	print("FALLOS ", fallos)
+	get_tree().quit()
+
+
+func _probar(nombre: String) -> void:
+	var p := (load("res://personajes/%s/%s.tscn" % [nombre, nombre]) as PackedScene).instantiate() as Personaje
+	add_child(p)
+	p.position = CAMINO + Vector3(0, 0.05, 0)
+	p.controlable = true
+	await seg(0.8)
+	var pie := String(p.pie_sonido)
+	comprobar("%s: tiene su sonido del cuerpo" % nombre, p.sonido != null)
+
+	# parado
+	var r := await _durante(1.0, func() -> void: pass)
+	comprobar("%s: parado no suenan pasos" % nombre, _de(r, "paso_").is_empty(), _nombres(r))
+
+	# andando por los adoquines
+	r = await _durante(2.5, func() -> void: Input.action_press(&"mover_adelante"))
+	Input.action_release(&"mover_adelante")
+	var pasos := _de(r, "paso_")
+	var huecos := _huecos(pasos)
+	print("  %s pasos a: %s" % [nombre, pasos.map(func(e: Dictionary) -> String: return "%.2f" % float(e.t))])
+	comprobar("%s: andando, entre 4 y 12 pasos en 2,5 s" % nombre, pasos.size() >= 4 and pasos.size() <= 12, pasos.size())
+	comprobar("%s: ningún paso repetido (ni muy juntos ni muy separados)" % nombre,
+		not huecos.is_empty() and huecos.min() > 0.15 and huecos.max() < 0.9, huecos)
+	comprobar("%s: los pasos son de su pie (%s) y de piedra" % [nombre, pie],
+		_todos(pasos, func(e: Dictionary) -> bool: return String(e.nombre).begins_with("paso_%s_piedra_" % pie)), _nombres(pasos))
+	comprobar("%s: los dos pies, por turnos" % nombre, _alternan(pasos, p), _lados(pasos, p))
+	await seg(0.6)
+
+	# corriendo por la nieve
+	p.global_position = NIEVE + Vector3(0, 0.05, 2.0)
+	await seg(0.6)
+	r = await _durante(1.6, func() -> void:
+		Input.action_press(&"mover_adelante")
+		Input.action_press(&"correr"))
+	Input.action_release(&"mover_adelante")
+	Input.action_release(&"correr")
+	pasos = _de(r, "paso_")
+	comprobar("%s: corriendo por la nieve: pasos de correr en nieve" % nombre, pasos.size() >= 3 and _todos(pasos,
+		func(e: Dictionary) -> bool: return String(e.nombre).begins_with("paso_%s_nieve_" % pie)) and
+		_de(pasos, "paso_%s_nieve_correr" % pie).size() >= pasos.size() / 2, _nombres(pasos))
+	await seg(0.6)
+
+	# hielo y madera
+	for s: Array in [["hielo", Vector3(30, 0.1, 4)], ["piedra", Vector3(-30, 0.1, 4)]]:
+		p.global_position = s[1]
+		await seg(0.5)
+		r = await _durante(1.5, func() -> void: Input.action_press(&"mover_adelante"))
+		Input.action_release(&"mover_adelante")
+		pasos = _de(r, "paso_")
+		comprobar("%s: en %s suena %s" % [nombre, s[0], s[0]], pasos.size() >= 2 and _todos(pasos,
+			func(e: Dictionary) -> bool: return String(e.nombre).contains("_%s_" % s[0])), _nombres(pasos))
+		await seg(0.6)
+
+	# saltar
+	p.global_position = CAMINO + Vector3(0, 0.05, 0)
+	await seg(0.6)
+	r = await _durante(2.2, func() -> void: Input.action_press(&"saltar"))
+	Input.action_release(&"saltar")
+	var salto := _de(r, "saltar_")
+	var cae := _de(r, "aterrizar_")
+	comprobar("%s: saltar suena al despegar y al caer, en ese orden" % nombre, salto.size() >= 1 and cae.size() >= 1
+		and float(salto[0].t) < float(cae[0].t), _nombres(r))
+	comprobar("%s: el aterrizaje es de su pie" % nombre, cae.size() >= 1 and String(cae[0].nombre).begins_with("aterrizar_%s_" % pie),
+		_nombres(cae))
+
+	# golpes
+	r = await _durante(0.3, func() -> void: p._aplicar_golpe(p.vida - 8.0, Vector3.ZERO, 0.0, 8.0))
+	comprobar("%s: un golpe flojo suena flojo" % nombre, not _de(r, "golpe_debil").is_empty(), _nombres(r))
+	await seg(0.6)
+	r = await _durante(0.3, func() -> void: p._aplicar_golpe(p.vida - 45.0, Vector3.ZERO, 0.0, 45.0))
+	comprobar("%s: uno fuerte, fuerte" % nombre, not _de(r, "golpe_fuerte").is_empty(), _nombres(r))
+	await seg(0.6)
+
+	# derribado: el cuerpo contra el suelo
+	r = await _durante(2.0, func() -> void: p._aplicar_golpe(0.0, Vector3(0, 1.5, 5.0) * p.peso, 0.0, p.vida))
+	comprobar("%s: derribado no suena aterrizar (suena el cuerpo)" % nombre, _de(r, "aterrizar_").is_empty(), _nombres(r))
+	comprobar("%s: derribado, el cuerpo suena al caer" % nombre, not _de(r, "caida_cuerpo_").is_empty(), _nombres(r))
+	comprobar("%s: tirado en el suelo no suenan pasos" % nombre, _de(r, "paso_").is_empty(), _nombres(r))
+	p.queue_free()
+	await seg(0.3)
+
+
+# lo que suena mientras se hace "que" y se esperan "s" segundos
+func _durante(s: float, que: Callable) -> Array[Dictionary]:
+	Sonidos.registro.clear()
+	que.call()
+	await seg(s)
+	return Sonidos.registro.duplicate()
+
+
+func _huecos(r: Array) -> Array:
+	var h := []
+	for i in range(1, r.size()):
+		h.append(snappedf(float(r[i].t) - float(r[i - 1].t), 0.01))
+	return h
+
+
+func _de(r: Array, prefijo: String) -> Array[Dictionary]:
+	var o: Array[Dictionary] = []
+	for e: Dictionary in r:
+		if String(e.nombre).begins_with(prefijo):
+			o.append(e)
+	return o
+
+
+func _todos(r: Array, f: Callable) -> bool:
+	for e in r:
+		if not f.call(e):
+			return false
+	return true
+
+
+func _nombres(r: Array) -> Array:
+	return r.map(func(e: Dictionary) -> String: return String(e.nombre))
+
+
+# qué pie ha sonado: el lado del personaje en que está el sonido (x local del modelo)
+func _lados(r: Array, p: Personaje) -> Array:
+	return r.map(func(e: Dictionary) -> String:
+		return "I" if (p.modelo.global_transform.affine_inverse() * (e.donde as Vector3)).x > 0.0 else "D")
+
+
+func _alternan(r: Array, p: Personaje) -> bool:
+	var l := _lados(r, p)
+	var cambios := 0
+	for i in range(1, l.size()):
+		if l[i] != l[i - 1]:
+			cambios += 1
+	return l.size() >= 3 and cambios >= l.size() - 2
+
+
+func _suelo(nombre: String, pos: Vector3, tam: Vector3) -> StaticBody3D:
+	var s := StaticBody3D.new()
+	s.name = nombre
+	var c := CollisionShape3D.new()
+	var caja := BoxShape3D.new()
+	caja.size = tam
+	c.shape = caja
+	s.add_child(c)
+	s.position = pos
+	add_child(s)
+	return s
+
+
+func comprobar(que: String, bien: bool, dato: Variant = null) -> void:
+	if not bien:
+		fallos += 1
+	print("PRUEBA %s %s  %s" % ["ok   " if bien else "FALLA", que, dato if dato != null else ""])
+
+
+func seg(s: float) -> void:
+	await get_tree().create_timer(s).timeout

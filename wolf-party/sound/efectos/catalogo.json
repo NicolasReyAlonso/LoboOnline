@@ -1,0 +1,346 @@
+{
+ "agarrar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_hielo": {
+  "sint": 5
+ },
+ "aterrizar_bota_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_pesada_hielo": {
+  "sint": 5
+ },
+ "aterrizar_bota_pesada_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_pesada_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_pesada_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_pesada_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_bota_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_pezuna_hielo": {
+  "sint": 5
+ },
+ "aterrizar_pezuna_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_pezuna_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_pezuna_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_pezuna_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_tacon_hielo": {
+  "sint": 5
+ },
+ "aterrizar_tacon_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_tacon_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_tacon_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_tacon_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_zapatito_hielo": {
+  "sint": 5
+ },
+ "aterrizar_zapatito_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_zapatito_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_zapatito_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "aterrizar_zapatito_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "caida_cuerpo_hielo": {
+  "meta": 5,
+  "sint": 5
+ },
+ "caida_cuerpo_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "caida_cuerpo_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "caida_cuerpo_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "caida_cuerpo_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "golpe_debil": {
+  "meta": 5,
+  "sint": 5
+ },
+ "golpe_fuerte": {
+  "meta": 5,
+  "sint": 5
+ },
+ "golpe_medio": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_hielo_andar": {
+  "sint": 5
+ },
+ "paso_bota_hielo_correr": {
+  "sint": 5
+ },
+ "paso_bota_madera_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_madera_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_nieve_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_nieve_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_hielo_andar": {
+  "sint": 5
+ },
+ "paso_bota_pesada_hielo_correr": {
+  "sint": 5
+ },
+ "paso_bota_pesada_madera_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_madera_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_nieve_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_nieve_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_piedra_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_piedra_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_tejas_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_pesada_tejas_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_piedra_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_piedra_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_tejas_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_bota_tejas_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_hielo_andar": {
+  "sint": 5
+ },
+ "paso_pezuna_hielo_correr": {
+  "sint": 5
+ },
+ "paso_pezuna_madera_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_madera_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_nieve_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_nieve_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_piedra_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_piedra_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_tejas_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_pezuna_tejas_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_hielo_andar": {
+  "sint": 5
+ },
+ "paso_tacon_hielo_correr": {
+  "sint": 5
+ },
+ "paso_tacon_madera_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_madera_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_nieve_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_nieve_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_piedra_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_piedra_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_tejas_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_tacon_tejas_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_hielo_andar": {
+  "sint": 5
+ },
+ "paso_zapatito_hielo_correr": {
+  "sint": 5
+ },
+ "paso_zapatito_madera_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_madera_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_nieve_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_nieve_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_piedra_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_piedra_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_tejas_andar": {
+  "meta": 5,
+  "sint": 5
+ },
+ "paso_zapatito_tejas_correr": {
+  "meta": 5,
+  "sint": 5
+ },
+ "saltar_hielo": {
+  "sint": 5
+ },
+ "saltar_madera": {
+  "meta": 5,
+  "sint": 5
+ },
+ "saltar_nieve": {
+  "meta": 5,
+  "sint": 5
+ },
+ "saltar_piedra": {
+  "meta": 5,
+  "sint": 5
+ },
+ "saltar_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "trepar": {
+  "meta": 5,
+  "sint": 5
+ }
+}

@@ -458,6 +458,32 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
 - **Ganar**: el pueblo, cuando no queda ningún lobo (el albino es del pueblo); los lobos, cuando no queda nadie del
   pueblo. Sale quién ha ganado y lo que era cada uno, y a los 10 s todos vuelven a la sala.
 
+## Sonido
+Provisional, pero cada cosa suena a lo que es. Solo efectos, sin voces.
+- **Dónde está**: `sound/efectos/<origen>/<nombre>/NN.ogg`, varias variantes de cada uno, y `sound/efectos/catalogo.json`.
+  Los hace `sound/herramientas/hacer_efectos.py` (Python con numpy, scipy y soundfile, y ffmpeg); con `--meta <carpeta ogg
+  del Oculus Audio Pack 01>` hace también los de `meta/`. Siempre salen iguales (semilla fija).
+- **Dos orígenes**: `sint/`, sintetizados por nosotros, y `meta/`, hechos con grabaciones del «Oculus Audio Pack 01» de
+  Oculus VR (CC BY 4.0, repo `facebookincubator/meta-open-sound`) mezcladas con capas sintetizadas. Si están los de `meta/`
+  suenan esos. **Para quitarlos basta con borrar `sound/efectos/meta/`**: el juego usa entonces los sintetizados y el
+  crédito del menú principal desaparece solo. Mientras estén, ese crédito tiene que salir (lo pide la licencia).
+- **`Sonidos`** (autoload, `comun/sonido/sonidos.gd`): `Sonidos.tocar(nombre, donde, volumen_db, tono, sigue)`. En 3D,
+  bus «Efectos», cada vez una variante distinta de la anterior y un ±4 % de tono al azar; `ALCANCE` dice hasta dónde se
+  oye cada familia.
+- **Pasos** (`comun/sonido/sonido_cuerpo.gd`): suenan cuando un pie (`LeftFoot`/`RightFoot`) baja al suelo después de
+  levantarse, andando o corriendo; así van con la animación y suenan igual en las copias de la red, sin mandar nada.
+  `paso_<pie>_<suelo>_<andar|correr>`. El pie es `pie_sonido` de cada personaje: `pezuna` (los lobos: golpe duro de
+  pezuña), `bota_pesada` (Papá Noel, cazador), `bota` (Baltasar, vidente), `tacon` (bruja), `zapatito` (elfo, Cupido).
+  Volumen y tono van con `peso`: el lobo retumba, el elfo apenas se oye.
+- **Suelos** (`comun/sonido/suelos.gd`): nieve, piedra, madera, tejas o hielo, mirando qué hay debajo: el grupo «hielo»;
+  el terreno del pueblo es nieve o adoquines según su mapa (`terreno.png`, canal R); en las casas, tejas si está inclinado
+  y madera si no; las piezas del pueblo, por su escena (`POR_PIEZA`); lo demás, piedra.
+- **Otros**: `saltar_<suelo>` al despegar, `aterrizar_<pie>_<suelo>` al caer, `agarrar` y `trepar` en los bordillos,
+  `golpe_debil|medio|fuerte` según lo que quita el golpe, y `caida_cuerpo_<suelo>` cuando el ragdoll da contra el suelo.
+  Se cuelgan de `Personaje._sonar_estado` (los estados que ya viajan por la red) y `_sonar_golpe`.
+- Para añadir uno: una función en `hacer_efectos.py`, se vuelve a lanzar, `godot --headless --path . --import`, y
+  `Sonidos.tocar(&"nombre", ...)` donde toque.
+
 ## Pruebas
 ```bash
 GODOT=/ruta/a/godot pruebas/automaticas/prueba_clasico.sh   # modo clásico contra el Backend en local (necesita Node)
@@ -513,6 +539,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_destello.tscn -- 
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente
+```
+```bash
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes y el cuerpo al caer derribado
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

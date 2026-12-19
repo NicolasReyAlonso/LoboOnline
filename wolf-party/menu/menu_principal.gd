@@ -57,6 +57,14 @@ func _ready() -> void:
 	ayuda.offset_top = -44
 	ayuda.offset_bottom = -16
 	add_child(ayuda)
+	if Sonidos.creditos() != "":
+		var creditos := TemaLobo.texto(Sonidos.creditos(), 11, Color(TemaLobo.APAGADO, 0.55))
+		creditos.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		creditos.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		creditos.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		creditos.offset_top = -18
+		creditos.offset_bottom = -2
+		add_child(creditos)
 
 	(func() -> void:                     # si se entra directo en red (--wp-crear...), ya no está
 		if _primero.is_inside_tree():
