@@ -39,6 +39,7 @@ const REGENERA_LOBO := 1.0              ## vida por segundo que recuperan los lo
 const REGENERA_TRAS := 5.0              ## ...cuando llevan estos segundos sin perder vida
 const AVISO_S := 7.0                    ## s que se ve cada aviso
 const AVISO_NOCHE := 30.0               ## s antes de anochecer en que se avisa
+const CUENTA_NOCHE := 5                 ## los últimos s antes de anochecer suenan uno a uno
 const SALTO_S := 3.0                    ## s desde que un lobo mata de noche hasta que amanece
 const FIN_S := 10.0                     ## s que se ve quién ha ganado antes de volver a la sala
 const ALTO_ELFO := 1.45                 ## m: el nombre de un disfrazado va a la altura de un elfo, no a la suya
@@ -74,6 +75,7 @@ var _sueno := ColorRect.new()           # a oscuras mientras se duerme de noche
 var _sueno_texto := Label.new()
 var _avisado_noche := false
 var _saltando := false
+var _tic := -1                          # el último segundo de la cuenta atrás de la noche que ha sonado
 
 
 func _init() -> void:
@@ -119,7 +121,7 @@ func _ready() -> void:
 	var mio := rol(Red.mi_id())
 	if mio != "":
 		_avisar("Eres %s. %s" % [Red.ficha(mio).nombre, "Los demás te ven como un elfo, si no te delatas." if mio != "elfo"
-			else "Si alguien usa algo de su rol y lo ves, se delata."])
+			else "Si alguien usa algo de su rol y lo ves, se delata."], &"partida_empieza")
 
 
 # --- quién es quién ------------------------------------------------------------------------------------------------
@@ -308,7 +310,7 @@ func _mirar(p: Personaje) -> void:
 			_delatado(peer)
 		elif Red.activa() and not Red.es_bot(t):
 			_delatado.rpc_id(t, peer)
-		_avisar_a(peer, "¡%s te ha visto! Ya sabe que eres: %s" % [_nick(t), Red.ficha(rol(peer)).nombre])
+		_avisar_a(peer, "¡%s te ha visto! Ya sabe que eres: %s" % [_nick(t), Red.ficha(rol(peer)).nombre], &"partida_delatado")
 
 
 ## ¿Tiene "testigo" a "p" en pantalla? Su cámara (Personaje.red_camara): la cabeza, el pecho o los pies de "p" dentro
@@ -347,7 +349,7 @@ func _delatado(peer: int) -> void:
 	var p := partida.personaje_de(peer)
 	if p:
 		NubeRevelar.lanzar(p, _vestir.bind(p))
-	_avisar("¡Has visto a %s usar su habilidad! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre])
+	_avisar("¡Has visto a %s usar su habilidad! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre], &"partida_descubres")
 
 
 # --- la bola de la vidente ---------------------------------------------------------------------------------------------
@@ -357,9 +359,10 @@ func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
 	if es_mio(vidente):
 		_vistos[peer_de(objetivo)] = true
 		NubeRevelar.lanzar(objetivo, _vestir.bind(objetivo), false)   # la nube morada de la bola ya lo tapa
-		_avisar("La bola te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre])
+		_avisar("La bola te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre],
+			&"partida_descubres")
 	elif es_mio(objetivo):
-		_avisar("¡La vidente te ha descubierto! Sabe lo que eres.")
+		_avisar("¡La vidente te ha descubierto! Sabe lo que eres.", &"partida_delatado")
 
 
 # --- muertes ---------------------------------------------------------------------------------------------------------
@@ -380,7 +383,7 @@ func _al_morir(p: Personaje) -> void:
 		_mirar_a_otro(1)
 	else:
 		_vestir(p)
-	_avisar("%s ha muerto. Era: %s" % [_nick(peer_de(p)), Red.ficha(rol_de(p)).nombre])
+	_avisar("%s ha muerto. Era: %s" % [_nick(peer_de(p)), Red.ficha(rol_de(p)).nombre], &"partida_muerte")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -455,7 +458,7 @@ func _preparar_reloj(capa: CanvasLayer) -> void:
 # en todos (lo dice el reloj del servidor)
 func _al_anochecer() -> void:
 	noche = true
-	_avisar("Anochece. Quien no estaba en una cama no ha pasado la noche.")
+	_avisar("Anochece. Quien no estaba en una cama no ha pasado la noche.", &"partida_anochecer")
 	if multiplayer.is_server():
 		_noche()
 
@@ -464,7 +467,7 @@ func _al_amanecer() -> void:
 	noche = false
 	_avisado_noche = false
 	votacion.hoy = false
-	_avisar("Amanece: día %d." % ciclo.dia)
+	_avisar("Amanece: día %d." % ciclo.dia, &"partida_amanecer")
 
 
 # (servidor) muere quien no esté a salvo
@@ -512,7 +515,11 @@ func _process(delta: float) -> void:
 		and not votacion.abierta else Color(0.93, 0.92, 0.97))
 	if not noche and not _avisado_noche and falta <= AVISO_NOCHE and not ciclo.parado:
 		_avisado_noche = true
-		_avisar("Anochece en %d s: quien no esté en una cama morirá." % falta)
+		_avisar("Anochece en %d s: quien no esté en una cama morirá." % falta, &"partida_aviso_noche")
+	if falta != _tic:
+		_tic = falta
+		if not noche and falta > 0 and falta <= CUENTA_NOCHE and not ciclo.parado:
+			Sonidos.avisar(&"partida_cuenta")
 	# durmiendo de noche no se ve nada
 	var yo := partida.personaje_de(Red.mi_id())
 	var duerme := noche and yo != null and not yo.muerto and yo.cama != null
@@ -586,6 +593,8 @@ func _fin(ganan: StringName, vivos: Dictionary) -> void:
 		titulo = "¡Ganan los lobos!"
 	var mio := bando(rol(Red.mi_id()))
 	var yo_gano := ganan != &"nadie" and mio == ganan
+	Sonidos.musica.callar(FIN_S)
+	Sonidos.avisar(&"partida_ganar" if yo_gano else &"partida_perder")
 	if Red.opciones.has("wp-prueba"):
 		print("FIN %d %s %s" % [Red.mi_id(), ganan, "gano" if yo_gano else "pierdo"])
 	var yo := partida.personaje_de(Red.mi_id())
@@ -646,25 +655,27 @@ static func fondo_panel() -> StyleBoxFlat:
 
 # --- avisos en pantalla ----------------------------------------------------------------------------------------------
 
-## Pone un aviso en la pantalla de este equipo.
-func avisar(texto: String) -> void:
-	_avisar(texto)
+## Pone un aviso en la pantalla de este equipo, con su sonido (Sonidos.avisar).
+func avisar(texto: String, son := &"partida_aviso") -> void:
+	_avisar(texto, son)
 
 
 # (servidor) un aviso solo para el jugador "peer"
-func _avisar_a(peer: int, texto: String) -> void:
+func _avisar_a(peer: int, texto: String, son := &"partida_aviso") -> void:
 	if peer == Red.mi_id():
-		_avisar(texto)
+		_avisar(texto, son)
 	elif Red.activa() and not Red.es_bot(peer):
-		_aviso_red.rpc_id(peer, texto)
+		_aviso_red.rpc_id(peer, texto, son)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _aviso_red(texto: String) -> void:
-	_avisar(texto)
+func _aviso_red(texto: String, son: StringName) -> void:
+	_avisar(texto, son)
 
 
-func _avisar(texto: String) -> void:
+func _avisar(texto: String, son := &"partida_aviso") -> void:
+	if not terminada:                    # al acabar solo suena quién ha ganado
+		Sonidos.avisar(son)
 	_avisos.append([texto, 0.0])
 	if _avisos.size() > 4:
 		_avisos.pop_front()

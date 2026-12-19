@@ -290,6 +290,51 @@
   "meta": 5,
   "sint": 5
  },
+ "partida_amanecer": {
+  "sint": 1
+ },
+ "partida_anochecer": {
+  "sint": 1
+ },
+ "partida_aviso": {
+  "sint": 5
+ },
+ "partida_aviso_noche": {
+  "sint": 5
+ },
+ "partida_cuenta": {
+  "sint": 5
+ },
+ "partida_delatado": {
+  "sint": 5
+ },
+ "partida_descubres": {
+  "sint": 5
+ },
+ "partida_echado": {
+  "sint": 5
+ },
+ "partida_empieza": {
+  "sint": 1
+ },
+ "partida_ganar": {
+  "sint": 1
+ },
+ "partida_muerte": {
+  "sint": 5
+ },
+ "partida_nadie": {
+  "sint": 5
+ },
+ "partida_perder": {
+  "sint": 1
+ },
+ "partida_votacion": {
+  "sint": 1
+ },
+ "partida_voto": {
+  "sint": 5
+ },
  "paso_bota_hielo_andar": {
   "sint": 5
  },

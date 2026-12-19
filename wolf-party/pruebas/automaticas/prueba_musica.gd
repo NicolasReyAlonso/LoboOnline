@@ -1,6 +1,6 @@
 # Prueba de la música (Musica) y de los volúmenes (Sonidos, AjustesSonido): cada sitio con su tema, uno solo a la vez
 # después del cambio; las barras se mueven con el teclado, se guardan y se cierran con Esc sin cerrar lo de debajo, en el
-# menú principal, el de elegir personaje y el de la partida en red. No toca los volúmenes guardados del jugador.
+# menú principal, el de elegir personaje y el de la partida en red. Y los avisos (Sonidos.avisar). No toca los volúmenes guardados del jugador.
 #   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- <carpeta de fotos>   # fotos: sin --headless
 extends Node
 
@@ -49,6 +49,25 @@ func _ready() -> void:
 	ciclo.hora = 1.0
 	await seg(4.0)
 	comprobar("otra noche, otra vez la de noche", _suena() == [&"norte"] and Sonidos.musica._tocan[&"norte"].playing, _suena())
+
+	Sonidos.musica.callar(4.0)
+	await seg(3.5)
+	comprobar("al acabar la partida se calla", _db(&"norte") <= Musica.SILENCIO_DB, _db(&"norte"))
+	await seg(3.5)
+	comprobar("y luego vuelve", is_equal_approx(_db(&"norte"), Musica.SITIOS[&"noche"][1]), _db(&"norte"))
+
+	Sonidos.registrar = true
+	var suenan := Sonidos.get_child_count()
+	for i in 3:
+		Sonidos.avisar(&"partida_muerte")
+	comprobar("tres muertes a la vez suenan una", Sonidos.registro.size() == 1 and Sonidos.get_child_count() == suenan + 1, Sonidos.registro)
+	await seg(0.5)
+	Sonidos.avisar(&"partida_muerte")
+	comprobar("otra más tarde, otra vez", Sonidos.registro.size() == 2)
+	for n in ["empieza", "aviso", "aviso_noche", "cuenta", "anochecer", "amanecer", "delatado", "descubres", "muerte",
+			"votacion", "voto", "echado", "nadie", "ganar", "perder"]:
+		if not Sonidos.hay("partida_" + n):
+			comprobar("hay partida_" + n, false)
 
 	juego.jugar(juego.fichas[0])
 	juego._abrir_menu_red(true)

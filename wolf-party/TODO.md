@@ -9,7 +9,9 @@ Ninguno apuntado.
 - [x] Sonidos del pueblo (tanda 3, provisional): puertas, campanas, reja, barricada, resbalar en el hielo, recoger y romper
   lo de las casas, la cama, el tic tac de la torre y el ambiente de día y de noche (ver «Sonido» en el README). Pendiente:
   oírlo y ajustar.
-- [ ] Sonidos que faltan: la partida (anochecer y amanecer, votación, avisos, ganar y perder), los menús, el fin del enamoramiento de Cupido, los pasos del elfo disfrazado y las voces.
+- [x] Sonidos de la partida en red (tanda 4, provisional): quién eres, avisos, anochecer y amanecer, votación, muertes, ganar y
+  perder (ver «Sonido» en el README). Probado en red con `prueba_red`. Pendiente: oírlo y ajustar.
+- [ ] Sonidos que faltan: los menús, el fin del enamoramiento de Cupido, los pasos del elfo disfrazado y las voces.
 - [x] Música (menús, día y noche) y controles de volumen (ver «Sonido» en el README, prueba `prueba_musica`). Pendiente: oírla y
   ajustar los dB de `Musica.SITIOS`.
 - [ ] Mirar las licencias de sonido de lo generado con Gemini: las dos canciones de `sound/music` (`Beneath_the_Pine_Boughs` y

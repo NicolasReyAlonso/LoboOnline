@@ -18,6 +18,7 @@ const TEMAS := {
 const SITIOS := {&"menu": [&"pinos", -10.0], &"dia": [&"pinos", -20.0], &"noche": [&"norte", -18.0]}
 
 var sitio := &""                    ## el que suena ahora ("" ninguno)
+var _callada := 0.0                 # s que le quedan callada (callar)
 var _tocan := {}                    # tema -> AudioStreamPlayer (se hacen la primera vez que suenan)
 
 
@@ -29,6 +30,7 @@ func poner(nuevo: StringName) -> void:
 	if nuevo == sitio:
 		return
 	sitio = nuevo
+	_callada = 0.0
 	if not SITIOS.has(sitio):
 		return
 	var tema: StringName = SITIOS[sitio][0]
@@ -53,18 +55,24 @@ func poner(nuevo: StringName) -> void:
 			p.play(t.desde)
 
 
+## Se va callando y vuelve a los "s" segundos, o antes si cambia de sitio (para que se oiga cómo ha acabado la partida).
+func callar(s: float) -> void:
+	_callada = s
+
+
 ## El tema que se oye (o que está entrando) ahora; "" si ninguno.
 func tema() -> StringName:
 	return SITIOS[sitio][0] if SITIOS.has(sitio) else &""
 
 
 func _process(delta: float) -> void:
+	_callada = maxf(_callada - delta, 0.0)
 	var ahora := tema()
 	for t: StringName in _tocan:
 		var p := _tocan[t] as AudioStreamPlayer
 		if p.stream_paused:
 			continue
-		var meta: float = SITIOS[sitio][1] if t == ahora else SILENCIO_DB
+		var meta: float = SITIOS[sitio][1] if t == ahora and _callada <= 0.0 else SILENCIO_DB
 		p.volume_db = move_toward(p.volume_db, meta, DB_POR_S * delta)
 		if t != ahora and p.volume_db <= SILENCIO_DB:
 			p.stream_paused = true

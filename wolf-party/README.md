@@ -467,7 +467,7 @@ Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
   El botón «Sonido» está en el menú principal, en el de elegir personaje y en el de la partida en red. Se guardan en
   `user://sonido.cfg` (`Sonidos.volumen`, `poner_volumen`, `guardar_volumenes`).
 - **Dónde está**: `sound/efectos/<origen>/<nombre>/NN.ogg`, varias variantes de cada uno, y `sound/efectos/catalogo.json`.
-  Los hace `sound/herramientas/hacer_efectos.py` (Python con numpy, scipy y soundfile, y ffmpeg); con `--meta <carpeta ogg
+  Los hace `sound/herramientas/hacer_efectos.py` (Python con numpy, scipy y soundfile, y ffmpeg si está); con `--meta <carpeta ogg
   del Oculus Audio Pack 01>` hace también los de `meta/`. Siempre salen iguales (semilla fija).
 - **Dos orígenes**: `sint/`, sintetizados por nosotros, y `meta/`, hechos con grabaciones del «Oculus Audio Pack 01» de
   Oculus VR (CC BY 4.0, repo `facebookincubator/meta-open-sound`) mezcladas con capas sintetizadas. Si están los de `meta/`
@@ -512,7 +512,13 @@ Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
   ambiente (`comun/sonido/ambiente.gd`, lo pone el pueblo: `bucle_dia` y `bucle_noche`, que se funden en una hora
   alrededor de AMANECE y ANOCHECE, en el bus «Ambiente»), el tic tac de la torre (`bucle_reloj`) y el viento de la escoba
   (`bucle_escoba`, más fuerte y agudo cuanto más deprisa vuela).
-- Para añadir uno: una función en `hacer_efectos.py`, `efectos_personajes.py` o `efectos_pueblo.py` (y en su `familias()`),
+- **La partida en red** (`sound/herramientas/efectos_partida.py`; suenan con `Sonidos.avisar(nombre)`): igual en todas partes y
+  solo en el equipo al que le toca, así que no delatan a nadie. Van con los avisos de `ReglasPartida` (`_avisar(texto, son)`) y
+  con `Votacion`: `partida_empieza` (quién eres), `partida_aviso`, `partida_aviso_noche` (faltan 30 s), `partida_cuenta` (los
+  últimos 5 s antes de la noche y 10 de la votación), `partida_anochecer`, `partida_amanecer`, `partida_delatado` (te han
+  visto), `partida_descubres` (has visto tú), `partida_muerte`, `partida_votacion`, `partida_voto`, `partida_echado`,
+  `partida_nadie`, `partida_ganar` y `partida_perder` (con la música callada). Son todos sintetizados.
+- Para añadir uno: una función en `hacer_efectos.py`, `efectos_personajes.py`, `efectos_pueblo.py` o `efectos_partida.py` (y en su `familias()`),
   `python3 sound/herramientas/hacer_efectos.py --meta <carpeta> --solo <nombre>`, `godot --headless --path . --import`,
   y `sonar(&"nombre", ...)` donde toque.
 
@@ -575,7 +581,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /rut
 ```bash
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo, subirse a un tejado y volver, y lo de cada personaje
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
-godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio y los controles de volumen en los tres menús
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio, los controles de volumen en los tres menús y los avisos
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

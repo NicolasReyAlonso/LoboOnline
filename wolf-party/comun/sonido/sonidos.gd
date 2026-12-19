@@ -11,6 +11,7 @@ extends Node
 const RAIZ := "res://sound/efectos/"
 const ORIGENES: Array[String] = ["meta", "sint"]   ## por orden de preferencia
 const MAX_A_LA_VEZ := 48
+const AVISO_REPITE_S := 0.3               ## s que tienen que pasar para que se repita el mismo aviso (avisar)
 const BUS := &"Efectos"
 const BUS_AMBIENTE := &"Ambiente"         ## el ambiente del mapa (bucle_dia, bucle_noche), para poder bajarlo aparte
 const BUS_MUSICA := &"Musica"
@@ -46,6 +47,7 @@ var _catalogo := {}
 var _variantes := {}            # nombre -> Array[AudioStream] (se cargan la primera vez que suenan)
 var _ultima := {}               # nombre -> índice de la última variante
 var _sonando := 0
+var _avisado := {}              # nombre -> cuándo sonó por última vez (avisar)
 
 
 func _ready() -> void:
@@ -155,6 +157,27 @@ func tocar(nombre: StringName, donde: Vector3, volumen_db := 0.0, tono := 1.0, s
 	_sonando += 1
 	p.finished.connect(p.queue_free)
 	p.tree_exited.connect(_acabado)          # también si se va antes de acabar (con el nodo al que sigue, o la escena)
+	p.play()
+
+
+## Un sonido de interfaz (los "partida_*"): igual en todas partes, tal cual y solo en este equipo. Si el mismo se pide
+## varias veces casi a la vez (tres muertes al anochecer), suena una. No cuenta para MAX_A_LA_VEZ: un aviso no se pierde.
+func avisar(nombre: StringName, volumen_db := 0.0) -> void:
+	var t := float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
+	if t - float(_avisado.get(nombre, -INF)) < AVISO_REPITE_S:
+		return
+	_avisado[nombre] = t
+	if registrar:
+		registro.append({"nombre": nombre, "donde": Vector3.ZERO, "volumen_db": volumen_db, "tono": 1.0, "t": t})
+	var vs := _cargar(nombre)
+	if vs.is_empty():
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = vs.pick_random()
+	p.bus = BUS
+	p.volume_db = volumen_db
+	add_child(p)
+	p.finished.connect(p.queue_free)
 	p.play()
 
 

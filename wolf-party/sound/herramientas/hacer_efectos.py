@@ -1,5 +1,6 @@
 """Efectos de sonido provisionales del juego: los del cuerpo (pasos, saltos, aterrizajes, golpes, caídas, agarrarse y
-trepar, aquí), los de lo que hace cada personaje (efectos_personajes.py) y los del pueblo (efectos_pueblo.py).
+trepar, aquí), los de lo que hace cada personaje (efectos_personajes.py), los del pueblo (efectos_pueblo.py) y los
+de la partida (efectos_partida.py).
 
     python3 sound/herramientas/hacer_efectos.py [--meta <carpeta ogg del Oculus Audio Pack>] [--solo prefijo,prefijo...]
 
@@ -267,11 +268,15 @@ def familias():
     for k in ("debil", "medio", "fuerte"):
         f.append(("golpe_%s" % k, lambda m, k=k: golpe(m, k), 0.13))
     f.append(("agarrar", agarrar, 0.08)); f.append(("trepar", trepar, 0.06))
-    return f + efectos_personajes.familias() + efectos_pueblo.familias()
+    return f + efectos_personajes.familias() + efectos_pueblo.familias() + efectos_partida.familias()
 
 
 def ogg(x, ruta):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    if not shutil.which("ffmpeg"):                    # sin ffmpeg, el vorbis de libsndfile (a trozos: de golpe puede fallar)
+        with sf.SoundFile(ruta, "w", SR, 1, format="OGG", subtype="VORBIS") as f:
+            for i in range(0, len(x), SR//4): f.write(x[i:i + SR//4].astype(np.float32))
+        return
     tmp = ruta + ".wav"; sf.write(tmp, x.astype(np.float32), SR, subtype="PCM_16")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", "5", "-ac", "1", ruta], check=True)
     os.remove(tmp)
@@ -294,10 +299,11 @@ def main():
             RNG = np.random.default_rng(zlib.crc32(("%s/%s" % (origen, nombre)).encode()))
             hechos = 0
             bucle = nombre.startswith("bucle_")           # una sola pieza que empalma consigo misma: tal cual
-            for v in range(1 if bucle else VARIANTES):
+            una = nombre in efectos_partida.UNA           # una melodía: una sola variante, afinada
+            for v in range(1 if bucle or una else VARIANTES):
                 x = fn(m)
                 if x is None: break
-                x = normal(x, sonoridad) if bucle else recortar(normal(tono(x, 1 + RNG.uniform(-0.03, 0.03)), sonoridad))
+                x = normal(x, sonoridad) if bucle else recortar(normal(x if una else tono(x, 1 + RNG.uniform(-0.03, 0.03)), sonoridad))
                 ogg(x, os.path.join(carpeta, nombre, "%02d.ogg" % (v + 1))); hechos += 1
             if hechos:
                 cat.setdefault(nombre, {})[origen] = hechos
@@ -327,6 +333,7 @@ sys.modules.setdefault("hacer_efectos", sys.modules[__name__])   # efectos_perso
 sys.path.insert(0, AQUI)
 import efectos_personajes
 import efectos_pueblo
+import efectos_partida
 
 if __name__ == "__main__":
     main()

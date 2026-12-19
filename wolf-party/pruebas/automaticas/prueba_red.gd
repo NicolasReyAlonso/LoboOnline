@@ -36,7 +36,8 @@ extends Node
 ## (sin campana); con --wp-voto=primero|nadie, en cuanto se abre una, cada uno dice algo en el chat y vota al primero de
 ## los otros vivos (por id) o a nadie. Lo de las votaciones se escribe (VOTACION, CHAT, VOTOS) y quién gana (FIN).
 ## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor mira a
-## los S s si ya ha ganado alguien (para ver la pantalla del final sin que muera nadie).
+## los S s si ya ha ganado alguien (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
+## le tocan a cada equipo (Sonidos.avisar) se escriben también (SONIDO <yo> <nombre>).
 
 const REGISTRO_S := 0.5
 
@@ -53,6 +54,20 @@ var _cajas := {}                     # caja -> dónde estaba al empezar
 func _ready() -> void:
 	_guion = Red.opciones.get("wp-prueba", "quieto")
 	_duracion = float(Red.opciones.get("wp-duracion", "20"))
+	for n: StringName in Sonidos._avisado:            # lo que ya ha sonado antes de registrar (quién eres)
+		_sonido({"nombre": n})
+	Sonidos.registrar = true
+
+
+func _process(_delta: float) -> void:
+	for e in Sonidos.registro:
+		_sonido(e)
+	Sonidos.registro.clear()
+
+
+func _sonido(e: Dictionary) -> void:
+	if String(e.nombre).begins_with("partida_"):
+		print("SONIDO %d %s%s" % [Red.mi_id(), e.nombre, "" if Sonidos.hay(e.nombre) else " (NO HAY)"])
 
 
 func _physics_process(delta: float) -> void:

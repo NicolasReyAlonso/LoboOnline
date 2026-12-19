@@ -14,6 +14,7 @@ signal abierta_cambiada(si: bool)
 const DURA_S := 60.0
 const MAX_TEXTO := 160                ## caracteres de cada mensaje del chat
 const CIERRE_S := 1.5                 ## s que se espera tras el último voto, para que se vea
+const CUENTA := 10                    ## los últimos s suenan uno a uno
 const NADIE := 0                      ## el voto de no echar a nadie
 
 var reglas: ReglasPartida
@@ -24,6 +25,7 @@ var queda := 0.0                      ## s que le quedan
 var _votos := {}                      # (servidor) peer -> peer votado (NADIE: nadie)
 var _recuento := {}                   # peer votado -> votos (lo manda el servidor)
 var _mio := -1                        # lo que he votado yo (-1: nada aún)
+var _tic := -1                        # el último segundo de la cuenta atrás que ha sonado
 var _cierre := -1.0                   # (servidor) >= 0: han votado todos, se cierra en tanto
 var _capa: CanvasLayer
 var _tiempo: Label
@@ -72,6 +74,11 @@ func _process(delta: float) -> void:
 	if not abierta:
 		return
 	queda = maxf(queda - delta, 0.0)
+	var s := ceili(queda)
+	if s != _tic:
+		_tic = s
+		if s > 0 and s <= CUENTA:
+			Sonidos.avisar(&"partida_cuenta")
 	if _tiempo:
 		_tiempo.text = "%d s" % ceili(queda)
 	_congelar(true)                   # por si algo lo ha soltado (el menú de Esc)
@@ -186,6 +193,7 @@ func _abrir(quien: int, segundos: float) -> void:
 	queda = segundos
 	_recuento = {}
 	_mio = -1
+	Sonidos.avisar(&"partida_votacion")
 	_hacer_panel()
 	_pintar_lista()
 	_linea(-1, "%s ha tocado la campana: ¡a votar! Tenéis %d s." % [_nick(quien), roundi(segundos)])
@@ -205,6 +213,7 @@ func _dicho(peer: int, texto: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _poner_recuento(cuenta: Dictionary) -> void:
 	_recuento = cuenta
+	Sonidos.avisar(&"partida_voto")
 	_pintar_lista()
 	if Red.opciones.has("wp-prueba"):
 		print("VOTOS %d %s" % [Red.mi_id(), cuenta])
@@ -218,7 +227,7 @@ func _cerrar(echado: int) -> void:
 		_capa = null
 	_congelar(false)
 	reglas.avisar("La votación ha acabado: %s." % ("%s queda fuera del pueblo" % _nick(echado) if echado != NADIE
-		else "no se echa a nadie"))
+		else "no se echa a nadie"), &"partida_echado" if echado != NADIE else &"partida_nadie")
 	if Red.opciones.has("wp-prueba"):
 		print("VOTACION %d cerrada echado=%d" % [Red.mi_id(), echado])
 	abierta_cambiada.emit(false)
