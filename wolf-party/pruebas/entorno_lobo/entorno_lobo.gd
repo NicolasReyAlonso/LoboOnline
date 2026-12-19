@@ -221,7 +221,7 @@ func _entrada_en_red(event: InputEvent) -> void:
 		_abrir_menu_red(_menu_red == null)
 
 
-# el menú de la partida en red: seguir o salir (la partida no se para)
+# el menú de la partida en red: seguir, el sonido o salir (la partida no se para)
 func _abrir_menu_red(si: bool) -> void:
 	if personaje:
 		personaje.controlable = not si
@@ -247,6 +247,9 @@ func _abrir_menu_red(si: bool) -> void:
 	var seguir := TemaLobo.boton("Seguir jugando")
 	seguir.pressed.connect(_abrir_menu_red.bind(false))
 	caja.add_child(seguir)
+	var sonido := TemaLobo.boton("Sonido")
+	sonido.pressed.connect(func() -> void: AjustesSonido.abrir(_menu_red))
+	caja.add_child(sonido)
 	var fuera := TemaLobo.boton("Salir de la partida")
 	fuera.pressed.connect(Red.salir)
 	caja.add_child(fuera)

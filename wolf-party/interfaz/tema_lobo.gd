@@ -41,6 +41,19 @@ static func tema() -> Theme:
 	t.set_color(&"font_placeholder_color", &"LineEdit", Color(APAGADO, 0.7))
 	t.set_color(&"caret_color", &"LineEdit", ACENTO)
 
+	var carril := _caja(Color(1, 1, 1, 0.16), Color.TRANSPARENT, 0, 4, 0)
+	carril.content_margin_top = 4
+	carril.content_margin_bottom = 4
+	var lleno := carril.duplicate() as StyleBoxFlat
+	lleno.bg_color = ACENTO.darkened(0.25)
+	var lleno_foco := carril.duplicate() as StyleBoxFlat
+	lleno_foco.bg_color = ACENTO
+	t.set_stylebox(&"slider", &"HSlider", carril)
+	t.set_stylebox(&"grabber_area", &"HSlider", lleno)
+	t.set_stylebox(&"grabber_area_highlight", &"HSlider", lleno_foco)
+	t.set_icon(&"grabber", &"HSlider", _bolita(TEXTO))
+	t.set_icon(&"grabber_highlight", &"HSlider", _bolita(ACENTO))
+
 	t.set_color(&"font_color", &"Label", TEXTO)
 	t.set_stylebox(&"normal", &"CheckBox", _caja(Color.TRANSPARENT, Color.TRANSPARENT, 0, 8, 8))
 	t.set_stylebox(&"hover", &"CheckBox", _caja(SUPERFICIE, Color.TRANSPARENT, 0, 8, 8))
@@ -95,6 +108,17 @@ void fragment() {
 	m.shader = sh
 	f.material = m
 	return f
+
+
+## El tirador de las barras: un círculo de 22 px.
+static func _bolita(color: Color) -> ImageTexture:
+	const N := 22
+	var img := Image.create_empty(N, N, false, Image.FORMAT_RGBA8)
+	for y in N:
+		for x in N:
+			var d := Vector2(x + 0.5 - N / 2.0, y + 0.5 - N / 2.0).length()
+			img.set_pixel(x, y, Color(color, clampf(N / 2.0 - d, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)
 
 
 ## Icono de casilla de 24 px: borde claro; marcada, rellena de dorado con la marca oscura.

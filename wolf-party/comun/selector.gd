@@ -54,6 +54,14 @@ func _init() -> void:
 	_nombre_skin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fila_skin.add_child(_nombre_skin)
 	_fila_skin.add_child(_flecha("▶", 1))
+	var sonido := Button.new()
+	sonido.text = "Sonido"
+	sonido.custom_minimum_size.y = 40
+	sonido.add_theme_font_size_override(&"font_size", 16)
+	sonido.mouse_entered.connect(sonido.grab_focus)
+	sonido.focus_entered.connect(func() -> void: _descripcion.text = "El volumen de la música, los efectos y el ambiente.")
+	sonido.pressed.connect(func() -> void: AjustesSonido.abrir(self))
+	caja.add_child(sonido)
 	var menu := Button.new()
 	menu.text = "Menú principal"
 	menu.custom_minimum_size.y = 40

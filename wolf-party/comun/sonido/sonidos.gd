@@ -13,6 +13,8 @@ const ORIGENES: Array[String] = ["meta", "sint"]   ## por orden de preferencia
 const MAX_A_LA_VEZ := 48
 const BUS := &"Efectos"
 const BUS_AMBIENTE := &"Ambiente"         ## el ambiente del mapa (bucle_dia, bucle_noche), para poder bajarlo aparte
+const BUS_MUSICA := &"Musica"
+const BUSES: Array[StringName] = [&"Master", BUS_MUSICA, BUS, BUS_AMBIENTE]   ## los que tienen su volumen (AjustesSonido)
 
 ## Cuánto llega cada familia (por el principio del nombre): metros a los que suena al volumen de la muestra
 ## (unit_size) y hasta dónde se oye (max_distance).
@@ -36,6 +38,10 @@ const CREDITO_META := "Efectos de sonido hechos con el «Oculus Audio Pack 01» 
 var registrar := false
 var registro: Array[Dictionary] = []
 
+var musica: Musica              ## Sonidos.musica.poner(&"menu")
+var fichero := "user://sonido.cfg"      ## dónde se guardan los volúmenes (las pruebas lo cambian)
+
+var _volumenes := {}            # bus -> 0..1 (lo que no está, 1)
 var _catalogo := {}
 var _variantes := {}            # nombre -> Array[AudioStream] (se cargan la primera vez que suenan)
 var _ultima := {}               # nombre -> índice de la última variante
@@ -43,7 +49,7 @@ var _sonando := 0
 
 
 func _ready() -> void:
-	for b: StringName in [BUS, BUS_AMBIENTE]:
+	for b in BUSES:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
@@ -51,6 +57,47 @@ func _ready() -> void:
 	var f := FileAccess.open(RAIZ + "catalogo.json", FileAccess.READ)
 	if f:
 		_catalogo = JSON.parse_string(f.get_as_text())
+	cargar_volumenes()
+	musica = Musica.new()
+	musica.name = "Musica"
+	add_child(musica)
+
+
+# --- volúmenes ---------------------------------------------------------------------------------------------------------
+
+## El volumen de un bus (de BUSES), de 0 (callado) a 1 (como está hecho).
+func volumen(bus: StringName) -> float:
+	return _volumenes.get(bus, 1.0)
+
+
+## Lo cambia al momento; guardar_volumenes() lo deja para la próxima vez.
+func poner_volumen(bus: StringName, v: float) -> void:
+	v = clampf(v, 0.0, 1.0)
+	_volumenes[bus] = v
+	var i := AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_mute(i, v <= 0.0)
+	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v * v, 0.0001)))      # al cuadrado: a la mitad se oye más o menos la mitad
+
+
+func cargar_volumenes() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(fichero)                   # si no está, todo a 1
+	for b in BUSES:
+		var v = cfg.get_value("volumen", String(b), 1.0)
+		poner_volumen(b, float(v) if v is float or v is int else 1.0)
+
+
+func guardar_volumenes() -> void:
+	var cfg := ConfigFile.new()
+	for b in BUSES:
+		cfg.set_value("volumen", String(b), volumen(b))
+	cfg.save(fichero)
+
+
+## Una variante de ese sonido, para tocarla uno mismo (null si no hay).
+func muestra(nombre: StringName) -> AudioStream:
+	var vs := _cargar(nombre)
+	return vs[0] if not vs.is_empty() else null
 
 
 ## ¿Hay algún sonido con este nombre?

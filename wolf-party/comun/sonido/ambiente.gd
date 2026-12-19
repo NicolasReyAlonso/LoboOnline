@@ -1,7 +1,7 @@
 class_name Ambiente
 extends Node
 ## El ambiente de fondo de un mapa con ciclo de día y noche (CicloDia): el viento suave de día (bucle_dia) y el de noche,
-## más frío y con ráfagas que silban (bucle_noche). Pasa de uno a otro poco a poco alrededor del amanecer y del
+## más frío y con ráfagas que silban (bucle_noche). También cambia la música (Musica) de la de día a la de noche. Pasa de uno a otro poco a poco alrededor del amanecer y del
 ## anochecer. Suena igual en todas partes (bus "Ambiente" de Sonidos). Lo pone el mapa: Ambiente.poner(self, ciclo).
 
 const FUNDIDO_H := 1.0          ## horas que tarda en pasar del de día al de noche (centradas en AMANECE / ANOCHECE)
@@ -45,6 +45,7 @@ static func noche(h: float) -> float:
 
 func _poner(_de_golpe: bool) -> void:
 	var n := noche(ciclo.hora) if is_instance_valid(ciclo) else 0.0
+	Sonidos.musica.poner(&"noche" if n > 0.5 else &"dia")
 	if is_instance_valid(_dia):
 		_dia.volume_db = VOLUMEN_DB + linear_to_db(maxf(1.0 - n, 0.001))
 	if is_instance_valid(_noche):

@@ -35,6 +35,7 @@ var _cuantos_bots: Label
 
 func _ready() -> void:
 	theme = TemaLobo.tema()
+	Sonidos.musica.poner(&"menu")
 	Engine.time_scale = 1.0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	add_child(TemaLobo.fondo())

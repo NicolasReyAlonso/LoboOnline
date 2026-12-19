@@ -15,6 +15,7 @@ var _fps: Button
 
 func _ready() -> void:
 	theme = TemaLobo.tema()
+	Sonidos.musica.poner(&"menu")
 	Engine.time_scale = 1.0
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	add_child(TemaLobo.fondo())
@@ -80,7 +81,7 @@ func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar
 	return b
 
 
-## Dos botones pequeños: la calidad de los gráficos (Automático: el móvil va más ligero) y el contador de fps.
+## Los botones pequeños: la calidad de los gráficos (Automático: el móvil va más ligero), el contador de fps y el sonido.
 func _ajustes_graficos(caja: VBoxContainer) -> void:
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override(&"separation", 10)
@@ -97,6 +98,12 @@ func _ajustes_graficos(caja: VBoxContainer) -> void:
 		Graficos.poner_fps(not Graficos.mostrar_fps)
 		_poner_textos_graficos())
 	fila.add_child(_fps)
+	var sonido := TemaLobo.boton("Sonido", 44)
+	sonido.focus_entered.connect(func() -> void: _descripcion.text = "El volumen de la música, los efectos y el ambiente.")
+	sonido.pressed.connect(func() -> void: AjustesSonido.abrir(self))
+	fila.add_child(sonido)
+	for b: Button in [_graficos, _fps, sonido]:
+		b.add_theme_font_size_override(&"font_size", 17)
 	caja.add_child(fila)
 	_poner_textos_graficos()
 

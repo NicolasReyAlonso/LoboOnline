@@ -9,8 +9,12 @@ Ninguno apuntado.
 - [x] Sonidos del pueblo (tanda 3, provisional): puertas, campanas, reja, barricada, resbalar en el hielo, recoger y romper
   lo de las casas, la cama, el tic tac de la torre y el ambiente de día y de noche (ver «Sonido» en el README). Pendiente:
   oírlo y ajustar.
-- [ ] Sonidos que faltan: la partida (anochecer y amanecer, votación, avisos, ganar y perder), los menús, la música (hay dos
-  en `sound/music` sin usar), el fin del enamoramiento de Cupido, los pasos del elfo disfrazado y las voces.
+- [ ] Sonidos que faltan: la partida (anochecer y amanecer, votación, avisos, ganar y perder), los menús, el fin del enamoramiento de Cupido, los pasos del elfo disfrazado y las voces.
+- [x] Música (menús, día y noche) y controles de volumen (ver «Sonido» en el README, prueba `prueba_musica`). Pendiente: oírla y
+  ajustar los dB de `Musica.SITIOS`.
+- [ ] Mirar las licencias de sonido de lo generado con Gemini: las dos canciones de `sound/music` (`Beneath_the_Pine_Boughs` y
+  `Bitter_North`) llevan la firma de Google. Antes de publicar el juego.
+- [ ] Cambiar esas dos «canciones» por música propia (las rutas y por dónde empiezan, en `Musica.TEMAS`).
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
 ## Personajes

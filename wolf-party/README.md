@@ -459,7 +459,13 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
   pueblo. Sale quién ha ganado y lo que era cada uno, y a los 10 s todos vuelven a la sala.
 
 ## Sonido
-Provisional, pero cada cosa suena a lo que es. Solo efectos, sin voces.
+Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
+- **Música** (`comun/sonido/musica.gd`, `Sonidos.musica.poner(sitio)`): en los menús y de día, `Beneath_the_Pine_Boughs` (en
+  la partida, más floja); de noche, `Bitter_North`, desde el segundo 10,5 (antes casi no se oye). Se cruzan poco a poco; la
+  cambia `Ambiente` con la hora. Qué tema y a cuántos dB va en cada sitio, en `SITIOS`.
+- **Volúmenes** (`interfaz/ajustes_sonido.gd`, `AjustesSonido.abrir(nodo)`): general, música, efectos y ambiente, uno por bus.
+  El botón «Sonido» está en el menú principal, en el de elegir personaje y en el de la partida en red. Se guardan en
+  `user://sonido.cfg` (`Sonidos.volumen`, `poner_volumen`, `guardar_volumenes`).
 - **Dónde está**: `sound/efectos/<origen>/<nombre>/NN.ogg`, varias variantes de cada uno, y `sound/efectos/catalogo.json`.
   Los hace `sound/herramientas/hacer_efectos.py` (Python con numpy, scipy y soundfile, y ffmpeg); con `--meta <carpeta ogg
   del Oculus Audio Pack 01>` hace también los de `meta/`. Siempre salen iguales (semilla fija).
@@ -569,6 +575,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /rut
 ```bash
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo, subirse a un tejado y volver, y lo de cada personaje
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio y los controles de volumen en los tres menús
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 
