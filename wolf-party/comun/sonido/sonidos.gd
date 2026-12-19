@@ -106,7 +106,8 @@ func tocar(nombre: StringName, donde: Vector3, volumen_db := 0.0, tono := 1.0, s
 	padre.add_child(p)
 	p.global_position = donde
 	_sonando += 1
-	p.finished.connect(_acabado.bind(p))
+	p.finished.connect(p.queue_free)
+	p.tree_exited.connect(_acabado)          # también si se va antes de acabar (con el nodo al que sigue, o la escena)
 	p.play()
 
 
@@ -148,9 +149,8 @@ func bucle(nombre: StringName, sigue: Node3D = null, volumen_db := 0.0, donde :=
 	return p
 
 
-func _acabado(p: AudioStreamPlayer3D) -> void:
+func _acabado() -> void:
 	_sonando -= 1
-	p.queue_free()
 
 
 func _ruta(o: String, nombre: StringName, i: int) -> String:

@@ -12,6 +12,7 @@ extends Node
 const PIES: Array[StringName] = [&"LeftFoot", &"RightFoot"]
 const SUBE := 0.09            ## lo que tiene que levantarse el pie (fracción de la altura de la cadera) para contar otro paso
 const TOCA := 0.035           ## a esta altura (fracción) o menos, el pie está en el suelo
+const MUDO := 2.0             ## s andando sin que un pie suene: su altura de apoyo está mal (una pose rara) y se mide otra vez
 const MIN_V := 0.4            ## m/s: más despacio no suena (arrastrar los pies en el sitio)
 const ENTRE_PASOS := 0.12     ## s: dos pasos del mismo pie no pueden estar más juntos
 
@@ -19,9 +20,10 @@ var personaje: Personaje
 var esqueleto: Skeleton3D
 var _huesos: Array[int] = []
 var _alto_cadera := 1.0
-var _base: Array[float] = [INF, INF]      # la altura del hueso con el pie plantado (se va ajustando: la más baja vista)
+var _base: Array[float] = [INF, INF]      # la altura del hueso con el pie plantado, sobre el modelo (la más baja vista)
 var _arriba: Array[bool] = [false, false]
 var _ultimo: Array[float] = [-1.0, -1.0]
+var _callado: Array[float] = [0.0, 0.0]   # s que lleva andando sin que suene ese pie
 var _t := 0.0
 var _cadera := -1
 var _cadera_y := NAN
@@ -72,18 +74,25 @@ func _physics_process(delta: float) -> void:
 		return
 	var andando := personaje.estado_anim == &"suelo" and personaje.rapidez > MIN_V and not personaje.esta_derribado() \
 		and not personaje.en_bordillo()
-	var suelo_y := personaje.global_position.y
+	# sobre el modelo, no sobre el cuerpo: al acabar de subir a un canto el modelo va un momento apartado (Personaje._desfase)
+	var suelo_y := personaje.modelo.global_position.y
 	for i in 2:
 		var y := (esqueleto.global_transform * esqueleto.get_bone_global_pose(_huesos[i])).origin.y - suelo_y
 		if not andando:                  # parado o en el aire: el próximo paso empieza cuando el pie se levante
 			_arriba[i] = false
+			_callado[i] = 0.0
 			continue
+		_callado[i] += delta
+		if _callado[i] > MUDO:
+			_callado[i] = 0.0
+			_base[i] = INF
 		_base[i] = minf(_base[i], y)
 		var h := (y - _base[i]) / _alto_cadera if not is_inf(_base[i]) else 1.0
 		if h > SUBE:
 			_arriba[i] = true
 		elif _arriba[i] and h < TOCA:
 			_arriba[i] = false
+			_callado[i] = 0.0
 			if _t - _ultimo[i] > ENTRE_PASOS:
 				_ultimo[i] = _t
 				_paso(i)

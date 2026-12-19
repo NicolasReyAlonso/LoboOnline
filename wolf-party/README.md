@@ -471,7 +471,7 @@ Provisional, pero cada cosa suena a lo que es. Solo efectos, sin voces.
   bus «Efectos», cada vez una variante distinta de la anterior y un ±4 % de tono al azar; `ALCANCE` dice hasta dónde se
   oye cada familia.
 - **Pasos** (`comun/sonido/sonido_cuerpo.gd`): suenan cuando un pie (`LeftFoot`/`RightFoot`) baja al suelo después de
-  levantarse, andando o corriendo; así van con la animación y suenan igual en las copias de la red, sin mandar nada.
+  levantarse (medido sobre el modelo), andando o corriendo; así van con la animación y suenan igual en las copias de la red, sin mandar nada.
   `paso_<pie>_<suelo>_<andar|correr>`. El pie es `pie_sonido` de cada personaje: `pezuna` (los lobos: golpe duro de
   pezuña), `bota_pesada` (Papá Noel, cazador), `bota` (Baltasar, vidente), `tacon` (bruja), `zapatito` (elfo, Cupido).
   Volumen y tono van con `peso`: el lobo retumba, el elfo apenas se oye.
@@ -567,7 +567,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_destello.tscn -- 
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_ropa.tscn -- /ruta/para/fotos vidente   # la ropa con el aire de cada lado, de lado, espalda y frente
 ```
 ```bash
-godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo y lo de cada personaje
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- /ruta lobo,bruja,elfo   # pasos (ritmo, pie, suelo), saltar, aterrizar, golpes, el cuerpo al caer derribado, resbalar en el hielo, subirse a un tejado y volver, y lo de cada personaje
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).

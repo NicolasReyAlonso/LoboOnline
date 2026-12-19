@@ -1,12 +1,16 @@
 # Prueba de los sonidos del cuerpo (Sonidos, SonidoCuerpo, Suelos): andando y corriendo, cada pie que toca el suelo suena
 # una vez (los dos pies, al ritmo de la animación), con el pie del personaje y el suelo que pisa (adoquines y nieve del
 # terreno del pueblo, hielo y madera); parado no suena; saltar suena al despegar y al caer; un golpe suena más fuerte
-# cuanto más quita; derribado, el cuerpo suena al dar contra el suelo.
+# cuanto más quita; derribado, el cuerpo suena al dar contra el suelo; y subido a un tejado por el alero suenan tejas, y
+# al volver al suelo los pasos siguen sonando.
 #   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido.tscn -- <carpeta> [personaje,...]
 extends Node3D
 
 const CAMINO := Vector3(0, 0, 2.0)          # adoquines (terreno.png: el camino alrededor del centro)
 const NIEVE := Vector3(-8.3, 0, 24.0)       # nieve, 5 m a la redonda
+const CASA := "res://mapas/pueblo/casas/casa_grande_a.tscn"
+const CASA_EN := Vector3(0, 0, -25.0)       # girada: un alero mira a +Z, a ALERO del centro (como en prueba_bordillos)
+const ALERO := 3.6 + 0.42
 
 var fallos := 0
 
@@ -22,6 +26,14 @@ func _ready() -> void:
 		Sonidos.origen(&"paso_bota_nieve_andar") == ("meta" if ResourceLoader.exists("res://sound/efectos/meta/paso_bota_nieve_andar/01.ogg") else "sint"),
 		Sonidos.origen(&"paso_bota_nieve_andar"))
 	comprobar("el hielo no tiene versión de Meta: suena la sintetizada", Sonidos.origen(&"paso_bota_hielo_andar") == "sint")
+	# un sonido pegado a algo que desaparece a medias no puede seguir contando (a los MAX_A_LA_VEZ se callaría todo)
+	var sonaban: int = Sonidos._sonando
+	var algo := Node3D.new()
+	add_child(algo)
+	Sonidos.tocar(&"trepar", Vector3.ZERO, 0.0, 1.0, algo)
+	comprobar("un sonido cuenta mientras suena", Sonidos._sonando == sonaban + 1, Sonidos._sonando)
+	algo.free()
+	comprobar("y deja de contar si desaparece aquello a lo que va pegado", Sonidos._sonando == sonaban, Sonidos._sonando)
 	Sonidos.registrar = true
 	var nombres: Array = args[1].split(",") if args.size() > 1 else ["lobo", "bruja", "elfo"]
 	for n: String in nombres:
@@ -96,6 +108,8 @@ func _probar(nombre: String) -> void:
 	comprobar("%s: corre por el hielo, tuerce y resbala" % nombre, not _de(r, "hielo_resbalar").is_empty(), _nombres(r))
 	await seg(0.8)
 
+	await _tejado(p, nombre, pie)
+
 	# saltar
 	p.global_position = CAMINO + Vector3(0, 0.05, 0)
 	await seg(0.6)
@@ -126,6 +140,73 @@ func _probar(nombre: String) -> void:
 	comprobar("%s: tirado en el suelo no suenan pasos" % nombre, _de(r, "paso_").is_empty(), _nombres(r))
 	p.queue_free()
 	await seg(0.3)
+
+
+# se sube a una casa por el alero, anda por el tejado y vuelve al suelo: los pasos no se pueden quedar mudos (al acabar de
+# subir, el modelo va un momento apartado del cuerpo, y por un faldón los pies no están a la altura de siempre)
+func _tejado(p: Personaje, nombre: String, pie: String) -> void:
+	var casa := (load(CASA) as PackedScene).instantiate() as Node3D
+	casa.position = CASA_EN
+	casa.rotation.y = -PI / 2.0
+	add_child(casa)
+	await seg(0.1)
+	# el que no llega al alero de un salto (la bruja, Cupido), desde encima de un cajón
+	var borde := CASA_EN + Vector3(0, 0, ALERO - 0.03)
+	var rayo := get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(borde + Vector3.UP * 6.0, borde + Vector3.UP * 0.5))
+	var alero: float = rayo.position.y if not rayo.is_empty() else 0.0
+	var falta := alero - (p.altura_salto + float(p._datos_trepar().canto_m) + Bordillos.HOLGURA)
+	var alto := falta + 0.3 if falta > -0.1 else 0.0
+	var cajon: StaticBody3D = null
+	if alto > 0.0:
+		cajon = _suelo("Cajon", CASA_EN + Vector3(0, alto / 2.0, ALERO + 1.2), Vector3(3, alto, 3))
+	p.global_position = CASA_EN + Vector3(0, alto + 0.05, ALERO + 1.6)
+	p.modelo.rotation.y = PI
+	await seg(0.5)
+	Input.action_press(&"mover_adelante")
+	await seg(0.25)
+	Input.action_press(&"saltar")
+	await seg(0.1)
+	Input.action_release(&"saltar")
+	await _hasta(func() -> bool: return p.en_bordillo(), 2.5)
+	var agarrado := p.en_bordillo()
+	# sin soltar adelante: se sube solo y sigue andando tejado arriba, como se juega
+	await _hasta(func() -> bool: return not p.en_bordillo(), 5.0)
+	comprobar("%s: se sube al tejado" % nombre, agarrado and p.fase == Personaje.Fase.SUELO and p.global_position.y > 2.0, p.global_position)
+	var r := await _durante(1.3, func() -> void: pass)
+	Input.action_release(&"mover_adelante")
+	var pasos := _de(r, "paso_")
+	comprobar("%s: andando por el tejado suenan tejas" % nombre, pasos.size() >= 2 and _todos(pasos,
+		func(e: Dictionary) -> bool: return String(e.nombre).begins_with("paso_%s_tejas_" % pie)), _nombres(pasos))
+	p.global_position = CAMINO + Vector3(0, 0.05, 0)
+	await seg(0.8)
+	r = await _durante(2.5, func() -> void: Input.action_press(&"mover_adelante"))
+	Input.action_release(&"mover_adelante")
+	pasos = _de(r, "paso_")
+	comprobar("%s: de vuelta en el suelo, los pasos siguen sonando" % nombre, pasos.size() >= 4 and pasos.size() <= 12 and _alternan(pasos, p),
+		[_nombres(pasos), p.sonido._base])
+	casa.queue_free()
+	if cajon:
+		cajon.queue_free()
+	await seg(0.6)
+	# y si por lo que sea la altura de apoyo se queda mal, se arregla sola andando
+	p.global_position = CAMINO + Vector3(0, 0.05, 0)
+	await seg(0.5)
+	p.sonido._base.assign([-0.3, -0.3])
+	Input.action_press(&"mover_adelante")
+	await seg(SonidoCuerpo.MUDO + 0.5)
+	r = await _durante(1.5, func() -> void: pass)
+	Input.action_release(&"mover_adelante")
+	pasos = _de(r, "paso_")
+	comprobar("%s: con la altura de apoyo mal, los pasos vuelven solos" % nombre, pasos.size() >= 3 and _alternan(pasos, p), _nombres(pasos))
+	await seg(0.6)
+
+
+func _hasta(que: Callable, s: float) -> void:
+	for i in roundi(s * 60.0):
+		if que.call():
+			return
+		await get_tree().physics_frame
 
 
 # cada acción de cada uno: [qué hace, cómo, lo que tiene que sonar, cuánto esperar]
