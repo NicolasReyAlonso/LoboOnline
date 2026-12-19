@@ -12,7 +12,7 @@ signal pocion_rota(tipo: String, posicion: Vector3, normal: Vector3)
 const Montaje = preload("montaje.gd")
 const Pocion = preload("pocion.gd")
 const ESTADOS = ["reposo", "andar", "trotar", "correr", "saltar", "caer", "aterrizar", "volar", "montar", "desmontar", "suelo", "saltar_escoba", "aturdido",
-	"agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
+	"agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq", "levantarse"]
 const VELOCIDADES = {"reposo": 0.0, "andar": 0.909, "trotar": 2.2, "correr": 3.8}      # m/s sin que patinen los pies
 # tiempos de las animaciones (s), de bruja/export/*/informe.json
 const SALTO_DESPEGUE = 0.28
@@ -214,6 +214,16 @@ func _arbol(sk: Skeleton3D) -> void:
 	arbol.anim_player = arbol.get_path_to(ap)
 	arbol.tree_root = raiz
 	arbol.active = true
+
+
+## Derribada: se levanta con la animación "anim" (una de las levantarse_* del .glb). false si no la trae.
+func levantarse(anim: StringName) -> bool:
+	var raiz := arbol.tree_root as AnimationNodeBlendTree
+	if anim == &"" or not raiz.has_node("a_levantarse"):
+		return false
+	(raiz.get_node("a_levantarse") as AnimationNodeAnimation).animation = anim
+	estado("levantarse")
+	return true
 
 
 func estado(nombre: String) -> void:

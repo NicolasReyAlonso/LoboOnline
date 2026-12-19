@@ -252,8 +252,8 @@ derribado `derribado_s` (3 s) y se levanta con la vida llena. Derribado es un ra
 va siguiendo su cadera, y con ella la cámara). Al levantarse (`Personaje._salir_del_ragdoll`, `comun/derribo.gd`) elige, de
 `levantarse_boca_arriba`, `levantarse_lado_izq`, `levantarse_lado_der` y `levantarse_boca_abajo`, la que empieza con la cadera más
 parecida a la del ragdoll (girada en vertical lo que mejor encaje), pone el cuerpo donde ha caído (sin meterlo en paredes) y funde en
-0,35 s la pose del ragdoll con la animación (`PoseCongelada`). Las traen el elfo, Cupido, Baltasar, Papá Noel, el cazador y la
-vidente; el lobo y la bruja, aún no, y se levantan fundiendo en 0,8 s su pose con la de pie. El disfraz de elfo hace lo mismo con su
+0,35 s la pose del ragdoll con la animación (`PoseCongelada`). Las traen el elfo, Cupido, Baltasar, Papá Noel, el cazador, la
+vidente, la bruja y el lobo (y el albino); a un personaje que no las tenga se le funde en 0,8 s su pose con la de pie. El disfraz de elfo hace lo mismo con su
 propio esqueleto. En red cada uno lo calcula por su cuenta. Lo prueba `prueba_derribo [personaje]` (empujado hacia delante, atrás, a
 cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golpeables`
 (`Personaje.golpeables_cerca`):

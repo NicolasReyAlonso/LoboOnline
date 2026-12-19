@@ -38,8 +38,7 @@ Ninguno apuntado.
   paso, rebote algo más exagerado (rigidez 0,32, arrastre 0,075, gravedad 0,036: andando 50° frente a 39°, igual en reposo).
 - [x] Derribo con ragdoll: de pie, ragdoll y se levanta con la animación que mejor encaje (boca arriba, de lado por la izquierda, por
   la derecha o boca abajo). `comun/derribo.gd`, `comun/pose_congelada.gd`, prueba `prueba_derribo`. Hecho en el elfo, Cupido,
-  Baltasar, Papá Noel, el cazador y la vidente. Pendiente: probarlo en red.
-- [ ] Lobo y bruja: las cuatro `levantarse_*` (no tienen ni `caerse` ni `levantarse`). Ahora se levantan fundiendo su pose con la de pie.
+  Baltasar, Papá Noel, el cazador, la vidente, la bruja y el lobo (y el albino). Pendiente: probarlo en red.
 - [x] Daño por caída (`_vigilar_caida` en `personaje.gd`: nada hasta 4,5 m, mata a 12 m). Probado con la bruja en escoba (volar y bajar con B no hace daño; saltar desde 9 m quita lo que toca) y medido el pueblo con `medir_alturas_pueblo` (tejados de 4 a 8 m: de nada a la mitad; el mirador de la torre del reloj, a 11,35 m, deja ~9 de vida). Pendiente: probarlo en red.
 - [x] `prueba_bordillos` con pantalla a 12 fps: las manos se esperan hasta que llegan (`_manos_llegan`) en vez de mirarlas a un
   tiempo fijo; el disfraz de elfo sube a la par que el cuerpo (`TimeSeek` en `disfraz.gd`); y lo que avanza colgado de lado se

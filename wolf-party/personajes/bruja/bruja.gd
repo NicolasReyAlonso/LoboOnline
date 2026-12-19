@@ -78,6 +78,7 @@ var pocion := "roja"                 ## la que va a lanzar: "roja" o "azul"
 var _bebe_t := -1.0
 var _recarga := 0.0
 var _tiro_t := -1.0
+var _levantandose := -1.0              # levantándose del derribo (levantarse_anim, que dura levantarse_s)
 var _soltada := false
 var _piernas := 0.0                  # lo que se desvían las piernas de la puntería (rad)
 var _de_espaldas := false
@@ -160,6 +161,8 @@ func _saltar_de_la_escoba() -> Animation:
 
 
 func _poner_estado(estado: StringName) -> void:
+	if _levantandose >= 0.0:            # acaba de levantarse antes (_levantandose_paso)
+		return
 	match estado:
 		&"saltar_escoba": animador.estado("saltar_escoba")
 		&"saltar": animador.saltar()
@@ -208,6 +211,7 @@ func _duracion_aterrizaje() -> float:
 
 func _physics_process(delta: float) -> void:
 	_actualizar_punteria(delta)
+	_levantandose_paso(delta)
 	if es_copia():                    # va adonde diga su dueño, a pie o en la escoba
 		if modo != Modo.A_PIE:
 			_modo_t += delta
@@ -262,7 +266,7 @@ func _actualizar_punteria(delta: float) -> void:
 	var puede := (modo == Modo.A_PIE and fase == Fase.SUELO) or modo == Modo.VOLANDO
 	var antes := apuntando
 	var manda := controlable or es_copia()
-	apuntando = manda and puede and tiene(&"pociones") and not esta_aturdido() and _bebe_t < 0.0 \
+	apuntando = manda and puede and tiene(&"pociones") and not esta_aturdido() and _levantandose < 0.0 and _bebe_t < 0.0 \
 		and (pide(&"accion_secundaria") or _tiro_t >= 0.0)
 	if not (puede and manda) and _tiro_t >= 0.0:     # salta, se baja o abre el menú a medio tiro
 		_tiro_t = -1.0
@@ -550,7 +554,7 @@ func objetos() -> String:
 # --- subir -------------------------------------------------------------------------------------------------------
 
 func puede_montar() -> bool:
-	return modo == Modo.A_PIE and fase == Fase.SUELO and is_on_floor() and not apuntando and _bebe_t < 0.0
+	return modo == Modo.A_PIE and fase == Fase.SUELO and is_on_floor() and not apuntando and _bebe_t < 0.0 and _levantandose < 0.0
 
 
 func montar(cual: Escoba) -> void:
@@ -754,7 +758,23 @@ func _derribar(si: bool) -> void:
 		animador.cortar_tiro()
 		if modo == Modo.VOLANDO or modo == Modo.POSANDOSE:
 			_soltar_en_el_aire(false)
+		_levantandose = -1.0
+	elif animador.levantarse(levantarse_anim):      # la de levantarse que mejor le va a cómo ha quedado (Derribo)
+		_levantandose = 0.0
 	super(si)
+
+
+func _bloqueado() -> bool:
+	return _levantandose >= 0.0 or super()
+
+
+func _levantandose_paso(delta: float) -> void:
+	if _levantandose < 0.0:
+		return
+	_levantandose += delta
+	if _levantandose >= levantarse_s or esta_derribado():
+		_levantandose = -1.0
+		_poner_estado(estado_anim)
 
 
 func _a_pie() -> void:
@@ -796,6 +816,7 @@ func recolocar(donde: Transform3D) -> void:
 		_a_pie()
 		dejada.devolver()
 		estado_anim = &""
+	_levantandose = -1.0
 	super(donde)
 	vitalidades = 0
 	pocion = "roja"

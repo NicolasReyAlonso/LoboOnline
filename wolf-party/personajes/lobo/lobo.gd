@@ -39,7 +39,7 @@ const MAREO := {"periodo": 2.1, "baja": 0.07, "abre": 0.05, "vaiven": 0.05, "enc
 # Fundido al entrar en cada estado de la máquina de estados (s)
 const FUNDIDO := {&"suelo": 0.3, &"aturdido": 0.18, &"saltar": 0.12, &"saltar_carrera": 0.15, &"caer": 0.3, &"pisar_suelo": 0.06,
 	&"agarrarse": 0.08, &"colgado": 0.15, &"subir": 0.1, &"encaramarse": 0.1,
-	&"colgado_lateral_der": 0.12, &"colgado_lateral_izq": 0.12}
+	&"colgado_lateral_der": 0.12, &"colgado_lateral_izq": 0.12, &"levantarse": 0.0}
 ## Las medidas de sus animaciones de los cantos (lobo-characters, pipeline/bordillos.py; export/lobo_v41/informe.json)
 const BORDILLOS := {"pared_m": 0.52, "canto_m": 2.08, "encaramarse_canto_m": 1.05, "arriba_m": 0.62, "radio_capsula_m": 0.5,
 	"lateral_anim_m_s": 0.6667}   # y a lo que avanzan por el canto sus animaciones colgado_lateral_der / _izq (una vuelta: 0,4 m en 0,6 s)
@@ -83,6 +83,7 @@ var _accion_efecto_hecho := false
 var _accion_pendiente: StringName = &""
 var _pendiente_t := 0.0
 var _siguiente_der := true
+var _levantandose := -1.0             # levantándose del derribo (levantarse_anim, que dura levantarse_s)
 var _duraciones := {}
 
 
@@ -187,8 +188,10 @@ func _crear_arbol() -> void:
 		ritmo.connect_node(&"ritmo", 0, &"anim")
 		ritmo.connect_node(&"output", 0, &"ritmo")
 		estados.add_node(e, ritmo, Vector2(1500, 100 * i))
+	# levantarse del derribo: la animación la elige Derribo según cómo ha quedado el ragdoll (_derribar)
+	estados.add_node(&"levantarse", _nodo_anim(&"levantarse_boca_arriba"), Vector2(300, 550))
 	var nombres: Array[StringName] = [&"suelo", &"saltar", &"saltar_carrera", &"caer", &"pisar_suelo", &"aturdido",
-		&"agarrarse", &"colgado", &"subir", &"encaramarse", &"colgado_lateral_der", &"colgado_lateral_izq"]
+		&"agarrarse", &"colgado", &"subir", &"encaramarse", &"colgado_lateral_der", &"colgado_lateral_izq", &"levantarse"]
 	for a in nombres:
 		for b in nombres:
 			if a == b:
@@ -243,6 +246,8 @@ func _crear_arbol() -> void:
 # --- lo que pide Personaje --------------------------------------------------------------------------------------
 
 func _poner_estado(estado: StringName) -> void:
+	if _levantandose >= 0.0:                     # acaba de levantarse antes (_levantandose_paso)
+		return
 	if estado.begins_with("colgado_lateral"):    # el ciclo avanza lo que el cuerpo: más lento o más rápido según su velocidad
 		arbol.set("parameters/estados/%s/ritmo/scale" % estado, velocidad_lateral() / float(BORDILLOS.lateral_anim_m_s))
 	if estado == &"subir":                       # empieza en la pose de colgado: ya, sin esperar al viaje de la máquina
@@ -288,9 +293,36 @@ func _al_agarrarse() -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	_arbol_en_bordillo(arbol, delta)
+	_levantandose_paso(delta)
+
+
+## Derribado (si): corta el zarpazo o el rugido. Al levantarse (no): la animación que mejor le va a cómo ha quedado el
+## ragdoll (Personaje.levantarse_anim), desde su primer fotograma; mientras dura no se mueve ni ataca.
+func _derribar(si: bool) -> void:
+	if si:
+		_al_agarrarse()
+		_levantandose = -1.0
+		return
+	var nodo := (arbol.tree_root as AnimationNodeBlendTree).get_node(&"estados") as AnimationNodeStateMachine
+	if levantarse_anim == &"" or nodo == null or not nodo.has_node(&"levantarse"):
+		return
+	(nodo.get_node(&"levantarse") as AnimationNodeAnimation).animation = levantarse_anim
+	reproduccion.start(&"levantarse")
+	_levantandose = 0.0
+
+
+func _levantandose_paso(delta: float) -> void:
+	if _levantandose < 0.0:
+		return
+	_levantandose += delta
+	if _levantandose >= levantarse_s or esta_derribado():
+		_levantandose = -1.0
+		reproduccion.travel(&"suelo" if estado_anim == &"" else estado_anim)
 
 
 func _bloqueado() -> bool:
+	if _levantandose >= 0.0:
+		return true
 	if accion != &"" and accion_cuerpo_entero and _accion_t < _accion_duracion - ACCION_FUNDIDO_SALIDA:
 		return true
 	return super()
@@ -329,7 +361,7 @@ func _pedir_accion(nombre: StringName) -> void:
 
 
 func _puede_empezar_accion() -> bool:
-	return not en_bordillo() and (accion == &"" or _accion_t >= _accion_duracion - ACCION_FUNDIDO_SALIDA)
+	return not en_bordillo() and _levantandose < 0.0 and (accion == &"" or _accion_t >= _accion_duracion - ACCION_FUNDIDO_SALIDA)
 
 
 # la empieza aquí y en las copias (quieto o no lo decide el dueño, que es quien sabe si se está moviendo)
@@ -442,3 +474,8 @@ func _onda_rugido() -> void:
 		if dist < 6.0 and dist > 0.01:
 			var fuerza := (1.0 - dist / 6.0) * 6.0
 			empujar(rb, (d / dist * fuerza + Vector3.UP * fuerza * 0.4) * rb.mass)
+
+
+func recolocar(donde: Transform3D) -> void:
+	_levantandose = -1.0
+	super(donde)
