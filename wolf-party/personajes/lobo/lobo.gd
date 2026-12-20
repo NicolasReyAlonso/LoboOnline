@@ -55,6 +55,7 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 @export_group("Golpes")
 @export var danio_zarpazo := 45.0       ## el que más daño hace de todos
 @export var danio_rugido := 10.0        ## a quemarropa; menos cuanto más lejos (empuja mucho)
+@export var aturdimiento_rugido := 3.0  ## s que deja aturdido a todo el que lo oye cerca (a 6 m o menos), esté cerca o lejos
 
 @export_group("Aspecto")
 ## Colores del pelo, la piel y los ojos (LoboPelaje.PELAJES): "normal" o "albino" (el Lobo albino, su propio personaje).
@@ -461,7 +462,8 @@ func _golpe_zarpazo(brazo_derecho: bool) -> void:
 			empujar(rb, (frente * 5.0 + barrido * 3.0 + Vector3.UP * 3.0) * rb.mass)
 
 
-## Rugido: onda que empuja lo que haya cerca, más cuanto más cerca.
+## Rugido: onda que empuja lo que haya cerca, más cuanto más cerca, y lo deja aturdido aturdimiento_rugido s (igual a
+## cualquier distancia dentro del alcance; el escudo de Baltasar lo para, como cualquier aturdimiento).
 func _onda_rugido() -> void:
 	rugido.emit(global_position + Vector3.UP * 1.8)
 	sonar(&"rugido_onda", global_position + Vector3.UP * 1.2, 0.0, true)
@@ -471,7 +473,7 @@ func _onda_rugido() -> void:
 		d.y = 0.0
 		var dist := maxf(d.length(), 0.01)
 		var k := 1.0 - dist / 6.0
-		golpear(n, danio_rugido * k, d / dist * 9.0 * k + Vector3.UP * 3.0 * k)
+		golpear(n, danio_rugido * k, d / dist * 9.0 * k + Vector3.UP * 3.0 * k, aturdimiento_rugido)
 	for cuerpo in get_tree().get_nodes_in_group(&"empujable"):
 		var rb := cuerpo as RigidBody3D
 		if rb == null:
