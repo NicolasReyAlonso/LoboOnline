@@ -50,6 +50,7 @@ var _largo := 0.0
 var _fov := 60.0
 var _sacudida_t := 0.0
 var _ignorar_raton_hasta := 0
+var _mirar_personajes := 0.0       # s hasta volver a mirar quién hay
 var _fov_apuntando := -1.0         # los de apuntar() si los da; si no, apuntar_fov y apuntar_sensibilidad
 var _sensibilidad_apuntando := -1.0
 
@@ -80,7 +81,16 @@ func seguir(nuevo: Node3D, sobre_los_pies: float, a_distancia: float) -> void:
 	_brazo.clear_excluded_objects()
 	if objetivo is CollisionObject3D:
 		_brazo.add_excluded_object((objetivo as CollisionObject3D).get_rid())
+	_atravesar_personajes()
 	global_position = _punto_objetivo()
+
+
+## El brazo no choca con los demás: si no, con alguien pegado detrás la cámara se mete dentro del propio. Se repite cada poco
+## porque en red van llegando y yéndose.
+func _atravesar_personajes() -> void:
+	_mirar_personajes = 0.2
+	for p: Node in get_tree().get_nodes_in_group(&"personajes"):
+		_brazo.add_excluded_object((p as CollisionObject3D).get_rid())
 
 
 ## Se pone detrás de un personaje que mira hacia "giro" (rad) y vuelve a coger el ratón.
@@ -150,6 +160,9 @@ func _acercar(cuanto: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_mirar_personajes -= delta
+	if _mirar_personajes <= 0.0:
+		_atravesar_personajes()
 	if is_instance_valid(objetivo) and objetivo.is_inside_tree():     # en red, el de un jugador que se va desaparece
 		global_position = global_position.lerp(_punto_objetivo(), 1.0 - exp(-seguimiento * delta))
 	if not bloqueada:
