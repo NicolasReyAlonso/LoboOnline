@@ -21,6 +21,12 @@ Ninguno apuntado.
 - [ ] Cambiar esas dos «canciones» por música propia (las rutas y por dónde empiezan, en `Musica.TEMAS`).
 - [ ] Un premio en el mirador de la torre del reloj: se llega por los tejados y no hay nada.
 
+- [x] Menús con mando: la cruceta llega a todo en el menú principal, la sala en red, el clásico, el selector y los volúmenes
+  (`TemaLobo.vecino` / `unir_fila`, prueba `prueba_foco`); B vuelve atrás en la sala en red; la lista de salas y la de la
+  votación conservan el foco al redibujarse. Pendiente: probar la votación con mando en una partida real.
+- [ ] Campos de texto con mando (nombre, código de sala, IP, servidor): no se pueden rellenar sin teclado; haría falta un teclado
+  en pantalla.
+
 ## Personajes
 - [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el
   cuerpo al caer derribado (ver «Sonido» en el README, prueba `prueba_sonido`). Pendiente: oírlo y ajustar; el elfo
@@ -36,6 +42,10 @@ Ninguno apuntado.
   (`personajes/vidente/mazo/`, `prueba_mazo`). Las caras son diseños preliminares (`mazo/hacer_cartas.py`). Pendiente:
   probarlo en red (sobre todo el teletransporte y el cambio de sitio) y en el móvil (elegir tocando). La guardia de
   Papá Noel no para el resbalón (decidido); el escudo de Baltasar sí.
+- [x] Vidente: el teletransporte ya funciona en los tejados (`sitio_teleporte` sube los pies lo que cuesta el solape de la
+  cápsula con la cuesta; `prueba_mazo`). Pendiente: probarlo en una casa real del pueblo y en red.
+- [x] Lobo: el rugido aturde 3 s (`aturdimiento_rugido`) a todo el que esté a 6 m o menos (`prueba_rugido`). Pendiente: pasar
+  `prueba_juego` y `prueba_lobo_albino`, y probarlo en red.
 - [ ] Bruja: poción verde.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
