@@ -415,11 +415,13 @@ func _soltar_pocion(desde := Vector3.INF, v := Vector3.ZERO, cual := "") -> void
 	p.reset_physics_interpolation()
 	p.lanzar(v)
 	p.rota.connect({"azul": _estallido_azul, "verde": _estallido_verde}.get(cual, _estallido))
+	if cual == "roja":
+		EfectosPocion.poner(p, radio_estallido)
 	sonar(&"pocion_lanzar", desde, -2.0)
 	_gastar(cual)
 
 
-# la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
+# la poción roja empuja lo que haya cerca y hace daño; los efectos (fuego, cristales, anillo, quemadura), EfectosPocion
 func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 	pocion_rota.emit(donde, normal)
 	sonar(&"pocion_roja", donde)
@@ -442,7 +444,6 @@ func _estallido(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 			empujar(rb, ((d / maxf(dist, 0.01)) * f + Vector3.UP * f * 0.5) * rb.mass)
 	if donde.distance_to(global_position) < 8.0:
 		sacudida.emit(0.03, 0.3)
-	_mancha(donde, normal, Color(0.8, 0.05, 0.08, 0.9), 0.45)
 
 
 # la azul cura a todos los que estén cerca, también a ella

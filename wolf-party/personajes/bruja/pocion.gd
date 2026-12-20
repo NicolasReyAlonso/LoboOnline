@@ -13,6 +13,7 @@ var suelo := 0.0
 var excluir: Array[RID] = []         # contra quién no choca (quien la lanza)
 var velocidad := Vector3.ZERO
 var giro := Vector3.RIGHT
+var golpeado: Object                 ## contra qué se ha roto (null si ha sido contra el suelo); se sabe al emitir "rota"
 var _t := 0.0
 
 
@@ -39,6 +40,7 @@ func _physics_process(delta: float) -> void:
 	var rayo := PhysicsRayQueryParameters3D.create(antes, despues, 1, excluir)
 	var choque := get_world_3d().direct_space_state.intersect_ray(rayo)
 	if not choque.is_empty():
+		golpeado = choque.collider
 		_romper(choque.position, choque.normal)
 	elif despues.y <= suelo and velocidad.y < 0.0:
 		var k := clampf((antes.y - suelo) / maxf(antes.y - despues.y, 0.0001), 0.0, 1.0)

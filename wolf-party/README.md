@@ -226,8 +226,12 @@ y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
   lleva. Las imágenes y el modelo verde los saca `hacer_pociones.py`, en la misma carpeta (Python sin nada más).
 - Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde se va (de espaldas si es
   hacia atrás) y `torso.gd` contragira el tronco. No hay animaciones propias de andar de lado.
-- Al romperse empuja las cajas (grupo `empujable`) y deja una mancha provisional. Los efectos de verdad se cuelgan de la
-  señal `pocion_rota(posicion, normal)` de la bruja.
+- Al romperse empuja las cajas (grupo `empujable`). Los efectos de la roja (`personajes/bruja/efectos_pocion.gd`, en todos
+  los equipos): brasas en vuelo; al romperse, destello y luz, bola de fuego, cristales, gotas y humo; un anillo de fuego que
+  se abre por el suelo hasta `radio_estallido` (lo que alcanza el daño) y una quemadura con borde de brasas que se enfría y
+  se va en 4,5 s. La quemadura va donde se rompe (suelo o pared); contra un personaje, al suelo de debajo. Lo prueba
+  `prueba_pocion_roja`. La azul y la verde siguen con su mancha. Más efectos se pueden colgar de la señal
+  `pocion_rota(posicion, normal)` de la bruja.
 - Fuerza, ángulo, espera y estallido: `personajes/bruja/bruja.tscn`, grupo «Pociones». La cámara al hombro: grupo
   «Apuntando» de `comun/camara_tercera_persona.gd`.
 - La pose de apuntar, el tiro corto y el salto desde la escoba se generan al cargar (`bruja.gd`,
@@ -631,6 +635,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /ruta/para/fotos   # la estela de las garras del lobo; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cartas.tscn -- /ruta/para/fotos    # los efectos de las cartas de la vidente; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pocion_roja.tscn -- /ruta/para/fotos    # los efectos de la poción roja; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mazo.tscn -- /ruta/para/fotos      # el mazo de la vidente: la mano, elegir, los cinco tipos y el mazo en la pantalla; vale con --headless
 ```
 ```bash

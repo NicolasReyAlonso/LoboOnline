@@ -56,7 +56,9 @@ Ninguno apuntado.
 - [x] `controles_tactiles.gd:98`: error en el cliente al empezar una partida en red (el objetivo de la cámara ya estaba
   borrado); ahora se mira con `is_instance_valid`. Probado con `prueba_red` en local (`--wp-tactil`). De paso,
   `efectos_carta.gd` (`_donde_poner`) ya no da error si la vidente se borra con una carta en el aire.
-- [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
+- [x] Bruja: efectos de la poción roja (`efectos_pocion.gd`, `prueba_pocion_roja`): brasas en vuelo, fogonazo, fuego,
+  cristales, gotas, humo, anillo de fuego hasta el radio del daño y quemadura. Pendiente: verlo en el pueblo de noche y en
+  red, y medir el coste con varias a la vez. Y decidir la espera entre pociones (en el código, `espera_tiro` = 1,5 s).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
 - [ ] Elfo: efectos de la azada y del aturdimiento (los sonidos ya están).
