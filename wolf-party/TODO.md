@@ -50,9 +50,12 @@ Ninguno apuntado.
   la pantalla para elegir, como el mazo de la vidente (`comun/veneno.gd`, `personajes/bruja/pociones/`, `prueba_veneno`).
   Las imágenes son diseños preliminares (`hacer_pociones.py`). Pendiente: equilibrarla (daño, duración y cuántas hay), un
   sonido propio (ahora es el de la azul, más grave) y probar a elegir tocando en el móvil.
-- [ ] Pruebas que fallan por otras cosas: `prueba_pueblo` (el cazador no acierta a la campana de la reja, 2 fallos) y `prueba_juego`
-  (espera ocho fichas y con Cupido ya son nueve).
-- [ ] `controles_tactiles.gd:98`: error en el cliente al empezar una partida en red (la cámara anterior ya no existe).
+- [x] Pruebas que fallaban: `prueba_juego` ya espera nueve fichas. `prueba_pueblo` pasa entera (0 fallos, el cazador toca la
+  campana en las tres pasadas): no se ha podido reproducir; si vuelve a fallar, mirar la foto `apunta_campana_cazador`.
+  Tras bajar cambios con clases nuevas hay que pasar `godot --headless --path . --import` antes de las pruebas, o no compilan.
+- [x] `controles_tactiles.gd:98`: error en el cliente al empezar una partida en red (el objetivo de la cámara ya estaba
+  borrado); ahora se mira con `is_instance_valid`. Probado con `prueba_red` en local (`--wp-tactil`). De paso,
+  `efectos_carta.gd` (`_donde_poner`) ya no da error si la vidente se borra con una carta en el aire.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.

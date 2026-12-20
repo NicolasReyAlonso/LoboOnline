@@ -89,9 +89,9 @@ static func poner(carta: Node3D) -> void:
 
 # los efectos sueltos van al padre del personaje (el mapa), que la carta se clava en cosas que se van
 static func _donde_poner(carta: Node3D) -> Node:
-	var v: Object = carta.autor
-	if is_instance_valid(v) and v is Node and (v as Node).get_parent():
-		return (v as Node).get_parent()
+	# la vidente puede estar ya borrada: se mira antes de guardarla en una variable con tipo
+	if is_instance_valid(carta.autor) and carta.autor is Node and (carta.autor as Node).get_parent():
+		return (carta.autor as Node).get_parent()
 	return carta.get_tree().current_scene if carta.is_inside_tree() else null
 
 

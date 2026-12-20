@@ -95,7 +95,8 @@ func _camara_activa() -> CamaraTerceraPersona:
 	while n and not n is CamaraTerceraPersona:
 		n = n.get_parent()
 	var cam := n as CamaraTerceraPersona
-	if cam == null or cam.bloqueada or not cam.objetivo is Personaje:
+	# el objetivo puede estar ya borrado (al empezar una partida en red se cambia de personaje)
+	if cam == null or cam.bloqueada or not is_instance_valid(cam.objetivo) or not cam.objetivo is Personaje:
 		return null
 	return cam
 
@@ -148,7 +149,7 @@ func _input(event: InputEvent) -> void:
 				var radio := RADIO_JOYSTICK * _lienzo.size.y
 				_poner_joystick(((event.position - _joy_centro) / radio).limit_length(1.0))
 			"mirar":
-				if _camara:
+				if is_instance_valid(_camara):
 					_camara.girar(event.relative * SENSIBILIDAD)
 		get_viewport().set_input_as_handled()
 

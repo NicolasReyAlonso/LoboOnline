@@ -2,3 +2,6 @@ Backend/node_modules
 .DS_Store
 builds/
 __pycache__/
+
+# capturas del addon Godot MCP
+wolf-party/addons/godot_mcp/cache/
