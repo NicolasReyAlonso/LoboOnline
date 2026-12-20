@@ -4,20 +4,26 @@ extends Personaje
 ## aquí van su montaje (ropa que casi flota, ojos, carta en la mano, bola y vela), sus animaciones y el ataque:
 ##
 ##   clic der. / LT   apuntar (cámara al hombro; la carta aparece en la mano junto a la mejilla)
-##   clic izq. / RT   lanzar la carta, recta y rápida, al centro de la pantalla: se clava donde da
-##   cargador de CARGADOR cartas; se reponen solas, una cada reponer_s segundos
+##   clic izq. / RT   lanzar la carta elegida, recta y rápida, al centro de la pantalla: se clava donde da
+##   rueda / cruceta  elegir la carta de la mano (en el mazo de abajo a la derecha, la elegida va levantada; en el móvil,
+##                    tocándola)
+##
+## Mano de cartas (Mazo): hasta max_cartas, y se gastan. Empieza con cartas_al_empezar, al anochecer le llegan
+## cartas_por_noche (grupo "nueva_noche") y por las casas se encuentran cartas sueltas (Hallazgo &"carta"). Cada una sale al
+## azar (Mazo.PROBABILIDAD) y hace lo suyo al clavarse (_al_clavar): daño, resbalón (ragdoll resbalo_s, Personaje.resbalar),
+## aturdir (aturdir_s), revelación (lo que era la bola: solo ella lo ve como es, ReglasPartida) y teletransporte (va donde
+## dé; si es un personaje, se cambian de sitio). Los tipos solo los sabe ella: en vuelo todos ven el dorso, y en las copias
+## de la red la mano solo vale por cuántas hay.
 ##   en el aire, contra un canto: se agarra sola (Personaje, «bordillos»). Colgada, Espacio / A sube y Ctrl / B suelta.
 ##   En el canto ni apunta ni lanza (las dos manos agarradas)
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente, como el cazador: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd) y se inclina con la cámara.
 ##
-## Bola de cristal (se encuentra por las casas): con ella, clic izq. / RT sin apuntar mira lo que es de verdad el que
-## tenga delante (a INSPECCION_RADIO m como mucho), una vez al día (vuelve al amanecer: nuevo_dia). Le sale una nube de
-## humo encima, que ven todos; la señal "inspeccion" se emite en todos los equipos y en una partida ReglasPartida hace que
-## solo ella lo vea como es y le avisa a él. La vela (también por las casas) la salva de noche fuera de la cama (Fase 3).
-## Las dos van montadas en las palmas, ocultas: accesorio("bola" | "vela", true) las enseña y punto_efecto(...) da dónde
-## poner los efectos.
+## Revelación: le sale una nube de humo encima, que ven todos; la señal "inspeccion" se emite en todos los equipos y en una
+## partida ReglasPartida hace que solo ella lo vea como es y le avisa a él. La vela (por las casas) la salva de noche fuera
+## de la cama (Fase 3). La bola y la vela van montadas en las palmas, ocultas: accesorio("bola" | "vela", true) las enseña
+## y punto_efecto(...) da dónde poner los efectos (la bola ya no se usa).
 ##
 ## Árbol de animación (montado en _crear_arbol):
 ##   output <- arriba (Blend2, de cintura para arriba) <- estados (piernas: suelo, saltar, caer, aterrizar, caerse,
@@ -27,7 +33,8 @@ extends Personaje
 
 signal carta_lanzada(carta: Node3D)                                       ## para colgar efectos
 signal objeto_recogido(que: StringName)
-signal inspeccion(objetivo: Personaje)   ## ha mirado con la bola lo que es "objetivo" (en todos los equipos)
+signal inspeccion(objetivo: Personaje)   ## le ha dado con la carta de revelación a "objetivo" (en todos los equipos)
+signal mano_cambiada                     ## han entrado o salido cartas, o ha elegido otra
 signal carta_clavada(posicion: Vector3, normal: Vector3, quien: Node)
 
 const Montaje = preload("montaje.gd")
@@ -43,8 +50,6 @@ const ATERRIZAJE_FIN := 0.533
 const SUELTA_S := 0.12               ## lanzar_carta: la carta sale de la mano
 const REPUESTA_S := 0.42             ## lanzar_carta: la siguiente ya está en la mano
 const ENCARADA_S := 0.2              ## encarar_carta: ya se puede lanzar
-const INSPECCION_RADIO := 3.0        ## m: a quién puede mirar con la bola
-const BOLA_S := 1.6                  ## s que enseña la bola al mirar con ella
 
 const ESTADOS := ["suelo", "saltar", "caer", "aterrizar", "caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir",
 	"encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
@@ -58,11 +63,14 @@ const BRAZOS := ["encarar_carta", "apuntar_carta", "lanzar_carta"]
 const DESPUES := {"encarar_carta": "apuntar_carta", "lanzar_carta": "apuntar_carta"}
 
 @export_group("Cartas")
-@export var cargador := 5
-@export var reponer_s := 0.8         ## s por carta que se repone
+@export var max_cartas := 10         ## las que caben en la mano
+@export var cartas_al_empezar := 5
+@export var cartas_por_noche := 2
 @export var rapidez_carta := 30.0    ## m/s
-@export var danio_carta := 18.0
-@export var empuje_carta := 2.0      ## m/s
+@export var danio_carta := 12.0      ## la de daño
+@export var aturdir_s := 5.0         ## la de aturdir
+@export var resbalo_s := 3.0         ## la del plátano: s en el suelo
+@export var empuje_carta := 2.0      ## m/s (daño y aturdir)
 @export var alcance := 150.0         ## m hasta donde se busca el punto de mira
 @export var fov_apuntar := 52.0
 @export var sensibilidad_apuntar := 0.6
@@ -70,9 +78,10 @@ const DESPUES := {"encarar_carta": "apuntar_carta", "lanzar_carta": "apuntar_car
 var montaje: Dictionary
 var torso := Torso.new()
 var arbol: AnimationTree
-var cartas := 5
-var recogidos: Array[StringName] = []  ## &"bola" y &"vela", si las ha encontrado
-var inspeccion_hoy := false          ## ya ha mirado con la bola hoy (vuelve al amanecer)
+var mano: Array[StringName] = []     ## las cartas que lleva (tipos del Mazo; en las copias de la red no valen, solo cuántas)
+var seleccion := 0                   ## la que va a lanzar (índice en mano)
+var cartas := 0                      ## cuántas lleva (mano.size())
+var recogidos: Array[StringName] = []  ## &"vela", si la ha encontrado
 var brazos := ""                     ## "" (nada: manda la animación de las piernas) o una de BRAZOS
 var apuntando := false
 
@@ -80,16 +89,16 @@ var _estado := "suelo"
 var _brazos_t := 0.0
 var _soltada := false
 var _pendiente := false              # se pulsó lanzar antes de tener la carta lista
-var _reponer_t := 0.0
+var _lanzando: StringName = &""      # la que está saliendo de la mano
+var _hud: MazoHud
 var _piernas := 0.0
 var _de_espaldas := false
 var _arriba := 0.0
 var _levantandose := -1.0
-var _bola_t := -1.0
 
 
 func _preparar_modelo() -> void:
-	add_to_group(&"nuevo_dia")
+	add_to_group(&"nueva_noche")
 	var zancadas := {}
 	for m in Marchas.NOMBRES:
 		zancadas[m] = VELOCIDADES[m] * anim_player.get_animation(m).length
@@ -102,7 +111,7 @@ func _preparar_modelo() -> void:
 	lib.add_animation(&"aturdido", Mareo.crear(anim_player.get_animation(&"reposo"), montaje.esqueleto, MAREO))
 	anim_player.add_animation_library(&"extra", lib)
 	_crear_arbol()
-	cartas = cargador
+	_dar_cartas(cartas_al_empezar)
 
 
 # filtra un nodo de mezcla a las pistas de "Spine" y lo que cuelga de él (también la carta)
@@ -226,11 +235,6 @@ func _bloqueado() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_actualizar_brazos(delta)
-	if _bola_t >= 0.0:
-		_bola_t += delta
-		if _bola_t >= BOLA_S:
-			_bola_t = -1.0
-			accesorio("bola", false)
 	super(delta)
 	Montaje.estela(montaje, velocity)
 	_arbol_en_bordillo(arbol, delta)
@@ -258,15 +262,6 @@ func _actualizar_brazos(delta: float) -> void:
 		if _levantandose >= levantarse_s:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
-
-	# el cargador se repone solo
-	if cartas < cargador:
-		_reponer_t += delta
-		if _reponer_t >= reponer_s:
-			_reponer_t = 0.0
-			cartas += 1
-	else:
-		_reponer_t = 0.0
 
 	if brazos == "lanzar_carta" and not _soltada and _brazos_t >= SUELTA_S:
 		_soltada = true
@@ -314,11 +309,6 @@ func _actualizar_brazos(delta: float) -> void:
 func _accion_pulsada(cual: StringName) -> void:
 	if en_bordillo():
 		return
-	if cual == &"accion_principal" and not apuntando and puede_inspeccionar():
-		var o := a_quien_inspecciona()
-		if o:
-			en_todos(&"_inspeccionar", [o.get_path()])
-		return
 	if cual != &"accion_principal" or not apuntando or _levantandose >= 0.0:
 		return
 	if _lista():
@@ -329,12 +319,19 @@ func _accion_pulsada(cual: StringName) -> void:
 
 func _lanzar() -> void:
 	_pendiente = false
-	cartas -= 1
+	_lanzando = &""
+	if not mano.is_empty():
+		var i := clampi(seleccion, 0, mano.size() - 1)
+		_lanzando = mano[i]
+		mano.remove_at(i)
+		cartas = mano.size()
+		seleccion = clampi(i, 0, maxi(mano.size() - 1, 0))
+		mano_cambiada.emit()
 	_poner_brazos("lanzar_carta")
 
 
 func metodos_red() -> Array[StringName]:
-	return [&"_lanzar", &"_soltar_carta", &"_inspeccionar", &"_gastar_vela"]
+	return [&"_lanzar", &"_soltar_carta", &"_inspeccionar", &"_gastar_vela", &"_destello_teleporte"]
 
 
 ## Lo que lo delata si lo ven (ReglasPartida).
@@ -348,7 +345,7 @@ func propiedades_red() -> Array[StringName]:
 
 
 func info_red() -> String:
-	return "brazos=%s cartas=%d objetos=%s%s" % [brazos, cartas, ",".join(recogidos), " INSPECCION_HOY" if inspeccion_hoy else ""]
+	return "brazos=%s mano=%s sel=%d objetos=%s" % [brazos, ",".join(mano), seleccion, ",".join(recogidos)]
 
 
 # el hueso Carta (la de la mano), en el mundo
@@ -362,16 +359,21 @@ func _soltar_carta(desde: Vector3, dir: Vector3) -> void:
 	var c := Carta.new()
 	c.name = "Carta"
 	c.rapidez = rapidez_carta
-	c.danio = danio_carta
-	c.empuje = empuje_carta
+	c.tipo = _lanzando if not es_copia() else &""
+	c.danio = danio_carta if c.tipo == &"danio" else 0.0
+	c.aturde = aturdir_s if c.tipo == &"aturdir" else 0.0
+	c.empuje = empuje_carta if c.tipo in [&"danio", &"aturdir"] else 0.0
 	c.autor = self
 	c.excluir = [get_rid()]
 	get_parent().add_child(c)
 	c.lanzar(desde, dir)
 	EfectosCarta.poner(c)
+	var tipo := c.tipo
 	c.clavada.connect(func(p: Vector3, n: Vector3, q: Node) -> void:
 		carta_clavada.emit(p, n, q)
-		Sonidos.tocar(&"carta_clavada", p, -3.0))
+		Sonidos.tocar(&"carta_clavada", p, -3.0)
+		if not es_copia():
+			_al_clavar(tipo, p, n, q, dir))
 	carta_lanzada.emit(c)
 	sonar(&"carta_lanzar", desde, -2.0)
 	sacudida.emit(0.008, 0.1)
@@ -413,29 +415,130 @@ func _encarar(dir: Vector3, delta: float) -> void:
 	modelo.rotation.y = lerp_angle(modelo.rotation.y, rumbo + _piernas, 1.0 - exp(-18.0 * delta))
 
 
-# --- bola de cristal y vela ----------------------------------------------------------------------------------------
+# --- la mano de cartas (Mazo) -------------------------------------------------------------------------------------
 
-func puede_inspeccionar() -> bool:
-	return recogidos.has(&"bola") and not inspeccion_hoy and _bola_t < 0.0 and _levantandose < 0.0 and cama == null \
-		and not esta_derribado() and not esta_aturdido()
+## Le entran "n" cartas al azar, las que quepan (en todos los equipos: al empezar, cada noche y al recoger una suelta).
+func _dar_cartas(n: int) -> void:
+	var antes := mano.size()
+	for i in n:
+		if mano.size() >= max_cartas:
+			break
+		mano.append(Mazo.al_azar())
+	cartas = mano.size()
+	if cartas != antes:
+		mano_cambiada.emit()
 
 
-## El personaje vivo más cercano que tenga delante, a INSPECCION_RADIO m como mucho (o null).
-func a_quien_inspecciona() -> Personaje:
-	var frente := Vector3(sin(modelo.global_rotation.y), 0.0, cos(modelo.global_rotation.y))
-	var mejor: Personaje = null
-	var menos := INF
-	for par in golpeables_cerca(global_position, INSPECCION_RADIO):
-		var o := par[0] as Personaje
-		if o == null or o.get(&"muerto"):
+## Anochece: le llegan cartas_por_noche (lo llama CicloDia, grupo "nueva_noche").
+func nueva_noche() -> void:
+	if not muerto:
+		_dar_cartas(cartas_por_noche)
+
+
+## Elige la carta "i" de la mano (desde el mazo de la pantalla, tocándola).
+func elegir(i: int) -> void:
+	if mano.is_empty():
+		return
+	seleccion = clampi(i, 0, mano.size() - 1)
+	mano_cambiada.emit()
+
+
+## La que va a lanzar (o &"" sin cartas).
+func elegida() -> StringName:
+	return mano[clampi(seleccion, 0, mano.size() - 1)] if not mano.is_empty() else &""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	super(event)                        # interactuar, correr fijo, lanzar y apuntar
+	if not controlable or mano.size() < 2:
+		return
+	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
+		if event.is_action_pressed(par[0]):
+			elegir(wrapi(seleccion + par[1], 0, mano.size()))
+			get_viewport().set_input_as_handled()
+
+
+## El mazo de la pantalla (MazoHud), para el marcador.
+func panel_hud() -> Control:
+	if _hud == null or not is_instance_valid(_hud):
+		_hud = MazoHud.new(self)
+	return _hud
+
+
+func _exit_tree() -> void:
+	if _hud and is_instance_valid(_hud) and _hud.get_parent() == null:
+		_hud.free()
+
+
+# (dueña) lo que hace la carta "tipo" al clavarse en "quien" (el daño y el aturdimiento ya los ha hecho la carta)
+func _al_clavar(tipo: StringName, punto: Vector3, normal: Vector3, quien: Node, dir: Vector3) -> void:
+	var otro := quien as Personaje
+	if otro and otro.muerto:
+		otro = null
+	match tipo:
+		&"resbalo":
+			if otro:
+				efecto(otro, &"resbalar", [resbalo_s, dir * 3.0])
+		&"revelar":
+			if otro and otro != self:
+				en_todos(&"_inspeccionar", [otro.get_path()])
+		&"teleporte":
+			_teleporte(punto, normal, otro, dir)
+
+
+# va donde ha dado la carta: a un personaje, se cambian de sitio (si está en el suelo derribado, solo va a su lado); a otra
+# cosa, al pie, del lado desde el que la ha lanzado
+func _teleporte(punto: Vector3, normal: Vector3, otro: Personaje, dir: Vector3) -> void:
+	var desde := global_position
+	var a := Vector3.INF
+	if otro and not otro.esta_derribado() and otro.cama == null:
+		a = otro.global_position
+		efecto(otro, &"teletransportar", [desde])
+	else:
+		a = sitio_teleporte(punto, normal if not otro else -dir)
+	if a == Vector3.INF:
+		return
+	teletransportar(a)
+	en_todos(&"_destello_teleporte", [desde, a])
+
+
+## Dónde quedarse de pie si la carta da en "punto" (de normal "normal"): un poco hacia fuera, en el suelo de debajo, donde
+## quepa. Vector3.INF si no hay sitio (debajo no hay suelo).
+func sitio_teleporte(punto: Vector3, normal: Vector3) -> Vector3:
+	var espacio := get_world_3d().direct_space_state
+	var fuera := Vector3(normal.x, 0.0, normal.z)
+	fuera = fuera.normalized() if fuera.length_squared() > 0.01 else Vector3.ZERO
+	var forma := _forma()
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = forma.shape
+	consulta.exclude = [get_rid()]
+	consulta.collision_mask = collision_mask
+	consulta.margin = 0.02
+	var radio := (forma.shape as CapsuleShape3D).radius if forma.shape is CapsuleShape3D else 0.4
+	for paso in 6:
+		var base := punto + fuera * (radio + 0.08 + 0.2 * paso)
+		if normal.y < -0.5:                             # un techo: debajo
+			base = punto + Vector3.DOWN * 1.0
+		var rayo := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 0.4, base + Vector3.DOWN * 30.0, collision_mask, [get_rid()])
+		var suelo := espacio.intersect_ray(rayo)
+		if suelo.is_empty():
 			continue
-		var d := o.global_position - global_position
-		d.y = 0.0
-		if (d.length() < 0.6 or d.normalized().dot(frente) > 0.5) and par[1] < menos:
-			menos = par[1]
-			mejor = o
-	return mejor
+		var pies: Vector3 = suelo.position + Vector3.UP * 0.02
+		consulta.transform = Transform3D(forma.global_basis, pies + Vector3.UP * 0.06 + (forma.global_position - global_position))
+		if espacio.intersect_shape(consulta, 1).is_empty():
+			return pies
+	return Vector3.INF
 
+
+# los destellos de irse y llegar (en todos los equipos)
+func _destello_teleporte(desde: Vector3, hasta: Vector3) -> void:
+	EfectosCarta.teleporte(get_parent(), desde)
+	EfectosCarta.teleporte(get_parent(), hasta)
+	Sonidos.tocar(&"teleporte", desde + Vector3.UP, -4.0)
+	Sonidos.tocar(&"teleporte", hasta + Vector3.UP, -2.0)
+
+
+# --- la vela ------------------------------------------------------------------------------------------------------
 
 func tiene_vela() -> bool:
 	return recogidos.has(&"vela")
@@ -445,16 +548,8 @@ func _gastar_vela() -> void:
 	recogidos.erase(&"vela")
 
 
-## Un día nuevo: puede volver a mirar con la bola (lo llama el amanecer, grupo "nuevo_dia").
-func nuevo_dia() -> void:
-	inspeccion_hoy = false
-
-
-# mira con la bola lo que es el de "ruta" (lo decide el dueño y se hace en todos: en_todos)
+# la carta de revelación le ha dado al de "ruta" (lo decide la dueña y se hace en todos: en_todos)
 func _inspeccionar(ruta: NodePath) -> void:
-	inspeccion_hoy = true
-	_bola_t = 0.0
-	accesorio("bola", true)
 	sonar(&"inspeccion", Vector3.INF, -6.0, false, true)    # flojo: que no la delate de lejos
 	var o := get_node_or_null(ruta) as Personaje
 	if o == null:
@@ -552,9 +647,9 @@ func esta_apuntando() -> bool:
 	return apuntando
 
 
-## Sin cartas: lo que falta para la siguiente.
+## Las cartas no se reponen solas.
 func recarga() -> float:
-	return 1.0 - _reponer_t / reponer_s if cartas <= 0 else 0.0
+	return 0.0
 
 
 func mira() -> Dictionary:
@@ -562,50 +657,47 @@ func mira() -> Dictionary:
 
 
 func municion() -> String:
-	return "Cartas  %d / %d" % [cartas, cargador]
+	return "Cartas  %d / %d" % [cartas, max_cartas]
 
 
-# --- la bola de cristal y la vela, que se encuentran por las casas. De momento solo las lleva ------------------------
+# --- lo que se encuentra por las casas: cartas sueltas y la vela ---------------------------------------------------
 
 func puede_recoger(que: StringName) -> bool:
-	return que in [&"bola", &"vela"] and not recogidos.has(que)
+	return (que == &"vela" and not recogidos.has(que)) or (que == &"carta" and cartas < max_cartas)
 
 
 func recoger(que: StringName) -> bool:
 	if not puede_recoger(que):
 		return false
-	recogidos.append(que)
+	if que == &"carta":
+		_dar_cartas(1)
+	else:
+		recogidos.append(que)
 	objeto_recogido.emit(que)
 	return true
 
 
 func objetos() -> String:
-	var t := PackedStringArray()
-	if recogidos.has(&"bola"):
-		t.append("Bola de cristal" + (" (usada hoy)" if inspeccion_hoy else ""))
-	if recogidos.has(&"vela"):
-		t.append("Vela")
-	return " · ".join(t)
+	return "Vela" if recogidos.has(&"vela") else ""
 
 
 func aviso() -> String:
 	if apuntando and cartas <= 0:
-		return "Sin cartas: se reponen solas"
-	if not apuntando and apuntado == null and puede_inspeccionar() and a_quien_inspecciona():
-		return "Clic izq. / RT: mirar con la bola lo que es"
+		return "Sin cartas: se encuentran por las casas, y cada noche llegan dos"
 	return super()
 
 
 func info() -> String:
-	return super() + "\nbrazos: %s (%.2f s)   cartas: %d / %d" % [brazos if brazos != "" else "-", _brazos_t, cartas,
-		cargador]
+	return super() + "\nbrazos: %s (%.2f s)   cartas: %d / %d (%s)" % [brazos if brazos != "" else "-", _brazos_t, cartas,
+		max_cartas, Mazo.nombre(elegida())]
 
 
 func recolocar(donde: Transform3D) -> void:
 	super(donde)
 	recogidos.clear()
-	inspeccion_hoy = false
-	_bola_t = -1.0
+	mano.clear()
+	seleccion = 0
+	_dar_cartas(cartas_al_empezar)
 	accesorio("bola", false)
 	_levantandose = -1.0
 	_estado = "suelo"

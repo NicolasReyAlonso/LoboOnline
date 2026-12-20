@@ -62,7 +62,7 @@ var minimapa := Minimapa.new()          ## dónde está cada uno (y, para los lo
 var terminada := false                  ## ya ha ganado alguien
 var _delatados := {}                    # peers que se han delatado ante mí (los veo como son) -> true
 var _saben := {}                        # (servidor) peer -> {peer de cada testigo que le ha visto: true}
-var _vistos := {}                       # (si soy la vidente) peers que he mirado con la bola: los veo como son
+var _vistos := {}                       # (si soy la vidente) peers a los que he dado con la carta de revelación: los veo como son
 var _ventana := {}                      # (servidor) Personaje -> s que aún cuenta lo último que ha empezado
 var _mirar_t := 0.0
 var _sin_dano := {}                     # (servidor) lobo -> [vida que tenía, s que lleva sin perderla]
@@ -352,14 +352,14 @@ func _delatado(peer: int) -> void:
 	_avisar("¡Has visto a %s usar su habilidad! Es: %s" % [_nick(peer), Red.ficha(rol(peer)).nombre], &"partida_descubres")
 
 
-# --- la bola de la vidente ---------------------------------------------------------------------------------------------
+# --- la carta de revelación de la vidente ---------------------------------------------------------------------------------------------
 
-# en todos: "vidente" ha mirado con la bola a "objetivo". Solo ella lo ve desde ahora como es; a él se le avisa
+# en todos: la carta de revelación de "vidente" le ha dado a "objetivo". Solo ella lo ve desde ahora como es; a él se le avisa
 func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
 	if es_mio(vidente):
 		_vistos[peer_de(objetivo)] = true
-		NubeRevelar.lanzar(objetivo, _vestir.bind(objetivo), false)   # la nube morada de la bola ya lo tapa
-		_avisar("La bola te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre],
+		NubeRevelar.lanzar(objetivo, _vestir.bind(objetivo), false)   # la nube morada de la revelación ya lo tapa
+		_avisar("La carta te enseña lo que es %s: %s" % [_nick(peer_de(objetivo)), Red.ficha(rol_de(objetivo)).nombre],
 			&"partida_descubres")
 	elif es_mio(objetivo):
 		_avisar("¡La vidente te ha descubierto! Sabe lo que eres.", &"partida_delatado")

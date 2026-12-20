@@ -6,7 +6,7 @@ extends Control
 ##
 ## Los lobos (y el lobo albino) ven además quién es lobo: a los que se les ve como lobos les sale un aro rojo. Es lo
 ## mismo que se ve en el pueblo (ReglasPartida.parece_lobo_aqui): los lobos se ven entre ellos y al albino como a uno
-## más, y él a ellos; los demás no lo saben, salvo de quien se haya delatado ante ellos o hayan mirado con la bola.
+## más, y él a ellos; los demás no lo saben, salvo de quien se haya delatado ante ellos o les haya dado la carta de revelación de la vidente.
 ##
 ## El fondo es una foto del pueblo desde arriba que se hace una vez, al cargar el mapa (antes de que aparezca nadie),
 ## con una cámara ortogonal en un SubViewport que comparte el mundo del mapa.

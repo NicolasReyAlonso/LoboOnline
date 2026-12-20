@@ -31,6 +31,11 @@ Ninguno apuntado.
   en red y con el ragdoll (muere destellando).
 - [x] Vidente: efectos de las cartas (estela, chispazo con runas y humo; `efectos_carta.gd`, `prueba_cartas`). Pendiente:
   verlo en el pueblo y en red.
+- [x] Vidente: mazo de cartas (mano de hasta 10 que se gastan: empieza con 5, 2 cada noche y 4 sueltas al día por las
+  casas; daño, resbalón, aturdir, teletransporte y revelación; adiós a la bola). Mazo en la pantalla para elegir
+  (`personajes/vidente/mazo/`, `prueba_mazo`). Las caras son diseños preliminares (`mazo/hacer_cartas.py`). Pendiente:
+  probarlo en red (sobre todo el teletransporte y el cambio de sitio) y en el móvil (elegir tocando); decidir si la
+  guardia de Papá Noel debería parar el resbalón (ahora no lo para; el escudo de Baltasar sí).
 - [ ] Bruja: poción verde.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas

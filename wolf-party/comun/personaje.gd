@@ -21,6 +21,8 @@ extends CharacterBody3D
 signal sacudida(intensidad: float, duracion: float)  ## para que tiemble la cámara
 signal vida_cambiada(vida: float, maxima: float)
 signal derribado
+signal resbalado(s: float)                ## se ha caído de un resbalón (resbalar), en todos los equipos
+signal teletransportado                  ## ha aparecido en otro sitio (teletransportar), en su dueño
 signal levantado
 signal aturdido(segundos: float)      ## por un parry o un azadazo: ni se mueve ni actúa
 signal ha_muerto                      ## en partida: se ha quedado a 0 (ver _morir)
@@ -105,6 +107,7 @@ var levantarse_anim: StringName = &""
 var levantarse_s := 0.0
 var levantarse_error := 0.0               ## grados que le faltaban a esa animación para empezar como quedó el ragdoll
 var _derribado_t := -1.0                 # >= 0: en el suelo, desde hace tanto
+var _resbalado := false                  # en el suelo por un resbalón (resbalar): le siguen dando y no se levanta curado
 var _aturdido_t := 0.0                   # tras un golpe, un momento casi sin control: manda el empujón
 var _parado_t := 0.0                     # aturdir(): lo que le queda sin poder moverse ni actuar
 var _mandado := true
@@ -390,6 +393,11 @@ func vehiculo_restante() -> float:
 	return -1.0
 
 
+## Un panel suyo para el marcador (el mazo de la vidente), o null. Solo se enseña a quien lo juega.
+func panel_hud() -> Control:
+	return null
+
+
 ## La barra de estamina del marcador: {} si no tiene, o {"queda": 0 a 1, "marca": fracción con una raya, "agotado": bool}.
 func barra_estamina() -> Dictionary:
 	return {}
@@ -441,7 +449,7 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 		empuje *= Escudo.EMPUJE
 		aturde = 0.0
 	var nueva := vida
-	if not esta_derribado() and danio > 0.0:
+	if (not esta_derribado() or _resbalado) and danio > 0.0:
 		if vinculo:
 			vinculo.compartir(self, danio, _autor)
 		danio *= ReglasPartida.danio             # en partida, menos (cuatro zarpazos matan)
@@ -492,7 +500,7 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 		aturdir(aturde)
 	if danio <= 0.0:
 		return
-	var ya_derribado := esta_derribado()
+	var ya_derribado := esta_derribado() and not _resbalado
 	var perdida := vida - nueva
 	vida = nueva
 	vida_cambiada.emit(vida, vida_maxima)
@@ -503,6 +511,7 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 		return
 	_golpeado(danio, empuje)
 	if vida <= 0.0:
+		_resbalado = false                              # resbalado y a 0: ya es un derribo de verdad
 		_derribado_t = 0.0
 		_tumbarse()
 		derribado.emit()
@@ -550,7 +559,7 @@ func matar() -> void:
 ## Recupera vida. Derribado no: ya se levanta con la vida llena. En red solo cuenta en el servidor (se llega por
 ## curar_a() → Red.curar), que avisa a las copias.
 func curar(cuanto: float) -> void:
-	if not multiplayer.is_server() or esta_derribado() or vida >= vida_maxima:
+	if not multiplayer.is_server() or (esta_derribado() and not _resbalado) or vida >= vida_maxima:
 		return
 	vida = minf(vida + cuanto, vida_maxima)
 	vida_cambiada.emit(vida, vida_maxima)
@@ -577,13 +586,93 @@ func esta_aturdido() -> bool:
 	return _parado_t > 0.0
 
 
+## ¿En el suelo por un resbalón (y no por quedarse sin vida)?
+func esta_resbalado() -> bool:
+	return _resbalado and esta_derribado()
+
+
+# --- efectos de otros (cartas de la vidente): los propone quien los causa y los aplica el servidor ---------------------
+
+## Lo que "autor" le puede hacer a este personaje con efecto() además de golpearlo, y sus límites.
+const EFECTOS := [&"resbalar", &"teletransportar"]
+
+## (servidor; se llega por efecto() → Red.efecto) Le pasa "que" (uno de EFECTOS) con "args", en todos los equipos.
+func recibir_efecto(que: StringName, args: Array, _autor: Node = null) -> void:
+	if not multiplayer.is_server() or not que in EFECTOS or muerto:
+		return
+	if que == &"resbalar" and escudo:                    # como el aturdimiento: con escudo no se cae
+		return
+	if Red.activa():
+		_efecto_red.rpc(que, args)
+	_aplicar_efecto(que, args)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _efecto_red(que: StringName, args: Array) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and que in EFECTOS:
+		_aplicar_efecto(que, args)
+
+
+func _aplicar_efecto(que: StringName, args: Array) -> void:
+	match que:
+		&"resbalar":
+			resbalar(clampf(float(args[0]), 0.1, 6.0), (args[1] as Vector3).limit_length(10.0) if args.size() > 1 else Vector3.ZERO)
+		&"teletransportar":
+			if not es_copia():                          # lo mueve su dueño; las copias le siguen
+				teletransportar(args[0] as Vector3)
+
+
+## Le hace "que" a "n" (ver Personaje.EFECTOS). Como golpear(): en red, solo cuenta lo de quien lo hace de verdad.
+func efecto(n: Node, que: StringName, args: Array) -> void:
+	if not es_copia():
+		Red.efecto(self, n, que, args)
+
+
+## Se cae hecho un ragdoll "s" segundos, sin perder vida (un resbalón: la carta del plátano). Mientras, le siguen dando, y
+## si se queda a 0 es un derribo de verdad. Se levanta como de un derribo, pero con la vida que tenía. En la cama, nada.
+## Lo llama _aplicar_efecto en todos los equipos.
+func resbalar(s: float, empuje := Vector3.ZERO) -> void:
+	if esta_derribado() or muerto or cama:
+		return
+	if en_bordillo() and not es_copia():
+		_soltar_por_golpe()
+	if not es_copia():
+		velocity += empuje / peso
+	_resbalado = true
+	_derribado_t = maxf(derribado_s - s, 0.0)
+	_tumbarse()
+	sonar(&"resbalon", global_position + Vector3.UP * 0.2, 0.0, false, true)
+	resbalado.emit(s)
+
+
+## Aparece en "donde" (los pies) tal cual, sin perder nada (escudo, pareja): un teletransporte. Lo hace su dueño.
+func teletransportar(donde: Vector3) -> void:
+	if esta_derribado() or muerto:
+		return
+	if cama:
+		salir_de_la_cama()
+	if en_bordillo():
+		_soltar_por_golpe()
+	global_position = donde
+	velocity = Vector3.ZERO
+	_canto = {}
+	_agarre_espera = 0.0
+	fase = Fase.AIRE
+	_tiempo_en_aire = 0.0
+	reset_physics_interpolation()
+	teletransportado.emit()
+
+
 ## En red solo lo decide el servidor (pasado derribado_s), que avisa a todos.
 func _levantarse() -> void:
 	if Red.activa() and multiplayer.is_server():
 		_levantado_red.rpc()
 	_derribado_t = -1.0
-	vida = vida_maxima
-	vida_cambiada.emit(vida, vida_maxima)
+	if _resbalado:
+		_resbalado = false                              # de un resbalón se levanta con la vida que tenía
+	else:
+		vida = vida_maxima
+		vida_cambiada.emit(vida, vida_maxima)
 	_salir_del_ragdoll()
 	_derribar(false)
 	levantado.emit()
@@ -1533,7 +1622,7 @@ func _golpe_red(nueva: float, empuje: Vector3, aturde: float, danio: float, escu
 
 @rpc("any_peer", "call_remote", "reliable")
 func _vida_red(nueva: float) -> void:
-	if multiplayer.get_remote_sender_id() != 1 or esta_derribado():
+	if multiplayer.get_remote_sender_id() != 1 or (esta_derribado() and not _resbalado):
 		return
 	vida = nueva
 	vida_cambiada.emit(vida, vida_maxima)

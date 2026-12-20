@@ -19,6 +19,7 @@ var _objetos: Label
 var _estamina: ProgressBar
 var _estamina_lleno: StyleBoxFlat
 var _estamina_marca: ColorRect
+var _panel: Control                    # el de Personaje.panel_hud() de quien se juega
 
 
 ## Cruz o círculo dibujados (el centro del control es el de la pantalla).
@@ -161,6 +162,13 @@ func _esquina(c: Control, lado: float, x: float, y: float, ancho: float, alto: f
 
 func mostrar(quien: Personaje) -> void:
 	visible = quien != null
+	var panel := quien.panel_hud() if quien else null
+	if panel != _panel:
+		if _panel and is_instance_valid(_panel) and _panel.get_parent() == self:
+			remove_child(_panel)                     # es del personaje: lo quita, no lo borra
+		_panel = panel
+		if _panel:
+			add_child(_panel)
 	if quien == null:
 		return
 	var m := quien.mira() if quien.esta_apuntando() else {}

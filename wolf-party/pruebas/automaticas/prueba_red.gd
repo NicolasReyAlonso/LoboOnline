@@ -16,8 +16,8 @@ extends Node
 ## pone delante del primero de los otros y le pega hasta que muere), "emboscar" (ataca detrás de la cámara del otro,
 ## donde no lo ve, y luego delante) y "beber" (Papá Noel o la bruja: a los 2 s va a la poción de vitalidad más cercana,
 ## la recoge a los 3 y se la bebe a los 5), "destrozar" (lobo: a los 2 s va a la poción de vitalidad más cercana y le da
-## zarpazos), "inspeccionar" (vidente: coge una bola, a los 2 s se pone delante del primero de los otros y a los 3 lo
-## mira con ella) y "escudo" (Baltasar: a los 2 s apunta el escudo a ninguna parte y a los 3 se lo pone él). Con
+## zarpazos), "inspeccionar" (vidente: a los 2 s se pone delante del primero de los otros y a los 3 le da con la carta de
+## revelación, a los 5 con la de resbalón y a los 13 con la de teletransporte, que los cambia de sitio) y "escudo" (Baltasar: a los 2 s apunta el escudo a ninguna parte y a los 3 se lo pone él). Con
 ## --wp-pocion=azul la bruja lanza pociones de vitalidad (guion "disparar"). Las cajas que se hayan movido y las barricadas rotas se escriben también (CAJA ...,
 ## ROTA ...); de cada personaje, cómo se le ve en este equipo (forma=, MUERTO, DELATADO; ReglasPartida), y los avisos
 ## de la partida (PARTIDA ...).
@@ -49,6 +49,7 @@ var _yo: Personaje
 var _pulsadas := {}
 var _cosa: Node3D                    # la azada o escoba que va a coger (guion "coger"), o la caja (guion "empujar")
 var _cajas := {}                     # caja -> dónde estaba al empezar
+var _cartas_dadas := {}              # guion "inspeccionar": las cartas que ya ha clavado (una vez cada una)
 
 
 func _ready() -> void:
@@ -124,7 +125,7 @@ func _physics_process(delta: float) -> void:
 		for p in partida.personajes():
 			print("RED %d t=%.1f %s %s pos=(%.2f,%.2f,%.2f) estado=%s vida=%d giro=%.2f %s" % [Red.mi_id(), _t, p.name,
 				"copia" if p.es_copia() else "mio", p.global_position.x, p.global_position.y, p.global_position.z,
-				p.estado_anim, roundi(p.vida), p.modelo.rotation.y, _extra(p)])
+				p.estado_anim + (" DERRIBADO" if p.esta_derribado() else ""), roundi(p.vida), p.modelo.rotation.y, _extra(p)])
 		for n in get_tree().get_nodes_in_group(&"reponibles"):
 			if n is Barricada and n.esta_rota():
 				print("ROTA %d t=%.1f %s vida=%d" % [Red.mi_id(), _t, n.get_path(), roundi(n.vida)])
@@ -322,8 +323,6 @@ func _seguir_guion() -> void:
 					_al_lado_de(_cosa)
 			_pulsar(&"accion_principal", _entre(3.0, 3.1) or _entre(4.5, 4.6))
 		"inspeccionar":
-			if _entre(0.5, 0.55) and _yo.has_method(&"recoger"):
-				_yo.recoger(&"bola")
 			var otros := (get_parent() as PartidaRed).personajes().filter(func(p: Personaje) -> bool: return p != _yo)
 			otros.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
 			if _entre(2.0, 2.05) and not otros.is_empty():
@@ -332,8 +331,18 @@ func _seguir_guion() -> void:
 				_yo.velocity = Vector3.ZERO
 				_yo.modelo.rotation.y = 0.0
 				_yo.camara.call(&"detras", 0.0)
-				print("RED %d mira con la bola a %s" % [Red.mi_id(), otro.name])
-			_pulsar(&"accion_principal", _entre(3.0, 3.1) or _entre(4.0, 4.1))
+				print("RED %d le da con la carta de revelación a %s" % [Red.mi_id(), otro.name])
+			if _entre(3.0, 3.05) and not otros.is_empty() and _yo is Vidente:     # como si le diera la carta (Vidente._al_clavar)
+				_yo.call(&"_al_clavar", &"revelar", otros[0].global_position, Vector3.BACK, otros[0], Vector3.FORWARD)
+			if _entre(5.0, 5.05) and not otros.is_empty() and _yo is Vidente and not _cartas_dadas.has(&"resbalo"):   # 3 s en el suelo
+				_cartas_dadas[&"resbalo"] = true
+				print("RED %d le da con la carta de resbalón a %s" % [Red.mi_id(), otros[0].name])
+				_yo.call(&"_al_clavar", &"resbalo", otros[0].global_position, Vector3.BACK, otros[0], Vector3.FORWARD)
+			if _entre(13.0, 13.05) and not otros.is_empty() and _yo is Vidente and not _cartas_dadas.has(&"teleporte"):
+				_cartas_dadas[&"teleporte"] = true                                # teletransporte: se cambian de sitio
+				print("RED %d le da con la carta de teletransporte a %s: ella en %s, él en %s" % [Red.mi_id(),
+					otros[0].name, _yo.global_position, otros[0].global_position])
+				_yo.call(&"_al_clavar", &"teleporte", otros[0].global_position, Vector3.BACK, otros[0], Vector3.FORWARD)
 		"escudo":
 			if _entre(2.0, 2.05):
 				_yo.camara.call(&"detras", PI)

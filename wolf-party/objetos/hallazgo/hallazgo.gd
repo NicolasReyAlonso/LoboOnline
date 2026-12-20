@@ -1,7 +1,7 @@
 class_name Hallazgo
 extends Interactuable
 ## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
-## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la bola de cristal (&"cartas": la vidente), la vela
+## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la carta suelta (&"cartas": la vidente; una al azar del Mazo), la vela
 ## (&"cartas" o &"vela": la vidente y Papá Noel) y el haz de flechas (&"flechas": Cupido). Los lobos no recogen nada,
 ## pero los rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
@@ -12,8 +12,8 @@ const TIPOS := {
 	&"vitalidad": {"nombre": "poción de vitalidad", "habilidad": [&"pociones", &"beber"], "de": "la bruja, Papá Noel y Baltasar",
 		"solo": "solo la recogen", "color": Color(0.25, 0.55, 1.0),
 		"modelo": "res://personajes/bruja/modelo/pocion_azul.glb", "alto": 0.05, "escala": 1.6},
-	&"bola": {"nombre": "bola de cristal", "habilidad": &"cartas", "de": "la vidente", "color": Color(0.70, 0.40, 1.0),
-		"modelo": "res://personajes/vidente/modelo/bola.glb", "alto": 0.01, "escala": 1.4},
+	&"carta": {"nombre": "carta", "habilidad": &"cartas", "de": "la vidente", "color": Color(0.70, 0.40, 1.0),
+		"modelo": "res://personajes/vidente/modelo/carta.glb", "alto": 0.12, "escala": 2.2, "lleno": "Ya llevas 10 cartas"},
 	&"vela": {"nombre": "vela", "habilidad": [&"cartas", &"vela"], "de": "la vidente y Papá Noel", "solo": "solo la recogen",
 		"color": Color(1.0, 0.65, 0.25),
 		"modelo": "res://personajes/vidente/modelo/vela.glb", "alto": 0.0, "escala": 1.6},

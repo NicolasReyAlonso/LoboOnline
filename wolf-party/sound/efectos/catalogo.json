@@ -613,6 +613,10 @@
   "meta": 5,
   "sint": 5
  },
+ "resbalon": {
+  "meta": 5,
+  "sint": 5
+ },
  "rugido": {
   "meta": 5,
   "sint": 5
@@ -637,6 +641,10 @@
   "sint": 5
  },
  "saltar_tejas": {
+  "meta": 5,
+  "sint": 5
+ },
+ "teleporte": {
   "meta": 5,
   "sint": 5
  },

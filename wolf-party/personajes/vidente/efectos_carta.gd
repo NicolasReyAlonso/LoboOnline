@@ -89,9 +89,9 @@ static func poner(carta: Node3D) -> void:
 
 # los efectos sueltos van al padre del personaje (el mapa), que la carta se clava en cosas que se van
 static func _donde_poner(carta: Node3D) -> Node:
-	var v := carta.autor as Node
-	if v and is_instance_valid(v) and v.get_parent():
-		return v.get_parent()
+	var v: Object = carta.autor
+	if is_instance_valid(v) and v is Node and (v as Node).get_parent():
+		return (v as Node).get_parent()
 	return carta.get_tree().current_scene if carta.is_inside_tree() else null
 
 
@@ -278,6 +278,63 @@ static func humo(donde: Node, pos: Vector3) -> void:
 	p.global_position = pos
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+
+
+## El destello de un teletransporte en "pos" (los pies): una columna de chispas verdes y violetas que sube, y un anillo de
+## runas en el suelo. Al irse y al llegar (Vidente._destello_teleporte).
+static func teleporte(donde: Node, pos: Vector3) -> void:
+	if donde == null:
+		return
+	var raiz := Node3D.new()
+	raiz.name = "TeleporteCarta"
+	donde.add_child(raiz)
+	raiz.global_position = pos
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.8
+	p.amount = 40
+	p.lifetime = 0.8
+	p.mesh = _quad(0.07)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.45
+	p.emission_ring_inner_radius = 0.3
+	p.emission_ring_height = 0.1
+	p.direction = Vector3.UP
+	p.spread = 12.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 3.0
+	p.gravity = Vector3.ZERO
+	p.damping_min = 1.0
+	p.damping_max = 2.0
+	p.scale_amount_curve = _curva([Vector2(0, 1), Vector2(1, 0)])
+	var verde := Color(0.27, 0.89, 0.73)
+	p.color_ramp = _rampa([[0.0, LAVANDA], [0.3, verde], [0.7, VIOLETA], [1.0, Color(VIOLETA, 0.0)]])
+	raiz.add_child(p)
+	p.position = Vector3.UP * 0.05
+	p.emitting = true
+	var runas := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(2, 2) * 0.6
+	q.orientation = PlaneMesh.FACE_Y
+	runas.mesh = q
+	runas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	if _sombreador_runas == null:
+		_sombreador_runas = Shader.new()
+		_sombreador_runas.code = SOMBREADOR_RUNAS
+	mat.shader = _sombreador_runas
+	mat.set_shader_parameter(&"color", verde.lerp(VIOLETA, 0.3))
+	runas.material_override = mat
+	raiz.add_child(runas)
+	runas.position = Vector3.UP * 0.03
+	runas.scale = Vector3.ONE * 0.3
+	var tw := runas.create_tween().set_parallel()
+	tw.tween_property(runas, ^"scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(f: float) -> void: mat.set_shader_parameter(&"fuerza", f), 1.6, 0.0, 0.7) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(g: float) -> void: mat.set_shader_parameter(&"giro", g), 0.0, -1.4, 0.7)
+	raiz.get_tree().create_timer(p.lifetime + 0.1, false).timeout.connect(raiz.queue_free)
 
 
 static func material_estela() -> ShaderMaterial:

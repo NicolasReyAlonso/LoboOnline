@@ -1,10 +1,10 @@
 class_name Reparto
 extends Node
-## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: la bola de cristal,
-## la vela, las pociones de vitalidad, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
+## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: las cartas sueltas
+## de la vidente, la vela, las pociones de vitalidad, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
-## solo van en el suelo). La bola y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
+## solo van en el suelo). Las cartas y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
 ## todos pueden entrar. Lo que se recoge no vuelve hasta el día siguiente: al amanecer (CicloDia) se quita lo que quede y se
 ## reparte todo otra vez, cada cosa en casas distintas de las del día anterior si puede ser; las azadas que estén por ahí
 ## se mudan (las que lleva alguien, no).
@@ -17,7 +17,7 @@ signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada
 
 @export var pociones := 7
 @export var azadas := 3
-@export var bolas := 1
+@export var cartas := 4               ## cartas sueltas para la vidente (una al azar del Mazo cada una)
 @export var velas := 1
 @export var flechas := 6              ## haces de flechas para Cupido (Cupido.por_hallazgo en cada uno)
 @export var semilla := 0              ## 0: distinto cada vez
@@ -65,7 +65,7 @@ func repartir() -> void:
 	_ocupados.clear()
 	_ayer = _hoy
 	_hoy = {}
-	for par in [[&"bola", bolas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas]]:
+	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas]]:
 		for k in par[1]:
 			_poner(par[0])
 	var hay: Array[Azada] = []
@@ -168,7 +168,7 @@ func _sitio_para(que: StringName) -> Marker3D:
 		var casa := s.get_parent()
 		if _ocupados.has(s) or (que == &"azada" and s.get_meta(&"clase", &"mesa") != &"suelo"):
 			continue
-		if que in [&"bola", &"vela"] and casa.owner and casa.owner.get_meta(&"dificil", false):
+		if que in [&"carta", &"vela"] and casa.owner and casa.owner.get_meta(&"dificil", false):
 			continue
 		var n := int(usadas.get(casa, 0))
 		if n < menos:                 # primero las casas que tengan menos cosas

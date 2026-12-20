@@ -22,7 +22,7 @@ extends Node
 ##  - El lobo albino, de noche, caza lobos.
 ##  - En una votación dicen algo en el chat y votan: los del pueblo, a un lobo que conozcan o a quien les ha pegado (si
 ##    no, a nadie o al azar); los lobos, todos al mismo: al del pueblo que más sabe de ellos.
-## No usan las habilidades especiales de su rol (ni la bola, ni las pociones, ni el escudo, ni el arco...).
+## No usan las habilidades especiales de su rol (ni las cartas, ni las pociones, ni el escudo, ni el arco...).
 
 const AVISO_S := 40.0                 ## s antes de anochecer en que los del pueblo se van a la cama
 const ACECHAR_S := 25.0               ## s antes de anochecer en que el lobo se acerca a su presa

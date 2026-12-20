@@ -5,8 +5,9 @@ extends Node
 ## Las nubes (nubes.gd) leen de aquí el tinte de su luz.
 ##
 ## El día (de AMANECE a ANOCHECE) dura dia_s segundos y la noche, noche_s. Al amanecer empieza un día nuevo: se vuelven a
-## repartir los objetos (Reparto) y se llama a nuevo_dia() de los del grupo "nuevo_dia" (la bola de la vidente). Al
-## anochecer, en una partida, muere quien no esté en una cama (ReglasPartida).
+## repartir los objetos (Reparto) y se llama a nuevo_dia() de los del grupo "nuevo_dia". Al anochecer se llama a
+## nueva_noche() de los del grupo "nueva_noche" (las dos cartas de la vidente) y, en una partida, muere quien no esté en una
+## cama (ReglasPartida).
 ## En red el reloj lo lleva el servidor: él decide cuándo amanece y anochece (y lo dice a los demás: _evento_red) y
 ## manda la hora cada HORA_CADA s para que todos la tengan igual (_hora_red). Los demás la siguen adelantándola a la
 ## vez. Una votación la para (parado) y si los lobos matan de noche, el servidor salta al amanecer (saltar_a).
@@ -162,6 +163,7 @@ func _hacer(evento: StringName, nuevo_dia: int) -> void:
 		get_tree().call_group(&"nuevo_dia", &"nuevo_dia")
 	else:
 		anochecer.emit()
+		get_tree().call_group(&"nueva_noche", &"nueva_noche")
 
 
 # en los demás equipos: lo que ha pasado en el del servidor

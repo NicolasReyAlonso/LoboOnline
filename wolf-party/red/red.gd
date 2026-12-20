@@ -652,6 +652,24 @@ func golpe(autor: Node, n: Node, danio: float, empuje: Vector3, aturde := 0.0) -
 		_pedir_golpe.rpc_id(1, autor.get_path(), n.get_path(), danio, empuje, aturde)
 
 
+## "autor" le hace a "n" algo que no es un golpe (Personaje.EFECTOS: resbalar, teletransportar). Lo aplica el servidor.
+func efecto(autor: Node, n: Node, que: StringName, args: Array) -> void:
+	if not is_instance_valid(n) or not n.has_method(&"recibir_efecto"):
+		return
+	if not activa() or multiplayer.is_server():
+		n.recibir_efecto(que, args, autor)
+	else:
+		_pedir_efecto.rpc_id(1, autor.get_path(), n.get_path(), que, args)
+
+
+@rpc("any_peer", "reliable")
+func _pedir_efecto(ruta_autor: NodePath, ruta: NodePath, que: StringName, args: Array) -> void:
+	var autor := _autor_valido(ruta_autor)
+	var n := get_node_or_null(ruta)
+	if autor and n and n.has_method(&"recibir_efecto"):
+		n.recibir_efecto(que, args, autor)
+
+
 ## "n" ha caído "caida" m (la mide su dueño al aterrizar): el daño lo decide el servidor (n.recibir_caida).
 func caida(n: Node, caida_m: float) -> void:
 	if not is_instance_valid(n) or not n.has_method(&"recibir_caida"):

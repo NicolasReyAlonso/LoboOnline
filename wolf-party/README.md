@@ -153,13 +153,13 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 - **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
 - **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X para dormir (no curan), sin poder
   defenderse. Se levanta al moverse, al saltar o con E / X (de noche en una partida, no); un golpe lo tira de la cama.
-- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 3 azadas, la bola de cristal y la vela, en
+- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 3 azadas, 4 cartas de la vidente y la vela, en
   mesas, estantes y suelos de las casas. Cada amanecer se vuelve a repartir todo en otras casas (`semilla` para repetir
   un reparto); lo recogido no vuelve hasta el día siguiente. Las escobas no: están fuera. Los lobos rompen de un zarpazo
-  pociones, bola, vela, flechas y azadas.
+  pociones, cartas, vela, flechas y azadas.
   - *Poción de vitalidad* (la bruja, Papá Noel y Baltasar): la bruja la bebe (+50) o la lanza, y cura 50 a todos los que
     pille a 3 m (a Baltasar, además, +30 de maná la azul); Papá Noel se la bebe; Baltasar se la bebe para el maná.
-  - *Bola de cristal* (la vidente): con ella mira lo que es alguien, una vez al día. *Vela* (la vidente y Papá Noel): de
+  - *Carta* (la vidente): una carta al azar para su mazo, si no lleva ya 10. *Vela* (la vidente y Papá Noel): de
     noche los salva fuera de la cama.
 - **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. El
   día (de 7:00 a 20:00) dura `dia_s` s (180) y la noche `noche_s` (60); `hora` es la de partida y `avanza` la para. En red
@@ -348,16 +348,35 @@ cambia de arma (la coge de la espalda: `coger_*`).
 ## La vidente
 Lanza cartas: shooter en tercera persona, como el cazador.
 - Apuntar con clic der. / LT pone la cámara al hombro (fov 52) y la mira en cruz; aparece la carta en la mano, junto a
-  la mejilla. Clic izq. / RT la lanza recta (30 m/s, sin caída) al centro de la pantalla: 18 de daño, se clava donde da
-  y se queda pegada a lo que tiene clavado (8 s; como mucho 24 clavadas). Solo apuntando.
-- Cargador de 5 cartas que se repone solo, una cada 0,8 s (también mientras lanza). Una carta cada 0,42 s como mucho;
-  pulsar antes de tenerla en la mano la deja pedida.
+  la mejilla. Clic izq. / RT lanza la elegida recta (30 m/s, sin caída) al centro de la pantalla: se clava donde da y
+  se queda pegada a lo que tiene clavado (8 s; como mucho 24 clavadas). Solo apuntando. Una carta cada 0,42 s como
+  mucho; pulsar antes de tenerla en la mano la deja pedida.
+- **Mazo** (`personajes/vidente/mazo/`): una mano de hasta 10 cartas que se gastan (no se reponen solas). Empieza con 5,
+  al anochecer le llegan 2 (CicloDia llama a `nueva_noche()`, grupo «nueva_noche») y por las casas hay 4 sueltas al día
+  (`Reparto.cartas`, Hallazgo `&"carta"`; no salen en las casas difíciles). Cada carta nueva sale al azar
+  (`Mazo.PROBABILIDAD`):
+
+  | Carta | % | Al clavarse |
+  |---|---|---|
+  | Daño | 35 | quita 12 (`danio_carta`) y empuja |
+  | Resbalón (el plátano) | 20 | ragdoll 3 s (`resbalo_s`, `Personaje.resbalar`): no pierde vida, le siguen dando y se levanta con la que tenga; si llega a 0, es un derribo de verdad. Con escudo de Baltasar, nada |
+  | Aturdir | 20 | aturdido 5 s (`aturdir_s`); la guardia de Papá Noel y el escudo lo paran |
+  | Teletransporte | 13 | ella aparece al pie de donde da, de su lado (`sitio_teleporte`, donde quepa); en un personaje en pie, se cambian de sitio (`Personaje.teletransportar`, en red lo mueve su dueño: `Red.efecto`) |
+  | Revelación | 12 | lo que era la bola: solo ella lo ve como es (ReglasPartida), sale humo encima y a él se le avisa |
+
+  Lo que hace cada una lo decide su dueña al clavarse (`_al_clavar`); en vuelo todos ven el dorso y en las copias de la
+  red la mano solo vale por cuántas hay. Caras de las cartas (diseños preliminares, 256 × 452): las dibuja
+  `mazo/hacer_cartas.py`. Efectos y sonidos: los de la carta, más el destello del teletransporte (`EfectosCarta.teleporte`,
+  sonido `teleporte`) y el sonido `resbalon`. Lo prueba `prueba_mazo`.
+- **El mazo en la pantalla** (`mazo/mazo_hud.gd`, lo pone el Marcador con `Personaje.panel_hud()`, solo a quien la juega):
+  abajo a la derecha, las cartas en abanico con su cara; la elegida, levantada, más grande y con un borde de su color, y
+  encima su nombre y lo que hace. Rueda / cruceta ←→ cambian la elegida; en el móvil, tocándola.
 - Apuntando anda mirando al frente, como el cazador (`torso.gd`).
 - Ropa que casi flota (`montaje.gd`, `FLOTAR` y `SIMULADORES`): falda con sus paños y el cinto colgante, capa con las
   caídas, capelina, bordes de la capucha y trenzas, con poca gravedad y poco arrastre; al correr la capa y las trenzas
   vuelan y la falda y la capucha se mueven poco. Un plano en el suelo hace que no lo atraviesen al caerse.
-- La bola de cristal y la vela (para el poder especial, sin hacer) están montadas en las palmas y ocultas:
-  `accesorio("bola" | "vela", true)` y `punto_efecto(...)` (centro de la bola, mecha de la vela) para los efectos.
+- La vela (por las casas: la salva de noche fuera de la cama) y la bola de cristal (ya no se usa: la sustituye la carta de
+  revelación) están montadas en las palmas y ocultas: `accesorio("bola" | "vela", true)` y `punto_efecto(...)`.
 - Señales `carta_lanzada(carta)` y `carta_clavada(posicion, normal, quien)` para colgar efectos.
 - **Efectos de las cartas** (`personajes/vidente/efectos_carta.gd`, en violeta, lavanda y plata, los colores de la carta):
   en vuelo, una estela fina de cara a la cámara (unos 3 m, se va en 0,11 s) y unas chispitas; al clavarse, un chispazo
@@ -603,6 +622,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /ruta/para/fotos   # la estela de las garras del lobo; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cartas.tscn -- /ruta/para/fotos    # los efectos de las cartas de la vidente; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mazo.tscn -- /ruta/para/fotos      # el mazo de la vidente: la mano, elegir, los cinco tipos y el mazo en la pantalla; vale con --headless
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos

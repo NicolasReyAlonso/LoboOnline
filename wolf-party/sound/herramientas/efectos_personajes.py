@@ -441,6 +441,33 @@ def inspeccion(meta):
     return y
 
 
+def teleporte(meta):
+    """El teletransporte de la carta: un barrido de cristal que sube como si se fuera por un tubo, con destellos."""
+    d = 0.7; n = int(d*H.SR); tt = np.arange(n)/H.SR
+    f = 260*np.exp(np.log(1500/260)*np.clip(tt/0.45, 0, 1))
+    ph = 2*np.pi*np.cumsum(f)/H.SR
+    e = H.env(n, 0.01, 0.18)*np.clip(1.4 - tt/d, 0, 1)
+    y = u(sum(a*np.sin(ph*k + 0.4*np.sin(2*np.pi*9*tt)) for k, a in ((1, 1.0), (1.5, 0.35), (2.01, 0.3), (3.0, 0.12)))*e)
+    H.pegar(y, 0.5*u(destellos(0.6, 14, 2600, 7000, 0.05)), 0.08)
+    H.pegar(y, 0.35*u(silbido(0.5, 600, 4000, 1.4, 0.3)), 0.0)
+    x = grabacion(meta, "MAGSpel_MagicSpell_OS_*.ogg")
+    if x is not None: H.pegar(y, 0.45*u(H.tono(x, 1.3)[:n]), 0.02)
+    return eco(y, 0.5, 0.18)
+
+
+def resbalon(meta):
+    """El resbalón del plátano: un silbato de émbolo que sube de golpe y el roce del pie que se va."""
+    d = 0.55; n = int(d*H.SR); tt = np.arange(n)/H.SR
+    f0 = R().uniform(420, 500)
+    f = f0*np.exp(np.log(3.2)*np.clip(tt/0.28, 0, 1)**0.8)
+    ph = 2*np.pi*np.cumsum(f*(1 + 0.012*np.sin(2*np.pi*7*tt)))/H.SR
+    e = H.env(n, 0.008, 0.12)*np.clip(1.3 - tt/0.42, 0, 1)
+    y = u((np.sin(ph) + 0.18*np.sin(2*ph) + 0.05*H.ruido(d)[:n])*e)
+    roce = filtro_movil(H.ruido(0.25), np.linspace(1800, 900, int(0.25*H.SR)), 1.2)*H.env(int(0.25*H.SR), 0.005, 0.08)
+    H.pegar(y, 0.55*u(roce), 0.0)
+    return y
+
+
 # --------------------------------------------------------------------------------------------------- baltasar
 def bastonazo(meta):
     """El bastón que barre: silbido grave y ancho (el golpe lo pone quien lo recibe)."""
@@ -560,6 +587,7 @@ def familias():
          ("punetazo", lambda m: punetazo(m, False), 0.07), ("punetazo_fuerte", lambda m: punetazo(m, True), 0.09),
          ("parada", parada, 0.10), ("parry", parry, 0.10),
          ("carta_lanzar", carta_lanzar, 0.05), ("carta_clavada", carta_clavada, 0.06), ("inspeccion", inspeccion, 0.07),
+         ("teleporte", teleporte, 0.08), ("resbalon", resbalon, 0.07),
          ("bastonazo", bastonazo, 0.09), ("bastonazo_da", bastonazo_da, 0.10),
          ("escudo_lanzar", escudo_lanzar, 0.07), ("escudo_puesto", escudo_puesto, 0.08),
          ("escudo_golpeado", escudo_golpeado, 0.10), ("escudo_roto", escudo_roto, 0.12), ("escudo_fin", escudo_fin, 0.06),

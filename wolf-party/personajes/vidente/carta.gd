@@ -1,7 +1,7 @@
 # Una carta lanzada por la vidente: vuela recta y rápida, girando un poco sobre sí misma, y se clava por la punta en lo
 # primero que toca (se queda pegada a ello aunque se mueva). Si es algo que recibe golpes (grupo "golpeables" con
-# recibir_golpe) le hace daño y lo empuja (en red, por autor.golpear); si es un cuerpo rígido, lo empuja. Clavada un
-# rato, se desvanece.
+# recibir_golpe) le hace el daño, el aturdimiento y el empuje que lleve (en red, por autor.golpear; según su tipo, del
+# Mazo: lo demás que haga lo decide Vidente al clavarse); si es un cuerpo rígido, lo empuja. Clavada un rato, se desvanece.
 # Los efectos (estela, chispas al clavarse, humo al irse) no son cosa suya: conectar "clavada" y "desvaneciendo"
 # (los pone EfectosCarta).
 extends Node3D
@@ -17,7 +17,9 @@ const CLAVADA_S = 8.0                # s clavada antes de desvanecerse
 const MAX_CLAVADAS = 24              # las más viejas se quitan antes
 
 var rapidez := 30.0
-var danio := 18.0
+var tipo: StringName = &""          ## del Mazo (solo lo sabe su dueña; en las copias, &"")
+var danio := 12.0
+var aturde := 0.0                     ## s
 var empuje := 2.0
 var giro := 9.0                      # rad/s alrededor de su eje (la punta sigue delante)
 var autor: Node = null
@@ -75,7 +77,8 @@ func _clavar(choque: Dictionary, dir: Vector3) -> void:
 	global_position = choque.position - dir * (PUNTA - HUNDE)
 	var quien: Object = choque.collider
 	if quien.has_method(&"recibir_golpe"):
-		_golpear(quien, danio, (dir + Vector3.UP * 0.2) * empuje)
+		if danio > 0.0 or aturde > 0.0 or empuje > 0.0 or not quien is Personaje:     # las cosas (campanas...) con todas
+			_golpear(quien, danio, (dir + Vector3.UP * 0.2) * empuje)
 	elif quien is RigidBody3D:
 		var rb := quien as RigidBody3D
 		if autor is Personaje:
@@ -94,6 +97,6 @@ func _clavar(choque: Dictionary, dir: Vector3) -> void:
 # en red solo cuenta la carta de quien la ha lanzado de verdad (Personaje.golpear); las de las copias son de adorno
 func _golpear(quien: Object, cuanto: float, hacia: Vector3) -> void:
 	if autor is Personaje:
-		autor.golpear(quien, cuanto, hacia)
+		autor.golpear(quien, cuanto, hacia, aturde)
 	else:
-		quien.recibir_golpe(cuanto, hacia, autor)
+		quien.recibir_golpe(cuanto, hacia, autor, aturde)
