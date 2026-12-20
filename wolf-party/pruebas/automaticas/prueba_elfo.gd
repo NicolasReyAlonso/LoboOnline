@@ -1,6 +1,6 @@
 # Prueba del elfo en la escena de juego, con ratón, teclado y mando: montaje (físicas, colores, gorro), escala junto a los
 # demás, las cuatro marchas, la estamina (gasto, vacía, recuperación, jadeo), el salto y la voltereta (umbral y coste), la
-# azada (coger, pegar, aturdir sin daño, romperse, reaparecer, soltar), aturdido y derribo. Guarda fotos y secuencias
+# azada (coger, pegar, aturdir y quitar 15, romperse, reaparecer, soltar), aturdido y derribo. Guarda fotos y secuencias
 # (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- <carpeta de fotos>
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
@@ -280,7 +280,7 @@ func _azada() -> void:
 	tecla(KEY_W, false)
 	await seg(1.0)
 
-	# al lobo: aturdido sin daño
+	# al lobo: aturdido y le quita 15
 	var lobo: Lobo = (load("res://personajes/lobo/lobo.tscn") as PackedScene).instantiate()
 	lobo.controlable = false
 	juego.add_child(lobo)
@@ -292,7 +292,7 @@ func _azada() -> void:
 	raton(MOUSE_BUTTON_LEFT, true)
 	await grabar_lado("azadazo_lobo", 0.6, lobo)
 	raton(MOUSE_BUTTON_LEFT, false)
-	comprobar("al lobo: aturdido y sin daño", dados == [[lobo]] and lobo.esta_aturdido() and lobo.vida == lobo.vida_maxima, [dados, lobo.vida])
+	comprobar("al lobo: aturdido y le quita 15", dados == [[lobo]] and lobo.esta_aturdido() and is_equal_approx(lobo.vida, lobo.vida_maxima - v.danio_azada), [dados, lobo.vida])
 	comprobar("gasta un golpe", a1.quedan == 2 and v.municion() == "Azada: 2 golpes", v.municion())
 	await seg(0.8)
 	comprobar("a 1,1 s sigue aturdido", lobo.esta_aturdido())
@@ -321,11 +321,12 @@ func _azada() -> void:
 	for i in 2:
 		colocar_sin_soltar(sparring.global_position + Vector3(0, 0, -1.4), 0.0)
 		await seg(0.3)
+		var antes := sparring.vida
 		eje(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 		await seg(0.06)
 		eje(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 		await seg(0.4)
-		comprobar("RT: sparring aturdido sin daño (%d)" % (i + 1), sparring.esta_aturdido() and sparring.vida == sparring.vida_maxima, [sparring.vida, dados.size()])
+		comprobar("RT: sparring aturdido y con 15 menos (%d)" % (i + 1), sparring.esta_aturdido() and is_equal_approx(sparring.vida, antes - v.danio_azada), [antes, sparring.vida, dados.size()])
 		await seg(0.7)
 	comprobar("al tercer golpe se rompe", v.azada == null and not v.montaje.azada.visible and a1.estado == Azada.Estado.ROTA and v.municion() == "", a1.estado)
 	await seg(1.6)

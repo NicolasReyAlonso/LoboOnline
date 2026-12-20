@@ -386,15 +386,15 @@ jugando con la rueda o la cruceta).
 - Modelo y animaciones vienen de `lobo-characters` (`papanoel/export/papanoel_v14`).
 
 ## El elfo
-El más bajito (1,43 m sin el pelo; cápsula de 1,45 m) y el más rápido. No hace daño: corre, da volteretas y, si encuentra
-una azada, aturde. Todos los valores están en el inspector de `personajes/elfo/elfo.tscn` (`elfo.gd`):
+El más bajito (1,43 m sin el pelo; cápsula de 1,45 m) y el más rápido. Corre, da volteretas y, si encuentra una azada, la
+usa: quita 15 de vida y aturde. Todos los valores están en el inspector de `personajes/elfo/elfo.tscn` (`elfo.gd`):
 
 | Grupo | Qué se ajusta (valor de ahora) |
 |---|---|
 | Marchas | andar 0,96 · trotar 2,3 · correr 4,2 · esprintar 6,5 m/s. Los pies no patinan aunque se cambien |
 | Estamina | barra 100 · gasto al esprintar 22/s · recupera 16/s tras 0,8 s sin gastar · vaciada, no esprinta hasta el 20 % y parado jadea hasta el 50 % |
 | Doble salto | sube 1 m · pide el 25 % de la barra (`doble_salto_umbral`) · gasta el 25 % (`doble_salto_coste`) |
-| Azada | aturde 1,5 s (`aturdimiento`) · empuje 2,5 m/s · alcance 1,9 m · 45° a cada lado |
+| Azada | quita 15 de vida (`danio_azada`) · aturde 1,5 s (`aturdimiento`) · empuje 2,5 m/s · alcance 1,9 m · 45° a cada lado |
 
 - **Barra de estamina**: verde, encima de la vida, con una raya donde empieza a haber para la voltereta; naranja cuando se ha
   quedado sin aliento. La enseña `marcador.gd` a quien redefina `barra_estamina()`.

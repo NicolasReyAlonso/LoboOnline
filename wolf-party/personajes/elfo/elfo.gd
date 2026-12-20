@@ -1,11 +1,11 @@
 class_name Elfo
 extends Personaje
-## El elfo agotado (modelo de juego elfo_v8 del repo lobo-characters). Es el más bajito y el más rápido, y no hace daño.
+## El elfo agotado (modelo de juego elfo_v8 del repo lobo-characters). Es el más bajito y el más rápido.
 ## El movimiento y el salto son los de Personaje; aquí van su montaje (colores, gorro y ropa con física), sus
 ## animaciones, la estamina y la azada:
 ##
 ##   clic izq. / RT   sin azada: esprintar (mantenido), la cuarta marcha. Gasta estamina
-##                    con azada: azadazo. No hace daño, pero deja aturdido al rival
+##                    con azada: azadazo. Quita 15 de vida y deja aturdido al rival
 ##   clic der. / LT   con azada: esprintar (mantenido)
 ##   Espacio / A      saltar; otra vez en el aire, voltereta (doble salto), con al menos "doble_salto_umbral" de estamina
 ##   E / X            coger la azada que se tiene en la mira; con ella en la mano, soltarla
@@ -61,6 +61,7 @@ const ACCIONES := {"azadazo": "azadazo", "coger_azada": "coger_azada"}
 @export_range(0.0, 1.0) var doble_salto_coste := 0.25       ## fracción que gasta
 
 @export_group("Azada")                     # los golpes que aguanta y lo que tarda en reaparecer, en objetos/azada
+@export var danio_azada := 15.0             ## vida que quita el azadazo
 @export var aturdimiento := 1.5             ## s que deja aturdido al rival
 @export var empuje_azada := 2.5             ## m/s
 @export var alcance_azada := 1.9            ## m, de centro a centro
@@ -488,7 +489,7 @@ func _frente() -> Vector3:
 	return Vector3(0, 0, 1).rotated(Vector3.UP, modelo.global_rotation.y)
 
 
-## Llega el azadazo: sin daño; empuja un poco y deja aturdido a quien haya delante. Solo gasta la azada si le da a alguien.
+## Llega el azadazo: quita danio_azada, empuja un poco y deja aturdido a quien haya delante. Solo gasta la azada si le da a alguien.
 func _dar() -> void:
 	var frente := _frente()
 	var tope := cos(deg_to_rad(angulo_azada))
@@ -501,7 +502,7 @@ func _dar() -> void:
 		if alto > 1.6 or d.length() > alcance_azada or (d.length() > 0.2 and d.normalized().dot(frente) < tope):
 			continue
 		alcanzados.append(quien)
-		golpear(quien, 0.0, frente * empuje_azada, aturdimiento)
+		golpear(quien, danio_azada, frente * empuje_azada, aturdimiento)
 	var punto := global_position + frente * 1.1 + Vector3.UP * 0.7
 	azadazo_dado.emit(punto, alcanzados)
 	sonar(&"azadazo", punto, -1.0)

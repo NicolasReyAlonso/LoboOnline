@@ -355,7 +355,7 @@ func _golpes() -> void:
 	await seg(0.6)
 	v.aturdir(0.5)
 	await seg(0.05)
-	comprobar("aturdido (azadazo, sin daño) también", v.fase == Personaje.Fase.AIRE, Personaje.Fase.keys()[v.fase])
+	comprobar("aturdido (sin daño) también", v.fase == Personaje.Fase.AIRE, Personaje.Fase.keys()[v.fase])
 	await seg(1.5)
 	# subiendo: al principio se cae, al final acaba arriba
 	await _saltar_contra(-30.0, Personaje.Fase.COLGADO)

@@ -239,7 +239,7 @@ func _ready() -> void:
 	lobo.queue_free()
 	await seg(0.8)
 
-	# la azada del elfo no hace daño, pero también se para
+	# la azada del elfo (15 de daño y aturde) también se para
 	v.vida = 100.0
 	var elfo: Elfo = (load("res://personajes/elfo/elfo.tscn") as PackedScene).instantiate()
 	elfo.controlable = false
@@ -251,13 +251,15 @@ func _ready() -> void:
 	elfo.azada.ocupar()
 	await seg(0.4)
 	elfo._dar()
-	comprobar("sin cubrirse, la azada lo aturde", v.esta_aturdido() and v.vida == 100.0, v.vida)
+	comprobar("sin cubrirse, la azada lo aturde y le quita 15", v.esta_aturdido() and is_equal_approx(v.vida, 100.0 - elfo.danio_azada), v.vida)
 	await seg(elfo.aturdimiento + 0.2)
+	v.vida = 100.0
 	raton(MOUSE_BUTTON_RIGHT, true)
 	await seg(0.5)
 	parados = 0
 	elfo._dar()
-	comprobar("cubierto, para el azadazo: ni aturdido ni daño", not v.esta_aturdido() and v.esta_cubierto() and parados == 1 and v.vida == 100.0,
+	comprobar("cubierto, para el azadazo: no lo aturde y solo pasa el 20 % del daño", not v.esta_aturdido() and v.esta_cubierto() and parados == 1
+		and is_equal_approx(v.vida, 100.0 - elfo.danio_azada * v.guardia_danio),
 		[v.esta_aturdido(), parados, v.vida])
 	raton(MOUSE_BUTTON_RIGHT, false)
 	await seg(0.8)
