@@ -1,7 +1,7 @@
 class_name Reparto
 extends Node
 ## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: las cartas sueltas
-## de la vidente, la vela, las pociones de vitalidad, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
+## de la vidente, la vela, las pociones de vitalidad y de veneno, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). Las cartas y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
@@ -15,7 +15,8 @@ extends Node
 signal repartido
 signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada (en todos los equipos)
 
-@export var pociones := 7
+@export var pociones := 7              ## de vitalidad (las azules)
+@export var venenos := 4              ## pociones de veneno para la bruja (las verdes)
 @export var azadas := 3
 @export var cartas := 4               ## cartas sueltas para la vidente (una al azar del Mazo cada una)
 @export var velas := 1
@@ -65,7 +66,7 @@ func repartir() -> void:
 	_ocupados.clear()
 	_ayer = _hoy
 	_hoy = {}
-	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas]]:
+	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas], [&"veneno", venenos]]:
 		for k in par[1]:
 			_poner(par[0])
 	var hay: Array[Azada] = []

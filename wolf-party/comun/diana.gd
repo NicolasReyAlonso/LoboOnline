@@ -11,6 +11,7 @@ extends CharacterBody3D
 var vida := 100.0
 var escudo: Escudo                   ## como Personaje.escudo
 var vinculo: Vinculo                 ## como Personaje.vinculo
+var veneno: Veneno                   ## como Personaje.veneno
 var golpes := 0                      ## los que ha recibido (para las pruebas)
 var _cuerpo: Node3D
 var _lleno: MeshInstance3D
@@ -117,8 +118,39 @@ func recibir_golpe(danio: float, empuje: Vector3, _autor: Node = null, aturde :=
 	vida = maxf(vida - danio, 0.0)
 	_actualizar()
 	if vida <= 0.0:
-		_derribado_t = 0.0
-		create_tween().tween_property(_cuerpo, "rotation:x", -PI / 2.0, 0.4).set_ease(Tween.EASE_OUT)
+		_caer()
+
+
+func _caer() -> void:
+	if veneno:
+		veneno.quitar()
+	_actualizar()
+	_derribado_t = 0.0
+	create_tween().tween_property(_cuerpo, "rotation:x", -PI / 2.0, 0.4).set_ease(Tween.EASE_OUT)
+
+
+## Como Personaje.recibir_efecto, pero solo el veneno: ni se resbala ni se teletransporta.
+func recibir_efecto(que: StringName, args: Array, autor: Node = null) -> void:
+	if que == &"envenenar" and escudo == null and _derribado_t < 0.0:
+		Veneno.poner(self, args[0], args[1], autor)
+	elif que == &"quitar_veneno" and veneno:
+		veneno.quitar()
+
+
+## Como Personaje.perder_por_veneno.
+func perder_por_veneno(danio: float, autor: Node = null, repartir := true) -> void:
+	if _derribado_t >= 0.0:
+		return
+	if vinculo and repartir:
+		var otro := vinculo.pareja(self)
+		if is_instance_valid(otro) and otro.has_method(&"perder_por_veneno"):
+			otro.call(&"perder_por_veneno", danio, autor, false)
+	if danio < vida:
+		vida -= danio
+		_actualizar()
+	else:
+		vida = 0.0
+		_caer()
 
 
 ## Como Personaje.curar.

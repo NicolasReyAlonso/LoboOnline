@@ -98,6 +98,7 @@ var _pulsadas := {}
 var vida := 100.0
 var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
 var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
+var veneno: Veneno                       ## el de la poción verde de la bruja, mientras le dure
 var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
 var asesino: Node                        ## (servidor) quien le ha dado el golpe que lo ha matado (null: la noche, una votación)
 var _tween_derribo: Tween                # el de _derribar (el ragdoll lo corta)
@@ -511,12 +512,35 @@ func _aplicar_golpe(nueva: float, empuje: Vector3, aturde: float, danio: float) 
 		return
 	_golpeado(danio, empuje)
 	if vida <= 0.0:
+		if veneno:
+			veneno.quitar()
 		_resbalado = false                              # resbalado y a 0: ya es un derribo de verdad
 		_derribado_t = 0.0
 		_tumbarse()
 		derribado.emit()
 		if ReglasPartida.a_muerte:
 			_morir()
+
+
+## (servidor) Un mordisco del veneno que lleva (Veneno). No es un golpe: ni empuja, ni lo saca de la cama o del bordillo, ni
+## le corta lo que esté haciendo. Como la caída, no se rebaja en partida; enamorado, a su pareja le duele igual.
+func perder_por_veneno(danio: float, autor: Node = null, repartir := true) -> void:
+	if not multiplayer.is_server() or muerto or (esta_derribado() and not _resbalado) or danio <= 0.0:
+		return
+	if vinculo and repartir:
+		var otro := vinculo.pareja(self)
+		if is_instance_valid(otro) and otro.has_method(&"perder_por_veneno"):
+			otro.call(&"perder_por_veneno", danio, autor, false)
+	var nueva := maxf(vida - danio, 0.0)
+	if nueva > 0.0:
+		vida = nueva
+		vida_cambiada.emit(vida, vida_maxima)
+		_avisar_vida()
+		return
+	asesino = autor
+	if Red.activa():
+		_golpe_red.rpc(0.0, Vector3.ZERO, 0.0, danio, -1.0)
+	_aplicar_golpe(0.0, Vector3.ZERO, 0.0, danio)
 
 
 ## En partida, a 0 de vida: se queda en el suelo para siempre, ya no le dan los golpes ni las curas ni se choca nadie con
@@ -591,20 +615,27 @@ func esta_resbalado() -> bool:
 	return _resbalado and esta_derribado()
 
 
-# --- efectos de otros (cartas de la vidente): los propone quien los causa y los aplica el servidor ---------------------
+# --- efectos de otros (cartas de la vidente, pociones de la bruja): los propone quien los causa y los aplica el servidor ---------------------
 
 ## Lo que "autor" le puede hacer a este personaje con efecto() además de golpearlo, y sus límites.
-const EFECTOS := [&"resbalar", &"teletransportar"]
+const EFECTOS := [&"resbalar", &"teletransportar", &"envenenar", &"quitar_veneno"]
 
 ## (servidor; se llega por efecto() → Red.efecto) Le pasa "que" (uno de EFECTOS) con "args", en todos los equipos.
 func recibir_efecto(que: StringName, args: Array, _autor: Node = null) -> void:
 	if not multiplayer.is_server() or not que in EFECTOS or muerto:
 		return
-	if que == &"resbalar" and escudo:                    # como el aturdimiento: con escudo no se cae
+	if que in [&"resbalar", &"envenenar"] and escudo:    # como el aturdimiento: con escudo no se cae, ni le entra el veneno
 		return
+	if que == &"envenenar":
+		if esta_derribado() and not _resbalado:
+			return
+		if _autor and _autor != self:
+			golpeado.emit(_autor)
 	if Red.activa():
 		_efecto_red.rpc(que, args)
 	_aplicar_efecto(que, args)
+	if que == &"envenenar" and veneno:
+		veneno.autor = _autor
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -620,6 +651,12 @@ func _aplicar_efecto(que: StringName, args: Array) -> void:
 		&"teletransportar":
 			if not es_copia():                          # lo mueve su dueño; las copias le siguen
 				teletransportar(args[0] as Vector3)
+		&"envenenar":                                   # [segundos, vida que quita en total]
+			if not muerto:
+				Veneno.poner(self, clampf(float(args[0]), 1.0, 60.0), clampf(float(args[1]), 0.0, 100.0))
+		&"quitar_veneno":
+			if veneno:
+				veneno.quitar()
 
 
 ## Le hace "que" a "n" (ver Personaje.EFECTOS). Como golpear(): en red, solo cuenta lo de quien lo hace de verdad.
@@ -774,6 +811,8 @@ func recolocar(donde: Transform3D) -> void:
 		escudo.quitar()
 	if vinculo:
 		vinculo.quitar()
+	if veneno:
+		veneno.quitar()
 	if esta_derribado():
 		_levantarse()
 	global_transform = donde

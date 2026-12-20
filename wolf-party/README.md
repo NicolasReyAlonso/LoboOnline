@@ -127,7 +127,7 @@ resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
 | Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
-| Bruja: elegir poción (roja / vitalidad) · beber la de vitalidad | rueda · R | cruceta izquierda / derecha · X |
+| Bruja: elegir poción (roja / vitalidad / veneno; en el móvil, tocándola) · beber la de vitalidad | rueda · R | cruceta izquierda / derecha · X |
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
 | Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
 | Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
@@ -153,12 +153,14 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 - **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
 - **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X para dormir (no curan), sin poder
   defenderse. Se levanta al moverse, al saltar o con E / X (de noche en una partida, no); un golpe lo tira de la cama.
-- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 3 azadas, 4 cartas de la vidente y la vela, en
+- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 4 de veneno, 3 azadas, 4 cartas de la vidente y la vela, en
   mesas, estantes y suelos de las casas. Cada amanecer se vuelve a repartir todo en otras casas (`semilla` para repetir
   un reparto); lo recogido no vuelve hasta el día siguiente. Las escobas no: están fuera. Los lobos rompen de un zarpazo
   pociones, cartas, vela, flechas y azadas.
   - *Poción de vitalidad* (la bruja, Papá Noel y Baltasar): la bruja la bebe (+50) o la lanza, y cura 50 a todos los que
-    pille a 3 m (a Baltasar, además, +30 de maná la azul); Papá Noel se la bebe; Baltasar se la bebe para el maná.
+    pille a 3 m (a Baltasar, además, +30 de maná la azul); Papá Noel se la bebe; Baltasar se la bebe para el maná. Bebida o lanzada,
+    quita el veneno.
+  - *Poción de veneno* (la bruja, hasta 3): ver [Las pociones](#las-pociones).
   - *Carta* (la vidente): una carta al azar para su mazo, si no lleva ya 10. *Vela* (la vidente y Papá Noel): de
     noche los salva fuera de la cama.
 - **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. El
@@ -215,6 +217,13 @@ queda clavada delante, con los golpes que le quedaban. También se le cae si lo 
 Solo quien tenga la habilidad `pociones`, a pie (parado o andando) o volando. La azul, de vitalidad, está en [El pueblo](#el-pueblo). Mantener apuntar acerca la cámara al hombro
 y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
 - La roja es infinita, con 1,5 s de espera (la barrita bajo la mira).
+- La verde es veneno (`comun/veneno.gd`): se encuentra por las casas, lleva hasta 3 (`max_veneno`) y envenena a todos los que
+  pille a 3 m menos a ella. Quita 30 de vida en 15 s (`danio_veneno`, `dura_veneno`), 2 cada segundo, sin empujar ni cortarle
+  nada, y puede matar (cuenta como de la bruja). En partida no se rebaja. Otra dosis vuelve a contar, no se suma. La azul lo
+  quita; con el escudo de Baltasar no entra (si ya lo llevaba, sigue); a la pareja de Cupido le duele igual. El envenenado
+  echa burbujas verdes y ve su barra de vida verde, con lo que le queda.
+- Se elige como las cartas de la vidente: las tres en la pantalla (`personajes/bruja/pociones/pociones_hud.gd`), con cuántas
+  lleva. Las imágenes y el modelo verde los saca `hacer_pociones.py`, en la misma carpeta (Python sin nada más).
 - Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde se va (de espaldas si es
   hacia atrás) y `torso.gd` contragira el tronco. No hay animaciones propias de andar de lado.
 - Al romperse empuja las cajas (grupo `empujable`) y deja una mancha provisional. Los efectos de verdad se cuelgan de la

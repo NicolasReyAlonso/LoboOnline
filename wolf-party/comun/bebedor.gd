@@ -75,10 +75,10 @@ func bebiendo() -> bool:
 	return _t >= 0.0
 
 
-## ¿Puede empezar a beber? "hace_falta": si le sirve de algo (le falta vida, o maná). Cada personaje añade lo suyo
+## ¿Puede empezar a beber? "hace_falta": si le sirve de algo (le falta vida, o maná; envenenado, siempre). Cada personaje añade lo suyo
 ## (no estar pegando...).
 func puede(p: Personaje, hace_falta: bool) -> bool:
-	return cuantas > 0 and hace_falta and _t < 0.0 and p.fase == Personaje.Fase.SUELO \
+	return cuantas > 0 and (hace_falta or p.veneno != null) and _t < 0.0 and p.fase == Personaje.Fase.SUELO \
 		and not p.esta_derribado() and not p.esta_aturdido() and p.cama == null
 
 
@@ -111,6 +111,7 @@ func pasar(p: Personaje, delta: float) -> bool:
 	var traga := antes < TRAGA and _t >= TRAGA
 	if traga:
 		cuantas = maxi(cuantas - 1, 0)
+		p.recibir_efecto(&"quitar_veneno", [])         # (solo cuenta en el servidor)
 		p.sonar(&"curar", Vector3.INF, -3.0, false, true)
 	botella.visible = _t > 0.12 and _t < Beber.DURA - 0.15
 	if _t >= Beber.DURA:

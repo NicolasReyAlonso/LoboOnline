@@ -13,9 +13,10 @@ extends Personaje
 ## accion_principal lanza. Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde
 ## se va (o al revés, de espaldas) y el tronco se contragira (torso.gd).
 ##
-## La roja (daño) no se gasta. Las azules, de vitalidad, se encuentran por las casas y guarda hasta "max_vitalidad": con la
-## rueda elige cuál lanza, y la azul cura a todos los que pille al romperse, ella incluida, y le da "mana_vitalidad" de
-## maná a quien lo use (Baltasar); con R se la bebe.
+## La roja (daño) no se gasta. Las otras se encuentran por las casas. La azul, de vitalidad (hasta "max_vitalidad"), cura a
+## todos los que pille al romperse, ella incluida, les quita el veneno y le da "mana_vitalidad" de maná a quien lo use
+## (Baltasar); con R se la bebe. La verde (hasta "max_veneno") envenena a los que pille menos a ella (ver Veneno). Con la
+## rueda, la cruceta o tocándola en la pantalla (PocionesHud) elige cuál lanza, de las que lleva.
 
 const Montaje = preload("montaje.gd")
 const Control_ = preload("control.gd")
@@ -26,6 +27,9 @@ const Beber = preload("beber.gd")
 signal pocion_rota(posicion: Vector3, normal: Vector3)   ## para colgar efectos
 signal vitalidad_bebida
 signal vitalidad_rota(posicion: Vector3, curados: Array)
+signal veneno_roto(posicion: Vector3, envenenados: Array)
+
+const POCIONES: Array[String] = ["roja", "azul", "verde"]     ## en el orden en que se eligen
 
 # tiempos dentro de las animaciones de lanzar (s): el brazo armado atrás, la suelta y la vuelta
 const ARMADO_S := 0.43
@@ -68,13 +72,19 @@ enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
 @export var cura_vitalidad := 50.0
 @export var radio_vitalidad := 3.0   ## m: cura igual en todo el radio
 @export var mana_vitalidad := 30.0   ## maná que da la azul lanzada a quien lo tenga (Baltasar)
+@export var max_veneno := 3          ## pociones verdes que puede llevar
+@export var danio_veneno := 30.0     ## vida que quita en total (en partida no se rebaja)
+@export var dura_veneno := 15.0      ## s
+@export var radio_veneno := 3.0      ## m: envenena igual en todo el radio
 
 var montaje: Dictionary
 var apuntando := false
 var trayectoria := Trayectoria.new()
 var torso := Torso.new()
 var vitalidades := 0                 ## pociones azules que lleva
-var pocion := "roja"                 ## la que va a lanzar: "roja" o "azul"
+var venenos := 0                     ## pociones verdes que lleva
+var pocion := "roja"                 ## la que va a lanzar (una de POCIONES)
+var _hud: PocionesHud
 var _bebe_t := -1.0
 var _recarga := 0.0
 var _tiro_t := -1.0
@@ -110,7 +120,8 @@ func _preparar_modelo() -> void:
 	animador.name = "Animador"
 	add_child(animador)
 	animador.preparar(modelo, montaje, load("res://objetos/escoba/escoba.glb"),
-		{"roja": load(MODELO + "pocion_roja.glb"), "azul": load(MODELO + "pocion_azul.glb")},
+		{"roja": load(MODELO + "pocion_roja.glb"), "azul": load(MODELO + "pocion_azul.glb"),
+			"verde": load(MODELO + "pocion_verde.glb")},
 		Montaje.leer(MODELO + "props.json"), marchas.crear_arbol(&"reposo"))
 	animador.montada.connect(_montada)
 	animador.desmontada.connect(_desmontada)
@@ -381,7 +392,7 @@ func propiedades_red() -> Array[StringName]:
 
 
 func info_red() -> String:
-	return "modo=%s pocion=%s vitalidades=%d" % [Modo.keys()[modo], pocion, vitalidades]
+	return "modo=%s pocion=%s vitalidades=%d venenos=%d" % [Modo.keys()[modo], pocion, vitalidades, venenos]
 
 
 ## La botella "cual" sale de "desde" con velocidad "v" (las de tiro() de su dueño). Solo hacen daño las de su dueño.
@@ -403,10 +414,9 @@ func _soltar_pocion(desde := Vector3.INF, v := Vector3.ZERO, cual := "") -> void
 	p.global_position = desde
 	p.reset_physics_interpolation()
 	p.lanzar(v)
-	p.rota.connect(_estallido if cual == "roja" else _estallido_azul)
+	p.rota.connect({"azul": _estallido_azul, "verde": _estallido_verde}.get(cual, _estallido))
 	sonar(&"pocion_lanzar", desde, -2.0)
-	if cual == "azul":
-		_gastar_vitalidad()
+	_gastar(cual)
 
 
 # la poción roja empuja lo que haya cerca; la mancha es provisional, hasta que tenga sus efectos
@@ -443,10 +453,28 @@ func _estallido_azul(_tipo: String, donde: Vector3, normal: Vector3) -> void:
 			curar_a(n, cura_vitalidad)
 			if n.has_method(&"recibir_mana"):
 				dar_mana_a(n, mana_vitalidad)
+			efecto(n, &"quitar_veneno", [])
 			curados.append(n)
 	vitalidad_rota.emit(donde, curados)
 	sonar(&"pocion_azul", donde)
 	_mancha(donde, normal, Color(0.15, 0.45, 1.0, 0.75), 1.1)
+
+
+# la verde envenena a todos los que estén cerca, menos a ella
+func _estallido_verde(_tipo: String, donde: Vector3, normal: Vector3) -> void:
+	var envenenados := []
+	for par in golpeables_cerca(donde, radio_veneno + 1.5):
+		var n: Node3D = par[0]
+		if n.has_method(&"recibir_efecto") and (n.global_position + Vector3.UP).distance_to(donde) < radio_veneno:
+			efecto(n, &"envenenar", [dura_veneno, danio_veneno])
+			envenenados.append(n)
+	veneno_roto.emit(donde, envenenados)
+	Sonidos.tocar(&"pocion_azul", donde, -1.0, 0.7)        # provisional: la azul, más grave
+	var nube := Veneno.burbujas(radio_veneno * 0.5, true)
+	get_parent().add_child(nube)
+	nube.global_position = donde + Vector3.UP * 0.5
+	nube.finished.connect(nube.queue_free)
+	_mancha(donde, normal, Color(0.30, 0.75, 0.12, 0.8), 1.1)
 
 
 func _mancha(donde: Vector3, normal: Vector3, color: Color, radio: float) -> void:
@@ -479,21 +507,40 @@ func recarga() -> float:
 	return _recarga / espera_tiro
 
 
-# --- pociones de vitalidad ----------------------------------------------------------------------------------------
+# --- pociones azules y verdes ----------------------------------------------------------------------------------------
 
 func puede_recoger(que: StringName) -> bool:
-	return que == &"vitalidad" and vitalidades < max_vitalidad
+	return (que == &"vitalidad" and vitalidades < max_vitalidad) or (que == &"veneno" and venenos < max_veneno)
 
 
 func recoger(que: StringName) -> bool:
 	if not puede_recoger(que):
 		return false
-	vitalidades += 1
+	if que == &"veneno":
+		venenos += 1
+	else:
+		vitalidades += 1
 	return true
 
 
+## Las que lleva de "cual" (la roja no se acaba: 1).
+func cuantas(cual: String) -> int:
+	return {"azul": vitalidades, "verde": venenos}.get(cual, 1)
+
+
+## Las que puede llevar de "cual".
+func caben(cual: String) -> int:
+	return {"azul": max_vitalidad, "verde": max_veneno}.get(cual, 1)
+
+
+## Elige la que va a lanzar: de las que lleva, y no a medio tiro.
+func elegir(cual: String) -> void:
+	if cual != pocion and cual in POCIONES and cuantas(cual) > 0 and _tiro_t < 0.0:
+		en_todos(&"_elegir_pocion", [cual])
+
+
 func puede_beber() -> bool:
-	return vitalidades > 0 and vida < vida_maxima and _bebe_t < 0.0 and _tiro_t < 0.0 and modo == Modo.A_PIE \
+	return vitalidades > 0 and (vida < vida_maxima or veneno != null) and _bebe_t < 0.0 and _tiro_t < 0.0 and modo == Modo.A_PIE \
 		and fase == Fase.SUELO and not _bloqueado()
 
 
@@ -520,7 +567,8 @@ func _tragar(delta: float) -> void:
 		_bebe_t = -1.0
 		animador.beber(false)
 	elif antes < Beber.LLEGA + 0.35 and _bebe_t >= Beber.LLEGA + 0.35:
-		_gastar_vitalidad()
+		_gastar("azul")
+		recibir_efecto(&"quitar_veneno", [])       # (como curar, solo cuenta en el servidor)
 		curar(cura_vitalidad)
 		vitalidad_bebida.emit()
 		sonar(&"curar", Vector3.INF, -3.0, false, true)
@@ -528,34 +576,50 @@ func _tragar(delta: float) -> void:
 		_bebe_t = -1.0
 
 
-func _gastar_vitalidad() -> void:
-	vitalidades -= 1
-	if vitalidades <= 0:
+func _gastar(cual: String) -> void:
+	if cual == "azul":
+		vitalidades = maxi(vitalidades - 1, 0)
+	elif cual == "verde":
+		venenos = maxi(venenos - 1, 0)
+	if cuantas(pocion) <= 0:
 		pocion = "roja"
 
 
 func usa_rueda() -> bool:
-	return vitalidades > 0
+	return vitalidades > 0 or venenos > 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	super(event)
 	if not controlable or esta_derribado() or esta_aturdido():
 		return
-	if vitalidades > 0 and _tiro_t < 0.0 and (event.is_action_pressed(&"arma_siguiente") or event.is_action_pressed(&"arma_anterior")):
-		en_todos(&"_elegir_pocion", ["azul" if pocion == "roja" else "roja"])
+	if event.is_action_pressed(&"arma_siguiente"):
+		_pasar_de_pocion(1)
+	elif event.is_action_pressed(&"arma_anterior"):
+		_pasar_de_pocion(-1)
 	elif event.is_action_pressed(&"recargar"):
 		beber()
 
 
+# la siguiente de las que lleva (salta las que no tiene)
+func _pasar_de_pocion(paso: int) -> void:
+	var n := POCIONES.size()
+	for k in range(1, n):
+		var cual := POCIONES[wrapi(POCIONES.find(pocion) + paso * k, 0, n)]
+		if cuantas(cual) > 0:
+			elegir(cual)
+			return
+
+
+## Cuántas lleva y cuál va a lanzar lo enseña PocionesHud; aquí, solo que puede beberse una.
 func municion() -> String:
-	if vitalidades <= 0:
-		return ""
-	return "Poción de vitalidad" if pocion == "azul" else "Poción roja"
+	return "R / X: beber la azul" if puede_beber() else ""
 
 
-func objetos() -> String:
-	return "Vitalidad  %d / %d%s" % [vitalidades, max_vitalidad, "   R / X: beber" if puede_beber() else ""] if vitalidades > 0 else ""
+func panel_hud() -> Control:
+	if _hud == null or not is_instance_valid(_hud):
+		_hud = PocionesHud.new(self)
+	return _hud
 
 
 # --- subir -------------------------------------------------------------------------------------------------------
@@ -843,11 +907,14 @@ func recolocar(donde: Transform3D) -> void:
 	_levantandose = -1.0
 	super(donde)
 	vitalidades = 0
+	venenos = 0
 	pocion = "roja"
 	montaje.fisica.reset()
 
 
 ## Si el personaje desaparece montado (se elige otro), la escoba se queda donde estaba.
 func _exit_tree() -> void:
+	if _hud and is_instance_valid(_hud) and _hud.get_parent() == null:
+		_hud.free()
 	if escoba and is_instance_valid(escoba) and escoba.is_inside_tree():
 		escoba.dejar(Transform3D(Basis(Vector3.UP, _giro), global_position + Vector3.UP * Escoba.ALTURA))

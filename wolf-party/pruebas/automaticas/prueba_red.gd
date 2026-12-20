@@ -18,7 +18,7 @@ extends Node
 ## la recoge a los 3 y se la bebe a los 5), "destrozar" (lobo: a los 2 s va a la poción de vitalidad más cercana y le da
 ## zarpazos), "inspeccionar" (vidente: a los 2 s se pone delante del primero de los otros y a los 3 le da con la carta de
 ## revelación, a los 5 con la de resbalón y a los 13 con la de teletransporte, que los cambia de sitio) y "escudo" (Baltasar: a los 2 s apunta el escudo a ninguna parte y a los 3 se lo pone él). Con
-## --wp-pocion=azul la bruja lanza pociones de vitalidad (guion "disparar"). Las cajas que se hayan movido y las barricadas rotas se escriben también (CAJA ...,
+## --wp-pocion=azul la bruja lanza pociones de vitalidad, y con verde de veneno (guion "disparar"). Las cajas que se hayan movido y las barricadas rotas se escriben también (CAJA ...,
 ## ROTA ...); de cada personaje, cómo se le ve en este equipo (forma=, MUERTO, DELATADO; ReglasPartida), y los avisos
 ## de la partida (PARTIDA ...).
 ## Con --wp-duracion=S dura S segundos (20 por defecto). Al segundo escribe también lo que ha repartido el servidor por
@@ -433,6 +433,9 @@ func _seguir_guion() -> void:
 			if _entre(0.0, 0.05) and _yo is Bruja and Red.opciones.get("wp-pocion", "") == "azul":
 				_yo.set(&"vitalidades", 3)
 				_yo.en_todos(&"_elegir_pocion", ["azul"])
+			if _entre(0.0, 0.05) and _yo is Bruja and Red.opciones.get("wp-pocion", "") == "verde":
+				_yo.set(&"venenos", 3)
+				_yo.en_todos(&"_elegir_pocion", ["verde"])
 			if otro:
 				var hacia := otro.global_position - _yo.global_position
 				hacia.y = 0.0

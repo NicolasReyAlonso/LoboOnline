@@ -44,9 +44,15 @@ Ninguno apuntado.
   Papá Noel no para el resbalón (decidido); el escudo de Baltasar sí.
 - [x] Vidente: el teletransporte ya funciona en los tejados (`sitio_teleporte` sube los pies lo que cuesta el solape de la
   cápsula con la cuesta; `prueba_mazo`). Pendiente: probarlo en una casa real del pueblo y en red.
-- [x] Lobo: el rugido aturde 3 s (`aturdimiento_rugido`) a todo el que esté a 6 m o menos (`prueba_rugido`). Pendiente: pasar
-  `prueba_juego` y `prueba_lobo_albino`, y probarlo en red.
-- [ ] Bruja: poción verde.
+- [x] Lobo: el rugido aturde 3 s (`aturdimiento_rugido`) a todo el que esté a 6 m o menos (`prueba_rugido`). Pendiente:
+  probarlo en red.
+- [x] Bruja: poción verde (veneno: 30 de vida en 15 s; hasta 3, 4 al día por las casas; la azul lo quita) y las tres pociones en
+  la pantalla para elegir, como el mazo de la vidente (`comun/veneno.gd`, `personajes/bruja/pociones/`, `prueba_veneno`).
+  Las imágenes son diseños preliminares (`hacer_pociones.py`). Pendiente: equilibrarla (daño, duración y cuántas hay), un
+  sonido propio (ahora es el de la azul, más grave) y probar a elegir tocando en el móvil.
+- [ ] Pruebas que fallan por otras cosas: `prueba_pueblo` (el cazador no acierta a la campana de la reja, 2 fallos) y `prueba_juego`
+  (espera ocho fichas y con Cupido ya son nueve).
+- [ ] `controles_tactiles.gd:98`: error en el cliente al empezar una partida en red (la cámara anterior ya no existe).
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.

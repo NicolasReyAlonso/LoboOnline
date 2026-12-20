@@ -15,6 +15,7 @@ const CONSEJOS: Array[String] = [
 	"El lobo albino es del pueblo, aunque los lobos lo vean como a uno de ellos.",
 	"Lo que hay por las casas cambia de sitio cada día.",
 	"Los lobos rompen de un zarpazo pociones, velas, cartas, flechas y azadas.",
+	"El veneno de la bruja dura 15 segundos y puede matar: una poción de vitalidad lo quita.",
 	"La carta de revelación le enseña a la vidente lo que es de verdad aquel a quien da.",
 	"Cada noche le llegan a la vidente dos cartas nuevas; por las casas hay más.",
 ]

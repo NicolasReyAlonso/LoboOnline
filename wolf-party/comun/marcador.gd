@@ -6,6 +6,9 @@ extends CanvasLayer
 ## La mira es el punto de siempre o la que pida el personaje (Personaje.mira()): una cruz fina o un círculo del
 ## tamaño de la dispersión del arma.
 
+const VIDA := Color(0.78, 0.13, 0.12)          ## el color de la barra de vida
+const ENVENENADA := Color(0.25, 0.60, 0.14)    ## y con el veneno de la bruja
+
 var _mira: Panel
 var _forma: Mira
 var _aviso: Label
@@ -13,6 +16,7 @@ var _barra: ProgressBar
 var _espera: ProgressBar
 var _vida: ProgressBar
 var _vida_texto: Label
+var _vida_lleno: StyleBoxFlat
 var _escudo: ProgressBar
 var _municion: Label
 var _objetos: Label
@@ -81,9 +85,10 @@ func _init() -> void:
 	fondo.set_border_width_all(2)
 	fondo.set_corner_radius_all(3)
 	var lleno := StyleBoxFlat.new()
-	lleno.bg_color = Color(0.78, 0.13, 0.12)
+	lleno.bg_color = VIDA
 	lleno.set_corner_radius_all(3)
 	_vida.add_theme_stylebox_override(&"background", fondo)
+	_vida_lleno = lleno
 	_vida.add_theme_stylebox_override(&"fill", lleno)
 	_esquina(_vida, 0.0, 24.0, -46.0, 260.0, 20.0)
 	_vida_texto = Label.new()
@@ -190,6 +195,9 @@ func mostrar(quien: Personaje) -> void:
 	_vida.max_value = quien.vida_maxima
 	_vida.value = quien.vida
 	_vida_texto.text = "%d / %d" % [ceili(quien.vida), ceili(quien.vida_maxima)]
+	_vida_lleno.bg_color = ENVENENADA if quien.veneno else VIDA
+	if quien.veneno:
+		_vida_texto.text += "   veneno: %d s" % ceili(quien.veneno.queda())
 	_escudo.visible = quien.escudo != null
 	if quien.escudo:
 		_escudo.value = quien.escudo.queda / quien.escudo.aguanta
