@@ -28,6 +28,21 @@ godot --path . -- --servidor=http://localhost:3000 --perfil=2  # otro jugador (o
 ```
 Al exportar para Android hay que marcar el permiso **INTERNET**.
 
+### Sacar una versión
+Hacen falta las plantillas de exportación de la misma versión de Godot (*Editor → Administrar plantillas de exportación*) y, para
+Android, Android Studio: en *Configuración del editor → Exportar → Android*, la ruta del SDK y la de Java (`…/Android Studio/jbr`).
+
+1. Subir la versión en `project.godot` (`config/version`) y en `export_presets.cfg`: rutas, `file_version`, `product_version`,
+   `version/name` y `version/code`, que en Android tiene que ser mayor que la anterior.
+2. Exportar los cuatro, en modo *release*: `godot --headless --path . --export-release Windows ../builds/<versión>/<archivo>` (y
+   `Linux`, `macOS`, `Android`). `builds/` no se sube al repositorio; los archivos van a la release de GitHub.
+3. El APK va firmado con la clave de depuración (`%APPDATA%/Godot/keystores/debug.keystore`), en las variables de entorno
+   `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` y `_PASSWORD`. Conviene guardar una copia de ese archivo: si cambia, hay que
+   desinstalar el juego antes de poner la versión nueva.
+
+`exclude_filter` deja fuera el complemento de Godot MCP y `sound/music/` (las dos canciones, hasta revisar su licencia; sin
+ellas el juego va igual, en silencio). Al arrancar sale un error de autoload por el complemento: no afecta.
+
 ## Estructura
 - `mapas/pueblo/`: el mapa. `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
 - `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`).
@@ -585,6 +600,9 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos
+```
+```bash
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_camara.tscn   # la cámara no choca con los demás jugadores y sí con las paredes
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pueblo.tscn -- /ruta/para/fotos   # el mapa entero; solo=camas,tejados para una parte
