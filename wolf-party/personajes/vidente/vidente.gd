@@ -523,7 +523,10 @@ func sitio_teleporte(punto: Vector3, normal: Vector3) -> Vector3:
 		var suelo := espacio.intersect_ray(rayo)
 		if suelo.is_empty():
 			continue
-		var pies: Vector3 = suelo.position + Vector3.UP * 0.02
+		# en una cuesta (un tejado) la cápsula, redonda por abajo, no cabe con los pies en el punto del suelo: se mete en la
+		# cubierta lo que sube esta, así que se queda un poco más arriba, lo que tarda en apoyarse (y cae el resto)
+		var alza := radio * (1.0 / maxf((suelo.normal as Vector3).y, 0.5) - 1.0)
+		var pies: Vector3 = suelo.position + Vector3.UP * (0.02 + alza)
 		consulta.transform = Transform3D(forma.global_basis, pies + Vector3.UP * 0.06 + (forma.global_position - global_position))
 		if espacio.intersect_shape(consulta, 1).is_empty():
 			return pies

@@ -230,6 +230,39 @@ func _tipos() -> void:
 	comprobar("teletransporte a un personaje: se cambian de sitio", v.global_position.distance_to(suya) < 0.3
 		and otro.global_position.distance_to(mia) < 0.3, [v.global_position, suya, otro.global_position, mia])
 	await pasos(60)
+	await _teleporte_tejado()
+
+
+# teletransporte a un tejado (una cubierta a 45°, como las del pueblo): aparece encima, de pie, sin resbalar ni quedarse fuera
+func _teleporte_tejado() -> void:
+	v.recolocar(Transform3D(Basis.IDENTITY, SITIO))
+	await pasos(20)
+	var tejado := StaticBody3D.new()
+	tejado.name = "Tejado"
+	var forma := CollisionShape3D.new()
+	var caja := BoxShape3D.new()
+	caja.size = Vector3(6, 0.3, 6)
+	forma.shape = caja
+	tejado.add_child(forma)
+	juego.add_child(tejado)
+	tejado.global_transform = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(45.0)), SITIO + Vector3(-4.0, 2.2, 6.0))
+	await pasos(5)
+	var normal := tejado.global_basis * Vector3.UP
+	var clavo: Array = []
+	var f := func(p: Vector3, n: Vector3, _q: Node) -> void: clavo.append_array([p, n])
+	v.carta_clavada.connect(f)
+	await _tirar(&"teleporte", tejado.global_position + normal * 0.15)
+	v.carta_clavada.disconnect(f)
+	comprobar("la carta se clava en el tejado", clavo.size() == 2 and (clavo[1] as Vector3).y > 0.5, clavo)
+	await pasos(4)
+	var cerca: bool = clavo.size() == 2 and v.global_position.distance_to(clavo[0] as Vector3) < 1.0
+	comprobar("teletransporte a un tejado: aparece encima, junto a la carta", cerca and v.global_position.y > 1.0, [v.global_position, clavo])
+	await foto("teleporte_tejado")
+	await pasos(60)
+	comprobar("y se queda de pie en el tejado", v.fase == Personaje.Fase.SUELO and v.global_position.y > 1.0 and v.is_on_floor(),
+		[Personaje.Fase.keys()[v.fase], v.global_position, v.is_on_floor()])
+	tejado.queue_free()
+	await pasos(2)
 
 
 func foto(nombre: String) -> void:
