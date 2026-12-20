@@ -13,7 +13,7 @@ extends Personaje
 ## accion_principal lanza. Apuntando se anda hacia cualquier lado mirando al frente: las piernas se orientan hacia donde
 ## se va (o al revés, de espaldas) y el tronco se contragira (torso.gd).
 ##
-## La roja (daño) no se gasta. Las otras se encuentran por las casas. La azul, de vitalidad (hasta "max_vitalidad"), cura a
+## La roja (daño) lleva hasta "max_rojas" y recupera una cada "recarga_roja" s. Las otras se encuentran por las casas. La azul, de vitalidad (hasta "max_vitalidad"), cura a
 ## todos los que pille al romperse, ella incluida, les quita el veneno y le da "mana_vitalidad" de maná a quien lo use
 ## (Baltasar); con R se la bebe. La verde (hasta "max_veneno") envenena a los que pille menos a ella (ver Veneno). Con la
 ## rueda, la cruceta o tocándola en la pantalla (PocionesHud) elige cuál lanza, de las que lleva.
@@ -65,6 +65,8 @@ enum Modo { A_PIE, MONTANDO, VOLANDO, POSANDOSE, DESMONTANDO }
 @export var fuerza_tiro := 13.0      ## m/s con que sale
 @export var elevacion_tiro := 0.21   ## rad por encima de donde se mira
 @export var espera_tiro := 1.5       ## s entre pociones
+@export var max_rojas := 5           ## pociones rojas que puede llevar (empieza con todas)
+@export var recarga_roja := 7.0      ## s que tarda en recuperar una roja
 @export var radio_estallido := 3.5   ## m
 @export var empuje_estallido := 7.0
 @export var danio_estallido := 25.0  ## en el centro; menos cuanto más lejos
@@ -81,12 +83,14 @@ var montaje: Dictionary
 var apuntando := false
 var trayectoria := Trayectoria.new()
 var torso := Torso.new()
+var rojas := 5                       ## pociones rojas que lleva
 var vitalidades := 0                 ## pociones azules que lleva
 var venenos := 0                     ## pociones verdes que lleva
 var pocion := "roja"                 ## la que va a lanzar (una de POCIONES)
 var _hud: PocionesHud
 var _bebe_t := -1.0
 var _recarga := 0.0
+var _rellena := 0.0                    # s que lleva recuperando la siguiente roja
 var _tiro_t := -1.0
 var _levantandose := -1.0              # levantándose del derribo (levantarse_anim, que dura levantarse_s)
 var _soltada := false
@@ -106,6 +110,7 @@ var _alabeo := 0.0
 
 
 func _preparar_modelo() -> void:
+	rojas = max_rojas                 # por si la escena cambia cuántas lleva
 	var zancadas := {}
 	for m in Marchas.NOMBRES:         # zancada = velocidad sin patinar (informe.json) por lo que dura el ciclo
 		zancadas[m] = Control_.VELOCIDADES[String(m)] * anim_player.get_animation(m).length
@@ -341,6 +346,7 @@ func tiro() -> Array:
 
 func _actualizar_tiro(delta: float) -> void:
 	_recarga = maxf(_recarga - delta, 0.0)
+	_rellenar_rojas(delta)
 	if _tiro_t >= 0.0:
 		_tiro_t += delta
 		if not _soltada and _tiro_t >= SUELTA_S and not es_copia():      # sale hacia donde apunta su dueño
@@ -348,7 +354,7 @@ func _actualizar_tiro(delta: float) -> void:
 			en_todos(&"_soltar_pocion", [t[0], t[1], pocion])
 		if _tiro_t >= TIRO_S:
 			_tiro_t = -1.0
-	var en_la_mano := apuntando and ((_tiro_t >= 0.0 and not _soltada) or (_tiro_t < 0.0 and _recarga <= 0.0))
+	var en_la_mano := apuntando and ((_tiro_t >= 0.0 and not _soltada) or (_tiro_t < 0.0 and _recarga <= 0.0 and cuantas(pocion) > 0))
 	if _bebe_t >= 0.0:
 		_tragar(delta)
 	for cual: String in animador.botellas:
@@ -361,8 +367,24 @@ func _actualizar_tiro(delta: float) -> void:
 
 
 func _accion_pulsada(cual: StringName) -> void:
-	if cual == &"accion_principal" and apuntando and _recarga <= 0.0 and _tiro_t < 0.0:
+	if cual == &"accion_principal" and apuntando and _recarga <= 0.0 and _tiro_t < 0.0 and cuantas(pocion) > 0:
 		en_todos(&"_tirar")
+
+
+# recupera una roja cada "recarga_roja" s mientras le falte alguna (en todos los equipos, como el gasto)
+func _rellenar_rojas(delta: float) -> void:
+	if rojas >= max_rojas:
+		_rellena = 0.0
+		return
+	_rellena += delta
+	if _rellena >= recarga_roja:
+		_rellena -= recarga_roja
+		rojas += 1
+
+
+## Lo que lleva recuperado de la siguiente roja, de 0 a 1 (0 si las tiene todas).
+func rellenando() -> float:
+	return 0.0 if rojas >= max_rojas else clampf(_rellena / recarga_roja, 0.0, 1.0)
 
 
 func _tirar() -> void:
@@ -392,7 +414,7 @@ func propiedades_red() -> Array[StringName]:
 
 
 func info_red() -> String:
-	return "modo=%s pocion=%s vitalidades=%d venenos=%d" % [Modo.keys()[modo], pocion, vitalidades, venenos]
+	return "modo=%s pocion=%s rojas=%d vitalidades=%d venenos=%d" % [Modo.keys()[modo], pocion, rojas, vitalidades, venenos]
 
 
 ## La botella "cual" sale de "desde" con velocidad "v" (las de tiro() de su dueño). Solo hacen daño las de su dueño.
@@ -524,19 +546,19 @@ func recoger(que: StringName) -> bool:
 	return true
 
 
-## Las que lleva de "cual" (la roja no se acaba: 1).
+## Las que lleva de "cual".
 func cuantas(cual: String) -> int:
-	return {"azul": vitalidades, "verde": venenos}.get(cual, 1)
+	return {"azul": vitalidades, "verde": venenos}.get(cual, rojas)
 
 
 ## Las que puede llevar de "cual".
 func caben(cual: String) -> int:
-	return {"azul": max_vitalidad, "verde": max_veneno}.get(cual, 1)
+	return {"azul": max_vitalidad, "verde": max_veneno}.get(cual, max_rojas)
 
 
-## Elige la que va a lanzar: de las que lleva, y no a medio tiro.
+## Elige la que va a lanzar: de las que lleva (la roja, siempre: se recupera sola), y no a medio tiro.
 func elegir(cual: String) -> void:
-	if cual != pocion and cual in POCIONES and cuantas(cual) > 0 and _tiro_t < 0.0:
+	if cual != pocion and cual in POCIONES and _elegible(cual) and _tiro_t < 0.0:
 		en_todos(&"_elegir_pocion", [cual])
 
 
@@ -577,8 +599,14 @@ func _tragar(delta: float) -> void:
 		_bebe_t = -1.0
 
 
+func _elegible(cual: String) -> bool:
+	return cual == "roja" or cuantas(cual) > 0
+
+
 func _gastar(cual: String) -> void:
-	if cual == "azul":
+	if cual == "roja":
+		rojas = maxi(rojas - 1, 0)
+	elif cual == "azul":
 		vitalidades = maxi(vitalidades - 1, 0)
 	elif cual == "verde":
 		venenos = maxi(venenos - 1, 0)
@@ -607,7 +635,7 @@ func _pasar_de_pocion(paso: int) -> void:
 	var n := POCIONES.size()
 	for k in range(1, n):
 		var cual := POCIONES[wrapi(POCIONES.find(pocion) + paso * k, 0, n)]
-		if cuantas(cual) > 0:
+		if _elegible(cual):
 			elegir(cual)
 			return
 
@@ -878,6 +906,8 @@ func _a_pie() -> void:
 # --- HUD y cambios de golpe ---------------------------------------------------------------------------------------
 
 func aviso() -> String:
+	if apuntando and cuantas(pocion) <= 0:
+		return "Sin pociones rojas: llega una en %d s" % ceili(recarga_roja * (1.0 - rellenando()))
 	if apuntando:
 		return "Clic izq. / RT: lanzar"
 	match modo:
@@ -907,6 +937,8 @@ func recolocar(donde: Transform3D) -> void:
 		estado_anim = &""
 	_levantandose = -1.0
 	super(donde)
+	rojas = max_rojas
+	_rellena = 0.0
 	vitalidades = 0
 	venenos = 0
 	pocion = "roja"

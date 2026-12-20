@@ -216,7 +216,10 @@ queda clavada delante, con los golpes que le quedaban. También se le cae si lo 
 ## Las pociones
 Solo quien tenga la habilidad `pociones`, a pie (parado o andando) o volando. La azul, de vitalidad, está en [El pueblo](#el-pueblo). Mantener apuntar acerca la cámara al hombro
 y dibuja la parábola con la marca donde caerá; lanzar solo funciona apuntando.
-- La roja es infinita, con 1,5 s de espera (la barrita bajo la mira).
+- La roja: lleva hasta 5 (`max_rojas`, empieza con todas) y recupera una cada 7 s (`recarga_roja`) mientras le falte
+  alguna; entre tiro y tiro, 1,5 s de espera (`espera_tiro`, la barrita bajo la mira). Sin ninguna no lanza, y el aviso dice
+  cuánto falta para la siguiente; en el panel, «n / 5» y una barrita con lo que lleva recuperado. Se puede elegir aunque
+  no quede ninguna. Lo prueba `prueba_rojas`.
 - La verde es veneno (`comun/veneno.gd`): se encuentra por las casas, lleva hasta 3 (`max_veneno`) y envenena a todos los que
   pille a 3 m menos a ella. Quita 30 de vida en 15 s (`danio_veneno`, `dura_veneno`), 2 cada segundo, sin empujar ni cortarle
   nada, y puede matar (cuenta como de la bruja). En partida no se rebaja. Otra dosis vuelve a contar, no se suma. La azul lo
@@ -636,6 +639,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /ruta/para/fotos   # la estela de las garras del lobo; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cartas.tscn -- /ruta/para/fotos    # los efectos de las cartas de la vidente; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_pocion_roja.tscn -- /ruta/para/fotos    # los efectos de la poción roja; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_rojas.tscn -- /ruta/para/fotos    # cuántas rojas lleva la bruja y cómo las recupera; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mazo.tscn -- /ruta/para/fotos      # el mazo de la vidente: la mano, elegir, los cinco tipos y el mazo en la pantalla; vale con --headless
 ```
 ```bash

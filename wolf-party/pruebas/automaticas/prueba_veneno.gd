@@ -78,7 +78,7 @@ func _selector() -> void:
 	toque.position = hud.sitio(1)[0]
 	hud._gui_input(toque)
 	comprobar("tocando la azul, la elige", v.pocion == "azul", v.pocion)
-	comprobar("la cuenta de cada una", [hud.cuenta("roja"), hud.cuenta("azul"), hud.cuenta("verde")] == ["sin fin", "2 / 3", "3 / 3"])
+	comprobar("la cuenta de cada una", [hud.cuenta("roja"), hud.cuenta("azul"), hud.cuenta("verde")] == ["5 / 5", "2 / 3", "3 / 3"])
 	for c in Bruja.POCIONES:
 		comprobar("la imagen de la %s" % c, PocionesHud.icono(c) != null and PocionesHud.icono(c).get_size() == Vector2(160, 220))
 	v.elegir("verde")

@@ -58,7 +58,10 @@ Ninguno apuntado.
   `efectos_carta.gd` (`_donde_poner`) ya no da error si la vidente se borra con una carta en el aire.
 - [x] Bruja: efectos de la poción roja (`efectos_pocion.gd`, `prueba_pocion_roja`): brasas en vuelo, fogonazo, fuego,
   cristales, gotas, humo, anillo de fuego hasta el radio del daño y quemadura. Pendiente: verlo en el pueblo de noche y en
-  red, y medir el coste con varias a la vez. Y decidir la espera entre pociones (en el código, `espera_tiro` = 1,5 s).
+  red, y medir el coste con varias a la vez.
+- [x] Bruja: la roja ya no es infinita: hasta 5, una cada 7 s, y 1,5 s entre tiros (`max_rojas`, `recarga_roja`,
+  `espera_tiro`; `prueba_rojas`). En el panel, «n / 5» con la barrita de la siguiente. Pendiente: probarlo en una partida
+  de verdad y ver si 5 y 7 s quedan bien.
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
   salgan de la boca del arma si algo se cruza entre ella y la mira.
 - [ ] Elfo: efectos de la azada y del aturdimiento (los sonidos ya están).

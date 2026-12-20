@@ -2,7 +2,7 @@ class_name PocionesHud
 extends Control
 ## Las tres pociones de la bruja en la pantalla (abajo a la derecha, como el mazo de la vidente): la elegida para lanzar,
 ## levantada y más grande; encima, su nombre y lo que hace, y debajo de cada botella, cuántas lleva. Las que no tiene salen
-## apagadas. Rueda / cruceta cambian la elegida (Bruja._unhandled_input) y en el móvil se elige tocándola. Las botellas las
+## apagadas. Mientras a la roja le falta alguna, una barrita bajo su cuenta enseña lo que le queda a la siguiente. Rueda / cruceta cambian la elegida (Bruja._unhandled_input) y en el móvil se elige tocándola. Las botellas las
 ## dibuja hacer_pociones.py, en esta carpeta.
 ##
 ## Lo pone el Marcador (Personaje.panel_hud) solo para quien la juega.
@@ -13,6 +13,7 @@ const PIE := 24.0                     ## px debajo de la botella, para la cuenta
 const SUBE := 18.0                    ## px que se levanta la elegida
 const GRANDE := 1.25                  ## y lo que crece
 const HUECO := 92.0                   ## px entre una y la siguiente
+const BARRA := Vector2(52.0, 5.0)     ## px de la barrita de la roja que se está recuperando
 const COLORES := {"roja": Color(0.91, 0.19, 0.22), "azul": Color(0.25, 0.55, 1.0), "verde": Color(0.41, 0.84, 0.20)}
 const NOMBRES := {"roja": "Poción explosiva", "azul": "Poción de vitalidad", "verde": "Poción de veneno"}
 
@@ -67,7 +68,7 @@ func detalle(cual: String) -> String:
 
 ## Lo que pone debajo de la botella.
 func cuenta(cual: String) -> String:
-	return "sin fin" if cual == "roja" else "%d / %d" % [bruja.cuantas(cual), bruja.caben(cual)]
+	return "%d / %d" % [bruja.cuantas(cual), bruja.caben(cual)]
 
 
 ## Dónde va la botella "i": [centro, escala].
@@ -80,8 +81,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(bruja):
 		queue_free()
 		return
-	var ahora := [bruja.pocion, bruja.vitalidades, bruja.venenos]
-	var pintar := ahora != _visto
+	var ahora := [bruja.pocion, bruja.rojas, bruja.vitalidades, bruja.venenos]
+	var pintar := ahora != _visto or bruja.rellenando() > 0.0     # la barrita de la roja se mueve
 	if pintar:
 		_visto = ahora
 		_texto.text = NOMBRES[bruja.pocion]
@@ -112,11 +113,15 @@ func _draw() -> void:
 		var tam: Vector2 = Vector2(ANCHO, ALTO) * _sitios[i][1]
 		var centro: Vector2 = _sitios[i][0]
 		draw_texture_rect(icono(cual), Rect2(centro - tam / 2.0, tam), false,
-			Color.WHITE if elegida else Color(0.82, 0.82, 0.86) if hay else Color(0.45, 0.45, 0.50, 0.55))
+			(Color.WHITE if elegida else Color(0.82, 0.82, 0.86)) if hay else Color(0.45, 0.45, 0.50, 0.75 if elegida else 0.55))
 		var pie := Vector2(centro.x - HUECO / 2.0, centro.y + tam.y / 2.0 + 18.0)
 		var t := 18 if elegida else 15
 		draw_string_outline(letra, pie, cuenta(cual), HORIZONTAL_ALIGNMENT_CENTER, HUECO, t, 6, Color(0, 0, 0, 0.85))
 		draw_string(letra, pie, cuenta(cual), HORIZONTAL_ALIGNMENT_CENTER, HUECO, t, Color.WHITE if hay else Color(0.65, 0.65, 0.70))
+		if cual == "roja" and bruja.rellenando() > 0.0:
+			var barra := Rect2(centro.x - BARRA.x / 2.0, pie.y + 6.0, BARRA.x, BARRA.y)
+			draw_rect(barra.grow(1.0), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(barra.position, Vector2(barra.size.x * bruja.rellenando(), barra.size.y)), (COLORES[cual] as Color).lightened(0.2))
 
 
 ## La poción que hay en "punto" (coordenadas del control); "" si ninguna.
