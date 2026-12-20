@@ -333,8 +333,13 @@ func _mandar() -> void:
 func _pintar_lista() -> void:
 	if _lista == null or not is_instance_valid(_lista):
 		return
+	# se rehace entera con cada voto: el foco, si estaba en uno de ellos, se queda en el mismo (con el mando no se pierde)
+	var foco := _lista.get_viewport().gui_get_focus_owner()
+	var con_foco: int = foco.get_meta(&"peer", -2) if foco and foco.get_parent() == _lista else -2
 	for n in _lista.get_children():
+		_lista.remove_child(n)
 		n.queue_free()
+	var primero: Button = null
 	var vivo := _puede_hablar(Red.mi_id())
 	var ids: Array = []
 	for p in reglas.partida.personajes():
@@ -353,7 +358,18 @@ func _pintar_lista() -> void:
 		if peer != NADIE:
 			b.add_theme_color_override(&"font_color", _color(peer))
 		b.pressed.connect(votar.bind(peer))
+		b.set_meta(&"peer", peer)
 		_lista.add_child(b)
+		if not b.disabled:
+			if primero == null:
+				primero = b
+			if peer == con_foco:
+				b.grab_focus()
+			if _escribir and is_instance_valid(_escribir):
+				TemaLobo.vecino(b, SIDE_LEFT, _escribir)      # del chat a la lista y de la lista al chat, con la cruceta
+	if primero and _enviar and is_instance_valid(_enviar):
+		TemaLobo.vecino(_enviar, SIDE_RIGHT, primero)
+		TemaLobo.vecino(_escribir, SIDE_RIGHT, primero)
 
 
 # una línea del chat: "peer" ha dicho "texto" (-1: lo dice el juego)

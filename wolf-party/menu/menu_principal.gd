@@ -9,8 +9,11 @@ const WOLF_PARTY_RED := "res://red/sala_red.tscn"
 
 var _descripcion: Label
 var _primero: Button
+var _red: Button                      # «Wolf Party en red»: la última de las grandes de arriba
 var _graficos: Button
 var _fps: Button
+var _sonido: Button
+var _salir: Button                    # (no está en la web)
 
 
 func _ready() -> void:
@@ -39,11 +42,16 @@ func _ready() -> void:
 	_primero = _opcion(caja, "Clásico", "El juego del Lobo de siempre, online. Puedes jugar en la misma sala que quien entre desde la web.",
 		_ir.bind(CLASICO))
 	_opcion(caja, "Wolf Party", "El modo nuevo, en 3D. Todavía en desarrollo.", _ir.bind(WOLF_PARTY))
-	_opcion(caja, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
+	_red = _opcion(caja, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
 		_ir.bind(WOLF_PARTY_RED))
 	_ajustes_graficos(caja)
 	if OS.get_name() != "Web":
-		_opcion(caja, "Salir", "Cerrar el juego.", get_tree().quit)
+		_salir = _opcion(caja, "Salir", "Cerrar el juego.", get_tree().quit)
+	# la fila de botones pequeños, a mano: con la cruceta, los grandes de encima y debajo le ganan a los de al lado
+	TemaLobo.unir_fila([_graficos, _fps, _sonido], _red, _salir)
+	TemaLobo.vecino(_red, SIDE_BOTTOM, _graficos)
+	if _salir:
+		TemaLobo.vecino(_salir, SIDE_TOP, _graficos)
 
 	caja.add_child(_hueco(8))
 	_descripcion = TemaLobo.texto("", 17, TemaLobo.APAGADO)
@@ -98,11 +106,11 @@ func _ajustes_graficos(caja: VBoxContainer) -> void:
 		Graficos.poner_fps(not Graficos.mostrar_fps)
 		_poner_textos_graficos())
 	fila.add_child(_fps)
-	var sonido := TemaLobo.boton("Sonido", 44)
-	sonido.focus_entered.connect(func() -> void: _descripcion.text = "El volumen de la música, los efectos y el ambiente.")
-	sonido.pressed.connect(func() -> void: AjustesSonido.abrir(self))
-	fila.add_child(sonido)
-	for b: Button in [_graficos, _fps, sonido]:
+	_sonido = TemaLobo.boton("Sonido", 44)
+	_sonido.focus_entered.connect(func() -> void: _descripcion.text = "El volumen de la música, los efectos y el ambiente.")
+	_sonido.pressed.connect(func() -> void: AjustesSonido.abrir(self))
+	fila.add_child(_sonido)
+	for b: Button in [_graficos, _fps, _sonido]:
 		b.add_theme_font_size_override(&"font_size", 17)
 	caja.add_child(fila)
 	_poner_textos_graficos()

@@ -15,7 +15,11 @@ var _pestana_internet: Button
 var _titulo_lista: Label
 var _ip_caja: VBoxContainer
 var _privada: CheckBox
+var _crear_btn: Button
+var _entrar_btn: Button
+var _volver_btn: Button
 var _lista_lan: VBoxContainer
+var _filas_lan: Array[Button] = []    # los «Entrar» de las salas de la lista, de arriba abajo
 var _codigo: LineEdit
 var _ip: LineEdit
 # dentro
@@ -28,6 +32,7 @@ var _roles: VBoxContainer
 var _casillas := {}                   # rol -> CheckBox (el anfitrión) o Label (los demás)
 var _reparto: Label
 var _empezar: Button
+var _salir_btn: Button
 var _espera: Label
 var _bots: HBoxContainer
 var _cuantos_bots: Label
@@ -67,10 +72,7 @@ func _ready() -> void:
 	_aviso.text = Red.ultimo_fallo
 	if Red.ultimo_fallo != "":
 		Sonidos.menu.error()
-	var foco: Control = _nick if Red.nick == "" else _codigo
-	(func() -> void:
-		if foco.is_inside_tree() and foco.is_visible_in_tree():
-			foco.grab_focus()).call_deferred()
+	_asegurar_foco.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -113,9 +115,9 @@ func _hacer_form(caja: VBoxContainer) -> void:
 	_privada.text = "Privada: solo se entra con el código"
 	_privada.button_pressed = not Red.publica_guardada
 	izq.add_child(_privada)
-	var crear := TemaLobo.boton("Crear partida", 46)
-	crear.pressed.connect(_crear)
-	izq.add_child(crear)
+	_crear_btn = TemaLobo.boton("Crear partida", 46)
+	_crear_btn.pressed.connect(_crear)
+	izq.add_child(_crear_btn)
 	izq.add_child(TemaLobo.texto("Entrar con un código", 20, TemaLobo.ACENTO))
 	_codigo = _campo(izq, "Código de la partida", "", "Por ejemplo: K7PX2M")
 	_codigo.max_length = SalasLan.LARGO + 2
@@ -125,9 +127,9 @@ func _hacer_form(caja: VBoxContainer) -> void:
 	izq.add_child(_ip_caja)
 	_ip = _campo(_ip_caja, "IP del anfitrión (solo si no está en tu red)", "", "Vacío: se busca en tu red")
 	_ip.text_submitted.connect(func(_t: String) -> void: _entrar_con_codigo())
-	var entrar := TemaLobo.boton("Entrar", 46)
-	entrar.pressed.connect(_entrar_con_codigo)
-	izq.add_child(entrar)
+	_entrar_btn = TemaLobo.boton("Entrar", 46)
+	_entrar_btn.pressed.connect(_entrar_con_codigo)
+	izq.add_child(_entrar_btn)
 	# derecha: las públicas de la red
 	var der := VBoxContainer.new()
 	der.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -138,15 +140,16 @@ func _hacer_form(caja: VBoxContainer) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 200
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true            # con el mando, la lista sigue al foco
 	der.add_child(scroll)
 	_lista_lan = VBoxContainer.new()
 	_lista_lan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lista_lan.add_theme_constant_override(&"separation", 8)
 	scroll.add_child(_lista_lan)
 
-	var volver := TemaLobo.boton("Volver", 46)
-	volver.pressed.connect(Red.salir)
-	_form.add_child(volver)
+	_volver_btn = TemaLobo.boton("Volver", 46)
+	_volver_btn.pressed.connect(Red.salir)
+	_form.add_child(_volver_btn)
 
 
 func _campo(caja: VBoxContainer, titulo: String, valor: String, pista: String) -> LineEdit:
@@ -220,8 +223,13 @@ func _al_fallar(texto: String) -> void:
 func _pintar_lan() -> void:
 	if _lista_lan == null:
 		return
+	# se rehace entera cada vez que cambia algo: el foco, si estaba en una sala, se queda en ella (y no se pierde)
+	var foco := get_viewport().gui_get_focus_owner()
+	var clave: String = foco.get_meta(&"sala", "") if foco and foco.has_meta(&"sala") else ""
 	for n in _lista_lan.get_children():
+		_lista_lan.remove_child(n)
 		n.queue_free()
+	_filas_lan.clear()
 	var publicas := Red.internet.salas if _internet else Red.lan.publicas()
 	if publicas.is_empty():
 		var t := "Buscando partidas públicas en tu red…\nLas privadas no salen: entra con su código."
@@ -238,7 +246,6 @@ func _pintar_lan() -> void:
 		var nada := TemaLobo.texto(t, 15, TemaLobo.APAGADO)
 		nada.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_lista_lan.add_child(nada)
-		return
 	for s: Dictionary in publicas:
 		var fila := HBoxContainer.new()
 		fila.add_theme_constant_override(&"separation", 10)
@@ -251,9 +258,73 @@ func _pintar_lan() -> void:
 		var b := TemaLobo.boton("Entrar", 44)
 		b.custom_minimum_size.x = 110
 		b.disabled = s.en_partida or s.jugadores >= s.max
+		b.set_meta(&"sala", str(s.get("codigo", "%s:%s" % [s.get("ip", ""), s.get("puerto", "")])))
 		b.pressed.connect(_entrar_en.bind(s))
 		fila.add_child(b)
 		_lista_lan.add_child(fila)
+		if not b.disabled:
+			_filas_lan.append(b)
+	_enlazar_foco_form()
+	if clave != "":
+		var a_dar: Control = _crear_btn if _filas_lan.is_empty() else _filas_lan[0]
+		for b in _filas_lan:
+			if b.get_meta(&"sala") == clave:
+				a_dar = b
+		a_dar.grab_focus()
+	_asegurar_foco()
+
+
+## El foco del formulario, cableado a mano (los rectángulos no llevan a la lista de la derecha, ni a los botones de al
+## lado): arriba y abajo por la columna de la izquierda, y de ella, a la derecha, a las salas de la lista, que se recorren
+## de arriba abajo. Se rehace cada vez que cambia la lista o la pestaña.
+func _enlazar_foco_form() -> void:
+	if _volver_btn == null or not is_inside_tree():
+		return
+	var izq: Array = [_privada, _crear_btn, _codigo]
+	if _ip_caja.visible:
+		izq.append(_ip)
+	izq.append(_entrar_btn)
+	TemaLobo.unir_vertical(_nick, _pestana_lan)
+	TemaLobo.unir_vertical(_pestana_lan, _privada)
+	for i in izq.size() - 1:
+		TemaLobo.unir_vertical(izq[i], izq[i + 1])
+	TemaLobo.unir_vertical(_entrar_btn, _volver_btn)
+	TemaLobo.vecino(_pestana_lan, SIDE_RIGHT, _pestana_internet)
+	TemaLobo.vecino(_pestana_internet, SIDE_LEFT, _pestana_lan)
+	TemaLobo.vecino(_pestana_internet, SIDE_TOP, _nick)
+	var primera: Button = _filas_lan[0] if not _filas_lan.is_empty() else null
+	TemaLobo.vecino(_pestana_internet, SIDE_BOTTOM, primera if primera else _privada)
+	for c: Control in izq:
+		TemaLobo.vecino(c, SIDE_RIGHT, primera)
+	for i in _filas_lan.size():
+		var b := _filas_lan[i]
+		TemaLobo.vecino(b, SIDE_TOP, _filas_lan[i - 1] if i > 0 else _pestana_internet)
+		TemaLobo.vecino(b, SIDE_BOTTOM, _filas_lan[i + 1] if i < _filas_lan.size() - 1 else _volver_btn)
+		TemaLobo.vecino(b, SIDE_LEFT, _crear_btn)
+		TemaLobo.vecino(b, SIDE_RIGHT, null)
+
+
+## Si el foco no está en nada que se vea (al abrir, o al pasar de fuera a dentro de una sala y al revés, que lo que lo
+## tenía se esconde), lo pone donde toca. Si ya está en algo de la pantalla, lo deja.
+func _asegurar_foco() -> void:
+	var foco := get_viewport().gui_get_focus_owner()
+	if foco != null and is_ancestor_of(foco) and foco.is_visible_in_tree():
+		return
+	var a: Control
+	if _sala.visible:
+		a = _empezar if _empezar.visible and not _empezar.disabled else _salir_btn
+	else:
+		a = _nick if _nick.text.strip_edges() == "" else _codigo
+	if a and a.is_inside_tree() and a.is_visible_in_tree():
+		a.grab_focus()
+
+
+## B (o Esc): fuera de una sala vuelve al menú principal, y dentro sale de ella (lo mismo que sus botones).
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu_volver"):
+		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
+		Red.salir()
 
 
 # --- dentro de una sala ---------------------------------------------------------------------------------------------
@@ -331,10 +402,10 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 	var botones := HBoxContainer.new()
 	botones.add_theme_constant_override(&"separation", 12)
 	_sala.add_child(botones)
-	var salir := TemaLobo.boton("Salir de la sala", 48)
-	salir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	salir.pressed.connect(Red.salir)
-	botones.add_child(salir)
+	_salir_btn = TemaLobo.boton("Salir de la sala", 48)
+	_salir_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_salir_btn.pressed.connect(Red.salir)
+	botones.add_child(_salir_btn)
 	_empezar = TemaLobo.boton("Empezar partida", 48)
 	_empezar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_empezar.pressed.connect(Red.empezar)
@@ -349,6 +420,7 @@ func _pintar() -> void:
 	Red.internet.buscar(not dentro and _internet)
 	if not dentro:
 		_estaban = []
+		_asegurar_foco()
 		return
 	Sonidos.menu.sala(_estaban, Red.jugadores.keys())
 	_estaban = Red.jugadores.keys()
@@ -357,9 +429,11 @@ func _pintar() -> void:
 	# los roles se hicieron al cargar la escena: si ahora soy otro (anfitrión o no), se rehacen
 	var es_casilla: bool = not _casillas.is_empty() and _casillas.values()[0] is CheckBox
 	if es_casilla != Red.soy_servidor():
+		var caja := _sala.get_parent() as VBoxContainer
+		caja.remove_child(_sala)             # fuera ya, no en el cuadro que viene: si no, se lleva el foco al irse
 		_sala.queue_free()
 		_casillas.clear()
-		_hacer_sala(_sala.get_parent() as VBoxContainer)
+		_hacer_sala(caja)
 	var anfitrion := Red.soy_servidor()
 	var publica: bool = Red.sala.get("publica", true)
 	var de: String = Red.jugadores.get(1, {}).get("nick", "?")
@@ -417,6 +491,7 @@ func _pintar() -> void:
 	_empezar.disabled = no != ""
 	_espera.text = no if anfitrion else "Esperando a que el anfitrión empiece la partida…"
 	_espera.visible = _espera.text != ""
+	_asegurar_foco()
 
 
 ## "Con 5 jugadores: 1 lobo y 4 del pueblo (vidente, ...)."

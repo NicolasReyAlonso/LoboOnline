@@ -89,6 +89,30 @@ static func boton(t: String, alto := 56.0) -> Button:
 	return b
 
 
+## A dónde va el foco desde "c" al pulsar "lado" (SIDE_*): a "otro", o se queda donde está si es null. Hay que usarlo con
+## los dos en el árbol. Godot elige solo el control más cercano por rectángulos, y un botón ancho justo encima o debajo de
+## una fila de botones pequeños le gana a los de al lado (con el mando no se llega a ellos): por eso se cablea a mano.
+static func vecino(c: Control, lado: Side, otro: Control) -> void:
+	c.set_focus_neighbor(lado, c.get_path_to(otro if otro else c))
+
+
+## Une "arriba" y "abajo" en vertical (arriba va a abajo con la cruceta hacia abajo, y al revés).
+static func unir_vertical(arriba: Control, abajo: Control) -> void:
+	vecino(arriba, SIDE_BOTTOM, abajo)
+	vecino(abajo, SIDE_TOP, arriba)
+
+
+## Une en una fila los controles que van uno al lado del otro (izquierda / derecha, sin dar la vuelta). Los de la fila
+## suben a "arriba" y bajan a "abajo" (null: se quedan).
+static func unir_fila(fila: Array, arriba: Control = null, abajo: Control = null) -> void:
+	for i in fila.size():
+		var c: Control = fila[i]
+		vecino(c, SIDE_LEFT, fila[i - 1] if i > 0 else null)
+		vecino(c, SIDE_RIGHT, fila[i + 1] if i < fila.size() - 1 else null)
+		vecino(c, SIDE_TOP, arriba)
+		vecino(c, SIDE_BOTTOM, abajo)
+
+
 ## Fondo de pantalla completa: azul de noche con un par de manchas de luz, como la web.
 static func fondo() -> Control:
 	var f := ColorRect.new()
