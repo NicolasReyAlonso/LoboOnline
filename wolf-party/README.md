@@ -359,6 +359,11 @@ Lanza cartas: shooter en tercera persona, como el cazador.
 - La bola de cristal y la vela (para el poder especial, sin hacer) están montadas en las palmas y ocultas:
   `accesorio("bola" | "vela", true)` y `punto_efecto(...)` (centro de la bola, mecha de la vela) para los efectos.
 - Señales `carta_lanzada(carta)` y `carta_clavada(posicion, normal, quien)` para colgar efectos.
+- **Efectos de las cartas** (`personajes/vidente/efectos_carta.gd`, en violeta, lavanda y plata, los colores de la carta):
+  en vuelo, una estela fina de cara a la cámara (unos 3 m, se va en 0,11 s) y unas chispitas; al clavarse, un chispazo
+  con copos y un círculo de runas que se abre pegado a la superficie y se apaga en 0,45 s (en un personaje, sin runas y
+  el chispazo más grande); al desvanecerse a los 8 s, una voluta de humo. Se ven en todos los equipos. Colores, tamaños y
+  tiempos, en sus constantes. Lo prueba `prueba_cartas`.
 - Modelo, carta, bola, vela y animaciones vienen de `lobo-characters` (`vidente/export/vidente_v18` y
   `vidente/export/accesorios`). Animaciones: piernas (reposo y marchas, salto, caída, caerse, levantarse) y, de cintura
   para arriba, apuntar y lanzar la carta.
@@ -597,6 +602,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_zarpazo.tscn -- /ruta/para/fotos   # la estela de las garras del lobo; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cartas.tscn -- /ruta/para/fotos    # los efectos de las cartas de la vidente; vale con --headless
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_skins.tscn -- /ruta/para/fotos

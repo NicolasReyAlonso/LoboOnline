@@ -2,10 +2,12 @@
 # primero que toca (se queda pegada a ello aunque se mueva). Si es algo que recibe golpes (grupo "golpeables" con
 # recibir_golpe) le hace daño y lo empuja (en red, por autor.golpear); si es un cuerpo rígido, lo empuja. Clavada un
 # rato, se desvanece.
-# Los efectos (estela, chispas al clavarse) no son cosa suya: conectar "clavada".
+# Los efectos (estela, chispas al clavarse, humo al irse) no son cosa suya: conectar "clavada" y "desvaneciendo"
+# (los pone EfectosCarta).
 extends Node3D
 
 signal clavada(posicion: Vector3, normal: Vector3, quien: Node)
+signal desvaneciendo                 ## clavada CLAVADA_S, empieza a irse
 
 const MODELO = preload("res://personajes/vidente/modelo/carta.glb")
 const PUNTA = 0.1275                 # m del agarre (origen del modelo) a la punta (carta.json)
@@ -23,6 +25,7 @@ var excluir: Array[RID] = []
 var velocidad := Vector3.ZERO
 var esta_clavada := false
 var _t := 0.0
+var _yendose := false
 var _modelo: Node3D
 
 
@@ -44,6 +47,9 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if esta_clavada:
 		if _t > CLAVADA_S:
+			if not _yendose:
+				_yendose = true
+				desvaneciendo.emit()
 			scale = Vector3.ONE * maxf(1.0 - (_t - CLAVADA_S) / 0.4, 0.01)
 			if _t > CLAVADA_S + 0.4:
 				queue_free()

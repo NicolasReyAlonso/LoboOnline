@@ -29,7 +29,8 @@ Ninguno apuntado.
   Sin voces. Pendiente: oírlo y ajustar. El viento de ir en escoba ya está (tanda 3).
 - [x] Destello rojo al perder vida, en todos (`_destello_golpe`, prueba `prueba_destello`). Pendiente: probarlo en una partida
   en red y con el ragdoll (muere destellando).
-- [ ] Vidente: efectos de las cartas.
+- [x] Vidente: efectos de las cartas (estela, chispazo con runas y humo; `efectos_carta.gd`, `prueba_cartas`). Pendiente:
+  verlo en el pueblo y en red.
 - [ ] Bruja: poción verde.
 - [ ] Bruja: efectos de la poción roja (ahora: empujón y mancha provisional).
 - [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas

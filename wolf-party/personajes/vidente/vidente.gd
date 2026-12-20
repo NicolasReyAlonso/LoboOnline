@@ -368,6 +368,7 @@ func _soltar_carta(desde: Vector3, dir: Vector3) -> void:
 	c.excluir = [get_rid()]
 	get_parent().add_child(c)
 	c.lanzar(desde, dir)
+	EfectosCarta.poner(c)
 	c.clavada.connect(func(p: Vector3, n: Vector3, q: Node) -> void:
 		carta_clavada.emit(p, n, q)
 		Sonidos.tocar(&"carta_clavada", p, -3.0))
