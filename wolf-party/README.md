@@ -506,6 +506,10 @@ El protector de la temporada navideña. Skins: con corona y sin corona (la coron
   empieza sin ninguna: las encuentra por las casas en haces de 5 (`por_hallazgo`).
 - **Enamorados** (`comun/vinculo.gd`): el daño que recibe uno se lo lleva también el otro, el de las flechas incluido (el de caída,
   no). No se pasa con el tiempo: dura hasta que Cupido enamora a otra pareja (solo tiene una, `enlace`) o uno de los dos muere.
+- **Efectos** (`efectos_cupido.gd`, con las piezas comunes de `comun/efectos.gd`): la flecha deja una cola de chispas rosas y
+  al clavarse salta un chispazo rosa. Al enamorar, un corazón late sobre cada uno con un aro y corazoncitos; al romperse el
+  vínculo, un corazón partido en dos que cae. Estos dos solo los ve quien ve el hilo (`ReglasPartida.ve_vinculo`). El aletazo
+  echa un soplo de aire y plumas, y al planear se le van soltando plumas de las alas. Lo prueba `prueba_cupido_efectos`.
 - Lo prueba `prueba_cupido`.
 
 ## La partida en red
@@ -659,6 +663,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar_efectos.tscn -- /ruta/para/fotos   # la estela del bastón, el chispazo, el escudito que vuela y el destello; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido_efectos.tscn -- /ruta/para/fotos   # la cola de la flecha, los corazones, el corazón roto, el aletazo y las plumas al planear; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_azada.tscn -- /ruta/para/fotos  # la azada en la pantalla, la estela, el golpe y las estrellas del aturdimiento; vale con --headless
 ```
 ```bash

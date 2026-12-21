@@ -66,6 +66,8 @@ func quitar() -> void:
 	if _fuera:
 		return
 	_fuera = true
+	if is_inside_tree():
+		EfectosCupido.romper(self)             # el corazón de cada uno se parte (solo lo ve quien ve el vínculo)
 	for n in [a, b]:
 		if is_instance_valid(n) and n.vinculo == self:
 			n.vinculo = null

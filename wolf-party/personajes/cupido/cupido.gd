@@ -103,6 +103,7 @@ var _de_espaldas := false
 var _levantandose := -1.0
 var _marca := Sprite3D.new()            # corazón sobre "primera"
 var _arco: Array[Node3D] = []           # el arco y su cuerda: en el canto no se ven
+var plumas_planeo: Node3D               ## las plumas y chispas de las alas al planear (EfectosCupido.Planeo)
 
 
 ## Su ragdoll (Ragdoll.activar): es rechoncho (la chaqueta mide ~0,25 m de radio y las cápsulas de serie 0,12), así que el tronco
@@ -123,6 +124,8 @@ func _preparar_modelo() -> void:
 	torso.name = "Torso"
 	montaje.esqueleto.add_child(torso)
 	montaje.esqueleto.move_child(torso, 0)          # antes que las físicas
+	plumas_planeo = EfectosCupido.Planeo.new(self, montaje.esqueleto)
+	add_child(plumas_planeo)
 	estamina = estamina_maxima
 	flechas = clampi(flechas_al_empezar, 0, max_flechas)
 	_control_aire = control_aire
@@ -343,6 +346,7 @@ func _doble_salto() -> void:
 	_salto_t = 0.0
 	_viajar(&"saltar_doble")
 	aletazo.emit(global_position)
+	EfectosCupido.aletazo(self)
 
 
 ## Con el salto mantenido, bajando: abre las alas y cae despacio mientras le dure la estamina.
@@ -510,6 +514,9 @@ func _lanzar_flecha(cola: Vector3, vel: Vector3) -> void:
 	get_parent().add_child(f)
 	f.preparar(montaje.flecha, self, cola, vel)
 	f.clavada.connect(_flecha_clavada)
+	EfectosCupido.flecha(f)
+	f.clavada.connect(func(quien: Node3D, punto: Vector3) -> void:
+		EfectosCupido.clavada(get_parent(), quien, punto, vel.normalized()))
 	sacudida.emit(0.006, 0.1)
 	flecha_disparada.emit(f)
 	sonar(&"arco", Vector3.INF, -2.0)
@@ -544,6 +551,7 @@ func _clavada(ruta: NodePath, punto: Vector3) -> void:
 		enlace = v
 		primera = null
 		enamorados.emit(v)
+		EfectosCupido.enamorar(v)
 		for n: Node3D in [v.a, v.b]:
 			if is_instance_valid(n):
 				sonar(&"enamorados", n.global_position + Vector3.UP * 1.8, -2.0)

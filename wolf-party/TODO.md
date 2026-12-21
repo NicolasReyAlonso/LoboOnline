@@ -76,7 +76,9 @@ Ninguno apuntado.
   muesca por golpe), estela de la chapa al dar el azadazo, nube y terrones donde cae y chispazo en quien recibe
   (`efectos_azada.gd`). Estrellas girando sobre la cabeza de cualquiera que esté aturdido (`comun/estrellas_mareo.gd`).
   Prueba `prueba_azada`. Pendiente: verlo en el pueblo de noche y en red.
-- [ ] Cupido: efectos (las flechas, el enamoramiento y el aletazo).
+- [x] Cupido: efectos (las flechas, el enamoramiento y el aletazo). Cola rosa en la flecha y chispazo al clavarse; corazón que
+  late sobre los enamorados y corazón partido al romperse (solo para quien ve el hilo); soplo y plumas en el aletazo y plumas
+  al planear. `efectos_cupido.gd`, prueba `prueba_cupido_efectos`. Pendiente: verlo en el pueblo y en red.
 - [x] Baltasar: estela del bastón, chispazo al dar, el escudo vuela como un escudito de oro con luz y cola de chispas, y un
   destello al ponerse (`personajes/baltasar/efectos_baltasar.gd`; la estela y las piezas, comunes con el elfo, en
   `comun/efectos.gd`). Prueba `prueba_baltasar_efectos`. Pendiente: verlo en el pueblo de noche y en red.
