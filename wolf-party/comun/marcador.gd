@@ -124,7 +124,7 @@ func _init() -> void:
 	_municion = Label.new()
 	_municion.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_contorno(_municion, 26)
-	_esquina(_municion, 1.0, -324.0, -64.0, 300.0, 40.0)
+	_esquina(_municion, 1.0, -724.0, -64.0, 700.0, 40.0)   # Baltasar: maná, escudo y remate
 	_objetos = Label.new()
 	_objetos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objetos.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

@@ -1,11 +1,11 @@
 # Monta en Godot lo que el .glb de Cupido no puede traer (modelo de juego bufon_v5 del repo lobo-characters, bufon/juego/):
 #   - la física de la punta del gorro con su cascabel: un SpringBoneSimulator3D con la cadena y las cápsulas de fisica.json;
-#   - las flechas del carcaj, que enseñan las que lleva (cada una vale por dos);
+#   - las flechas del carcaj, que enseñan las que lleva (cinco para el carcaj lleno);
 #   - la flecha montada en la cuerda al apuntar: va del centro de la cuerda (hueso ArcoCuerda, que las animaciones llevan
 #     hasta el puño derecho al tensar) a la empuñadura (hueso Arco).
 # Uso:
 #   var m = Montaje.montar(instancia_del_glb)
-#   Montaje.carcaj(m, flechas)                  # enseñar las que lleva (0 a 10)
+#   Montaje.carcaj(m, flechas, maximo)          # enseñar las que lleva (de 0 a maximo)
 #   Montaje.flecha_montada(m, se_ve)            # cada cuadro
 #   Montaje.estela(m, velocidad)                # al mover el personaje (m/s, en el mundo)
 # La instancia tiene que estar ya en el árbol. El personaje mira a +z.
@@ -128,12 +128,12 @@ static func reiniciar(montaje: Dictionary) -> void:
 		(montaje.fisicas[grupo] as SpringBoneSimulator3D).reset()
 
 
-## Enseña en el carcaj las flechas que lleva: cada una de las cinco vale por dos.
-static func carcaj(montaje: Dictionary, flechas: int) -> void:
+## Enseña en el carcaj las flechas que lleva: cada una de las cinco vale por la quinta parte de "maximo".
+static func carcaj(montaje: Dictionary, flechas: int, maximo: int) -> void:
 	var lista: Array = montaje.carcaj
 	for i in lista.size():
 		if lista[i]:
-			lista[i].visible = i < ceili(flechas / 2.0)
+			lista[i].visible = i < ceili(flechas * lista.size() / float(maximo))
 
 
 ## Coloca la flecha de la cuerda (del centro de la cuerda a la empuñadura) o la esconde.

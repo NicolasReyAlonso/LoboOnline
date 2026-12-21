@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 nombre = "Cupido"
-descripcion = "El bufón cupido de Navidad. Sus flechas quitan 12 de vida y enamoran a dos: lo que le pase a uno le duele también al otro, hasta que enamore a otra pareja. Encuentra las flechas de cinco en cinco por las casas. Da un aletazo en el aire y planea con sus alitas."
+descripcion = "El bufón cupido de Navidad. Sus flechas quitan 12 de vida y enamoran a dos: lo que le pase a uno le duele también al otro, hasta que enamore a otra pareja. Empieza con 7 flechas y encuentra más, de cinco en cinco, por las casas (hasta 20). Da un aletazo en el aire y planea con sus alitas."
 escena = ExtResource("2")
 orden = 8
 habilidades = Array[StringName]([&"flechas"])

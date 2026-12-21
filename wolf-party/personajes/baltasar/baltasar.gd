@@ -4,7 +4,10 @@ extends Personaje
 ## Personaje; aquí van su montaje (faldas y capa con física, bastón, corona), sus animaciones y lo que sabe hacer:
 ##
 ##   clic izq. / RT   bastonazo: un barrido a dos manos que no hace daño pero aparta a todos los que haya delante y los
-##                    deja aturdidos ATURDE_BASTON s. Pulsando otra vez, el de vuelta, que empuja más
+##                    deja aturdidos ATURDE_BASTON s. Pulsando otra vez, el de vuelta, y otra más, el remate: a quien le
+##                    han dado los tres seguidos le quita "danio_remate" de vida y lo tira al suelo "derribo_remate" s.
+##                    Al tirar a alguien, el remate tarda "recarga_remate" s en volver: mientras, el combo es de dos.
+##                    El último del combo es el que los manda lejos
 ##   clic der. / LT   apuntar el escudo (mantenido, cámara al hombro). Señala al aliado que esté en la mira
 ##   y clic izq./ RT  se lo pone a ese aliado; si no hay ninguno señalado, a sí mismo. El escudo (comun/escudo.gd) se queda
 ##                    con el daño unos segundos. Gasta maná: "mana_propio" el suyo, "mana_otro" el de otro
@@ -21,7 +24,7 @@ extends Personaje
 ##   output <- arriba (Blend2, Spine y lo que cuelga) <- piernas (Blend2, cadera y piernas) <- estados (suelo, saltar,
 ##                          ^ accion_arriba                       ^ accion_piernas             caer, aterrizar, caerse...)
 
-signal bastonazo_dado(cual: int, posicion: Vector3, alcanzados: Array)    ## 1 el primero, 2 el de vuelta
+signal bastonazo_dado(cual: int, posicion: Vector3, alcanzados: Array)    ## 1 el primero, 2 el de vuelta, 3 el remate
 signal escudo_lanzado(a: Node3D)
 signal escudo_puesto(escudo: Escudo)                                      ## los tres, para colgar efectos y sonidos
 
@@ -33,9 +36,11 @@ const VELOCIDADES := {&"andar": 0.997, &"trotar": 2.3, &"correr": 4.0}    ## sin
 const SALTO_DESPEGUE := 0.20
 const SALTO_FIN := 0.60
 const ATERRIZAJE_FIN := 0.50
-const GOLPES := ["bastonazo", "bastonazo_vuelta"]
+const GOLPES := ["bastonazo", "bastonazo_vuelta", "bastonazo"]              ## la animación de cada golpe del combo
 const IMPACTO := {"bastonazo": 0.36, "bastonazo_vuelta": 0.24}
-const ENCADENA := {"bastonazo": 0.45, "bastonazo_vuelta": 0.60}           ## desde aquí sale el siguiente
+## Desde aquí sale el siguiente, por golpe del combo. El remate sale antes de que se le pase el aturdimiento del segundo
+const ENCADENA := [0.45, 0.42, 0.75]
+const ENCADENA_ULTIMO := 0.60                                             ## el segundo, si el remate se está recargando
 const LIBRE := {"bastonazo": 0.62, "bastonazo_vuelta": 0.50}              ## y desde aquí se puede mover o apuntar
 const ENCARADO_S := 0.25                                                  ## encarar_escudo: ya se puede lanzar
 const SUELTA_S := 0.28                                                    ## lanzar_escudo: sale de la mano
@@ -50,8 +55,11 @@ const ATURDE_BASTON := 0.5              ## s que deja aturdido el bastonazo
 @export_group("Bastonazo")
 @export var danio_1 := 0.0              ## el bastonazo no hace daño: aparta y aturde
 @export var danio_2 := 0.0              ## el de vuelta
-@export var empuje_1 := 2.5             ## m/s
-@export var empuje_2 := 8.5
+@export var empuje_1 := 1.2             ## m/s de los que tienen otro detrás: poco, para que el siguiente llegue
+@export var empuje_ultimo := 8.5        ## y del último del combo
+@export var danio_remate := 10.0        ## vida que quita el tercero seguido al mismo (en partida, la misma)
+@export var derribo_remate := 3.0       ## s que lo deja en el suelo (ragdoll)
+@export var recarga_remate := 5.0       ## s hasta poder volver a rematar, desde que tira a alguien
 @export var alcance_baston := 2.7       ## m, de centro a centro
 @export var angulo_baston := 80.0       ## grados a cada lado del frente
 
@@ -84,6 +92,10 @@ var protegido: Personaje
 var bebedor := Bebedor.new()            ## las pociones de vitalidad que lleva, y beberlas
 
 var _t := 0.0                           # s dentro de "accion"
+var _golpe := 0                         # el golpe del combo en curso (1 a 3), si la acción es uno de GOLPES
+var _ultimo := false                    # y no tiene otro detrás: el tercero, o el segundo con el remate recargándose
+var _seguidos := []                     # a los que han dado todos los golpes de este combo
+var _remate_espera := 0.0               # s para poder volver a rematar
 var _hecho := false                     # el golpe o el lanzamiento en curso ya ha llegado
 var _cuerpo_entero := false             # el golpe en curso empezó parado: piernas también
 var _pendiente := 0.0                   # s que se recuerda el último clic
@@ -285,15 +297,27 @@ func _puede() -> bool:
 	return _levantandose < 0.0 and not esta_derribado() and not esta_aturdido() and not bebedor.bebiendo() and not en_bordillo()
 
 
-## Bastonazo (o el de vuelta, si acaba de dar uno), parado (de cuerpo entero) o no. En red lo decide el dueño y se da
+## El golpe "cual" del combo (1 a 3; 0, el que toque), parado (de cuerpo entero) o no. En red lo decide el dueño y se da
 ## igual en todos (en_todos), con lo que él ha decidido.
-func _pegar(cuerpo_entero := false, nombre := "") -> void:
-	if nombre == "":
+func _pegar(cuerpo_entero := false, cual := 0) -> void:
+	if cual == 0:
 		cuerpo_entero = fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8
-		nombre = "bastonazo_vuelta" if accion == "bastonazo" else "bastonazo"
+		cual = _siguiente()
 	_pendiente = 0.0
 	_cuerpo_entero = cuerpo_entero
-	_poner_accion(nombre)
+	_golpe = cual
+	_ultimo = cual == 3 or (cual == 2 and _remate_espera > 0.0)
+	_poner_accion(GOLPES[cual - 1])
+
+
+# el golpe del combo que toca ahora
+func _siguiente() -> int:
+	return _golpe + 1 if accion in GOLPES and not _ultimo else 1
+
+
+# s desde los que el golpe en curso deja salir el siguiente
+func _encadena() -> float:
+	return ENCADENA_ULTIMO if _ultimo and _golpe == 2 else ENCADENA[_golpe - 1]
 
 
 ## Lanza el escudo a "para" (vacío: a sí mismo).
@@ -381,6 +405,7 @@ func _actualizar_accion(delta: float) -> void:
 	_t += delta
 	_pendiente = maxf(_pendiente - delta, 0.0)
 	_espera = maxf(_espera - delta, 0.0)
+	_remate_espera = maxf(_remate_espera - delta, 0.0)
 	if _levantandose >= 0.0:
 		_levantandose += delta
 		if _levantandose >= levantarse_s:
@@ -389,7 +414,7 @@ func _actualizar_accion(delta: float) -> void:
 
 	if accion in GOLPES and not _hecho and _t >= IMPACTO[accion]:
 		_hecho = true
-		_dar(GOLPES.find(accion) + 1)
+		_dar(_golpe)
 	elif accion == "lanzar_escudo" and not _hecho and _t >= SUELTA_S:
 		_hecho = true
 		_soltar_escudo()
@@ -405,9 +430,8 @@ func _actualizar_accion(delta: float) -> void:
 		if accion == "apuntar_escudo" or (accion == "encarar_escudo" and _t >= ENCARADO_S):
 			if _espera <= 0.0 and mana >= coste_escudo(senalado):
 				en_todos(&"_lanzar", [senalado.get_path() if senalado else NodePath()])
-		elif not pide and (accion == "" or (accion in GOLPES and _t >= ENCADENA[accion])):
-			en_todos(&"_pegar", [fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8,
-				"bastonazo_vuelta" if accion == "bastonazo" else "bastonazo"])
+		elif not pide and (accion == "" or (accion in GOLPES and _t >= _encadena())):
+			en_todos(&"_pegar", [fase == Fase.SUELO and not _hay_entrada and rapidez < 0.8, _siguiente()])
 
 	var antes := apuntando
 	apuntando = accion in ESCUDO
@@ -441,13 +465,15 @@ func _frente() -> Vector3:
 	return Vector3(0, 0, 1).rotated(Vector3.UP, modelo.global_rotation.y - _piernas)
 
 
-## Llega el bastón: a todo lo que haya delante, y lo aparta hacia fuera y hacia donde va el barrido.
+## Llega el bastón: a todo lo que haya delante, y lo aparta hacia fuera y hacia donde va el barrido. El tercero remata a los
+## que se han llevado también los otros dos; un golpe parado (la guardia de Papá Noel) no cuenta.
 func _dar(cual: int) -> void:
 	var frente := _frente()
-	var barrido := Vector3.UP.cross(frente) * (1.0 if cual == 1 else -1.0)       # el primero va hacia su izquierda
-	var fuerza := empuje_1 if cual == 1 else empuje_2
+	var barrido := Vector3.UP.cross(frente) * (-1.0 if cual == 2 else 1.0)       # hacia su izquierda; el de vuelta, al revés
+	var fuerza := empuje_ultimo if _ultimo else empuje_1
 	var tope := cos(deg_to_rad(angulo_baston))
 	var alcanzados := []
+	var seguidos := []
 	var candidatos := golpeables_cerca(global_position, alcance_baston + 1.0).map(func(par): return par[0])
 	for n in candidatos + get_tree().get_nodes_in_group(&"empujable"):
 		var d: Vector3 = n.global_position - global_position
@@ -458,15 +484,23 @@ func _dar(cual: int) -> void:
 		var empuje := (fuera + barrido * 0.4).normalized() * fuerza + Vector3.UP * fuerza * 0.25
 		if n.has_method(&"recibir_golpe"):
 			alcanzados.append(n)
-			golpear(n, danio_1 if cual == 1 else danio_2, empuje, ATURDE_BASTON)
+			if not (n is Personaje and (n as Personaje).para_golpe(empuje, self)) and (cual == 1 or n in _seguidos):
+				seguidos.append(n)
+			if cual == 3 and n in seguidos:
+				golpear(n, danio_remate / ReglasPartida.danio, empuje)       # en partida quita lo mismo, como una flecha
+				efecto(n, &"resbalar", [derribo_remate])
+				_remate_espera = recarga_remate
+			else:
+				golpear(n, danio_2 if cual == 2 else danio_1, empuje, ATURDE_BASTON)
 		elif n is RigidBody3D:
 			alcanzados.append(n)
 			empujar(n, empuje * n.mass * 0.5)
+	_seguidos = seguidos
 	if not alcanzados.is_empty():
-		sacudida.emit(0.014 if cual == 1 else 0.028, 0.15 if cual == 1 else 0.22)
+		sacudida.emit([0.014, 0.020, 0.032][cual - 1], [0.15, 0.18, 0.25][cual - 1])
 	bastonazo_dado.emit(cual, global_position + frente * 1.6 + Vector3.UP * 1.1, alcanzados)
 	EfectosBaltasar.golpe(self, cual, frente, alcanzados)
-	sonar(&"bastonazo", global_position + frente * 1.2 + Vector3.UP * 1.2, 0.0 if cual == 1 else 2.0, true)
+	sonar(&"bastonazo", global_position + frente * 1.2 + Vector3.UP * 1.2, [0.0, 1.0, 3.0][cual - 1], true)
 	if not alcanzados.is_empty():           # el palo que da (la carne la pone quien lo recibe)
 		sonar(&"bastonazo_da", global_position + frente * 1.6 + Vector3.UP * 1.1, -2.0)
 
@@ -623,6 +657,7 @@ func recolocar(donde: Transform3D) -> void:
 	super(donde)
 	_levantandose = -1.0
 	_espera = 0.0
+	_remate_espera = 0.0
 	mana = mana_maximo
 	bebedor.cortar()
 	_dejarlo()
@@ -641,7 +676,8 @@ func recarga() -> float:
 
 
 func municion() -> String:
-	return "Maná  %d / %d" % [floori(mana), roundi(mana_maximo)] + ("" if _espera <= 0.0 else "   Escudo  %d s" % ceili(_espera))
+	return "Maná  %d / %d" % [floori(mana), roundi(mana_maximo)] + ("" if _espera <= 0.0 else "   Escudo  %d s" % ceili(_espera)) \
+		+ ("" if _remate_espera <= 0.0 else "   Remate  %d s" % ceili(_remate_espera))
 
 
 func aviso() -> String:

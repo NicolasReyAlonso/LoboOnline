@@ -8,9 +8,9 @@ extends Personaje
 ##   y clic izq./ RT  disparar una flecha. Quita "danio_flecha" de vida; la primera que da a alguien lo deja esperando y
 ##                    la segunda, a otro, los enamora (comun/vinculo.gd): el daño que recibe uno también se lo lleva el
 ##                    otro, hasta que enamore a otros dos. Si la segunda no llega en "espera_segunda" s, la primera se
-##                    pierde; la que no da a nadie, también. Lleva hasta "max_flechas" en el carcaj, empieza sin ninguna
-##                    y las encuentra de "por_hallazgo" en "por_hallazgo" por las casas (Hallazgo &"flechas", con E / X).
-##                    No las pierde al caer
+##                    pierde; la que no da a nadie, también. Lleva hasta "max_flechas" en el carcaj, empieza con
+##                    "flechas_al_empezar" y encuentra más de "por_hallazgo" en "por_hallazgo" por las casas (Hallazgo
+##                    &"flechas", con E / X). No las pierde al caer
 ##   Espacio / A      saltar; otra vez en el aire, un aletazo (doble salto), con al menos "doble_salto_umbral" de estamina
 ##   Espacio mantenido, en el aire y bajando: planear con las alas, que gasta estamina (planeando también apunta y
 ##                    dispara; las alas siguen abiertas)
@@ -54,8 +54,8 @@ const ESTADOS := {"suelo": "", "saltar": "saltar", "saltar_doble": "doble_salto"
 	"colgado_lateral_izq": "colgado_lateral_izq"}
 
 @export_group("Arco")
-@export var max_flechas := 10
-@export var flechas_al_empezar := 0
+@export var max_flechas := 20
+@export var flechas_al_empezar := 7
 @export var por_hallazgo := 5           ## flechas que trae cada haz de las casas
 @export var danio_flecha := 12.0        ## vida que quita cada una; en partida también (ver _flecha_clavada)
 @export var espera_segunda := 5.0       ## s que espera la primera flecha a la segunda
@@ -129,7 +129,7 @@ func _preparar_modelo() -> void:
 	estamina = estamina_maxima
 	flechas = clampi(flechas_al_empezar, 0, max_flechas)
 	_control_aire = control_aire
-	Montaje.carcaj(montaje, flechas)
+	Montaje.carcaj(montaje, flechas, max_flechas)
 	for n in ["Bufon_Arco", "Bufon_Cuerda"]:
 		var m := modelo.find_child(n, true, false) as Node3D
 		if m:
@@ -506,7 +506,7 @@ func _lanzar_flecha(cola: Vector3, vel: Vector3) -> void:
 	if flechas <= 0 and not es_copia():          # las copias se fían de su dueño, aunque no le lleven bien la cuenta
 		return
 	flechas = maxi(flechas - 1, 0)
-	Montaje.carcaj(montaje, flechas)
+	Montaje.carcaj(montaje, flechas, max_flechas)
 	var f := Flecha.new()
 	f.name = "Flecha"
 	f.alcance = alcance_flecha
@@ -609,7 +609,7 @@ func recoger(que: StringName) -> bool:
 	if not puede_recoger(que):
 		return false
 	flechas = mini(flechas + por_hallazgo, max_flechas)
-	Montaje.carcaj(montaje, flechas)
+	Montaje.carcaj(montaje, flechas, max_flechas)
 	return true
 
 

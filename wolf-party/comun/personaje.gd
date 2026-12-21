@@ -1566,6 +1566,11 @@ func fuerza_tecla(accion: StringName) -> float:
 	return mando.fuerza(accion) if mando else Input.get_action_strength(accion)
 
 
+## ¿Pararía ahora un golpe de "autor" que empuja con "empuje" (la guardia de Papá Noel)?
+func para_golpe(_empuje: Vector3, _autor: Node) -> bool:
+	return false
+
+
 ## Le da un golpe a "n" (de los "golpeables"). Solo cuenta el que da el dueño; en las copias no hace nada, porque ya lo
 ## ha mandado él (ver Red.golpe).
 func golpear(n: Node, danio: float, empuje: Vector3, aturde := 0.0) -> void:

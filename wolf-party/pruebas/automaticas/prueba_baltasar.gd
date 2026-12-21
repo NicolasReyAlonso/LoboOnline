@@ -1,5 +1,6 @@
 # Prueba de Baltasar en la escena de juego, con ratón, teclado y mando: montaje (físicas, bastón, corona), marchas y salto,
-# los dos bastonazos (sin daño, aparta y aturde, encadenar, en marcha), apuntar el escudo (señalar, ponérselo a un aliado
+# los bastonazos (sin daño, aparta y aturde, encadenar los tres, en marcha; el remate: 10 de vida, 3 s en el suelo y 5 s de
+# recarga; con uno parado o fallado no hay remate), apuntar el escudo (señalar, ponérselo a un aliado
 # o a sí mismo, maná), lo que para el escudo (daño, aturdir, empujón, romperse, caducar), beber pociones (maná) y el
 # derribo. Guarda fotos y secuencias
 # (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
@@ -122,17 +123,17 @@ func _ready() -> void:
 	await seg(0.8)
 	dados.clear()
 	var antes := d1.global_position
-	machacar(MOUSE_BUTTON_LEFT, 0.5)
-	await grabar_lado("combo", 1.9, d1)
-	comprobar("pulsando seguido: ida y vuelta", dados.map(func(d): return d[0]) == [1, 2], dados)
-	comprobar("el primero da a los dos", dados[0][1].size() == 2, dados)
+	machacar(MOUSE_BUTTON_LEFT, 1.0)
+	await grabar_lado("combo", 2.4, d1)
+	comprobar("pulsando seguido: ida, vuelta y remate", dados.map(func(d): return d[0]) == [1, 2, 3], dados)
+	comprobar("los tres dan a los dos", dados.all(func(d): return d[1].size() == 2), dados)
+	comprobar("el tercero les quita 10", is_equal_approx(d1.vida, 90.0) and is_equal_approx(d2.vida, 90.0), [d1.vida, d2.vida])
 	comprobar("los aparta", antes.distance_to(d1.global_position) > 1.0, antes.distance_to(d1.global_position))
 	reponer()
 	colocar(SITIO, 0.0)
-	for g in Baltasar.GOLPES:
+	for g: String in Baltasar.IMPACTO:
 		await seg(1.2)
-		v._cuerpo_entero = true
-		v._poner_accion(g)
+		v._pegar(true, Baltasar.GOLPES.find(g) + 1)
 		await seg(Baltasar.IMPACTO[g])
 		await retrato_de(g + "_34", Vector3(-2.6, 1.5, 2.0))
 		await retrato_de(g + "_frente", Vector3(0.5, 1.6, 3.6))
@@ -247,6 +248,7 @@ func _ready() -> void:
 	comprobar("el bastonazo deja al lobo aturdido, sin quitarle vida", lobo.esta_aturdido() and lobo.vida == 100.0, [lobo.vida, lobo._aturdido_t])
 	await seg(0.6)
 	comprobar("medio segundo, más o menos", not lobo.esta_aturdido())
+	await _remate(lobo)
 	await seg(0.8)
 	v.mana = 20.0
 	comprobar("recoge pociones de vitalidad", v.recoger(&"vitalidad") and v.bebedor.cuantas == 1)
@@ -399,3 +401,81 @@ func retrato_punto(nombre: String, punto: Vector3, lejos := 1.6, camara := Vecto
 	await foto(nombre)
 	antes.make_current()
 	otra.queue_free()
+
+
+# el combo de tres sobre un lobo
+func _remate(lobo: Lobo) -> void:
+	await _combo(lobo, 1.0)
+	comprobar("tres seguidos al lobo: 10 de vida menos y al suelo", dados.map(func(d): return d[0]) == [1, 2, 3]
+		and is_equal_approx(lobo.vida, 90.0) and lobo.esta_derribado(), [dados, lobo.vida, lobo.esta_derribado()])
+	comprobar("el remate se recarga en 5 s, y lo dice", v._remate_espera > 3.5 and v._remate_espera <= 5.0
+		and v.municion().contains("Remate"), [v._remate_espera, v.municion()])
+	await foto("remate")
+	var caido := 0.0
+	while lobo.esta_derribado() and caido < 6.0:
+		await get_tree().physics_frame
+		caido += 1.0 / 60.0
+	comprobar("tres segundos en el suelo", absf(caido + _desde_remate - 3.0) < 0.15, caido + _desde_remate)
+	comprobar("se levanta con la vida que tenía", is_equal_approx(lobo.vida, 90.0), lobo.vida)
+	# a los más ligeros, y no tan de cerca, también les llega el tercero
+	for nombre: String in ["elfo", "cupido"]:
+		var otro := (load("res://personajes/%s/%s.tscn" % [nombre, nombre]) as PackedScene).instantiate() as Personaje
+		otro.ficha = load("res://personajes/%s/ficha.tres" % nombre)
+		otro.controlable = false
+		juego.add_child(otro)
+		lobo.recolocar(Transform3D(Basis.IDENTITY, v.global_position - v.modelo.global_basis.z * 9.0))
+		v._remate_espera = 0.0
+		await _combo(otro, 1.0, 2.1)
+		comprobar("a 2,1 m, tres seguidos a %s" % nombre, dados.size() == 3 and is_equal_approx(otro.vida, 90.0)
+			and otro.esta_derribado(), [dados, otro.vida, otro.global_position.distance_to(v.global_position)])
+		otro.queue_free()
+	v._remate_espera = 5.0
+	await _combo(lobo, 1.0)
+	comprobar("recargándose, el combo es de dos y no quita vida", dados.slice(0, 2).map(func(d): return d[0]) == [1, 2]
+		and not dados.any(func(d): return d[0] == 3) and lobo.vida == 100.0 and not lobo.esta_derribado(), [dados, lobo.vida])
+	v._remate_espera = 0.0
+	# el primero no le da: aunque le den los otros dos, no hay remate
+	lobo.recolocar(Transform3D(Basis.IDENTITY, v.global_position + v.modelo.global_basis.z * 8.0))
+	lobo.vida = 100.0
+	dados.clear()
+	await seg(1.0)
+	machacar(MOUSE_BUTTON_LEFT, 1.0)
+	await seg(0.42)
+	lobo.recolocar(Transform3D(Basis.IDENTITY, v.global_position + v.modelo.global_basis.z * 1.6))
+	await seg(1.2)
+	comprobar("con solo dos de los tres, ni daño ni suelo", dados.size() == 3 and dados[0][1].is_empty() and dados[2][1].has(lobo)
+		and lobo.vida == 100.0 and not lobo.esta_derribado() and v._remate_espera == 0.0, [dados, lobo.vida, v._remate_espera])
+	await seg(1.5)
+	# la guardia de Papá Noel lo para
+	var papa: PapaNoel = (load("res://personajes/papanoel/papanoel.tscn") as PackedScene).instantiate()
+	papa.ficha = load("res://personajes/papanoel/ficha.tres")
+	papa.controlable = false
+	juego.add_child(papa)
+	lobo.recolocar(Transform3D(Basis.IDENTITY, v.global_position - v.modelo.global_basis.z * 9.0))
+	papa.recolocar(Transform3D(Basis(Vector3.UP, v.modelo.global_rotation.y + PI), v.global_position + v.modelo.global_basis.z * 1.5))
+	await seg(0.5)
+	var empuje := v._frente() * 2.5
+	comprobar("sin cubrirse, Papá Noel no para nada", not papa.para_golpe(empuje, v))
+	papa.pelea = PapaNoel.EN_GUARDIA[0]
+	comprobar("cubierto y de frente, para el golpe", papa.para_golpe(empuje, v))
+	comprobar("cubierto y de espaldas, no", not papa.para_golpe(-empuje, v))
+	papa.queue_free()
+	lobo.recolocar(Transform3D(Basis(Vector3.UP, PI), SITIO + Vector3(0, 0, 8)))
+	await seg(1.5)
+
+
+var _desde_remate := 0.0             # s entre que llega el remate y se acaba de mirar
+
+
+# "lobo" (o quien sea) delante, a "lejos" m, y clics "s" segundos
+func _combo(lobo: Personaje, s: float, lejos := 1.6) -> void:
+	lobo.recolocar(Transform3D(Basis(Vector3.UP, PI), v.global_position + v.modelo.global_basis.z * lejos))
+	lobo.vida = 100.0
+	dados.clear()
+	await seg(0.8)
+	machacar(MOUSE_BUTTON_LEFT, s)
+	_desde_remate = 0.0
+	for i in 100:
+		await get_tree().physics_frame
+		if lobo.esta_derribado():
+			_desde_remate += 1.0 / 60.0

@@ -105,12 +105,16 @@ func _haz() -> void:
 	await seg(0.2)
 	await _foto_de("haz", Vector3(1.2, 0.2, 0.0), 1.6)
 	comprobar("el haz enseña cinco flechas", h._cuerpo.get_child_count() == 5, h._cuerpo.get_child_count())
+	comprobar("empieza con siete", cupido.flechas == 7, cupido.flechas)
 	h.usar(cupido)
-	comprobar("y da cinco", cupido.flechas == 5, cupido.flechas)
-	comprobar("con cinco aún caben más", cupido.puede_recoger(&"flechas"))
-	cupido.flechas = 8
+	comprobar("y da cinco", cupido.flechas == 12, cupido.flechas)
+	comprobar("con doce aún caben más", cupido.puede_recoger(&"flechas"))
+	var se_ven := func() -> int: return cupido.montaje.carcaj.filter(func(m: Node3D) -> bool: return m.visible).size()
+	comprobar("con doce, en el carcaj se ven tres de las cinco", se_ven.call() == 3, se_ven.call())
+	cupido.flechas = 18
 	cupido.recoger(&"flechas")
-	comprobar("el carcaj no pasa de diez", cupido.flechas == 10 and not cupido.puede_recoger(&"flechas"), cupido.flechas)
+	comprobar("y lleno, las cinco", se_ven.call() == 5, se_ven.call())
+	comprobar("el carcaj no pasa de veinte", cupido.flechas == 20 and not cupido.puede_recoger(&"flechas"), cupido.flechas)
 
 
 # una flecha de verdad, que vuela hasta "quien"

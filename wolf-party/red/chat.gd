@@ -1,9 +1,9 @@
 class_name ChatPartida
 extends Node
 ## El chat de la partida, abierto todo el rato (aparte del de la votación). Dos canales:
-##  - General: lo leen todos; escriben los vivos.
+##  - General: lo leen y lo escriben todos, también los muertos mientras esperan para volver.
 ##  - Lobos: solo los de la manada (ReglasPartida.PARECEN_LOBOS: los lobos y el lobo albino, que para ellos es uno más;
-##    si no estuviera, se notaría quién es). Los muertos de la manada lo leen pero no escriben.
+##    si no estuviera, se notaría quién es), vivos o muertos.
 ## Cerrado, se ven a la izquierda los últimos mensajes un rato (los de la manada, con «[Lobos]» en rojo). Se abre con
 ## Intro / Select (acción "chat"), y se cierra con Esc / B o con Intro / Select otra vez. Abierto, el personaje se queda
 ## quieto y el ratón suelto (la partida sigue). Con el mando, las frases rápidas se eligen con la cruceta.
@@ -54,8 +54,7 @@ static func en_manada(peer: int) -> bool:
 # --- en el servidor ----------------------------------------------------------------------------------------------------
 
 func _puede_hablar(peer: int) -> bool:
-	var p := reglas.partida.personaje_de(peer)
-	return p != null and not p.muerto
+	return reglas.partida.personaje_de(peer) != null      # los muertos también (en la votación, no: tiene su chat)
 
 
 func _oir(peer: int, canal: int, texto: String) -> void:
@@ -227,7 +226,7 @@ func _hacer_panel() -> void:
 func _pintar_abierto() -> void:
 	if _panel == null:
 		return
-	var vivo := _puede_hablar(Red.mi_id())
+	var puede := _puede_hablar(Red.mi_id())
 	var manada := en_manada(Red.mi_id())
 	_panel.add_theme_stylebox_override(&"panel", _fondo_abierto if abierto else StyleBoxEmpty.new())
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP if abierto else Control.MOUSE_FILTER_IGNORE
@@ -235,21 +234,18 @@ func _pintar_abierto() -> void:
 	_chat.modulate.a = 1.0
 	_cabeza.visible = abierto
 	_fila.visible = abierto
-	_frases.visible = abierto and vivo
+	_frases.visible = abierto and puede
 	_boton_canal.visible = manada
 	_boton_canal.text = "Canal: Lobos" if _canal == LOBOS else "Canal: General"
 	_boton_canal.add_theme_color_override(&"font_color", COLOR_LOBOS if _canal == LOBOS else TemaLobo.TEXTO)
-	_escribir.editable = vivo
-	_escribir.placeholder_text = ("Escribe a %s y pulsa Intro…" % ("la manada" if _canal == LOBOS else "todos")) \
-		if vivo else "Los muertos no hablan: solo leen"
+	_escribir.editable = puede
+	_escribir.placeholder_text = "Escribe a %s y pulsa Intro…" % ("la manada" if _canal == LOBOS else "todos")
 	_pista.text = ("Esc / B: cerrar" + (" · Canal: cambiar a quién hablas" if manada else "")) if abierto \
 		else "Intro / Select: chat"
 	if abierto:
 		_desde_ultimo = 0.0
-		if vivo:
+		if puede:
 			_escribir.grab_focus.call_deferred()
-		elif manada:
-			_boton_canal.grab_focus.call_deferred()
 	else:
 		_escribir.release_focus()
 		var foco: Control = _panel.get_viewport().gui_get_focus_owner() if _panel.is_inside_tree() else null

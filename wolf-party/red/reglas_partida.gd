@@ -4,8 +4,8 @@ extends Node
 ##
 ##  - Daño: contra los personajes se hace DANIO del normal, para que un lobo mate de cuatro zarpazos (45 × 0,6 = 27: tres
 ##    dejan a 19). Se pegan todos con todos. A 0 de vida se muere (Personaje._morir): el cuerpo se queda en el suelo y
-##    su jugador pasa a mirar a los que siguen vivos (clic izq. / der.: el siguiente / el anterior). Al morir solo se dice
-##    quién ha sido, no lo que era.
+##    su jugador pasa a mirar a los que siguen vivos (clic izq. / der.: el siguiente / el anterior) y sigue hablando por el
+##    chat (ChatPartida). Al morir solo se dice quién ha sido, no lo que era.
 ##  - Reaparecer: nadie queda fuera. El que muere vuelve con toda la vida en una de las cuatro entradas del pueblo, al azar
 ##    (PartidaRed.entrada). La primera vez espera ESPERA_S s, y cada una de las siguientes el doble que la anterior, hasta
 ##    ESPERA_TOPE (espera()).
@@ -539,8 +539,6 @@ func _ha_vuelto(peer: int, sitio: Transform3D, estrella: bool) -> void:
 	if not es_mio(p):
 		return
 	_pie.text = ""
-	if chat.abierto:
-		chat._pintar_abierto()                              # ya puede escribir
 	if not estrella:
 		_siguiendo = null
 		partida.entorno.camara.seguir(p, p.ficha.camara_altura, p.ficha.camara_distancia)
@@ -550,7 +548,7 @@ func _ha_vuelto(peer: int, sitio: Transform3D, estrella: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var yo := partida.personaje_de(Red.mi_id())
-	if yo == null or not yo.muerto or _con_estrella.has(Red.mi_id()):
+	if yo == null or not yo.muerto or _con_estrella.has(Red.mi_id()) or chat.abierto:
 		return
 	if event.is_action_pressed(&"accion_principal"):
 		_mirar_a_otro(1)

@@ -3,7 +3,7 @@ extends RefCounted
 ## Los efectos de Baltasar:
 ##   - Estela del bastón: una cinta dorada con el borde morado detrás de la cabeza del bastón mientras barre (BARRE: el tramo
 ##     de cada golpe en que la cabeza va a más de 18 m/s; medido con el bastón en la mano). Es una Efectos.Estela.
-##   - Golpe: chispazo dorado y morado en cada uno al que da (más grande en el de vuelta).
+##   - Golpe: chispazo dorado y morado en cada uno al que da (más grande cuanto más lejos va el combo).
 ##   - El escudo volando hacia el aliado: un escudito de oro con el fondo morado que da vueltas, con una luz y una cola de
 ##     chispas, y al llegar (o al ponérselo él mismo) un destello: dos aros que se abren y chispas que suben.
 ## Los colores son los del escudo (comun/escudo.gdshader).
@@ -30,7 +30,7 @@ static func poner_estela(b: Baltasar) -> Efectos.Estela:
 	return e
 
 
-## El bastonazo "cual" (1 o 2) ha llegado: un chispazo en cada uno al que da.
+## El bastonazo "cual" (1 a 3) ha llegado: un chispazo en cada uno al que da.
 static func golpe(b: Baltasar, cual: int, frente: Vector3, alcanzados: Array) -> void:
 	var donde := b.get_parent()
 	if donde == null or not b.modelo.is_visible_in_tree():
@@ -39,7 +39,7 @@ static func golpe(b: Baltasar, cual: int, frente: Vector3, alcanzados: Array) ->
 		if quien is Node3D and is_instance_valid(quien):
 			var pos := (quien as Node3D).global_position + Vector3.UP * 1.0 - frente * 0.2
 			Efectos.chispazo(donde, pos, frente, ORO if cual == 1 else ORO.lerp(MORADO, 0.35), "ChispazoBaston",
-				1.0 if cual == 1 else 1.35)
+				[1.0, 1.35, 1.8][cual - 1])
 
 
 ## El escudito que va de "desde" hasta "a" (lo mueve Baltasar). Al acabar hay que llamar a llegar().

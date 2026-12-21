@@ -489,7 +489,7 @@ func _dar(cual: int) -> void:
 func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null, aturde := 0.0) -> void:
 	if not multiplayer.is_server():
 		return
-	if not esta_cubierto() or esta_derribado() or (danio <= 0.0 and aturde <= 0.0) or not _viene_de_frente(empuje, autor):
+	if (danio <= 0.0 and aturde <= 0.0) or not para_golpe(empuje, autor):
 		super(danio, empuje, autor, aturde)
 		return
 	var de := autor.get_path() if autor and autor.is_inside_tree() else NodePath()
@@ -504,6 +504,10 @@ func recibir_golpe(danio: float, empuje: Vector3, autor: Node = null, aturde := 
 	super(danio * guardia_danio, empuje * Vector3(guardia_empuje, 0.0, guardia_empuje), autor)
 	if not esta_derribado():
 		del_servidor(&"_parada", [false, de])
+
+
+func para_golpe(empuje: Vector3, autor: Node) -> bool:
+	return esta_cubierto() and not esta_derribado() and _viene_de_frente(empuje, autor)
 
 
 ## Ha parado un golpe de "de": con parry (parry) o con la guardia.

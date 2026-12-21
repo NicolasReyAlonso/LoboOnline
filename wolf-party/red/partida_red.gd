@@ -6,6 +6,7 @@ extends Node
 ## en todos los equipos, como hijo de "Jugadores" y con el id de su jugador por nombre). Cada personaje es de su jugador
 ## (set_multiplayer_authority) y lleva un MultiplayerSynchronizer con lo que sus copias tienen que saber (ver la parte
 ## «red» de Personaje). Al propio lo sigue la cámara; a los demás se les pone una CamaraRemota y su nombre encima.
+## Se empieza por las cuatro entradas del pueblo, repartidos al azar y lo más igual que se pueda (_repartir_entradas).
 ## Si alguien se va, su personaje desaparece en todos. Se espera a que carguen todos ESPERA_MAX s como mucho: a quien
 ## no haya cargado entonces se le saca de la partida con un aviso (_echar_tarde).
 ##
@@ -103,13 +104,15 @@ func _aparecer_todos() -> void:
 	for peer in conectados:
 		if not _listos.has(peer):
 			_echar_tarde(peer)
-	var ids := Red.ordenados(Red.reparto.keys())
-	for i in ids.size():
-		if not Red.es_bot(ids[i]) and (not ids[i] in conectados or not _listos.has(ids[i])):
-			continue
-		var d: Dictionary = Red.reparto[ids[i]].duplicate()
-		d.peer = ids[i]
-		d.sitio = _sitio(i)
+	var ids := Red.ordenados(Red.reparto.keys()).filter(func(id: int) -> bool:
+		return Red.es_bot(id) or (id in conectados and _listos.has(id)))
+	var sitios := _repartir_entradas(ids)
+	for id: int in ids:
+		var d: Dictionary = Red.reparto[id].duplicate()
+		d.peer = id
+		var t: Transform3D = sitios[id]
+		d.sitio = Transform3D(Basis.IDENTITY, t.origin)          # el cuerpo no se gira nunca: mira el modelo
+		d.giro = t.basis.get_euler().y + PI                      # al pueblo
 		_aparecedor.spawn(d)
 	reglas.objetivos.empezar()
 	for r in get_tree().get_nodes_in_group(&"repartos"):
@@ -125,10 +128,27 @@ func _echar_tarde(peer: int) -> void:
 			multiplayer.multiplayer_peer.disconnect_peer(peer))
 
 
-# en filas de cinco detrás del inicio, mirando al pueblo (-Z)
+# (servidor) por dónde empieza cada uno: id -> Transform3D (como entrada()). Al azar, pero sin que ninguna entrada tenga
+# más de uno que otra. Con --wp-entrada=K (pruebas), todos por esa
+func _repartir_entradas(ids: Array) -> Dictionary:
+	var cuales := range(ENTRADAS)
+	cuales.shuffle()
+	var orden := ids.duplicate()
+	orden.shuffle()
+	var r := {}
+	for i in orden.size():
+		if Red.opciones.has("wp-entrada"):
+			r[orden[i]] = entrada(int(Red.opciones["wp-entrada"]), orden[i])
+		else:
+			r[orden[i]] = _por_entrada(cuales[i % ENTRADAS], i / ENTRADAS)
+	return r
+
+
+# en filas de tres detrás del inicio, mirando al pueblo (-Z): el primero en medio de la calle y los otros dos a sus lados.
+# Más anchas no: en algunas entradas la cámara de los de fuera se queda metida en los árboles
 func _sitio(i: int) -> Transform3D:
 	var inicio: Transform3D = entorno.inicio.global_transform
-	var donde := Vector3((i % 5 - 2) * SEPARACION, 0.3, (i / 5) * SEPARACION * 1.1)
+	var donde := Vector3([0.0, -1.0, 1.0][i % 3] * SEPARACION, 0.3, (i / 3) * SEPARACION * 1.1)
 	return Transform3D(Basis.IDENTITY, inicio * donde)
 
 
@@ -136,6 +156,10 @@ func _sitio(i: int) -> Transform3D:
 ## la plaza en cruz, así que son el inicio girado alrededor del centro del mapa. Mira al pueblo, como al empezar.
 func entrada(k: int, peer: int) -> Transform3D:
 	var i := maxi(Red.ordenados(Red.reparto.keys()).find(peer), 0)
+	return _por_entrada(k, i)
+
+
+func _por_entrada(k: int, i: int) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, k * TAU / ENTRADAS), Vector3.ZERO) * _sitio(i)
 
 
@@ -179,7 +203,7 @@ func _propiedad(c: SceneReplicationConfig, prop: StringName, modo: SceneReplicat
 
 
 func _al_aparecer(p: Personaje, d: Dictionary) -> void:
-	p.modelo.rotation.y = PI          # mirando al pueblo
+	p.modelo.rotation.y = d.giro      # mirando al pueblo
 	p._red_modelo = p.modelo.transform
 	if Red.es_bot(d.peer):
 		var c := CamaraRemota.new()

@@ -139,7 +139,7 @@ resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el
 | Elfo: voltereta (doble salto) | Espacio en el aire | A en el aire |
 | Elfo: coger la azada apuntada · soltarla | E | X |
 | Elfo: cambiar de skin | rueda · números | cruceta izquierda / derecha |
-| Baltasar: bastonazo (combo de 2) · apuntar el escudo (mantenido) | clic izq. · der. | RT · LT |
+| Baltasar: bastonazo (combo de 3) · apuntar el escudo (mantenido) | clic izq. · der. | RT · LT |
 | Baltasar: poner el escudo, apuntando (al aliado señalado o a sí mismo) | clic izq. | RT |
 | Baltasar: quitarse la corona | rueda · 1 / 2 | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
@@ -150,7 +150,7 @@ resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el
 
 ## El pueblo
 Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo genera `lobo-characters/mapa/pueblo` (leer su
-`NOTAS.md`): **`pueblo.tscn` y `casas/` se reescriben al volver a generarlo**. Se aparece en la entrada del sur.
+`NOTAS.md`): **`pueblo.tscn` y `casas/` se reescriben al volver a generarlo**. Se aparece en la entrada del sur (en partida, por las cuatro).
 - **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
 - **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X para dormir (no curan), sin poder
   defenderse. Se levanta al moverse, al saltar o con E / X (de noche en una partida, no); un golpe lo tira de la cama.
@@ -305,7 +305,7 @@ cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golp
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
 | Cupido: flecha | 12 (también en partida: no se rebaja) | nada |
 | Elfo: azadazo | 15; aturde 1,5 s | poco |
-| Baltasar: bastonazo · de vuelta | 16 · 22 (38 el combo) | poco · fuerte, aparta a todos los que tiene delante |
+| Baltasar: bastonazo · de vuelta · remate | 0 · 0 · 10 (también en partida: no se rebaja) a quien se lleva los tres seguidos, y 3 s en el suelo; aturden 0,5 s | poco · poco · fuerte, a todos los que tiene delante |
 
 Al perder vida, el personaje **destella en rojo** (`Personaje._destello_golpe`): sube de golpe y se apaga en 0,4 s, más fuerte
 cuanto más daño (de 0,55 a 1; llega a 1 con un cuarto de la vida máxima de un solo golpe). Lo pinta cada equipo por su cuenta con el
@@ -484,14 +484,19 @@ usa: quita 15 de vida y aturde. Todos los valores están en el inspector de `per
 
 ## Baltasar
 El protector de la temporada navideña. Skins: con corona y sin corona (la corona y el velo se quitan juntos).
-- **Bastonazo**: clic izq. / RT. Barre de lado a lado y da a todos los que tenga delante (2,7 m, 80° a cada lado). Pulsando seguido
-  encadena el de vuelta, que es el que los aparta. Parado pega de cuerpo entero; en marcha, de cintura para arriba sin frenar.
+- **Bastonazo**: clic izq. / RT. Barre de lado a lado y da a todos los que tenga delante (2,7 m, 80° a cada lado). No quita vida:
+  aturde 0,5 s y empuja. Pulsando seguido encadena hasta tres (el de vuelta y el remate). Parado pega de cuerpo entero; en marcha,
+  de cintura para arriba sin frenar.
+- **Remate**: a quien le dan los tres golpes seguidos del combo le quita 10 de vida (`danio_remate`) y lo deja 3 s en el suelo hecho
+  un ragdoll (`derribo_remate`). Al tirar a alguien tarda 5 s en volver (`recarga_remate`, sale en el marcador); mientras, el combo
+  es de dos. Los primeros golpes empujan poco (`empuje_1`) para que lleguen los siguientes, y el último del combo, mucho
+  (`empuje_ultimo`). Un golpe parado por la guardia de Papá Noel no cuenta, y con escudo no se cae.
 - **Escudo**: clic der. / LT, mantenido, para apuntar (cámara al hombro); el aliado que está más cerca de la mira, a menos de 18 m
   y sin nada en medio, queda señalado con un aro dorado. Clic izq. / RT se lo pone; si no hay nadie señalado, se lo pone él.
   Aguanta 60 de daño, dura 6 s y tarda 10 s en recargarse. De momento no hay equipos: «aliado» es cualquiera.
 - **Efectos** (`efectos_baltasar.gd`, con los colores del escudo): una estela dorada con el borde morado detrás de la cabeza del
   bastón mientras barre (de 0,26 a 0,46 s del bastonazo y de 0,13 a 0,35 s del de vuelta, cuando va a más de 18 m/s); un
-  chispazo dorado en cada uno al que da, mayor en el de vuelta; y el escudo para un aliado vuela como un escudito de oro con
+  chispazo dorado en cada uno al que da, mayor cuanto más avanza el combo; y el escudo para un aliado vuela como un escudito de oro con
   fondo morado y una estrella, que late, alumbra y deja una cola de chispas. Al llegar, o al ponérselo él mismo, un destello
   de dos aros y chispas que suben. Salen en todos los equipos. Lo prueba `prueba_baltasar_efectos`.
 - Valores en el inspector de `personajes/baltasar/baltasar.tscn` (`baltasar.gd`). Señales `bastonazo_dado(cual, posicion, alcanzados)`,
@@ -503,8 +508,8 @@ El protector de la temporada navideña. Skins: con corona y sin corona (la coron
 
 ## Cupido
 - **Flechas**: clic der. / LT para apuntar y clic izq. / RT para disparar. Cada una quita 12 de vida (`danio_flecha`). La primera
-  deja esperando a quien le da y la segunda, a otro antes de 5 s (`espera_segunda`), los enamora. Lleva hasta 10 y
-  empieza sin ninguna: las encuentra por las casas en haces de 5 (`por_hallazgo`).
+  deja esperando a quien le da y la segunda, a otro antes de 5 s (`espera_segunda`), los enamora. Lleva hasta 20
+  (`max_flechas`), empieza con 7 (`flechas_al_empezar`) y encuentra más por las casas en haces de 5 (`por_hallazgo`).
 - **Enamorados** (`comun/vinculo.gd`): el daño que recibe uno se lo lleva también el otro, el de las flechas incluido (el de caída,
   no). No se pasa con el tiempo: dura hasta que Cupido enamora a otra pareja (solo tiene una, `enlace`) o uno de los dos muere.
 - **Efectos** (`efectos_cupido.gd`, con las piezas comunes de `comun/efectos.gd`): la flecha deja una cola de chispas rosas y
@@ -544,6 +549,7 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
 
 Al empezar sale una pantalla de carga (`interfaz/pantalla_carga.gd`) hasta que han cargado todos. Encima de los demás se ve
 su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
+- Se empieza por las cuatro entradas del pueblo, al azar y repartidos: ninguna tiene más de uno que otra.
 - Todos se ven como elfos. Quien ve a otro usar algo de su rol lo ve desde entonces como es (se ha delatado ante él,
   y al delatado se le avisa); los demás lo siguen viendo disfrazado. Los lobos se ven entre ellos.
 - **Noche**: al anochecer muere quien no esté tumbado en una cama, menos los lobos, la vidente o Papá Noel con vela (se
@@ -560,7 +566,8 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
   - Quien muere espera `ESPERA_S` (30 s) y vuelve con toda la vida por una de las cuatro entradas del pueblo, al azar (el final
     de las calles sur, este, norte y oeste: `PartidaRed.entrada`). Cada vez se espera el doble que la anterior, hasta
     `ESPERA_TOPE` (2 min): 30 s, 1 min, 2 min, 2 min… Con la votación abierta la cuenta se para.
-  - Mientras, mira a los que siguen vivos. No habla ni vota. De noche no ve nada (salvo los lobos y el albino): si no, volvería
+  - Mientras, mira a los que siguen vivos. Sigue hablando por el chat (el general y, si es de la manada, el de los lobos), pero no
+    vota ni escribe en la votación. De noche no ve nada (salvo los lobos y el albino): si no, volvería
     sabiendo quién andaba por el pueblo.
   - Se dice quién ha muerto, no lo que era, y vuelve disfrazado. Solo lo ve como es quien ya lo hubiera descubierto.
 - **La estrella del mirador** (`red/objetivos.gd`, nodo `Objetivos` de las reglas):

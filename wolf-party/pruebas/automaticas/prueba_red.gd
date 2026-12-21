@@ -36,6 +36,11 @@ extends Node
 ## la torre del reloj y a los 4 da a la campana con la azada). Con --wp-votar=S el servidor abre una votación a los S s
 ## (sin campana); con --wp-voto=primero|nadie, en cuanto se abre una, cada uno dice algo en el chat y vota al primero de
 ## los otros vivos (por id) o a nadie. Lo de las votaciones se escribe (VOTACION, CHAT, VOTOS) y quién gana (FIN).
+## También se escribe cuándo compila pipelines la GPU (COMPILA: los de "dibujando" y "superficies" son los que dan tirones).
+## Guion "combo" (Baltasar: a los 2 s se pone delante del primero de los otros y le da un combo de tres; a los 7, otro).
+## Con --wp-entrada=K (en el anfitrión; 0 a 3) todos empiezan por esa entrada del pueblo, y no por una al azar. Con
+## --wp-hablar=S, a los S s abre el chat y dice algo por el general y otra cosa por el de los lobos, esté vivo o muerto.
+## Guion "aletear" (Cupido: a los 2 s se pone delante de la cámara de otro y a los 3 da un doble salto; a los 7, otro planeando).
 ## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor da
 ## por ganador al pueblo a los S s (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
 ## le tocan a cada equipo (Sonidos.avisar) se escriben también (SONIDO <yo> <nombre>).
@@ -48,9 +53,12 @@ extends Node
 ## medio va al árbol y a los 2 lo cuelga). --wp-adornos=N cambia la meta del árbol. Se escribe OBJETIVOS en cada registro.
 
 const REGISTRO_S := 0.5
+const TIRON_MS := 120                ## un fotograma más largo que esto se escribe (TIRON <yo> t=<s> <ms>)
 
 var _t := 0.0
 var _registro := 0.0
+var _cuadro := 0                     # Time.get_ticks_msec() del último fotograma
+var _compilados := [0, 0, 0]         # los pipelines que ha compilado la GPU (Performance), para ver cuándo compila más
 var _guion := ""
 var _duracion := 20.0
 var _yo: Personaje
@@ -69,6 +77,16 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	var ahora := Time.get_ticks_msec()
+	if _cuadro > 0 and ahora - _cuadro > TIRON_MS and _yo:
+		print("TIRON %d t=%.1f %d ms" % [Red.mi_id(), _t, ahora - _cuadro])
+	_cuadro = ahora
+	var compilados := [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
+		Performance.PIPELINE_COMPILATIONS_DRAW].map(func(m: int) -> int: return int(Performance.get_monitor(m)))
+	if compilados != _compilados and _yo:
+		print("COMPILA %d t=%.1f mallas=+%d superficies=+%d dibujando=+%d" % [Red.mi_id(), _t, compilados[0] - _compilados[0],
+			compilados[1] - _compilados[1], compilados[2] - _compilados[2]])
+	_compilados = compilados
 	for e in Sonidos.registro:
 		_sonido(e)
 	Sonidos.registro.clear()
@@ -96,6 +114,13 @@ func _physics_process(delta: float) -> void:
 	if votar_en >= 0.0 and multiplayer.is_server() and antes < votar_en and _t >= votar_en:
 		partida.reglas.votacion.abrir(1)
 	_votar_si_toca(partida, delta)
+	var hablar_en := float(Red.opciones.get("wp-hablar", "-1"))
+	if hablar_en >= 0.0 and antes < hablar_en and _t >= hablar_en:
+		var como := "muerto" if _yo.muerto else "vivo"
+		partida.reglas.chat.abrir(true)              # y se queda abierto, para verlo en las fotos
+		print("CHAT_ABIERTO %d %s se puede escribir=%s" % [Red.mi_id(), partida.reglas.chat.abierto, partida.reglas.chat._escribir.editable])
+		partida.reglas.chat._mandar("Hablo %s a todos" % como)
+		partida.reglas.chat.decir(ChatPartida.LOBOS, "Hablo %s a la manada" % como)
 	var fin_en := float(Red.opciones.get("wp-fin", "-1"))
 	if fin_en >= 0.0 and multiplayer.is_server() and antes < fin_en and _t >= fin_en:
 		partida.reglas.ganar(&"pueblo", "Prueba.")
@@ -487,6 +512,25 @@ func _seguir_guion() -> void:
 			if _t > 1.0:
 				_yo.modelo.rotation.y = PI if _t > 5.0 else 0.0
 				_yo.camara.call(&"detras", PI if _t > 5.0 else 0.0)
+		"aletear":                  # Cupido: delante de la cámara del primero de los otros, un doble salto (y otro a los 7 s)
+			var otro := _a_quien()
+			if otro and _entre(2.0, 2.05):
+				var ojo := otro.red_camara
+				var hacia := -ojo.basis.z
+				hacia = Vector3(hacia.x, 0.0, hacia.z).normalized()
+				_yo.global_position = otro.global_position + hacia * 4.0 + Vector3.UP * 0.1
+				_yo.velocity = Vector3.ZERO
+				print("RED %d se pone delante de %s" % [Red.mi_id(), otro.name])
+			_pulsar(&"saltar", _entre(3.0, 3.1) or _entre(3.45, 3.55) or _entre(7.0, 7.1) or _entre(7.45, 8.5))
+		"combo":
+			var otro := _a_quien()
+			if otro and (_entre(2.0, 2.05) or _entre(7.0, 7.05)):
+				_yo.global_position = otro.global_position + Vector3(0, 0.1, -1.6)
+				_yo.velocity = Vector3.ZERO
+				_yo.modelo.rotation.y = 0.0
+				_yo.camara.call(&"detras", 0.0)
+				print("RED %d combo a %s" % [Red.mi_id(), otro.name])
+			_pulsar(&"accion_principal", (_entre(2.5, 3.6) or _entre(7.5, 8.6)) and fmod(_t, 0.2) < 0.1)
 		"emboscar":                 # detrás de la cámara del otro (no lo ve) y luego delante (sí)
 			var otro := _a_quien()
 			if otro and (_entre(1.0, 1.05) or _entre(5.0, 5.05)):
@@ -518,7 +562,7 @@ func _seguir_guion() -> void:
 		"disparar":
 			var otro := _a_quien()
 			if _entre(0.0, 0.05) and &"flechas" in _yo:
-				_yo.set(&"flechas", 6)            # Cupido no tiene flechas hasta que las encuentra
+				_yo.set(&"flechas", 20)           # las que empieza llevando Cupido pueden no bastar
 			if _entre(0.0, 0.05) and _yo is Bruja and Red.opciones.get("wp-pocion", "") == "azul":
 				_yo.set(&"vitalidades", 3)
 				_yo.en_todos(&"_elegir_pocion", ["azul"])

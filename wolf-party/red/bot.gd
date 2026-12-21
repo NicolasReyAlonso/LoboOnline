@@ -36,7 +36,7 @@ const LEVANTARSE_S := Vector2(2.0, 8.0)   ## s tras amanecer en que se levanta (
 ## Los que pelean cuerpo a cuerpo con accion_principal: [m en horizontal a los que pega, s entre golpes]. El cazador,
 ## con el hacha.
 const CUERPO_A_CUERPO := {"lobo": [2.3, 0.9], "lobo_albino": [2.3, 0.9], "papanoel": [1.6, 0.45],
-	"baltasar": [1.9, 1.1], "cazador": [1.8, 1.2]}
+	"baltasar": [1.9, 0.35], "cazador": [1.8, 1.2]}
 const ENFADO_S := 12.0                ## s que pelea con (o huye de) quien le ha pegado, desde el último golpe
 const LEJOS_PELEA := 25.0             ## m: más lejos, deja de perseguirle
 const HUIR_M := 20.0                  ## huye hasta estar a esto

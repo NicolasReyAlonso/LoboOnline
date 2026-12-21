@@ -246,7 +246,7 @@ func _acciones(p: Personaje, nombre: String) -> void:
 			lista = [["carta", func() -> void: p._lanzar(), ["carta_lanzar", "carta_clavada"], 2.5],
 				["revelación", func() -> void: p._inspeccionar(NodePath()), ["inspeccion"], 1.0]]
 		"baltasar":
-			lista = [["bastonazo", func() -> void: p._pegar(true, ""), ["bastonazo"], 1.5],
+			lista = [["bastonazo", func() -> void: p._pegar(true), ["bastonazo"], 1.5],
 				["escudo", func() -> void: p._lanzar(NodePath()), ["escudo_lanzar", "escudo_puesto"], 2.5],
 				["el escudo para un golpe", func() -> void: if p.escudo: p.escudo._parado(1.0, Vector3.FORWARD),
 					["escudo_golpeado"], 0.5],
