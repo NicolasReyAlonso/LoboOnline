@@ -604,6 +604,8 @@ func aturdir(s: float) -> void:
 		_soltar_por_golpe()
 	aturdido.emit(s)
 	sonar(&"aturdido", global_position + Vector3.UP * 1.8, -3.0, false, true)
+	if s > 0.0:
+		EstrellasMareo.poner(self)
 
 
 func esta_aturdido() -> bool:

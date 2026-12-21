@@ -98,6 +98,8 @@ var _azada_desde := Transform3D.IDENTITY
 var _arriba := 0.0
 var _abajo := 0.0
 var _lleva := 0.0
+var estela: EfectosAzada.Estela      ## la de la chapa al dar el azadazo
+var _hud: AzadaHud
 
 
 func _preparar_modelo() -> void:
@@ -106,6 +108,7 @@ func _preparar_modelo() -> void:
 		&"correr": velocidad_correr, &"esprintar": velocidad_esprintar})
 	montaje = Montaje.montar(modelo)
 	_crear_arbol()
+	estela = EfectosAzada.poner_estela(self)
 
 
 # --- skins, colores y gorro ---------------------------------------------------------------------------------------
@@ -423,6 +426,13 @@ func _sin_azada() -> void:
 		_poner_accion("")
 
 
+## La azada en la pantalla (AzadaHud), para el marcador.
+func panel_hud() -> Control:
+	if _hud == null or not is_instance_valid(_hud):
+		_hud = AzadaHud.new(self)
+	return _hud
+
+
 func municion() -> String:
 	return "Azada: %d golpe%s" % [azada.quedan, "" if azada.quedan == 1 else "s"] if azada else ""
 
@@ -505,6 +515,7 @@ func _dar() -> void:
 		golpear(quien, danio_azada, frente * empuje_azada, aturdimiento)
 	var punto := global_position + frente * 1.1 + Vector3.UP * 0.7
 	azadazo_dado.emit(punto, alcanzados)
+	EfectosAzada.golpe(self, alcanzados)
 	sonar(&"azadazo", punto, -1.0)
 	if alcanzados.is_empty() or es_copia():         # si ha dado a alguien lo dice el dueño
 		return
@@ -583,6 +594,8 @@ func _exit_tree() -> void:
 	if azada and is_instance_valid(azada) and azada.is_inside_tree():
 		azada.dejar(global_position, global_rotation.y + modelo.rotation.y)
 		azada = null
+	if _hud and is_instance_valid(_hud) and _hud.get_parent() == null:
+		_hud.free()
 
 
 # el doble salto suena a voltereta (en todos: el estado viaja por la red)

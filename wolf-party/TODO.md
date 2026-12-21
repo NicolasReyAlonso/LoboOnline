@@ -24,6 +24,7 @@ Ninguno apuntado.
 - [x] Menús con mando: la cruceta llega a todo en el menú principal, la sala en red, el clásico, el selector y los volúmenes
   (`TemaLobo.vecino` / `unir_fila`, prueba `prueba_foco`); B vuelve atrás en la sala en red; la lista de salas y la de la
   votación conservan el foco al redibujarse. Pendiente: probar la votación con mando en una partida real.
+- [ ] Revisar los controles del móvil: funcionan, pero son algo toscos.
 - [ ] Campos de texto con mando (nombre, código de sala, IP, servidor): no se pueden rellenar sin teclado; haría falta un teclado
   en pantalla.
 
@@ -71,7 +72,11 @@ Ninguno apuntado.
   cada una, hasta 3 de cada arma. Panel de armas abajo a la derecha (`ArmasHud`), con «cargador / reserva». Probado en
   red local (guion `municion` de `prueba_red`). Pendiente: probarlo en una partida de verdad (¿bastan 4 cajas al día?) y
   un sonido propio para disparar en vacío (ahora es `cartucho` muy bajo) y para recoger las cajas.
-- [ ] Elfo: efectos de la azada y del aturdimiento (los sonidos ya están).
+- [x] Elfo: la azada en la pantalla (`personajes/elfo/azada/azada_hud.gd`: apagada sin ella; con ella, levantada y con una
+  muesca por golpe), estela de la chapa al dar el azadazo, nube y terrones donde cae y chispazo en quien recibe
+  (`efectos_azada.gd`). Estrellas girando sobre la cabeza de cualquiera que esté aturdido (`comun/estrellas_mareo.gd`).
+  Prueba `prueba_azada`. Pendiente: verlo en el pueblo de noche y en red.
+- [ ] Cupido: efectos (las flechas, el enamoramiento y el aletazo).
 - [ ] Baltasar: efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional). Los sonidos ya están.
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
 - [x] Lobo albino en el Backend (modo clásico): del pueblo, máximo 1, los lobos lo ven como uno más (y en su chat), él los conoce y

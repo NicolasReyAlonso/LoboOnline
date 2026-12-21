@@ -300,10 +300,10 @@ cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golp
 | Cazador: hachazo | 30 | hacia delante |
 | Cazador: escopeta | 3,75 por perdigón (30 si dan los 8), menos de 8 m en adelante (también en partida: no se rebaja) | poco por perdigón |
 | Cazador: rifle | 10 (también en partida: no se rebaja) | poco |
-| Vidente: carta | 18 | poco |
+| Vidente: carta de daño | 12 (aturdir: 0 y 5 s aturdido) | poco |
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
 | Cupido: flecha | 12 (también en partida: no se rebaja) | nada |
-| Elfo: azadazo | 0; aturde 1,5 s | poco |
+| Elfo: azadazo | 15; aturde 1,5 s | poco |
 | Baltasar: bastonazo · de vuelta | 16 · 22 (38 el combo) | poco · fuerte, aparta a todos los que tiene delante |
 
 Al perder vida, el personaje **destella en rojo** (`Personaje._destello_golpe`): sube de golpe y se apaga en 0,4 s, más fuerte
@@ -317,7 +317,9 @@ golpe ni derribado, y sin pantalla (`--headless`) no hace nada. Lo prueba `prueb
 `aturdir(segundos)` deja a un personaje sin poder moverse ni atacar (`esta_aturdido()`, señal `aturdido`). Lo usan el
 parry de Papá Noel y el azadazo del elfo. Corta lo que estuviera haciendo (el golpe a medias no llega), y a la bruja la
 tira de la escoba. La animación es el estado `aturdido`: el elfo y Baltasar la traen en su modelo y a los demás se la hace
-`comun/mareo.gd` al cargar, a partir de su reposo, con el estilo de la constante `MAREO` de cada uno.
+`comun/mareo.gd` al cargar, a partir de su reposo, con el estilo de la constante `MAREO` de cada uno. Mientras dura, unas
+estrellas doradas giran sobre la cabeza (`comun/estrellas_mareo.gd`, las pone `aturdir()` en todos los equipos; siguen al hueso
+Head y no se ven derribado ni con el modelo escondido).
 
 Un **escudo** (`comun/escudo.gd`) para el daño hasta gastarse: `Escudo.poner(a_quien, cuanto, segundos, autor)`. Lo puede llevar
 cualquier `Personaje` y también las dianas (variable `escudo`). Mientras aguanta no entra daño ni aturdimiento, y del empuje solo
@@ -456,6 +458,12 @@ usa: quita 15 de vida y aturde. Todos los valores están en el inspector de `per
   quedado sin aliento. La enseña `marcador.gd` a quien redefina `barra_estamina()`.
 - **Voltereta**: una por salto, hacia delante. Puede cambiar de rumbo en el aire.
 - **Azadazo**: parado, de cuerpo entero con un paso adelante; en marcha, de cintura para arriba sin frenar.
+- **La azada en la pantalla** (`personajes/elfo/azada/azada_hud.gd`, lo pone el Marcador con `panel_hud()`): abajo a la
+  derecha, como las armas del cazador. Sin azada, apagada y con lo que hay que hacer para tener una; con ella, levantada, con
+  lo que hace y una muesca por cada golpe que aguanta (llenas las que le quedan). El icono lo dibuja `azada/hacer_icono.tscn`.
+- **Efectos** (`efectos_azada.gd`): una estela dorada y verde detrás de la chapa mientras baja (de 0,20 a 0,38 s del
+  azadazo, cuando va a más de 20 m/s), una nube de nieve con terrones donde cae, aunque no dé a nadie, y un chispazo con un
+  anillo dorado en cada uno al que da. Salen en todos los equipos. Lo prueba `prueba_azada`.
 - **Colores**: no hay ninguna textura de color. Las texturas solo dicen qué zona es cada cosa (tela, remiendo, hilo, ojeras...),
   el relieve y la rugosidad; los colores salen de un recurso `PaletaElfo`. Para hacer otro elfo: duplicar un `.tres` de
   `personajes/elfo/skins/`, cambiar los colores en el inspector y apuntarlo en `skins` de `ficha.tres`. `materiales` cambia
@@ -645,6 +653,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_azada.tscn -- /ruta/para/fotos  # la azada en la pantalla, la estela, el golpe y las estrellas del aturdimiento; vale con --headless
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar.tscn -- /ruta/para/fotos   # y secuencias para GIFs
