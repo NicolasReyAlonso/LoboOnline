@@ -24,8 +24,8 @@ Ninguno apuntado.
   dan, el adorno se rompe; los lobos los rompen) y dos formas más de ganar: los lobos si son tantos como el pueblo y los
   enamorados de bandos distintos si quedan solos. `red/objetivos.gd`, probado en red con `prueba_red` (guiones «estrella» y
   «adorno»). Pendiente: equilibrarlo con gente de verdad (número de adornos, Nochebuena, quién coge la estrella); que los
-  bots cojan adornos y la estrella (ahora no lo hacen); decidir si el revivido debe olvidar lo que vio estando muerto
-  (ahora vuelve a ver disfrazados a los que no se le han delatado).
+  bots cojan adornos y la estrella (ahora no lo hacen). Decidido: el revivido vuelve a ver disfrazados a los que no se le
+  habían delatado, aunque los viera como son estando muerto.
 
 - [x] Menús con mando: la cruceta llega a todo en el menú principal, la sala en red, el clásico, el selector y los volúmenes
   (`TemaLobo.vecino` / `unir_fila`, prueba `prueba_foco`); B vuelve atrás en la sala en red; la lista de salas y la de la
