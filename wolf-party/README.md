@@ -461,7 +461,7 @@ usa: quita 15 de vida y aturde. Todos los valores están en el inspector de `per
 - **La azada en la pantalla** (`personajes/elfo/azada/azada_hud.gd`, lo pone el Marcador con `panel_hud()`): abajo a la
   derecha, como las armas del cazador. Sin azada, apagada y con lo que hay que hacer para tener una; con ella, levantada, con
   lo que hace y una muesca por cada golpe que aguanta (llenas las que le quedan). El icono lo dibuja `azada/hacer_icono.tscn`.
-- **Efectos** (`efectos_azada.gd`): una estela dorada y verde detrás de la chapa mientras baja (de 0,20 a 0,38 s del
+- **Efectos** (`efectos_azada.gd`, con las piezas comunes de `comun/efectos.gd`): una estela dorada y verde detrás de la chapa mientras baja (de 0,20 a 0,38 s del
   azadazo, cuando va a más de 20 m/s), una nube de nieve con terrones donde cae, aunque no dé a nadie, y un chispazo con un
   anillo dorado en cada uno al que da. Salen en todos los equipos. Lo prueba `prueba_azada`.
 - **Colores**: no hay ninguna textura de color. Las texturas solo dicen qué zona es cada cosa (tela, remiendo, hilo, ojeras...),
@@ -488,6 +488,11 @@ El protector de la temporada navideña. Skins: con corona y sin corona (la coron
 - **Escudo**: clic der. / LT, mantenido, para apuntar (cámara al hombro); el aliado que está más cerca de la mira, a menos de 18 m
   y sin nada en medio, queda señalado con un aro dorado. Clic izq. / RT se lo pone; si no hay nadie señalado, se lo pone él.
   Aguanta 60 de daño, dura 6 s y tarda 10 s en recargarse. De momento no hay equipos: «aliado» es cualquiera.
+- **Efectos** (`efectos_baltasar.gd`, con los colores del escudo): una estela dorada con el borde morado detrás de la cabeza del
+  bastón mientras barre (de 0,26 a 0,46 s del bastonazo y de 0,13 a 0,35 s del de vuelta, cuando va a más de 18 m/s); un
+  chispazo dorado en cada uno al que da, mayor en el de vuelta; y el escudo para un aliado vuela como un escudito de oro con
+  fondo morado y una estrella, que late, alumbra y deja una cola de chispas. Al llegar, o al ponérselo él mismo, un destello
+  de dos aros y chispas que suben. Salen en todos los equipos. Lo prueba `prueba_baltasar_efectos`.
 - Valores en el inspector de `personajes/baltasar/baltasar.tscn` (`baltasar.gd`). Señales `bastonazo_dado(cual, posicion, alcanzados)`,
   `escudo_lanzado(a)` y `escudo_puesto(escudo)` para colgar efectos y sonidos.
 - **Física** de las faldas (12 cadenas) y la capa (9): `montaje.gd` con `modelo/fisica.json`. `AJUSTES` la retoca sin volver a
@@ -653,6 +658,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar_efectos.tscn -- /ruta/para/fotos   # la estela del bastón, el chispazo, el escudito que vuela y el destello; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_azada.tscn -- /ruta/para/fotos  # la azada en la pantalla, la estela, el golpe y las estrellas del aturdimiento; vale con --headless
 ```
 ```bash

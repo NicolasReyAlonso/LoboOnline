@@ -95,6 +95,7 @@ var _piernas := 0.0
 var _de_espaldas := false
 var _levantandose := -1.0
 var _marca := MeshInstance3D.new()      # aro a los pies del señalado
+var estela: Efectos.Estela              ## la de la cabeza del bastón al barrer
 
 
 ## Su ragdoll (Ragdoll.activar): el bastón de la mano derecha, que si no se queda tieso en el aire.
@@ -114,6 +115,7 @@ func _preparar_modelo() -> void:
 	bebedor.preparar(anim_player, montaje.esqueleto, &"reposo", 0.0, 1.15)    # la mano derecha agarra el bastón
 	_crear_arbol()
 	_crear_marca()
+	estela = EfectosBaltasar.poner_estela(self)
 
 
 ## Skins: las de la ficha (con corona, sin corona).
@@ -462,6 +464,7 @@ func _dar(cual: int) -> void:
 	if not alcanzados.is_empty():
 		sacudida.emit(0.014 if cual == 1 else 0.028, 0.15 if cual == 1 else 0.22)
 	bastonazo_dado.emit(cual, global_position + frente * 1.6 + Vector3.UP * 1.1, alcanzados)
+	EfectosBaltasar.golpe(self, cual, frente, alcanzados)
 	sonar(&"bastonazo", global_position + frente * 1.2 + Vector3.UP * 1.2, 0.0 if cual == 1 else 2.0, true)
 	if not alcanzados.is_empty():           # el palo que da (la carne la pone quien lo recibe)
 		sonar(&"bastonazo_da", global_position + frente * 1.6 + Vector3.UP * 1.1, -2.0)
@@ -529,7 +532,8 @@ func _luz(c: Color) -> StandardMaterial3D:
 	return m
 
 
-## Sale de la palma: para sí mismo es al momento; para un aliado, una luz que va hasta él.
+## Sale de la palma: para sí mismo es al momento; para un aliado, un escudito de oro que vuela hasta él
+## (EfectosBaltasar.vuelo). Al llegar, o al ponérselo él, un destello.
 func _soltar_escudo() -> void:
 	sacudida.emit(0.010, 0.15)
 	sonar(&"escudo_lanzar", Vector3.INF, -3.0, false, true)
@@ -537,20 +541,13 @@ func _soltar_escudo() -> void:
 		_para = self
 	escudo_lanzado.emit(_para)
 	if _para == self:
+		EfectosBaltasar.destello(get_parent(), global_position + Vector3.UP * 1.1)
 		_poner_escudo(self)
 		return
 	var sk: Skeleton3D = montaje.esqueleto
 	var desde := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("LeftMiddleProximal"))).origin
-	var chispa := MeshInstance3D.new()
-	var bola := SphereMesh.new()
-	bola.radius = 0.11
-	bola.height = 0.22
-	bola.material = _luz(Color(1.0, 0.78, 0.30))
-	chispa.mesh = bola
-	chispa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chispa.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	get_parent().add_child(chispa)
-	chispa.global_position = desde
+	var mapa := get_parent()
+	var chispa := EfectosBaltasar.vuelo(mapa, desde)
 	var a := _para
 	var t := chispa.create_tween()
 	t.tween_method(func(k: float) -> void:
@@ -558,9 +555,11 @@ func _soltar_escudo() -> void:
 			chispa.global_position = desde.lerp(a.global_position + Vector3.UP * 1.1, k) + Vector3.UP * 0.5 * sin(PI * k),
 		0.0, 1.0, maxf(desde.distance_to(a.global_position) / escudo_rapidez, 0.1))
 	t.tween_callback(func() -> void:
+		var llega := chispa.global_position
 		if is_instance_valid(a) and Escudo.vale_para(a):
+			llega = a.global_position + Vector3.UP * 1.1
 			_poner_escudo(a)
-		chispa.queue_free())
+		EfectosBaltasar.llegar(chispa, mapa, llega))
 
 
 ## Le pone el escudo a "a". En red lo pone el servidor, en todos a la vez (los demás solo ven la luz que va hasta él).

@@ -77,7 +77,9 @@ Ninguno apuntado.
   (`efectos_azada.gd`). Estrellas girando sobre la cabeza de cualquiera que esté aturdido (`comun/estrellas_mareo.gd`).
   Prueba `prueba_azada`. Pendiente: verlo en el pueblo de noche y en red.
 - [ ] Cupido: efectos (las flechas, el enamoramiento y el aletazo).
-- [ ] Baltasar: efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional). Los sonidos ya están.
+- [x] Baltasar: estela del bastón, chispazo al dar, el escudo vuela como un escudito de oro con luz y cola de chispas, y un
+  destello al ponerse (`personajes/baltasar/efectos_baltasar.gd`; la estela y las piezas, comunes con el elfo, en
+  `comun/efectos.gd`). Prueba `prueba_baltasar_efectos`. Pendiente: verlo en el pueblo de noche y en red.
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
 - [x] Lobo albino en el Backend (modo clásico): del pueblo, máximo 1, los lobos lo ven como uno más (y en su chat), él los conoce y
   mata a un lobo una noche de cada dos (`night_albino`, `ALBINO_COOLDOWN_NIGHTS`). Hecho también en el Frontend. Pendiente: su

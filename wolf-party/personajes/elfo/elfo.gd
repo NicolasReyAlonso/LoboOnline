@@ -98,7 +98,7 @@ var _azada_desde := Transform3D.IDENTITY
 var _arriba := 0.0
 var _abajo := 0.0
 var _lleva := 0.0
-var estela: EfectosAzada.Estela      ## la de la chapa al dar el azadazo
+var estela: Efectos.Estela      ## la de la chapa al dar el azadazo
 var _hud: AzadaHud
 
 
