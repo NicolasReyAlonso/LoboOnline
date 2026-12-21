@@ -39,6 +39,12 @@ extends Node
 ## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor mira a
 ## los S s si ya ha ganado alguien (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
 ## le tocan a cada equipo (Sonidos.avisar) se escriben también (SONIDO <yo> <nombre>).
+## Objetivos (la estrella, revivir y los adornos): guiones "estrella" (a los 1,5 s se pone sobre la estrella y la coge a los
+## 2; a los 4 va junto al primer muerto y a los 4,5 empieza a revivirlo, sin moverse) y "adorno" (desde --wp-adorno-desde,
+## 1,5 por defecto: va al adorno más cercano, lo coge medio segundo después, al segundo y medio va al árbol y a los 2 lo
+## cuelga). Con --wp-matar=NICK:S el servidor mata a ese jugador a los S s; con --wp-pegar=NICK:S otro le da un golpe de 1.
+## --wp-adornos=N y --wp-nochebuena=N cambian la meta del árbol y la noche de Nochebuena. Se escribe OBJETIVOS en cada
+## registro.
 
 const REGISTRO_S := 0.5
 
@@ -92,6 +98,17 @@ func _physics_process(delta: float) -> void:
 	var fin_en := float(Red.opciones.get("wp-fin", "-1"))
 	if fin_en >= 0.0 and multiplayer.is_server() and antes < fin_en and _t >= fin_en:
 		partida.reglas._mirar_victoria()
+	for orden: String in ["wp-matar", "wp-pegar"]:
+		var partes := String(Red.opciones.get(orden, "")).split(":")
+		if partes.size() == 2 and multiplayer.is_server() and antes < float(partes[1]) and _t >= float(partes[1]):
+			for p in partida.personajes():
+				if Red.reparto.get(ReglasPartida.peer_de(p), {}).get("nick", "") == partes[0]:
+					print("RED %d %s a %s" % [Red.mi_id(), orden, partes[0]])
+					if orden == "wp-matar":
+						p.matar()
+					else:
+						var otro := partida.personajes().filter(func(o: Personaje) -> bool: return o != p)
+						p.recibir_golpe(1.0, Vector3.ZERO, otro[0] if not otro.is_empty() else null)
 	if antes < 1.0 and _t >= 1.0:
 		_objetos()
 		for r in get_tree().get_nodes_in_group(&"repartos"):
@@ -127,6 +144,12 @@ func _physics_process(delta: float) -> void:
 			print("RED %d t=%.1f %s %s pos=(%.2f,%.2f,%.2f) estado=%s vida=%d giro=%.2f %s" % [Red.mi_id(), _t, p.name,
 				"copia" if p.es_copia() else "mio", p.global_position.x, p.global_position.y, p.global_position.z,
 				p.estado_anim + (" DERRIBADO" if p.esta_derribado() else ""), roundi(p.vida), p.modelo.rotation.y, _extra(p)])
+		var o := Objetivos.de(self)
+		if o:
+			print("OBJETIVOS %d t=%.1f estrella=%s portador=%s adornos=%d con_adorno=%s rituales=%d almas=%d" % [Red.mi_id(), _t,
+				("(%.2f,%.2f,%.2f)" % [o.estrella.global_position.x, o.estrella.global_position.y, o.estrella.global_position.z])
+					if o.estrella.disponible else "no", o.portador.name if o.portador else "nadie", o.adornos,
+				o.con_adorno.keys().map(func(p: Node) -> String: return String(p.name)), o._rituales.size(), o._almas.size()])
 		for n in get_tree().get_nodes_in_group(&"reponibles"):
 			if n is Barricada and n.esta_rota():
 				print("ROTA %d t=%.1f %s vida=%d" % [Red.mi_id(), _t, n.get_path(), roundi(n.vida)])
@@ -313,6 +336,49 @@ func _seguir_guion() -> void:
 					print("RED %d sube al campanario de %s (azada=%s)" % [Red.mi_id(), campana.get_path(),
 						_yo.get(&"azada") != null])
 			_pulsar(&"accion_principal", _entre(4.0, 4.1))
+		"estrella":
+			var o := Objetivos.de(self)
+			if o and _entre(1.5, 1.55) and o.estrella.disponible:
+				_yo.global_position = o.estrella.global_position + Vector3.UP * 0.05
+				_yo.velocity = Vector3.ZERO
+				print("RED %d sube a la estrella (%.2f,%.2f,%.2f)" % [Red.mi_id(), _yo.global_position.x, _yo.global_position.y,
+					_yo.global_position.z])
+			if o and _entre(4.0, 4.05) and _cosa == null:
+				for alma in o._almas.values():
+					if alma.muerto != _yo:
+						_cosa = alma
+						break
+				if _cosa:
+					print("RED %d va junto a %s" % [Red.mi_id(), _cosa.name])
+					_al_lado_de(_cosa)
+			if _cosa and _entre(4.05, 4.5):
+				_apuntar_a(_cosa.global_position)
+			_pulsar(&"interactuar", _entre(2.0, 2.1) or _entre(4.5, 4.6))
+		"adorno":
+			var o := Objetivos.de(self)
+			var desde := float(Red.opciones.get("wp-adorno-desde", "1.5"))
+			if o and _entre(desde, desde + 0.05) and _cosa == null:
+				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
+					if h.tipo == &"adorno" and h.global_position.y < 0.6 and (_cosa == null or h.global_position.distance_to(_yo.global_position)
+							< _cosa.global_position.distance_to(_yo.global_position)):
+						_cosa = h
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.name])
+					_al_lado_de(_cosa)
+			if is_instance_valid(_cosa) and _entre(desde + 0.05, desde + 0.5):
+				_apuntar_a(_cosa.global_position)
+			if o and o.arbol and _entre(desde + 1.5, desde + 1.55):
+				_yo.global_position = o.arbol.global_position + Vector3(0.0, 0.1, -4.3)
+				_yo.velocity = Vector3.ZERO
+				_yo.modelo.rotation.y = 0.0
+				_yo.camara.call(&"detras", 0.0)
+				print("RED %d va al árbol (lleva adorno=%s)" % [Red.mi_id(), o.con_adorno.has(_yo)])
+			if o and o.arbol and _entre(desde + 1.55, desde + 2.0):
+				_apuntar_a(o.arbol.global_position + Vector3.UP * 1.2)
+			if _entre(desde + 0.45, desde + 0.5) or _entre(desde + 1.95, desde + 2.0):
+				print("RED %d apunta a %s (usable=%s)" % [Red.mi_id(), _yo.apuntado.name if _yo.apuntado else "nada",
+					_yo.apuntado.usable(_yo) if _yo.apuntado else false])
+			_pulsar(&"interactuar", _entre(desde + 0.5, desde + 0.6) or _entre(desde + 2.0, desde + 2.1))
 		"destrozar":
 			if _entre(2.0, 2.05) and _cosa == null:
 				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):

@@ -3,7 +3,8 @@ extends Interactuable
 ## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
 ## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la de veneno (&"pociones": la bruja), la carta suelta (&"cartas": la vidente; una al azar del Mazo), la vela
 ## (&"cartas" o &"vela": la vidente y Papá Noel), el haz de flechas (&"flechas": Cupido) y los paquetes de munición
-## (&"armas": el cazador; una caja de cartuchos para la escopeta o de balas para el rifle). Los lobos no recogen nada,
+## (&"armas": el cazador; una caja de cartuchos para la escopeta o de balas para el rifle) y, en partida, los adornos del
+## árbol de la plaza (&"adorno": cualquiera menos los lobos, de uno en uno; ver Objetivos). Los lobos no recogen nada,
 ## pero los rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
 
@@ -27,6 +28,7 @@ const TIPOS := {
 		"municion": "cartuchos", "alto": 0.0, "escala": 2.6, "lleno": "No caben más cartuchos"},
 	&"balas": {"nombre": "caja de balas", "habilidad": &"armas", "de": "el cazador", "color": Color(1.0, 0.80, 0.35),
 		"municion": "balas", "alto": 0.0, "escala": 2.6, "lleno": "No caben más balas"},
+	&"adorno": {"nombre": "adorno", "adorno": true, "color": Color(1.0, 0.82, 0.30), "alto": 0.12, "escala": 1.0},
 }
 const CARTON := Color(0.62, 0.45, 0.28)
 const LATON := Color(0.86, 0.68, 0.30)
@@ -37,6 +39,7 @@ const ROJO_CARTUCHO := Color(0.72, 0.12, 0.10)
 
 var _cuerpo: Node3D
 var _t := randf() * TAU
+var _color := Color.WHITE              # el de la bola (adornos)
 
 
 func _ready() -> void:
@@ -44,6 +47,10 @@ func _ready() -> void:
 	add_to_group(&"rompibles")             # los lobos no los recogen, pero los rompen de un zarpazo (Reparto)
 	cerca = 1.9
 	var d: Dictionary = TIPOS[tipo]
+	if d.has("adorno"):                    # cada uno de un color, el mismo en todos los equipos (va por el nombre)
+		_color = Objetivos.COLORES_ADORNO[absi(hash(String(name))) % Objetivos.COLORES_ADORNO.size()]
+		d = d.duplicate()
+		d.color = _color
 	_cuerpo = _modelo(d)
 	_cuerpo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_cuerpo.scale = Vector3.ONE * d.escala
@@ -62,6 +69,8 @@ func _ready() -> void:
 func _modelo(d: Dictionary) -> Node3D:
 	if d.has("municion"):
 		return Hallazgo.caja_municion(d.municion)
+	if d.has("adorno"):
+		return Objetivos.bola(d.color, 0.14)
 	var escena := load(d.modelo) as PackedScene
 	if d.get("copias", 1) == 1:
 		return escena.instantiate() as Node3D
@@ -179,6 +188,13 @@ func _process(delta: float) -> void:
 
 func texto_de_uso(quien: Personaje) -> String:
 	var d: Dictionary = TIPOS[tipo]
+	if tipo == &"adorno":
+		var o := Objetivos.de(self)
+		if Objetivos.es_lobo(quien):
+			return "Un adorno para el árbol (de un zarpazo, se rompe)"
+		if o and o.con_adorno.has(quien):
+			return "Ya llevas un adorno: cuélgalo en el árbol de la plaza"
+		return "E / X: coger el adorno (para el árbol de la plaza)" if o else ""
 	if quien is Lobo:
 		return "%s (de un zarpazo, se rompe)" % (String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1))
 	if not _es_de(quien):
@@ -189,6 +205,9 @@ func texto_de_uso(quien: Personaje) -> String:
 
 
 func usable(quien: Personaje) -> bool:
+	if tipo == &"adorno":
+		var o := Objetivos.de(self)
+		return o != null and o.puede_coger_adorno(quien)
 	return _es_de(quien) and quien.puede_recoger(tipo)
 
 
@@ -199,6 +218,14 @@ func _es_de(quien: Personaje) -> bool:
 
 
 func usar(quien: Personaje) -> void:
+	if tipo == &"adorno":
+		var o := Objetivos.de(self)
+		if o and o.puede_coger_adorno(quien):
+			o.coger_adorno(quien, _color)
+			recogido.emit(self, quien)
+			Sonidos.tocar(&"recoger", global_position + Vector3.UP * 0.3, -3.0)
+			queue_free()
+		return
 	if quien.recoger(tipo):
 		recogido.emit(self, quien)
 		var son := {&"vitalidad": &"recoger_pocion", &"veneno": &"recoger_pocion", &"flechas": &"recoger_flechas",
@@ -208,12 +235,15 @@ func usar(quien: Personaje) -> void:
 
 
 func libre_en_red(quien: Personaje) -> bool:
+	if tipo == &"adorno":
+		var o := Objetivos.de(self)
+		return not is_queued_for_deletion() and o != null and o.puede_coger_adorno(quien)
 	return not is_queued_for_deletion() and quien.puede_recoger(tipo)
 
 
-## Todo lo que se recoge es de un rol (TIPOS: "habilidad").
+## Todo lo que se recoge es de un rol (TIPOS: "habilidad"), menos los adornos.
 func es_habilidad(_quien: Personaje) -> bool:
-	return true
+	return tipo != &"adorno"
 
 
 func punto_de_uso() -> Vector3:
@@ -222,7 +252,7 @@ func punto_de_uso() -> Vector3:
 
 ## Un zarpazo de un lobo lo rompe (lo decide el servidor: Red.golpe); los golpes de los demás no le hacen nada.
 func recibir_golpe(_danio: float, _empuje: Vector3, autor: Node = null, _aturde := 0.0) -> void:
-	if autor is Lobo and get_parent() is Reparto:
+	if autor is Lobo and get_parent() is Reparto and (tipo != &"adorno" or Objetivos.es_lobo(autor)):
 		(get_parent() as Reparto).romper_cosa(self)
 
 
@@ -246,7 +276,7 @@ func estallar() -> void:
 	malla.size = Vector3.ONE * 0.05
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = TIPOS[tipo].color
+	mat.albedo_color = _color if tipo == &"adorno" else TIPOS[tipo].color
 	malla.material = mat
 	chispas.mesh = malla
 	get_parent().add_child(chispas)

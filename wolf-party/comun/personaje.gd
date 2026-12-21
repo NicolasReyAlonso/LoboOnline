@@ -26,6 +26,7 @@ signal teletransportado                  ## ha aparecido en otro sitio (teletran
 signal levantado
 signal aturdido(segundos: float)      ## por un parry o un azadazo: ni se mueve ni actúa
 signal ha_muerto                      ## en partida: se ha quedado a 0 (ver _morir)
+signal revivido                       ## en partida: ha vuelto a la vida (revivir), en todos los equipos
 signal habilidad_usada                ## (servidor, en partida) ha hecho algo de su rol: ver habilidades_red()
 signal golpeado(autor: Node)          ## (servidor) otro le ha dado un golpe (lo usan los bots para defenderse)
 
@@ -548,12 +549,43 @@ func perder_por_veneno(danio: float, autor: Node = null, repartir := true) -> vo
 func _morir() -> void:
 	muerto = true
 	remove_from_group(&"golpeables")
+	_capa_viva = collision_layer
 	collision_layer = 0
 	if escudo:
 		escudo.quitar()
 	if cama == null:
 		_cuerpo_muerto()
 	ha_muerto.emit()
+
+
+var _capa_viva := 0                       # la capa de choque que tenía antes de morir (para revivir)
+
+
+## En partida: vuelve a la vida en "donde" (los pies) con "con_vida", levantándose del suelo como de un derribo. Lo decide
+## el servidor (Objetivos, con la estrella del mirador) y pasa en todos los equipos a la vez.
+func revivir(donde: Vector3, con_vida: float) -> void:
+	if not muerto:
+		return
+	muerto = false
+	add_to_group(&"golpeables")
+	collision_layer = _capa_viva
+	asesino = null
+	_resbalado = false
+	if cama:
+		salir_de_la_cama()
+	_derribado_t = -1.0
+	vida = clampf(con_vida, 1.0, vida_maxima)
+	vida_cambiada.emit(vida, vida_maxima)
+	_salir_del_ragdoll()
+	global_position = donde
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	if es_copia():
+		_red_pos = donde
+		_red_vel = Vector3.ZERO
+	_derribar(false)
+	levantado.emit()
+	revivido.emit()
 
 
 ## Lo que cambia su ragdoll de la tabla general (Ragdoll.HUESOS): cápsulas y límites de cada hueso. Cada personaje lo ajusta.

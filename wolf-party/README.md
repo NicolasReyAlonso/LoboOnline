@@ -555,8 +555,27 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
   color de su nombre (el propio, una flecha). M (o el botón «Mapa» en el móvil) lo agranda. Los lobos y el lobo albino
   ven con un aro rojo a quien ven como lobo (lo mismo que en el pueblo); los demás no, salvo a quien se haya delatado
   ante ellos. De noche, durmiendo, no se ve.
-- **Ganar**: el pueblo, cuando no queda ningún lobo (el albino es del pueblo); los lobos, cuando no queda nadie del
-  pueblo. Sale quién ha ganado y lo que era cada uno, y a los 10 s todos vuelven a la sala.
+- **La estrella del mirador y revivir** (`red/objetivos.gd`, nodo `Objetivos` de las reglas):
+  - Al empezar y cada amanecer, si no hay ninguna en juego, aparece una estrella en el mirador de la torre del reloj a la
+    que se llega por los tejados. Se ve de lejos por una columna de luz. Como hay una sola, se revive una vez por ciclo de
+    día y noche como mucho.
+  - La coge cualquiera, lobos incluidos (E / X), y se le ve encima mientras la lleva. Los golpes no se la quitan; si muere,
+    se le cae donde está.
+  - Con ella, junto al cuerpo de un muerto: E / X y `REVIVIR_S` (6 s) sin moverse más de `REVIVIR_LEJOS` (1,2 m). Se corta
+    si le dan un golpe o cae; la estrella sigue con él. Al acabar se gasta y el muerto vuelve con la mitad de la vida
+    (`Personaje.revivir`), donde cayó o, si ahí no se puede estar de pie, en el sitio más cercano donde sí. Vuelve
+    delatado ante todos (lo que era ya se dijo al morir).
+- **Salvar la Navidad**:
+  - En partida, por las casas hay `Reparto.adornos` (5) adornos al día: bolas de Navidad de colores (`Hallazgo`, tipo
+    `adorno`). Cualquiera menos los lobos los coge, de uno en uno, y se le ve encima. El albino también: es del pueblo.
+  - Se cuelgan en el árbol gigante de la plaza (E / X a su lado). El reloj enseña cuántos hay y la noche de Nochebuena.
+  - Si a quien lleva uno le dan un golpe, o muere, se rompe. Los lobos rompen de un zarpazo los que están en las casas.
+- **Ganar** (`ReglasPartida._mirar_victoria` y `ganar`):
+  - **El pueblo**, cuando no queda ningún lobo (el albino es del pueblo) o con `Objetivos.META` (12) adornos en el árbol.
+  - **Los lobos**, cuando no queda nadie del pueblo, cuando son tantos como el pueblo (en partidas de 3 jugadores o más) o
+    si llega la noche `Objetivos.NOCHEBUENA` (la 5.ª) sin el árbol listo.
+  - **Los enamorados**, con Cupido, si son de bandos distintos y solo quedan ellos.
+  - Sale quién ha ganado y por qué, lo que era cada uno (★ los que ganan), y a los 10 s todos vuelven a la sala.
 
 ## Sonido
 Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
@@ -664,6 +683,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_papanoel.tscn -- 
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /ruta/para/fotos   # y secuencias para GIFs
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar_efectos.tscn -- /ruta/para/fotos   # la estela del bastón, el chispazo, el escudito que vuela y el destello; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido_efectos.tscn -- /ruta/para/fotos   # la cola de la flecha, los corazones, el corazón roto, el aletazo y las plumas al planear; vale con --headless
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetivos.tscn -- /ruta/para/fotos   # la estrella del mirador, revivir, los adornos y el árbol (sin red); vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_azada.tscn -- /ruta/para/fotos  # la azada en la pantalla, la estela, el golpe y las estrellas del aturdimiento; vale con --headless
 ```
 ```bash
