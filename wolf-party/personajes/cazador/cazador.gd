@@ -394,6 +394,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cambiar_arma(-1)
 	elif event.is_action_pressed(&"recargar") and puede_recargar():
 		en_todos(&"_recargar")
+	var n := _numero_pulsado(event)                # 1, 2, 3: en el orden de ARMAS
+	if n >= 0 and n < ARMAS.size():
+		elegir(ARMAS[n])
 
 
 func _accion_pulsada(cual: StringName) -> void:

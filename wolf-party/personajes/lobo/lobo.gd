@@ -143,6 +143,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	for par in [[&"arma_siguiente", 1], [&"arma_anterior", -1]]:
 		if _recien_pulsada(event, par[0]):
 			cambiar_skin(par[1])
+	elegir_skin(_numero_pulsado(event))
 
 
 ## Tres animaciones que el .glb no trae, hechas con las suyas (biblioteca "extra" del AnimationPlayer):

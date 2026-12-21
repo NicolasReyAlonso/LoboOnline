@@ -456,6 +456,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(par[0]):
 			elegir(wrapi(seleccion + par[1], 0, mano.size()))
 			get_viewport().set_input_as_handled()
+	var n := _numero_pulsado(event)                # 1 a 9 y 0: la carta de ese puesto del mazo
+	if n >= 0 and n < mano.size():
+		elegir(n)
 
 
 ## El mazo de la pantalla (MazoHud), para el marcador.

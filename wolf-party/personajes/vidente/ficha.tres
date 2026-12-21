@@ -10,6 +10,6 @@ descripcion = "Vidente de pelo gris con capa y capucha. Lanza cartas mágicas, r
 escena = ExtResource("2")
 orden = 3
 habilidades = Array[StringName]([&"cartas"])
-controles = "Vidente: clic der. / LT apuntar, clic izq. / RT lanzar la carta elegida · rueda / cruceta ←→ elegir carta (o tocarla en el mazo) · hasta 10 cartas, se gastan: dos cada noche y sueltas por las casas · E / X recoger cartas y la vela · saltando contra un canto, se agarra sola"
+controles = "Vidente: clic der. / LT apuntar, clic izq. / RT lanzar la carta elegida · rueda o 1-9 y 0 / cruceta ←→ elegir carta (o tocarla en el mazo) · hasta 10 cartas, se gastan: dos cada noche y sueltas por las casas · E / X recoger cartas y la vela · saltando contra un canto, se agarra sola"
 camara_altura = 1.5
 camara_distancia = 4.2

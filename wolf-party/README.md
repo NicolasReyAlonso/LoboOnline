@@ -125,22 +125,23 @@ resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el
 | Saltar | Espacio | A |
 | Bordillos (todos): colgado, subir · soltarse | Espacio o empujar hacia la pared · Ctrl o tirar hacia atrás | A o empujar · B o tirar hacia atrás |
 | Lobo: zarpazo · rugir | clic izq. · der. | RT · LT |
-| Lobo: cambiar de skin | rueda | cruceta izquierda / derecha |
+| Lobo: cambiar de skin | rueda · 1-9 | cruceta izquierda / derecha |
 | Bruja: lanzar poción · apuntar (mantenido) | clic izq. · der. | RT · LT |
-| Bruja: elegir poción (roja / vitalidad / veneno; en el móvil, tocándola) · beber la de vitalidad | rueda · R | cruceta izquierda / derecha · X |
+| Bruja: elegir poción (roja / vitalidad / veneno; en el móvil, tocándola) · beber la de vitalidad | rueda o 1 / 2 / 3 · R | cruceta izquierda / derecha · X |
 | Cazador: hachazo / disparar · apuntar (mantenido) | clic izq. · der. | RT · LT |
-| Cazador: cambiar de arma · recargar | rueda · R | cruceta izquierda / derecha · X |
+| Cazador: cambiar de arma (hacha, escopeta, rifle) · recargar | rueda o 1 / 2 / 3 · R | cruceta izquierda / derecha · X |
 | Vidente: lanzar carta · apuntar (mantenido) | clic izq. · der. | RT · LT |
+| Vidente: elegir carta | rueda o 1-9 y 0 (en el móvil, tocándola) | cruceta izquierda / derecha |
 | Papá Noel: puñetazos (combo de 3) · cubrirse (mantenido; a tiempo, parry) | clic izq. · der. | RT · LT |
-| Papá Noel: cambiar de skin | rueda | cruceta izquierda / derecha |
+| Papá Noel: cambiar de skin | rueda · números | cruceta izquierda / derecha |
 | Elfo: esprintar (mantenido) | clic izq.; con azada, der. | RT; con azada, LT |
 | Elfo: azadazo (solo con azada) | clic izq. | RT |
 | Elfo: voltereta (doble salto) | Espacio en el aire | A en el aire |
 | Elfo: coger la azada apuntada · soltarla | E | X |
-| Elfo: cambiar de skin | rueda | cruceta izquierda / derecha |
+| Elfo: cambiar de skin | rueda · números | cruceta izquierda / derecha |
 | Baltasar: bastonazo (combo de 2) · apuntar el escudo (mantenido) | clic izq. · der. | RT · LT |
 | Baltasar: poner el escudo, apuntando (al aliado señalado o a sí mismo) | clic izq. | RT |
-| Baltasar: quitarse la corona | rueda | cruceta izquierda / derecha |
+| Baltasar: quitarse la corona | rueda · 1 / 2 | cruceta izquierda / derecha |
 | Elegir personaje | Esc | Start (B para volver) |
 | Usar lo apuntado (puerta, cama, recoger, montar) · levantarse o bajarse | E | X |
 | Volando: subir · bajar · más deprisa | Espacio · Ctrl · Mayús | A · B · pulsar stick izquierdo |

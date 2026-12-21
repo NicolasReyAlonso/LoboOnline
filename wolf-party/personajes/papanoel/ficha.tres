@@ -10,7 +10,7 @@ descripcion = "Papá Noel hipermusculado, en tirantes o con chaqueta. Boxea: com
 escena = ExtResource("2")
 orden = 4
 habilidades = Array[StringName]([&"boxeo", &"beber", &"vela"])
-controles = "Papá Noel: clic izq. / RT puñetazos (combo de 3) · clic der. / LT cubrirse (justo antes del golpe: parry) · R / X beber poción de vitalidad (por las casas; también recoge la vela) · rueda / cruceta ←→ cambiar skin · saltando contra un canto, se agarra solo"
+controles = "Papá Noel: clic izq. / RT puñetazos (combo de 3) · clic der. / LT cubrirse (justo antes del golpe: parry) · R / X beber poción de vitalidad (por las casas; también recoge la vela) · rueda o números / cruceta ←→ cambiar skin · saltando contra un canto, se agarra solo"
 skins = Dictionary[StringName, String]({
 &"base": "Sin camisa",
 &"chaqueta": "Chaqueta"

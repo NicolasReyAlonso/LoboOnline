@@ -10,6 +10,6 @@ descripcion = "Leñador y cazador. Lleva hacha, escopeta de dos cañones y rifle
 escena = ExtResource("2")
 orden = 2
 habilidades = Array[StringName]([&"armas"])
-controles = "Cazador: rueda / cruceta izq.-der. cambia de arma · hacha: clic izq. / RT hachazo · escopeta y rifle: clic der. / LT apuntar, clic izq. / RT disparar · R / X recargar · saltando contra un canto, se agarra solo"
+controles = "Cazador: rueda o 1 / 2 / 3 / cruceta izq.-der. cambia de arma · hacha: clic izq. / RT hachazo · escopeta y rifle: clic der. / LT apuntar, clic izq. / RT disparar · R / X recargar · saltando contra un canto, se agarra solo"
 camara_altura = 1.6
 camara_distancia = 4.6

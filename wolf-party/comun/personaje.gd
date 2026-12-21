@@ -377,6 +377,12 @@ func cambiar_skin(paso: int) -> void:
 		skin = ficha.skin_vecina(skin, paso)
 
 
+## La skin número i de la ficha (la primera es la 0); como cambiar_skin, en partida no se cambia.
+func elegir_skin(i: int) -> void:
+	if ficha and i >= 0 and i < ficha.skins.size() and not Red.en_partida:
+		skin = ficha.skins.keys()[i]
+
+
 func tiene(habilidad: StringName) -> bool:
 	return ficha != null and habilidad in ficha.habilidades
 
@@ -885,6 +891,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	for a: StringName in [&"accion_principal", &"accion_secundaria"]:
 		if _recien_pulsada(event, a):
 			_accion_pulsada(a)
+
+
+## La tecla numérica recién pulsada (fila de arriba o teclado numérico), contando desde 0 la del 1 (la del 0 es la 9, la
+## décima); -1 si no es ninguna.
+## Elige directamente lo mismo que se recorre con la rueda, que con un trackpad no hay.
+func _numero_pulsado(event: InputEvent) -> int:
+	var tecla := event as InputEventKey
+	if tecla == null or not tecla.pressed or tecla.echo:
+		return -1
+	for primera: Key in [KEY_1, KEY_KP_1]:
+		var i := tecla.physical_keycode - primera
+		if i >= 0 and i < 9:
+			return i
+	return 9 if tecla.physical_keycode in [KEY_0, KEY_KP_0] else -1
 
 
 ## Como is_action_pressed, pero una sola vez por pulsación también con los gatillos (que mandan muchos eventos).

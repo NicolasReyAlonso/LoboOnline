@@ -16,7 +16,7 @@ extends Personaje
 ## La roja (daño) lleva hasta "max_rojas" y recupera una cada "recarga_roja" s. Las otras se encuentran por las casas. La azul, de vitalidad (hasta "max_vitalidad"), cura a
 ## todos los que pille al romperse, ella incluida, les quita el veneno y le da "mana_vitalidad" de maná a quien lo use
 ## (Baltasar); con R se la bebe. La verde (hasta "max_veneno") envenena a los que pille menos a ella (ver Veneno). Con la
-## rueda, la cruceta o tocándola en la pantalla (PocionesHud) elige cuál lanza, de las que lleva.
+## rueda (o 1 / 2 / 3), la cruceta o tocándola en la pantalla (PocionesHud) elige cuál lanza, de las que lleva.
 
 const Montaje = preload("montaje.gd")
 const Control_ = preload("control.gd")
@@ -628,6 +628,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pasar_de_pocion(-1)
 	elif event.is_action_pressed(&"recargar"):
 		beber()
+	var n := _numero_pulsado(event)                # 1, 2, 3: en el orden de POCIONES
+	if n >= 0 and n < POCIONES.size():
+		elegir(POCIONES[n])
 
 
 # la siguiente de las que lleva (salta las que no tiene)
