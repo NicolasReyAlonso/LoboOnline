@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FichaPersonaje" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://comun/ficha_personaje.gd" id="1"]
+[ext_resource type="PackedScene" path="res://personajes/hombre_lobo/hombre_lobo.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Hombre lobo"
+descripcion = "Lobo hipermusculado en calzoncillo. Pega zarpazos y ruge."
+escena = ExtResource("2")
+orden = -1
+controles = "Hombre lobo: clic izq. / RT zarpazo · clic der. / LT rugir · rueda o 1-6 / cruceta ←→ cambiar skin · saltando contra un canto, se agarra solo"
+skins = Dictionary[StringName, String]({
+&"calzon": "Slip navideño",
+&"slip": "Slip gris",
+&"ajustado": "Bóxer luna llena",
+&"boxer": "Bóxer leñador",
+&"largo": "Calzón nórdico",
+&"termico": "Calzoncillo térmico"
+})
+camara_altura = 1.8
+camara_distancia = 5.5

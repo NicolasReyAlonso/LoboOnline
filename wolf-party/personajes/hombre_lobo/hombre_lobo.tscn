@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://personajes/hombre_lobo/hombre_lobo.gd" id="1_lobo"]
+[ext_resource type="PackedScene" path="res://personajes/hombre_lobo/modelo/hombre_lobo.glb" id="2_modelo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hombre_lobo"]
+radius = 0.5
+height = 2.1
+
+[node name="HombreLobo" type="CharacterBody3D"]
+script = ExtResource("1_lobo")
+aceleracion = 11.0
+frenado = 14.0
+gravedad = 22.0
+velocidad_salto = 4.2
+peso = 1.8
+pie_sonido = &"pezuna"
+
+[node name="Colision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("CapsuleShape3D_hombre_lobo")
+
+[node name="Modelo" parent="." instance=ExtResource("2_modelo")]

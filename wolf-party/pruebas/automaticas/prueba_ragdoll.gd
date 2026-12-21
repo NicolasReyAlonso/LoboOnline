@@ -28,7 +28,7 @@ func _ready() -> void:
 	sol.rotation_degrees = Vector3(-50, 30, 0)
 	add_child(sol)
 	var solo: Array = args[1].split(",") if args.size() > 1 else []
-	var nombres := ["lobo", "lobo_albino", "bruja", "cazador", "vidente", "papanoel", "baltasar", "cupido", "elfo"]
+	var nombres := ["hombre_lobo", "lobo", "lobo_albino", "bruja", "cazador", "vidente", "papanoel", "baltasar", "cupido", "elfo"]
 	if not solo.is_empty():
 		nombres = solo
 	var todos: Array[Personaje] = []

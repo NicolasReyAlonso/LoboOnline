@@ -17,6 +17,8 @@ func _ready() -> void:
 	juego = (load("res://pruebas/entorno_lobo/entorno_lobo.tscn") as PackedScene).instantiate()
 	add_child(juego)
 	await seg(1.5)
+	await boton(JOY_BUTTON_DPAD_DOWN)      # el primero es el hombre lobo; esta prueba es la de las skins del Lobo
+	await seg(0.5)
 	var selector: SelectorPersonaje = juego.selector
 	var lobo: Personaje = juego.personaje
 	comprobar("arranca en el menú con el lobo", juego.en_menu and lobo is Lobo)

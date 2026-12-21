@@ -15,7 +15,7 @@ func _ready() -> void:
 	suelo.add_child(c)
 	suelo.position = Vector3(0, -0.5, 0)
 	add_child(suelo)
-	var nombres: Array = ["lobo", "lobo_albino", "bruja", "cazador", "vidente", "papanoel", "baltasar", "cupido", "elfo"]
+	var nombres: Array = ["hombre_lobo", "lobo", "lobo_albino", "bruja", "cazador", "vidente", "papanoel", "baltasar", "cupido", "elfo"]
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		nombres = Array(args[0].split(","))
