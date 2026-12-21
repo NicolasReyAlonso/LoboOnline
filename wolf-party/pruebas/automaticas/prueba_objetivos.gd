@@ -1,6 +1,7 @@
 # Prueba de Objetivos (red/objetivos.gd) en el pueblo de verdad, sin red: la estrella aparece en el mirador de la torre del
-# reloj, se coge y se ve encima; revivir a un muerto (se corta con un golpe; al acabar vuelve con media vida y se gasta la
-# estrella); el sitio donde se revive si el cuerpo ha quedado donde no se puede estar de pie (dentro de la torre); los
+# reloj, se coge y se ve encima; al morir quien la lleva se gasta y él se levanta donde ha caído, con toda la vida; el sitio
+# donde se levanta si el cuerpo ha quedado donde no se puede estar de pie (dentro de la torre); las cuatro entradas por las que
+# se reaparece y lo que se espera; los
 # adornos (coger, romperse con un golpe, colgar en el árbol, de uno en uno, los lobos no). Con ventana guarda fotos.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetivos.tscn -- [carpeta de fotos]
 # Sin ventana (--headless) comprueba lo mismo, pero sin fotos.
@@ -9,7 +10,7 @@ extends Node3D
 var fallos := 0
 var juego: Node
 var v: Personaje                     # el elfo que hace las cosas
-var b: Personaje                     # la vidente, que muere y revive
+var b: Personaje                     # la vidente
 var o: Objetivos
 var _fotos := ""
 var _camara := Camera3D.new()
@@ -35,8 +36,9 @@ func _ready() -> void:
 	if "solo_fotos_cortas" in args:
 		get_tree().quit()
 		return
-	await _revivir()
+	await _una_vida_de_mas()
 	await _sitio()
+	await _entradas()
 	await _arbol_lleno()
 	print("FALLOS ", fallos)
 	get_tree().quit()
@@ -130,47 +132,55 @@ func _adorno_en(donde: Vector3) -> Hallazgo:
 	return h
 
 
-func _revivir() -> void:
+func _una_vida_de_mas() -> void:
 	ReglasPartida.a_muerte = true
-	_poner(b, Vector3(8.0, 0.2, 22.0))
+	comprobar("a quien no lleva la estrella no lo salva", not o.gastar_estrella(b) and o.portador == v)
+	_poner(v, Vector3(8.0, 0.2, 22.0))
 	await seg(0.3)
-	b.recibir_golpe(999.0, Vector3(0, 0, 3), v)
-	await seg(0.1)
-	o.al_morir(b)
-	await seg(1.5)
-	comprobar("la vidente ha muerto y tiene alma", b.muerto and o._almas.has(b))
-	var alma: Objetivos.Alma = o._almas[b]
-	_poner(v, alma.global_position + Vector3(-1.2, 0.0, 0.0))
-	v.global_position.y = 0.2
-	await seg(0.3)
-	comprobar("con la estrella se revive", alma.usable(v) and alma.texto_de_uso(v).begins_with("E / X: revivir"), alma.texto_de_uso(v))
-	alma.usar(v)
-	await seg(1.0)
-	comprobar("revivir lleva su tiempo", b.muerto and o.reviviendo(v) > 0.1 and o.reviviendo(v) < 0.3, o.reviviendo(v))
-	await _foto_de("reviviendo", alma.global_position + Vector3(3.0, 2.2, 3.0), alma.global_position)
-	v.recibir_golpe(1.0, Vector3.ZERO, b)
-	await seg(0.1)
-	comprobar("un golpe lo corta, y la estrella sigue con él", o.reviviendo(v) < 0.0 and b.muerto and o.portador == v)
-	alma.usar(v)
+	v.recibir_golpe(999.0, Vector3(0, 0, 3), b)
+	comprobar("el elfo, que la lleva, ha muerto", v.muerto)
+	comprobar("lo salva y se gasta", o.gastar_estrella(v) and o.portador == null and not o.estrella.disponible)
+	comprobar("solo una vez", not o.gastar_estrella(v))
+	await seg(ReglasPartida.ESTRELLA_S)
+	comprobar("ya no se le ve encima", not v.has_node(^"EstrellaEncima"))
+	var cuerpo := o._cadera(v)
+	v.revivir(o.sitio_para_revivir(v), v.vida_maxima)
+	o.destello(v)
+	comprobar("se levanta con toda la vida", not v.muerto and is_equal_approx(v.vida, v.vida_maxima), v.vida)
+	comprobar("donde cayó", Vector2(v.global_position.x - cuerpo.x, v.global_position.z - cuerpo.z).length() < 1.0,
+		[v.global_position, cuerpo])
+	comprobar("se le pueden dar golpes otra vez", v.is_in_group(&"golpeables") and v.collision_layer != 0)
+	await _foto_de("se_levanta", v.global_position + Vector3(3.0, 2.2, 3.0), v.global_position)
 	await seg(3.0)
-	_poner(v, v.global_position + Vector3(2.0, 0.0, 0.0))
-	await seg(0.2)
-	comprobar("si se mueve, se corta", o.reviviendo(v) < 0.0 and b.muerto)
-	_poner(v, alma.global_position + Vector3(-1.2, 0.0, 0.0))
-	v.global_position.y = 0.2
-	await seg(0.3)
-	var cuerpo := o._cadera(b)
-	alma.usar(v)
-	await seg(Objetivos.REVIVIR_S + 0.5)
-	comprobar("ha vuelto a la vida con la mitad de la vida", not b.muerto and is_equal_approx(b.vida, b.vida_maxima * 0.5), b.vida)
-	comprobar("donde cayó", Vector2(b.global_position.x - cuerpo.x, b.global_position.z - cuerpo.z).length() < 1.0,
-		[b.global_position, cuerpo])
-	comprobar("se le pueden dar golpes otra vez", b.is_in_group(&"golpeables") and b.collision_layer != 0)
-	comprobar("se ha gastado la estrella", o.portador == null and not o.estrella.disponible and not v.has_node(^"EstrellaEncima"))
-	comprobar("ya no tiene alma", not o._almas.has(b))
-	await seg(1.5)
-	comprobar("y se ha levantado", not b.esta_derribado(), b.estado_anim)
+	comprobar("y se ha levantado", not v.esta_derribado() and v.estado_anim == &"suelo", v.estado_anim)
 	ReglasPartida.a_muerte = false
+
+
+# las cuatro entradas (PartidaRed.entrada): en cada una cabe todo el mundo, cerca de donde le toca y mirando a la plaza
+func _entradas() -> void:
+	var partida := PartidaRed.new()
+	partida.entorno = juego
+	for k in PartidaRed.ENTRADAS:
+		var lejos := 0.0
+		var sitios := {}
+		var mira := true
+		Red.reparto = {}
+		for i in 20:
+			Red.reparto[i + 1] = {}
+		for i in 20:
+			var t := partida.entrada(k, i + 1)
+			var s := o.sitio_cerca(b, t.origin)
+			lejos = maxf(lejos, Vector2(s.x - t.origin.x, s.z - t.origin.z).length())
+			sitios[s.snappedf(0.5)] = true
+			mira = mira and (t.basis * Vector3.FORWARD).dot(-t.origin.normalized()) > 0.9 and absf(s.y) < 0.5
+		comprobar("por la entrada %d caben los 20, cada uno en su sitio" % k, lejos < 1.5 and sitios.size() == 20 and mira,
+			[lejos, sitios.size(), partida.entrada(k, 3).origin])
+	Red.reparto = {}
+	partida.jugadores.free()
+	partida.reglas.free()
+	partida._aparecedor.free()
+	partida.free()
+	comprobar("se espera 30 s, 1 min, 2 min y ya no más", [1, 2, 3, 4, 9].map(ReglasPartida.espera) == [30.0, 60.0, 120.0, 120.0, 120.0])
 
 
 func _sitio() -> void:

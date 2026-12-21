@@ -100,7 +100,7 @@ var vida := 100.0
 var escudo: Escudo                       ## el que le ha puesto Baltasar, mientras le dure
 var vinculo: Vinculo                     ## enamorado por Cupido: el daño que recibe se lo lleva también su pareja
 var veneno: Veneno                       ## el de la poción verde de la bruja, mientras le dure
-var muerto := false                      ## en partida: a 0 de vida, en el suelo para siempre (ver _morir)
+var muerto := false                      ## en partida: a 0 de vida, en el suelo hasta que vuelva (ver _morir, revivir)
 var asesino: Node                        ## (servidor) quien le ha dado el golpe que lo ha matado (null: la noche, una votación)
 var _tween_derribo: Tween                # el de _derribar (el ragdoll lo corta)
 var _derribo_sim: PhysicalBoneSimulator3D   # derribado: su ragdoll
@@ -550,7 +550,7 @@ func perder_por_veneno(danio: float, autor: Node = null, repartir := true) -> vo
 	_aplicar_golpe(0.0, Vector3.ZERO, 0.0, danio)
 
 
-## En partida, a 0 de vida: se queda en el suelo para siempre, ya no le dan los golpes ni las curas ni se choca nadie con
+## En partida, a 0 de vida: se queda en el suelo hasta que reaparezca, no le dan los golpes ni las curas ni se choca nadie con
 ## él, y su jugador pasa a mirar a los demás (ReglasPartida). Pasa en todos los equipos a la vez (_aplicar_golpe).
 func _morir() -> void:
 	muerto = true
@@ -568,7 +568,7 @@ var _capa_viva := 0                       # la capa de choque que tenía antes d
 
 
 ## En partida: vuelve a la vida en "donde" (los pies) con "con_vida", levantándose del suelo como de un derribo. Lo decide
-## el servidor (Objetivos, con la estrella del mirador) y pasa en todos los equipos a la vez.
+## el servidor (ReglasPartida: reaparecer, o la estrella del mirador) y pasa en todos los equipos a la vez.
 func revivir(donde: Vector3, con_vida: float) -> void:
 	if not muerto:
 		return

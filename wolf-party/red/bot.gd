@@ -7,7 +7,7 @@ extends Node
 ##
 ## Solo sabe lo que sabría un jugador con su rol (_cree_lobo): los lobos ven al albino como a uno de ellos (no lo
 ## atacan ni lo votan), el albino conoce a los lobos, y los del pueblo solo saben que alguien es lobo si le han visto
-## delatarse (ReglasPartida.sabe) o ya ha muerto; entonces lo cuentan en el chat.
+## delatarse (ReglasPartida.sabe); entonces lo cuentan en el chat.
 ##
 ## Lo que hace:
 ##  - Si le pegan, se defiende (_enemigo): los que pelean cuerpo a cuerpo (CUERPO_A_CUERPO) devuelven los golpes; los
@@ -109,6 +109,7 @@ func _ready() -> void:
 	_rumbo = p.modelo.global_rotation.y
 	_antes = p.global_position
 	p.golpeado.connect(_al_recibir_golpe)
+	p.revivido.connect(_al_volver)
 	for c: Variant in _reservas.keys():    # de otra partida
 		if not is_instance_valid(c):
 			_reservas.erase(c)
@@ -206,14 +207,14 @@ func _elegir_plan(noche: bool, falta: float, delta: float) -> Plan:
 # --- quién es quién (lo que sabría un jugador con su rol) ---------------------------------------------------------
 
 ## ¿Cree que "o" es un lobo? Los lobos, de los suyos (el albino, también); el albino, de los lobos de verdad; los del
-## pueblo, de los lobos que se han delatado ante él o han muerto.
+## pueblo, de los lobos que se han delatado ante él.
 func _cree_lobo(o: Personaje) -> bool:
 	var r := ReglasPartida.rol_de(o)
 	if rol == "lobo":
 		return r in ReglasPartida.PARECEN_LOBOS
 	if r != "lobo":
 		return false
-	return rol == "lobo_albino" or o.muerto or partida.reglas.sabe(id, ReglasPartida.peer_de(o))
+	return rol == "lobo_albino" or partida.reglas.sabe(id, ReglasPartida.peer_de(o))
 
 
 # los del pueblo, cuando descubren a un lobo, lo dicen en el chat
@@ -260,6 +261,19 @@ func _al_recibir_golpe(autor: Node) -> void:
 		_contar("le pega %s" % _nick(peer))
 	_enemigo = o
 	_enemigo_t = ENFADO_S
+
+
+# ha reaparecido (en otro sitio): a empezar de nuevo, pero sin olvidar a quién conoce
+func _al_volver() -> void:
+	_ruta.clear()
+	_enemigo = null
+	_enemigo_t = 0.0
+	_emboscando = false
+	_plan = Plan.PASEAR
+	_plan_t = 0.0
+	_quieto_t = 0.0
+	_atascos = 0
+	_antes = p.global_position
 
 
 func _enemigo_valido() -> bool:

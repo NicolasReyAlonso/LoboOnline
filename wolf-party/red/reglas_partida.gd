@@ -4,13 +4,19 @@ extends Node
 ##
 ##  - Daño: contra los personajes se hace DANIO del normal, para que un lobo mate de cuatro zarpazos (45 × 0,6 = 27: tres
 ##    dejan a 19). Se pegan todos con todos. A 0 de vida se muere (Personaje._morir): el cuerpo se queda en el suelo y
-##    su jugador pasa a mirar a los que siguen vivos (clic izq. / der.: el siguiente / el anterior).
+##    su jugador pasa a mirar a los que siguen vivos (clic izq. / der.: el siguiente / el anterior). Al morir solo se dice
+##    quién ha sido, no lo que era.
+##  - Reaparecer: nadie queda fuera. El que muere vuelve con toda la vida en una de las cuatro entradas del pueblo, al azar
+##    (PartidaRed.entrada). La primera vez espera ESPERA_S s, y cada una de las siguientes el doble que la anterior, hasta
+##    ESPERA_TOPE (espera()).
+##    Con la votación abierta, la cuenta se para. El que lleva la estrella del mirador se levanta a los ESTRELLA_S s donde ha
+##    caído y la gasta: esa muerte ni alarga la espera de la siguiente ni la cuenta nadie.
 ##  - Disfraz: cada equipo ve a los demás como elfos (Disfraz, con los colores de su jugador: paleta()), menos:
 ##      · a sí mismo;
 ##      · los lobos se ven entre ellos; al lobo albino (que es del pueblo) lo ven como un lobo normal, y él a ellos como
 ##        lobos;
-##      · al que ha muerto lo ven todos como es, y al que se ha delatado, los que le han visto;
-##      · los muertos ven a todos como son.
+##      · al que se ha delatado, los que le han visto. Morir no cambia nada: el cuerpo sigue disfrazado, el que vuelve
+##        también, y el que espera ve a los demás como los veía vivo.
 ##    Los elfos de verdad llevan también los colores de su jugador: no se distinguen de los disfrazados.
 ##  - Delatarse: lo decide el servidor. Si alguien usa una habilidad de su rol (Personaje.habilidades_red,
 ##    usando_habilidad, Interactuable.es_habilidad) y otro jugador vivo, fuera de la cama y que lo ve disfrazado lo tiene
@@ -23,13 +29,18 @@ extends Node
 ##    sale de la cama a propósito (solo un golpe saca de ella), y el que duerme no ve nada. Si de noche un lobo mata a
 ##    alguien (menos el albino a un lobo), a los SALTO_S s se hace de día.
 ##  - Votación: un elfo que da con la azada a la campana de la torre del reloj la abre (Votacion), de día y una vez al día.
-##  - La estrella del mirador (revivir) y los adornos del árbol (salvar la Navidad): Objetivos.
+##  - La estrella del mirador (una vida de más) y los adornos del árbol (salvar la Navidad): Objetivos.
 ##  - Ganar (_mirar_victoria; lo mira el servidor con cada muerte y cada uno que se va):
-##      · el pueblo, cuando no queda ningún lobo vivo (el albino es del pueblo), o con Objetivos.meta adornos en el árbol;
-##      · los lobos, cuando no queda nadie del pueblo, cuando son tantos como el pueblo (con 3 jugadores o más) o si llega
-##        la noche Objetivos.nochebuena sin el árbol listo;
-##      · los enamorados (y Cupido), si son de bandos distintos y solo quedan ellos.
-##    Sale quién ha ganado y por qué, lo que era cada uno, y a los FIN_S s todos vuelven a la sala.
+##      · los lobos, cuando han matado a gente del pueblo VECES veces lo que era el pueblo al empezar (6 del pueblo: 12
+##        muertes). Solo cuentan las que hace un lobo: ni la noche, ni la votación, ni las caídas, ni las de otro del pueblo;
+##      · el pueblo, con Objetivos.meta adornos en el árbol, o cuando ha cazado lobos VECES veces los que había al empezar
+##        (2 lobos: 4). Cuentan los que mata alguien del pueblo (el albino es del pueblo) y los que echa la votación;
+##      · los enamorados (y Cupido), si son de bandos distintos y en algún momento solo quedan ellos en pie;
+##      · y si se van de la partida todos los de un bando, el otro.
+##    Las dos cuentas salen en el reloj, pero solo se ponen al día al amanecer: si cambiaran con cada muerte, se sabría lo
+##    que era el muerto.
+##    Sale quién ha ganado y por qué, lo que era cada uno y cuántas veces ha muerto, y a los FIN_S s todos
+##    vuelven a la sala.
 
 enum Forma { PROPIA, ELFO, LOBO }       ## como es · disfrazado de elfo · como un lobo normal (el albino, para los lobos)
 
@@ -46,6 +57,11 @@ const AVISO_NOCHE := 30.0               ## s antes de anochecer en que se avisa
 const CUENTA_NOCHE := 5                 ## los últimos s antes de anochecer suenan uno a uno
 const SALTO_S := 3.0                    ## s desde que un lobo mata de noche hasta que amanece
 const FIN_S := 10.0                     ## s que se ve quién ha ganado antes de volver a la sala
+const ESPERA_S := 30.0                  ## s hasta reaparecer la primera vez que se muere...
+const ESPERA_POR := 2.0                 ## ...y por cuánto se multiplica cada vez más (30 s, 1 min, 2 min)...
+const ESPERA_TOPE := 120.0              ## ...hasta este tope
+const ESTRELLA_S := 2.0                 ## s en el suelo del que lleva la estrella antes de levantarse
+const VECES := 2                        ## para ganar matando: tantas muertes como veces la gente del otro bando
 const ALTO_ELFO := 1.45                 ## m: el nombre de un disfrazado va a la altura de un elfo, no a la suya
 ## Pelo de cada jugador (por turno), para distinguir a los elfos además de por la ropa.
 const PELOS: Array[Color] = [Color(0.28, 0.42, 0.26), Color(0.50, 0.26, 0.14), Color(0.13, 0.10, 0.08),
@@ -71,6 +87,12 @@ var _vistos := {}                       # (si soy la vidente) peers a los que he
 var _ventana := {}                      # (servidor) Personaje -> s que aún cuenta lo último que ha empezado
 var _mirar_t := 0.0
 var _sin_dano := {}                     # (servidor) lobo -> [vida que tenía, s que lleva sin perderla]
+var _muertes := {}                      # (servidor) peer -> veces que ha muerto (sin las que ha gastado la estrella)
+var _vuelven := {}                      # peer de cada muerto -> s que le faltan para volver
+var _con_estrella := {}                 # peer de los muertos a los que levanta la estrella -> true
+var _echado: Personaje                  # (servidor) al que se está echando por votación (echar)
+var _cuenta := {"lobos": 0, "meta_lobos": 0, "pueblo": 0, "meta_pueblo": 0}   # (servidor) muertes que lleva cada bando y las que necesita
+var _marcador := {}                     # lo mismo, como se enseña (desde el último amanecer)
 var _siguiendo: Personaje               # a quién se mira estando muerto
 var _avisos: Array = []                 # [texto, s que lleva]
 var _texto_avisos := Label.new()
@@ -110,7 +132,7 @@ func _ready() -> void:
 		l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP if l == _texto_avisos else Control.PRESET_CENTER_BOTTOM)
 		l.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		l.grow_vertical = Control.GROW_DIRECTION_END if l == _texto_avisos else Control.GROW_DIRECTION_BEGIN
-		l.position.y += 130.0 if l == _texto_avisos else -150.0
+		l.position.y += 160.0 if l == _texto_avisos else -150.0
 		capa.add_child(l)
 	minimapa.reglas = self
 	capa.add_child(minimapa)
@@ -169,7 +191,7 @@ static func nombre_de(p: Personaje) -> String:
 	return p.ficha.nombre if p.ficha else String(p.name)
 
 
-## Cómo ve alguien con el rol "mira" a uno con el rol "rol" (sin contar delatados, muertos ni a uno mismo).
+## Cómo ve alguien con el rol "mira" a uno con el rol "rol" (sin contar delatados ni a uno mismo).
 static func forma(mira: String, de_rol: String) -> Forma:
 	if de_rol == "elfo":
 		return Forma.PROPIA                # ya va de lo que es
@@ -213,8 +235,7 @@ static func es_mio(p: Personaje) -> bool:
 
 ## Cómo se ve a "p" en este equipo.
 func forma_aqui(p: Personaje) -> Forma:
-	var yo := partida.personaje_de(Red.mi_id())
-	if es_mio(p) or p.muerto or esta_delatado(p) or (yo and yo.muerto) or _vistos.has(peer_de(p)):
+	if es_mio(p) or esta_delatado(p) or _vistos.has(peer_de(p)):
 		return Forma.PROPIA
 	return forma(rol(Red.mi_id()), rol_de(p))
 
@@ -236,6 +257,8 @@ func nuevo(p: Personaje) -> void:
 		p.habilidad_usada.connect(_al_usar_habilidad.bind(p))
 		if p.has_signal(&"enamorados"):          # Cupido: ¿ya solo quedan los enamorados?
 			p.connect(&"enamorados", func(_v: Variant) -> void: _mirar_victoria.call_deferred())
+		_cuenta["meta_pueblo" if bando(rol_de(p)) == &"lobos" else "meta_lobos"] += VECES
+		_publicar_cuenta.call_deferred()
 	_vestir(p)
 
 
@@ -267,6 +290,7 @@ func _al_usar_habilidad(p: Personaje) -> void:
 
 func _physics_process(delta: float) -> void:
 	_pasar_avisos(delta)
+	_contar_vueltas(delta)
 	if _siguiendo != null and not is_instance_valid(_siguiendo):
 		_siguiendo = null              # se ha ido de la partida: a mirar a otro
 		_mirar_a_otro(1)
@@ -378,50 +402,155 @@ func _al_inspeccionar(objetivo: Personaje, vidente: Personaje) -> void:
 # --- muertes ---------------------------------------------------------------------------------------------------------
 
 func _al_morir(p: Personaje) -> void:
-	if multiplayer.is_server():
-		if noche and not _saltando and _lo_ha_cazado_un_lobo(p):
-			_saltando = true
-			get_tree().create_timer(SALTO_S).timeout.connect(func() -> void:
-				_saltando = false
-				if noche and ciclo and not terminada:
-					ciclo.saltar_a(CicloDia.AMANECE))
-		_mirar_victoria.call_deferred()
 	_ventana.erase(p)
+	if multiplayer.is_server():
+		var peer := peer_de(p)
+		var estrella := objetivos.gastar_estrella(p)
+		if not estrella:
+			_muertes[peer] = _muertes.get(peer, 0) + 1
+			_apuntar_muerte(p)
+			if noche and not _saltando and _lo_ha_cazado_un_lobo(p):
+				_saltando = true
+				get_tree().create_timer(SALTO_S).timeout.connect(func() -> void:
+					_saltando = false
+					if noche and ciclo and not terminada:
+						ciclo.saltar_a(CicloDia.AMANECE))
+		var falta := ESTRELLA_S if estrella else espera(_muertes[peer])
+		if Red.activa():
+			_ha_muerto.rpc(peer, falta, estrella)
+		_ha_muerto(peer, falta, estrella)
+		_mirar_victoria.call_deferred()
 	objetivos.al_morir(p)
-	if es_mio(p):
-		for o in partida.personajes():   # los muertos ven a todos como son
-			_vestir(o)
+
+
+## Los s que espera para reaparecer quien muere por vez número "vez" (1, 2...): cada una, el doble que la anterior, con tope.
+static func espera(vez: int) -> float:
+	return minf(float(Red.opciones.get("wp-reaparecer", ESPERA_S)) * pow(ESPERA_POR, maxi(vez, 1) - 1), ESPERA_TOPE)
+
+
+# (servidor) ¿cuenta esta muerte para que gane alguien? (ver "Ganar" arriba)
+func _apuntar_muerte(p: Personaje) -> void:
+	var quien := (p.asesino as Personaje) if is_instance_valid(p.asesino) else null
+	var suyo := bando(rol_de(p))
+	var de_quien := bando(rol_de(quien)) if quien else &""
+	if suyo == &"pueblo" and de_quien == &"lobos":
+		_cuenta.lobos += 1
+	elif suyo == &"lobos" and (de_quien == &"pueblo" or p == _echado):
+		_cuenta.pueblo += 1
+
+
+## (servidor, Votacion) Echan a "p" en la votación: muere, y si era un lobo cuenta como cazado.
+func echar(p: Personaje) -> void:
+	_echado = p
+	p.matar()
+	_echado = null
+
+
+# (servidor) enseña a todos las cuentas de las muertes como van ahora
+func _publicar_cuenta() -> void:
+	if not is_inside_tree() or terminada:
+		return
+	if Red.activa():
+		_poner_marcador.rpc(_con_metas())
+	_poner_marcador(_con_metas())
+
+
+# las cuentas, con las metas de las pruebas si las hay (--wp-meta-lobos, --wp-meta-pueblo)
+func _con_metas() -> Dictionary:
+	var c := _cuenta.duplicate()
+	for cual: String in ["lobos", "pueblo"]:
+		c["meta_" + cual] = int(Red.opciones.get("wp-meta-" + cual, c["meta_" + cual]))
+	return c
+
+
+@rpc("authority", "call_remote", "reliable")
+func _poner_marcador(c: Dictionary) -> void:
+	_marcador = c
+	if Red.opciones.has("wp-prueba"):
+		print("MARCADOR %d %s" % [Red.mi_id(), c])
+
+
+# en todos: "peer" ha muerto y vuelve en "falta" s; "estrella": lo levanta la que llevaba
+@rpc("authority", "call_remote", "reliable")
+func _ha_muerto(peer: int, falta: float, estrella: bool) -> void:
+	_vuelven[peer] = falta
+	if estrella:
+		_con_estrella[peer] = true
+	var mio := peer == Red.mi_id()
+	if estrella:
+		_avisar("¡La estrella te salva! Ya no la llevas." if mio else "La estrella ha salvado a %s." % _nick(peer))
+	elif mio:
+		_avisar("Has muerto. Vuelves en %s por una de las entradas del pueblo." % _tiempo(falta), &"partida_muerte")
 		_mirar_a_otro(1)
 	else:
+		_avisar("%s ha muerto." % _nick(peer), &"partida_muerte")
+
+
+# en todos baja la cuenta (se ve en la pantalla); al que le toca, lo devuelve el servidor
+func _contar_vueltas(delta: float) -> void:
+	if terminada or votacion.abierta:
+		return
+	for peer: int in _vuelven.keys():
+		var p := partida.personaje_de(peer)
+		if p == null or p.is_queued_for_deletion():      # se ha ido de la partida
+			_vuelven.erase(peer)
+			_con_estrella.erase(peer)
+			continue
+		_vuelven[peer] = maxf(_vuelven[peer] - delta, 0.0)
+		if _vuelven[peer] > 0.0 or not multiplayer.is_server():
+			continue
+		var estrella := _con_estrella.has(peer)
+		var sitio := Transform3D(Basis.IDENTITY, objetivos.sitio_para_revivir(p)) if estrella else _entrada_para(p)
+		if Red.activa():
+			_ha_vuelto.rpc(peer, sitio, estrella)
+		_ha_vuelto(peer, sitio, estrella)
+
+
+# (servidor) una de las cuatro entradas, al azar; cada uno en su hueco, que pueden volver varios a la vez
+func _entrada_para(p: Personaje) -> Transform3D:
+	var t := partida.entrada(randi() % PartidaRed.ENTRADAS, peer_de(p))
+	t.origin = objetivos.sitio_cerca(p, t.origin)
+	return t
+
+
+# en todos: "peer" vuelve a la vida en "sitio", con toda la vida y tan disfrazado como antes. Con la estrella, donde ha caído
+@rpc("authority", "call_remote", "reliable")
+func _ha_vuelto(peer: int, sitio: Transform3D, estrella: bool) -> void:
+	_vuelven.erase(peer)
+	_con_estrella.erase(peer)
+	var p := partida.personaje_de(peer)
+	if p == null or not p.muerto:
+		return
+	p.revivir(sitio.origin, p.vida_maxima)
+	var giro := sitio.basis.get_euler().y + PI            # mirando al pueblo, como al empezar
+	if not estrella:
+		p.modelo.rotation.y = giro
+		if p.es_copia():
+			p._red_modelo = p.modelo.transform
+		var disfraz := p.get_node_or_null(^"Disfraz")      # uno nuevo: el ragdoll del viejo se ha quedado donde murió
+		if disfraz:
+			p.remove_child(disfraz)
+			disfraz.queue_free()
 		_vestir(p)
-	_avisar("%s ha muerto. Era: %s" % [_nick(peer_de(p)), Red.ficha(rol_de(p)).nombre], &"partida_muerte")
-
-
-## (Objetivos, en todos) "quien" ha revivido a "p" con la estrella. Ya se sabe lo que es (se dijo al morir): todos lo ven
-## como es. Su jugador deja de mirar a los demás y vuelve a ver disfrazados a los que no se le han delatado.
-func al_revivir(p: Personaje, quien: Personaje) -> void:
-	var peer := peer_de(p)
-	_delatados[peer] = true
-	if multiplayer.is_server():
-		var saben: Dictionary = _saben.get_or_add(peer, {})
-		for o in partida.personajes():
-			saben[peer_de(o)] = true
-	if es_mio(p):
+	objetivos.destello(p)
+	Sonidos.tocar(&"reaparecer", sitio.origin + Vector3.UP, 2.0)
+	if Red.opciones.has("wp-prueba"):
+		print("VUELVE %d %d (%.1f,%.1f,%.1f) estrella=%s" % [Red.mi_id(), peer, sitio.origin.x, sitio.origin.y, sitio.origin.z, estrella])
+	if not es_mio(p):
+		return
+	_pie.text = ""
+	if chat.abierto:
+		chat._pintar_abierto()                              # ya puede escribir
+	if not estrella:
 		_siguiendo = null
-		_pie.text = ""
-		for o in partida.personajes():
-			_vestir(o)
 		partida.entorno.camara.seguir(p, p.ficha.camara_altura, p.ficha.camara_distancia)
-		_avisar("¡%s te ha devuelto a la vida!" % (_nick(peer_de(quien)) if quien else "Alguien"), &"partida_amanecer")
-	else:
-		_vestir(p)
-		_avisar("¡%s ha vuelto a la vida! Es: %s" % [_nick(peer), Red.ficha(rol_de(p)).nombre], &"partida_aviso")
-	_mirar_victoria.call_deferred()
+		partida.entorno.camara.detras(giro)
+		_avisar("Has vuelto al pueblo.", &"partida_amanecer")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var yo := partida.personaje_de(Red.mi_id())
-	if yo == null or not yo.muerto:
+	if yo == null or not yo.muerto or _con_estrella.has(Red.mi_id()):
 		return
 	if event.is_action_pressed(&"accion_principal"):
 		_mirar_a_otro(1)
@@ -433,19 +562,48 @@ func _unhandled_input(event: InputEvent) -> void:
 func _mirar_a_otro(paso: int) -> void:
 	var vivos := partida.personajes().filter(func(o: Personaje) -> bool: return not o.muerto)
 	if vivos.is_empty():
-		_pie.text = "Has muerto."
+		_siguiendo = null
 		return
 	var i := vivos.find(_siguiendo)
 	_siguiendo = vivos[posmod(i + paso, vivos.size())] if i >= 0 else vivos[0]
 	partida.entorno.camara.seguir(_siguiendo, _siguiendo.ficha.camara_altura, _siguiendo.ficha.camara_distancia)
-	_pie.text = "Has muerto. Miras a %s  ·  clic izq. / der.: otro jugador" % _nick(peer_de(_siguiendo))
 	if Red.opciones.has("wp-prueba"):
-		print("PARTIDA %d %s" % [Red.mi_id(), _pie.text])
+		print("PARTIDA %d %s" % [Red.mi_id(), _texto_pie()])
+
+
+# lo que sale abajo mientras se está muerto: cuánto falta y a quién se mira
+func _texto_pie() -> String:
+	var yo := partida.personaje_de(Red.mi_id())
+	if yo == null or not yo.muerto or terminada or not _vuelven.has(Red.mi_id()) or _con_estrella.has(Red.mi_id()):
+		return ""
+	var t := "Vuelves en %s" % _tiempo(_vuelven[Red.mi_id()])
+	if is_instance_valid(_siguiendo) and not _a_oscuras():
+		t += "\nMiras a %s  ·  clic izq. / der.: otro jugador" % _nick(peer_de(_siguiendo))
+	return t
+
+
+## ¿No se ve nada en este equipo? De noche, el que duerme y el muerto que no es de la manada: viendo quién anda por el
+## pueblo mientras los demás duermen, volvería sabiendo quiénes son los lobos.
+func _a_oscuras() -> bool:
+	var yo := partida.personaje_de(Red.mi_id())
+	if not noche or yo == null or terminada:
+		return false
+	if yo.muerto:
+		return not rol_de(yo) in PARECEN_LOBOS and not _con_estrella.has(Red.mi_id())
+	return yo.cama != null
+
+
+# "45 s", "1 min", "2 min 5 s"
+static func _tiempo(s: float) -> String:
+	var n := ceili(s)
+	if n < 60:
+		return "%d s" % n
+	return "%d min%s" % [n / 60, " %d s" % (n % 60) if n % 60 else ""]
 
 
 # (servidor) ¿lo ha matado un lobo (o el albino, si no era otro lobo)?
 func _lo_ha_cazado_un_lobo(p: Personaje) -> bool:
-	var quien := p.asesino as Personaje
+	var quien := (p.asesino as Personaje) if is_instance_valid(p.asesino) else null
 	if quien == null or quien == p or not rol_de(quien) in PARECEN_LOBOS:
 		return false
 	return not (rol_de(quien) == "lobo_albino" and rol_de(p) == "lobo")
@@ -491,9 +649,6 @@ func _preparar_reloj(capa: CanvasLayer) -> void:
 # en todos (lo dice el reloj del servidor)
 func _al_anochecer() -> void:
 	noche = true
-	if multiplayer.is_server() and objetivos.arbol and ciclo.dia >= objetivos.nochebuena and objetivos.adornos < objetivos.meta:
-		ganar(&"lobos", "Es Nochebuena y el árbol no está listo: no hay Navidad.")
-		return
 	_avisar("Anochece. Quien no estaba en una cama no ha pasado la noche.", &"partida_anochecer")
 	if multiplayer.is_server():
 		_noche()
@@ -504,6 +659,8 @@ func _al_amanecer() -> void:
 	_avisado_noche = false
 	votacion.hoy = false
 	_avisar("Amanece: día %d." % ciclo.dia, &"partida_amanecer")
+	if multiplayer.is_server():
+		_publicar_cuenta()
 
 
 # (servidor) muere quien no esté a salvo
@@ -534,6 +691,7 @@ func a_salvo(p: Personaje) -> StringName:
 
 
 func _process(delta: float) -> void:
+	_pie.text = _texto_pie()
 	if ciclo == null:
 		return
 	_reloj.visible = not terminada
@@ -541,8 +699,10 @@ func _process(delta: float) -> void:
 	var falta := ceili(ciclo.segundos_hasta_cambio())
 	var texto := "Día %d · %02d:%02d" % [ciclo.dia, int(hora), int(fposmod(hora, 1.0) * 60.0)]
 	if objetivos.arbol:
-		texto += "\nÁrbol: %d/%d · Nochebuena: noche %d" % [mini(objetivos.adornos, objetivos.meta), objetivos.meta,
-			objetivos.nochebuena]
+		texto += "\nÁrbol: %d/%d adornos" % [mini(objetivos.adornos, objetivos.meta), objetivos.meta]
+	if not _marcador.is_empty():
+		texto += "\nMuertes del pueblo: %d/%d · Lobos cazados: %d/%d" % [_marcador.lobos, _marcador.meta_lobos,
+			_marcador.pueblo, _marcador.meta_pueblo]
 	if votacion.abierta:
 		texto += "\nVotación: %d s" % ceili(votacion.queda)
 	elif noche:
@@ -559,12 +719,12 @@ func _process(delta: float) -> void:
 		_tic = falta
 		if not noche and falta > 0 and falta <= CUENTA_NOCHE and not ciclo.parado:
 			Sonidos.avisar(&"partida_cuenta")
-	# durmiendo de noche no se ve nada
+	# durmiendo de noche no se ve nada (ni muerto, si no se es de la manada)
 	var yo := partida.personaje_de(Red.mi_id())
-	var duerme := noche and yo != null and not yo.muerto and yo.cama != null
+	var duerme := _a_oscuras()
 	_sueno.visible = duerme or _sueno.color.a > 0.01
 	_sueno.color.a = move_toward(_sueno.color.a, 0.94 if duerme else 0.0, delta * 1.5)
-	_sueno_texto.text = "Duermes…\nAmanecerá en %d s" % falta if duerme else ""
+	_sueno_texto.text = "" if not duerme else ("Estás muerto…" if yo.muerto else "Duermes…") + "\nAmanecerá en %d s" % falta
 
 
 # --- la campana y las votaciones -------------------------------------------------------------------------------------
@@ -587,7 +747,7 @@ func en_votacion() -> bool:
 
 # --- quién gana --------------------------------------------------------------------------------------------------------
 
-# (servidor) ¿ha ganado alguien? (ver "Ganar" arriba; los adornos y la Nochebuena los mira Objetivos / _al_anochecer)
+# (servidor) ¿ha ganado alguien? (ver "Ganar" arriba; los adornos los mira Objetivos)
 func _mirar_victoria() -> void:
 	if terminada or not is_inside_tree():
 		return
@@ -595,22 +755,25 @@ func _mirar_victoria() -> void:
 	var pueblo := 0
 	var vivos: Array[Personaje] = []
 	for p in partida.personajes():
+		if bando(rol_de(p)) == &"lobos":
+			lobos += 1
+		else:
+			pueblo += 1
 		if not p.muerto:
 			vivos.append(p)
-			if bando(rol_de(p)) == &"lobos":
-				lobos += 1
-			else:
-				pueblo += 1
+	var c := _con_metas()
 	if lobos == 0 and pueblo == 0:
 		ganar(&"nadie", "No queda nadie.")
-	elif _ganan_enamorados(vivos):
-		ganar(&"enamorados", "Solo quedan los enamorados.")
 	elif lobos == 0:
-		ganar(&"pueblo", "No queda ningún lobo.")
+		ganar(&"pueblo", "No queda ningún lobo en la partida.")
 	elif pueblo == 0:
-		ganar(&"lobos", "No queda nadie del pueblo.")
-	elif lobos >= pueblo and Red.reparto.size() >= 3:
-		ganar(&"lobos", "Los lobos ya son tantos como el pueblo.")
+		ganar(&"lobos", "No queda nadie del pueblo en la partida.")
+	elif _ganan_enamorados(vivos):
+		ganar(&"enamorados", "Solo quedan en pie los enamorados.")
+	elif c.lobos >= c.meta_lobos:
+		ganar(&"lobos", "Han matado %d veces a la gente del pueblo." % c.lobos)
+	elif c.pueblo >= c.meta_pueblo:
+		ganar(&"pueblo", "Han cazado %d veces a los lobos." % c.pueblo)
 
 
 # los enamorados (de bandos distintos) ganan si los vivos son ellos dos y, como mucho, Cupido
@@ -642,19 +805,19 @@ func ganar(ganan: StringName, por: String) -> void:
 	for peer: int in Red.reparto:
 		if ganan in [&"pueblo", &"lobos"] and bando(rol(peer)) == ganan and not peer in ganadores:
 			ganadores.append(peer)
-	var vivos := {}
+	var muertes := {}
 	for p in partida.personajes():
-		vivos[peer_de(p)] = not p.muerto
+		muertes[peer_de(p)] = _muertes.get(peer_de(p), 0)
 	if Red.activa():
-		_fin.rpc(ganan, vivos, ganadores, por)
-	_fin(ganan, vivos, ganadores, por)
+		_fin.rpc(ganan, muertes, ganadores, por)
+	_fin(ganan, muertes, ganadores, por)
 	get_tree().create_timer(FIN_S).timeout.connect(Red.volver_a_la_sala)
 
 
-# en todos: ha ganado "ganan" (ver ganar); "vivos": peer -> si sigue vivo (los que siguen aquí); "ganadores": los peers
+# en todos: ha ganado "ganan" (ver ganar); "muertes": peer -> cuántas veces ha muerto (los que siguen aquí); "ganadores": los peers
 # que ganan; "por": por qué
 @rpc("authority", "call_remote", "reliable")
-func _fin(ganan: StringName, vivos: Dictionary, ganadores: Array, por: String) -> void:
+func _fin(ganan: StringName, muertes: Dictionary, ganadores: Array, por: String) -> void:
 	terminada = true
 	if votacion.abierta:
 		votacion._cerrar(Votacion.NADIE)
@@ -704,7 +867,8 @@ func _fin(ganan: StringName, vivos: Dictionary, ganadores: Array, por: String) -
 	ids.sort()
 	for peer: int in ids:
 		var r := rol(peer)
-		var estado := ("vivo" if vivos[peer] else "muerto") if vivos.has(peer) else "se fue"
+		var n: int = muertes.get(peer, 0)
+		var estado := ("ninguna muerte" if n == 0 else "1 muerte" if n == 1 else "%d muertes" % n) if muertes.has(peer) else "se fue"
 		var l := TemaLobo.texto("%s  ·  %s  ·  %s" % [_nick(peer), Red.ficha(r).nombre if r != "" else "?", estado], 19,
 			Red.reparto[peer].get("color", TemaLobo.TEXTO))
 		if peer in ganadores:

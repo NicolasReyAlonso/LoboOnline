@@ -2,30 +2,22 @@ class_name Objetivos
 extends Node3D
 ## Lo que se puede hacer en la partida, además de matar (lo pone ReglasPartida, en todos los equipos):
 ##
-##  - La estrella del mirador: al empezar y cada amanecer, si no hay ninguna (ni en el mirador, ni en el suelo, ni la lleva
-##    nadie), aparece una en el mirador de la torre del reloj a la que se llega por los tejados (la que tiene la pasarela al
-##    lado). Una sola por ciclo de día y noche: se revive una vez como mucho. La coge cualquiera, lobos incluidos (E / X), y
-##    se ve encima de quien la lleva. Si muere, se le cae donde está. Los golpes no se la quitan.
-##  - Revivir: con la estrella, junto al cuerpo de un muerto (E / X: "Alma" de cada muerto), quieto REVIVIR_S s. Se corta si
-##    le golpean, si se aleja más de REVIVIR_LEJOS m de donde empezó o si cae. Al acabar se gasta la estrella y el muerto vuelve
-##    con VIDA_REVIVIR de su vida donde cayó o, si ahí no se puede estar de pie, en el sitio más cercano donde sí. Vuelve
-##    delatado ante todos (ya se sabía lo que era: se dijo al morir).
+##  - La estrella del mirador: al empezar y cada amanecer, si no hay ninguna (ni en el mirador ni la lleva nadie), aparece
+##    una en el mirador de la torre del reloj a la que se llega por los tejados (la que tiene la pasarela al lado). La coge
+##    cualquiera, lobos incluidos (E / X), y se ve encima de quien la lleva. Los golpes no se la quitan. Es una vida de más:
+##    cuando muere, sea por lo que sea, se gasta y él se levanta al momento con toda la vida donde ha caído o, si ahí no se
+##    puede estar de pie, en el sitio más cercano donde sí (ReglasPartida). Una sola por ciclo de día y noche.
 ##  - Salvar la Navidad: por las casas aparecen adornos (Reparto: "adornos" al día, Hallazgo tipo &"adorno") que cualquiera
 ##    menos los lobos puede llevar, de uno en uno, al árbol gigante de la plaza (E / X junto al árbol). Si a quien lleva uno le
 ##    dan un golpe (o muere), el adorno se rompe; los lobos rompen de un zarpazo los que estén en las casas. Con "meta"
-##    adornos en el árbol gana el pueblo; si llega la noche "nochebuena" sin tenerlos, ganan los lobos (ReglasPartida).
+##    adornos en el árbol gana el pueblo (ReglasPartida).
 ##
-## En red lo decide el servidor: la estrella aparece y se gasta, los adornos se rompen y se revive por sus RPC; coger y dejar
-## cosas va por Red.usar, que se hace en todos los equipos a la vez.
+## En red lo decide el servidor: la estrella aparece y se gasta y los adornos se rompen por sus RPC; coger y dejar cosas va
+## por Red.usar, que se hace en todos los equipos a la vez.
 
 signal adorno_colgado(cuantos: int)                  ## en todos
-signal revivido(quien: Personaje, a: Personaje)      ## en todos: "quien" ha revivido a "a"
 
 const META := 12                       ## adornos en el árbol para salvar la Navidad
-const NOCHEBUENA := 5                  ## la noche en la que, sin el árbol listo, ganan los lobos
-const REVIVIR_S := 6.0
-const REVIVIR_LEJOS := 1.2             ## m que se puede mover mientras revive
-const VIDA_REVIVIR := 0.5              ## de la vida máxima
 const ORO := Color(1.0, 0.82, 0.30)
 const COLORES_ADORNO: Array[Color] = [Color(0.86, 0.12, 0.14), Color(0.95, 0.75, 0.20), Color(0.15, 0.45, 0.85),
 	Color(0.20, 0.62, 0.30), Color(0.75, 0.30, 0.80), Color(0.92, 0.92, 0.95)]
@@ -34,15 +26,12 @@ const ARBOL_RADIO := 3.3
 
 var reglas: ReglasPartida
 var meta := META
-var nochebuena := NOCHEBUENA
 var adornos := 0                       ## colgados en el árbol
 var estrella: Estrella
 var arbol: ArbolNavidad
 var portador: Personaje                ## quien lleva la estrella (null: nadie)
 var con_adorno := {}                   ## Personaje -> la bola que lleva encima
 var mirador := Vector3.ZERO            ## dónde aparece la estrella (Vector3.ZERO: el mapa no tiene torre)
-var _rituales := {}                    ## Personaje que revive -> {"a": muerto, "t": s, "desde": Vector3, "efecto": Node3D}
-var _almas := {}                       ## muerto -> Alma
 var _sobre_portador: Node3D            ## la estrella encima de quien la lleva
 var _bolas_arbol: Array[Node3D] = []
 
@@ -54,7 +43,6 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group(&"objetivos")
 	meta = int(Red.opciones.get("wp-adornos", str(META)))
-	nochebuena = int(Red.opciones.get("wp-nochebuena", str(NOCHEBUENA)))
 	estrella = Estrella.new()
 	estrella.objetivos = self
 	add_child(estrella)
@@ -73,7 +61,13 @@ func _ready() -> void:
 		for i in 3:                         # que el mapa ya esté en el espacio de física (los rayos del mirador)
 			await get_tree().physics_frame
 		mirador = _buscar_mirador()
-		_poner_estrella()
+		if reglas == null or reglas.partida._empezada:      # en red, cuando hayan cargado todos (empezar)
+			_poner_estrella()
+
+
+## (servidor, PartidaRed) Ya han cargado todos el mapa: la primera estrella. Antes no les llegaría a los que tardan más.
+func empezar() -> void:
+	_poner_estrella()
 
 
 ## El de la partida (null fuera de una).
@@ -139,24 +133,24 @@ func _al_amanecer() -> void:
 		_poner_estrella()
 
 
-## ¿Hay estrella en juego (en el mirador, en el suelo o encima de alguien)?
+## ¿Hay estrella en juego (en el mirador o encima de alguien)?
 func hay_estrella() -> bool:
-	return portador != null or estrella.disponible
+	return is_instance_valid(portador) or estrella.disponible     # si quien la llevaba se ha ido, habrá otra
 
 
 # (servidor) si no hay ninguna, aparece en el mirador
 func _poner_estrella() -> void:
 	if hay_estrella() or mirador == Vector3.ZERO or (reglas and reglas.terminada):
 		return
-	_avisar(&"_estrella_en", [mirador, true])
+	_avisar(&"_estrella_en", [mirador])
 
 
 @rpc("authority", "call_remote", "reliable")
-func _estrella_en(donde: Vector3, en_el_mirador: bool) -> void:
+func _estrella_en(donde: Vector3) -> void:
 	_quitar_de_encima()
 	estrella.poner(donde)
-	if en_el_mirador and reglas:
-		reglas.avisar("Ha aparecido una estrella en el mirador de la torre del reloj: con ella se revive a un muerto.")
+	if reglas:
+		reglas.avisar("Ha aparecido una estrella en el mirador de la torre del reloj: quien la lleve tiene una vida de más.")
 
 
 ## (Estrella.usar, en todos) "quien" la coge.
@@ -169,7 +163,7 @@ func coger_estrella(quien: Personaje) -> void:
 	_colocar_encima(quien, _sobre_portador, 0.0)
 	Sonidos.tocar(&"recoger", quien.global_position + Vector3.UP, 0.0)
 	if reglas and ReglasPartida.es_mio(quien):
-		reglas.avisar("Llevas la estrella: ve junto al cuerpo de un muerto y pulsa E / X para revivirlo (%d s quieto)." % REVIVIR_S)
+		reglas.avisar("Llevas la estrella: si mueres, te levantas al momento donde hayas caído. Vale una vez.")
 
 
 func _quitar_de_encima() -> void:
@@ -179,9 +173,12 @@ func _quitar_de_encima() -> void:
 	portador = null
 
 
-# (servidor) quien la lleva ha muerto: se le cae
-func _soltar_estrella(p: Personaje) -> void:
-	_avisar(&"_estrella_en", [_suelo_bajo(p.global_position), false])
+## (servidor, ReglasPartida) Ha muerto "p": si llevaba la estrella, se gasta (true: se levanta).
+func gastar_estrella(p: Personaje) -> bool:
+	if p != portador:
+		return false
+	_avisar(&"_estrella_gastada", [])
+	return true
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -190,56 +187,12 @@ func _estrella_gastada() -> void:
 	estrella.esconder()
 
 
-# --- revivir ---------------------------------------------------------------------------------------------------------
+# --- morir y volver ---------------------------------------------------------------------------------------------------
 
-## (ReglasPartida._al_morir, en todos) ha muerto "p": junto a su cuerpo se le puede revivir; si llevaba la estrella o un
-## adorno, se le caen.
+## (ReglasPartida._al_morir, en todos) ha muerto "p": si llevaba un adorno, se le rompe.
 func al_morir(p: Personaje) -> void:
-	var alma := Alma.new()
-	alma.objetivos = self
-	alma.muerto = p
-	alma.name = "Alma_" + String(p.name)
-	add_child(alma, true)
-	alma.seguir()
-	_almas[p] = alma
-	for q: Personaje in _rituales.keys():
-		if q == p or _rituales[q].a == p:
-			_acabar_ritual(q)
-	if multiplayer.is_server():
-		if p == portador:
-			_soltar_estrella(p)
-		if con_adorno.has(p):
-			_avisar(&"_adorno_roto", [p.get_path()])
-
-
-## (Alma.usar, en todos) "quien", con la estrella, empieza a revivir a "a".
-func empezar_ritual(quien: Personaje, a: Personaje) -> void:
-	if _rituales.has(quien):
-		return
-	var efecto := _efecto_ritual(a)
-	_rituales[quien] = {"a": a, "t": 0.0, "desde": quien.global_position, "efecto": efecto}
-	Sonidos.tocar(&"escudo_puesto", a.global_position + Vector3.UP * 0.5, 0.0)
-	if reglas and ReglasPartida.es_mio(quien):
-		reglas.avisar("Reviviendo a %s… no te muevas." % ReglasPartida.nombre_de(a))
-
-
-## ¿Está "quien" reviviendo a alguien? (para la barra: lo que lleva de 0 a 1; -1 si no)
-func reviviendo(quien: Personaje) -> float:
-	return clampf(_rituales[quien].t / REVIVIR_S, 0.0, 1.0) if _rituales.has(quien) else -1.0
-
-
-func _physics_process(delta: float) -> void:
-	for q: Personaje in _rituales.keys():
-		var r: Dictionary = _rituales[q]
-		r.t += delta
-		if not multiplayer.is_server():
-			continue
-		if not is_instance_valid(q) or not is_instance_valid(r.a) or q.muerto or q.esta_derribado() or not r.a.muerto \
-				or q != portador or Vector2(q.global_position.x - r.desde.x, q.global_position.z - r.desde.z).length() > REVIVIR_LEJOS:
-			_avisar(&"_ritual_cortado", [q.get_path() if is_instance_valid(q) else NodePath()])
-		elif r.t >= REVIVIR_S:
-			var a: Personaje = r.a
-			_avisar(&"_revivir", [q.get_path(), a.get_path(), _sitio_para_revivir(a), a.vida_maxima * VIDA_REVIVIR])
+	if multiplayer.is_server() and con_adorno.has(p):
+		_avisar(&"_adorno_roto", [p.get_path()])
 
 
 # lo que llevan encima, sobre el modelo (que es lo que se ve), en cada fotograma
@@ -251,66 +204,22 @@ func _process(_delta: float) -> void:
 		_colocar_encima(portador, _sobre_portador, 0.0)
 
 
-# (servidor) le han dado: si estaba reviviendo, se corta; si llevaba un adorno, se rompe
+# (servidor) le han dado: si llevaba un adorno, se rompe
 func _golpeado(p: Personaje) -> void:
 	if not multiplayer.is_server() or p.muerto:
 		return
-	if _rituales.has(p):
-		_avisar(&"_ritual_cortado", [p.get_path()])
 	if con_adorno.has(p):
 		_avisar(&"_adorno_roto", [p.get_path()])
 
 
-@rpc("authority", "call_remote", "reliable")
-func _ritual_cortado(ruta: NodePath) -> void:
-	var q := get_node_or_null(ruta) as Personaje
-	for k: Variant in _rituales.keys():
-		if not is_instance_valid(k):
-			_acabar_ritual(k)
-	if q == null or not _rituales.has(q):
-		return
-	_acabar_ritual(q)
-	if reglas and ReglasPartida.es_mio(q) and not q.muerto:
-		reglas.avisar("Se ha cortado: la estrella sigue contigo.")
-
-
-func _acabar_ritual(q: Variant) -> void:
-	var r: Dictionary = _rituales.get(q, {})
-	_rituales.erase(q)
-	if r.has("efecto") and is_instance_valid(r.efecto):
-		Efectos.irse(r.efecto, 0.4)
-
-
-@rpc("authority", "call_remote", "reliable")
-func _revivir(ruta_quien: NodePath, ruta: NodePath, donde: Vector3, con_vida: float) -> void:
-	var quien := get_node_or_null(ruta_quien) as Personaje
-	var a := get_node_or_null(ruta) as Personaje
-	if quien:
-		_acabar_ritual(quien)
-	_quitar_de_encima()
-	estrella.esconder()
-	if a == null or not a.muerto:
-		return
-	if _almas.has(a):
-		if is_instance_valid(_almas[a]):
-			_almas[a].queue_free()
-		_almas.erase(a)
-	a.revivir(donde, con_vida)
-	_destello_revivir(a)
-	Sonidos.tocar(&"reaparecer", donde + Vector3.UP, 2.0)
-	if reglas:
-		reglas.al_revivir(a, quien)
-	revivido.emit(quien, a)
-
-
-## (servidor) Dónde vuelve "a": donde está su cuerpo, en el suelo de debajo, si cabe de pie; si no, el sitio más cercano
-## en el que sí (en círculos cada vez más anchos, hasta 8 m; con la malla de los bots, si la hay, el punto de la malla más
-## cercano).
-func _sitio_para_revivir(a: Personaje) -> Vector3:
+## (servidor) Dónde se levanta "a" con la estrella: donde está su cuerpo, en el suelo de debajo, si cabe de pie; si no, el
+## sitio más cercano en el que sí (en círculos cada vez más anchos, hasta 8 m; con la malla de los bots, si la hay, el punto
+## de la malla más cercano).
+func sitio_para_revivir(a: Personaje) -> Vector3:
 	return sitio_cerca(a, _cadera(a))
 
 
-## Donde puede estar de pie "a" lo más cerca de "cuerpo" (ver _sitio_para_revivir).
+## Donde puede estar de pie "a" lo más cerca de "cuerpo" (ver sitio_para_revivir).
 func sitio_cerca(a: Personaje, cuerpo: Vector3) -> Vector3:
 	var nav := get_tree().current_scene.find_child("NavBots", true, false) as NavBots
 	var primero := _de_pie_en(a, cuerpo)
@@ -341,13 +250,13 @@ func _cadera(a: Personaje) -> Vector3:
 	return a.global_position
 
 
-# ¿se puede estar de pie ahí (suelo debajo, a no más de 2,5 m, y cabe la cápsula)? Los pies, o INF si no
+# ¿se puede estar de pie ahí (suelo que no se mueva debajo, a no más de 2,5 m, y cabe la cápsula)? Los pies, o INF si no
 func _de_pie_en(a: Personaje, p: Vector3) -> Vector3:
 	var espacio := get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.8, p + Vector3.DOWN * 2.5, 1, [a.get_rid()])
 	var suelo := espacio.intersect_ray(q)
-	if suelo.is_empty() or (suelo.normal as Vector3).y < 0.7:
-		return Vector3.INF
+	if suelo.is_empty() or (suelo.normal as Vector3).y < 0.7 or suelo.collider is RigidBody3D:
+		return Vector3.INF                     # encima de un regalo suelto no: al aparecer ahí, sale disparado
 	var pies: Vector3 = suelo.position + Vector3.UP * 0.02
 	var forma := a.find_children("*", "CollisionShape3D", false, false)
 	if forma.is_empty():
@@ -531,34 +440,6 @@ func _icono_estrella(tamano := 0.5) -> Node3D:
 	return raiz
 
 
-# mientras revive: un aro dorado en el suelo y chispas que suben del cuerpo
-func _efecto_ritual(a: Personaje) -> Node3D:
-	var raiz := Node3D.new()
-	raiz.name = "Ritual"
-	add_child(raiz, true)
-	raiz.global_position = _suelo_bajo(_cadera(a))
-	var chispas := Efectos.particulas(40, 1.6, ORO, 0.05, 0.12)
-	chispas.name = "Chispas"
-	chispas.one_shot = false
-	chispas.explosiveness = 0.0
-	chispas.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	chispas.emission_sphere_radius = 0.6
-	chispas.direction = Vector3.UP
-	chispas.spread = 15.0
-	chispas.gravity = Vector3(0, 0.6, 0)
-	chispas.initial_velocity_min = 0.3
-	chispas.initial_velocity_max = 0.9
-	chispas.emitting = true
-	raiz.add_child(chispas)
-	var fuera := _aro_suelo(raiz, 1.1, Color(0.95, 0.62, 0.05, 0.9))
-	fuera.name = "Aro"
-	var lleno := _aro_suelo(raiz, 1.1, Color(1.0, 0.80, 0.25, 0.95))     # crece hasta el de fuera: lo que falta
-	lleno.name = "Cuenta"
-	lleno.scale = Vector3.ONE * 0.05
-	lleno.create_tween().tween_property(lleno, "scale", Vector3.ONE, REVIVIR_S)
-	return raiz
-
-
 func _aro_suelo(en: Node3D, radio: float, color: Color) -> MeshInstance3D:
 	var anillo := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
@@ -579,7 +460,8 @@ func _aro_suelo(en: Node3D, radio: float, color: Color) -> MeshInstance3D:
 	return anillo
 
 
-func _destello_revivir(a: Personaje) -> void:
+## El destello dorado de quien vuelve a la vida.
+func destello(a: Personaje) -> void:
 	var pos := a.global_position + Vector3.UP * 0.9
 	Efectos.chispazo(get_parent(), pos, Vector3.UP, ORO, "Revivido", 2.0)
 	var raiz := Node3D.new()
@@ -594,7 +476,7 @@ func _destello_revivir(a: Personaje) -> void:
 
 # --- lo que se usa -----------------------------------------------------------------------------------------------------
 
-## La estrella en el mirador o en el suelo: E / X para cogerla. Se ve desde lejos (una columna de luz).
+## La estrella en el mirador: E / X para cogerla. Se ve desde lejos (una columna de luz).
 class Estrella extends Interactuable:
 	var objetivos: Objetivos
 	var _cuerpo: Node3D
@@ -655,7 +537,7 @@ class Estrella extends Interactuable:
 		_cuerpo.position.y = 0.65 + 0.08 * sin(_t * 2.0)
 
 	func texto_de_uso(quien: Personaje) -> String:
-		return "E / X: coger la estrella (con ella se revive a un muerto)" if usable(quien) else ""
+		return "E / X: coger la estrella (una vida de más)" if usable(quien) else ""
 
 	func usable(quien: Personaje) -> bool:
 		return disponible and not quien.muerto
@@ -669,51 +551,6 @@ class Estrella extends Interactuable:
 
 	func punto_de_uso() -> Vector3:
 		return global_position + Vector3.UP * 0.5
-
-
-## Junto al cuerpo de un muerto: con la estrella, E / X para revivirlo.
-class Alma extends Interactuable:
-	var objetivos: Objetivos
-	var muerto: Personaje
-
-	func _init() -> void:
-		super()
-		cerca = 2.2
-
-	func _ready() -> void:
-		var forma := CollisionShape3D.new()
-		var bola := SphereShape3D.new()
-		bola.radius = 0.7
-		forma.shape = bola
-		add_child(forma)
-
-	## Va con el cuerpo (el ragdoll se mueve al caer).
-	func seguir() -> void:
-		if is_instance_valid(muerto):
-			global_position = objetivos._cadera(muerto)
-
-	func _physics_process(_delta: float) -> void:
-		seguir()
-
-	func texto_de_uso(quien: Personaje) -> String:
-		if not is_instance_valid(muerto) or quien.muerto:
-			return ""
-		if objetivos.portador != quien:
-			return "%s (con la estrella del mirador se le revive)" % ReglasPartida.nombre_de(muerto)
-		return "E / X: revivir a %s (%d s sin moverte)" % [ReglasPartida.nombre_de(muerto), Objetivos.REVIVIR_S]
-
-	func usable(quien: Personaje) -> bool:
-		return is_instance_valid(muerto) and muerto.muerto and not quien.muerto and objetivos.portador == quien \
-			and objetivos.reviviendo(quien) < 0.0
-
-	func usar(quien: Personaje) -> void:
-		objetivos.empezar_ritual(quien, muerto)
-
-	func libre_en_red(quien: Personaje) -> bool:
-		return usable(quien) and not objetivos._rituales.values().any(func(r: Dictionary) -> bool: return r.a == muerto)
-
-	func punto_de_uso() -> Vector3:
-		return global_position
 
 
 ## El árbol gigante de la plaza: quien lleva un adorno lo cuelga (E / X).

@@ -19,13 +19,14 @@ Ninguno apuntado.
 - [ ] Mirar las licencias de sonido de lo generado con Gemini: las dos canciones de `sound/music` (`Beneath_the_Pine_Boughs` y
   `Bitter_North`) llevan la firma de Google. Antes de publicar el juego.
 - [ ] Cambiar esas dos «canciones» por música propia (las rutas y por dónde empiezan, en `Musica.TEMAS`).
-- [x] Un premio en el mirador de la torre del reloj: la estrella, con la que se revive a un muerto (una por ciclo de día y
-  noche). Con ella, la carrera de la Navidad (12 adornos de las casas en el árbol de la plaza antes de la 5.ª noche; si te
-  dan, el adorno se rompe; los lobos los rompen) y dos formas más de ganar: los lobos si son tantos como el pueblo y los
-  enamorados de bandos distintos si quedan solos. `red/objetivos.gd`, probado en red con `prueba_red` (guiones «estrella» y
-  «adorno»). Pendiente: equilibrarlo con gente de verdad (número de adornos, Nochebuena, quién coge la estrella); que los
-  bots cojan adornos y la estrella (ahora no lo hacen). Decidido: el revivido vuelve a ver disfrazados a los que no se le
-  habían delatado, aunque los viera como son estando muerto.
+- [x] Un premio en el mirador de la torre del reloj: la estrella, una vida de más (una por ciclo de día y noche; antes servía para
+  revivir a un muerto). Con ella, la carrera de la Navidad (12 adornos de las casas en el árbol de la plaza; si te dan, el adorno
+  se rompe; los lobos los rompen). `red/objetivos.gd`, probado en red con `prueba_red` (guiones «estrella» y «adorno»). Pendiente:
+  que los bots cojan adornos y la estrella (ahora no lo hacen).
+- [x] Nadie queda eliminado: se reaparece por una de las cuatro entradas tras 30 s, 1 min y, desde la tercera, 2 min. Ganan los lobos con el doble de
+  muertes que gente tiene el pueblo, y el pueblo con el árbol o cazando lobos el doble de veces que lobos hay; ya no hay límite de
+  noches (ver «Morir y volver» y «Ganar» en el README). Pendiente: equilibrarlo con gente de verdad (la espera;
+  cuántas muertes hacen falta; los adornos) y decidir si el que vuelve de noche debe ver a los demás en el minimapa.
 
 - [x] Menús con mando: la cruceta llega a todo en el menú principal, la sala en red, el clásico, el selector y los volúmenes
   (`TemaLobo.vecino` / `unir_fila`, prueba `prueba_foco`); B vuelve atrás en la sala en red; la lista de salas y la de la

@@ -36,15 +36,16 @@ extends Node
 ## la torre del reloj y a los 4 da a la campana con la azada). Con --wp-votar=S el servidor abre una votación a los S s
 ## (sin campana); con --wp-voto=primero|nadie, en cuanto se abre una, cada uno dice algo en el chat y vota al primero de
 ## los otros vivos (por id) o a nadie. Lo de las votaciones se escribe (VOTACION, CHAT, VOTOS) y quién gana (FIN).
-## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor mira a
-## los S s si ya ha ganado alguien (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
+## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor da
+## por ganador al pueblo a los S s (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
 ## le tocan a cada equipo (Sonidos.avisar) se escriben también (SONIDO <yo> <nombre>).
-## Objetivos (la estrella, revivir y los adornos): guiones "estrella" (a los 1,5 s se pone sobre la estrella y la coge a los
-## 2; a los 4 va junto al primer muerto y a los 4,5 empieza a revivirlo, sin moverse) y "adorno" (desde --wp-adorno-desde,
-## 1,5 por defecto: va al adorno más cercano, lo coge medio segundo después, al segundo y medio va al árbol y a los 2 lo
-## cuelga). Con --wp-matar=NICK:S el servidor mata a ese jugador a los S s; con --wp-pegar=NICK:S otro le da un golpe de 1.
-## --wp-adornos=N y --wp-nochebuena=N cambian la meta del árbol y la noche de Nochebuena. Se escribe OBJETIVOS en cada
-## registro.
+## Morir y volver: --wp-matar=NICK:S[,NICK:S...] (el servidor mata a ese jugador a los S s; NICK:S:OTRO, como si lo matara
+## OTRO); --wp-pegar=NICK:S, otro le da un golpe de 1. --wp-reaparecer=S cambia lo que se espera la primera vez, y
+## --wp-meta-lobos=N y --wp-meta-pueblo=N, las muertes que hacen falta para ganar. Se escriben MARCADOR (las cuentas que se
+## enseñan) y VUELVE (quién reaparece y dónde).
+## Objetivos (la estrella y los adornos): guiones "estrella" (a los 1,5 s se pone sobre la estrella y la coge a los 2) y
+## "adorno" (desde --wp-adorno-desde, 1,5 por defecto: va al adorno más cercano, lo coge medio segundo después, al segundo y
+## medio va al árbol y a los 2 lo cuelga). --wp-adornos=N cambia la meta del árbol. Se escribe OBJETIVOS en cada registro.
 
 const REGISTRO_S := 0.5
 
@@ -97,18 +98,23 @@ func _physics_process(delta: float) -> void:
 	_votar_si_toca(partida, delta)
 	var fin_en := float(Red.opciones.get("wp-fin", "-1"))
 	if fin_en >= 0.0 and multiplayer.is_server() and antes < fin_en and _t >= fin_en:
-		partida.reglas._mirar_victoria()
+		partida.reglas.ganar(&"pueblo", "Prueba.")
 	for orden: String in ["wp-matar", "wp-pegar"]:
-		var partes := String(Red.opciones.get(orden, "")).split(":")
-		if partes.size() == 2 and multiplayer.is_server() and antes < float(partes[1]) and _t >= float(partes[1]):
-			for p in partida.personajes():
-				if Red.reparto.get(ReglasPartida.peer_de(p), {}).get("nick", "") == partes[0]:
-					print("RED %d %s a %s" % [Red.mi_id(), orden, partes[0]])
-					if orden == "wp-matar":
-						p.matar()
-					else:
-						var otro := partida.personajes().filter(func(o: Personaje) -> bool: return o != p)
-						p.recibir_golpe(1.0, Vector3.ZERO, otro[0] if not otro.is_empty() else null)
+		for una in String(Red.opciones.get(orden, "")).split(",", false):
+			var partes := una.split(":")
+			if partes.size() < 2 or not multiplayer.is_server() or antes >= float(partes[1]) or _t < float(partes[1]):
+				continue
+			var p := _de_nick(partida, partes[0])
+			if p == null:
+				continue
+			print("RED %d %s a %s" % [Red.mi_id(), orden, una])
+			if orden == "wp-pegar":
+				var otro := partida.personajes().filter(func(o: Personaje) -> bool: return o != p)
+				p.recibir_golpe(1.0, Vector3.ZERO, otro[0] if not otro.is_empty() else null)
+			elif partes.size() > 2:
+				p.recibir_golpe(999.0, Vector3.ZERO, _de_nick(partida, partes[2]))
+			else:
+				p.matar()
 	if antes < 1.0 and _t >= 1.0:
 		_objetos()
 		for r in get_tree().get_nodes_in_group(&"repartos"):
@@ -146,10 +152,10 @@ func _physics_process(delta: float) -> void:
 				p.estado_anim + (" DERRIBADO" if p.esta_derribado() else ""), roundi(p.vida), p.modelo.rotation.y, _extra(p)])
 		var o := Objetivos.de(self)
 		if o:
-			print("OBJETIVOS %d t=%.1f estrella=%s portador=%s adornos=%d con_adorno=%s rituales=%d almas=%d" % [Red.mi_id(), _t,
+			print("OBJETIVOS %d t=%.1f estrella=%s portador=%s adornos=%d con_adorno=%s" % [Red.mi_id(), _t,
 				("(%.2f,%.2f,%.2f)" % [o.estrella.global_position.x, o.estrella.global_position.y, o.estrella.global_position.z])
 					if o.estrella.disponible else "no", o.portador.name if o.portador else "nadie", o.adornos,
-				o.con_adorno.keys().map(func(p: Node) -> String: return String(p.name)), o._rituales.size(), o._almas.size()])
+				o.con_adorno.keys().map(func(p: Node) -> String: return String(p.name))])
 		for n in get_tree().get_nodes_in_group(&"reponibles"):
 			if n is Barricada and n.esta_rota():
 				print("ROTA %d t=%.1f %s vida=%d" % [Red.mi_id(), _t, n.get_path(), roundi(n.vida)])
@@ -162,6 +168,13 @@ func _physics_process(delta: float) -> void:
 	if _t >= _duracion:
 		print("RED %d fin" % Red.mi_id())
 		get_tree().quit()
+
+
+func _de_nick(partida: PartidaRed, nick: String) -> Personaje:
+	for p in partida.personajes():
+		if Red.reparto.get(ReglasPartida.peer_de(p), {}).get("nick", "") == nick:
+			return p
+	return null
 
 
 func _objetos() -> void:
@@ -343,17 +356,7 @@ func _seguir_guion() -> void:
 				_yo.velocity = Vector3.ZERO
 				print("RED %d sube a la estrella (%.2f,%.2f,%.2f)" % [Red.mi_id(), _yo.global_position.x, _yo.global_position.y,
 					_yo.global_position.z])
-			if o and _entre(4.0, 4.05) and _cosa == null:
-				for alma in o._almas.values():
-					if alma.muerto != _yo:
-						_cosa = alma
-						break
-				if _cosa:
-					print("RED %d va junto a %s" % [Red.mi_id(), _cosa.name])
-					_al_lado_de(_cosa)
-			if _cosa and _entre(4.05, 4.5):
-				_apuntar_a(_cosa.global_position)
-			_pulsar(&"interactuar", _entre(2.0, 2.1) or _entre(4.5, 4.6))
+			_pulsar(&"interactuar", _entre(2.0, 2.1))
 		"adorno":
 			var o := Objetivos.de(self)
 			var desde := float(Red.opciones.get("wp-adorno-desde", "1.5"))

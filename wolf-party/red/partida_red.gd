@@ -20,6 +20,7 @@ const INTERVALO_INTERNET := 1.0 / 15.0  ## y por internet (todo pasa por el repe
 const ESPERA_MAX := 60.0              ## s esperando a que carguen todos; luego se empieza con los que hayan cargado
 const ECHAR_S := 3.0                  ## s que se le da al que llega tarde para que lea el aviso y se vaya solo
 const SEPARACION := 2.0               ## m entre jugadores al aparecer
+const ENTRADAS := 4                   ## las calles por las que se entra al pueblo: sur (la del inicio), este, norte y oeste
 const CAJAS_CADA := 3                 ## pasos de física entre envíos de las cajas que se mueven
 
 var entorno: Node3D                   ## el mapa (entorno_lobo.gd)
@@ -110,6 +111,7 @@ func _aparecer_todos() -> void:
 		d.peer = ids[i]
 		d.sitio = _sitio(i)
 		_aparecedor.spawn(d)
+	reglas.objetivos.empezar()
 	for r in get_tree().get_nodes_in_group(&"repartos"):
 		r.repartir()
 
@@ -128,6 +130,13 @@ func _sitio(i: int) -> Transform3D:
 	var inicio: Transform3D = entorno.inicio.global_transform
 	var donde := Vector3((i % 5 - 2) * SEPARACION, 0.3, (i / 5) * SEPARACION * 1.1)
 	return Transform3D(Basis.IDENTITY, inicio * donde)
+
+
+## Dónde reaparece el jugador "peer" por la entrada "k" (0 a ENTRADAS - 1; la 0 es la del inicio): las cuatro calles salen de
+## la plaza en cruz, así que son el inicio girado alrededor del centro del mapa. Mira al pueblo, como al empezar.
+func entrada(k: int, peer: int) -> Transform3D:
+	var i := maxi(Red.ordenados(Red.reparto.keys()).find(peer), 0)
+	return Transform3D(Basis(Vector3.UP, k * TAU / ENTRADAS), Vector3.ZERO) * _sitio(i)
 
 
 # lo llama el MultiplayerSpawner en todos los equipos con lo que ha mandado el servidor

@@ -59,9 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	var yo := reglas.partida.personaje_de(Red.mi_id())
-	# durmiendo de noche no se ve nada (ReglasPartida); al final de la partida, tampoco hace falta
-	visible = not reglas.terminada and not (ReglasPartida.noche and yo != null and not yo.muerto and yo.cama != null)
+	# durmiendo (o muerto) de noche no se ve nada (ReglasPartida); al final de la partida, tampoco hace falta
+	visible = not reglas.terminada and not reglas._a_oscuras()
 	if not visible:
 		return
 	var r := _rect()

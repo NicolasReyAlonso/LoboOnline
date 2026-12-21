@@ -119,7 +119,7 @@ func _terminar() -> void:
 		reglas.ciclo.parar(false)
 	var p := reglas.partida.personaje_de(echado)
 	if p and not p.muerto:
-		p.matar()
+		reglas.echar(p)
 
 
 func _puede_hablar(peer: int) -> bool:
