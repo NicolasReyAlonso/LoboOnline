@@ -124,15 +124,16 @@ func _en_el_canto() -> Vector3:
 	var alto := float(suyas.canto_m) - float(mias.canto_m)       # cuánto más arriba que los pies del elfo está el canto
 	var suyo := Vector3.ZERO                                       # lo que ha subido (y) y avanzado (z) él
 	var mio := Vector3.ZERO                                        # y el elfo
-	if de.fase == Personaje.Fase.SUBIENDO:
-		var anim: StringName = de._trepa_anim
+	var anim: StringName = de._trepa_anim
+	# en una copia, la fase puede llegar antes que la animación: sin mirarlo, el juego exportado se cerraba
+	if de.fase == Personaje.Fase.SUBIENDO and de.anim_player.has_animation(anim) and _reproductor().has_animation(anim):
 		var largo := de.anim_player.get_animation(anim).length
 		var t := minf(de._trepa_t, largo)
 		suyo = de.raiz_en(anim, t)
 		var mi_largo := _reproductor().get_animation(anim).length
 		mio = _raiz(anim, t / largo * mi_largo)
 		if anim == &"encaramarse":                               # él sube a escala hasta el canto que haya (_subiendo)
-			var cuanto := float(de._canto.alto)
+			var cuanto := float(de._canto.get("alto", de.raiz_en(anim, largo).y))      # (una copia no sabe qué canto es)
 			alto = cuanto - float(mias.encaramarse_canto_m)
 			suyo.y *= cuanto / de.raiz_en(anim, largo).y
 	return Vector3(0.0, alto - suyo.y + mio.y, float(suyas.pared_m) - float(mias.pared_m) + mio.z - suyo.z)

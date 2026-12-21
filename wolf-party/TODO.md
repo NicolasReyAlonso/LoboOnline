@@ -1,10 +1,11 @@
 # Pendiente de Wolf Party
 
 ## Fallos
-- [ ] Crasheo avisado por quien lo ha probado, sin reproducir: al descubrir a Cupido (que se ve como un elfo) por su doble salto o por
-  disparar una flecha. Probado sin que falle: `prueba_red` con los guiones «aletear» y «disparar», desde el editor y exportado, con
-  D3D12 y Vulkan en una AMD 890M; al descubrirlo solo se compilan 2 pipelines (la nube). Falta: el `godot.log` de quien le pasó
-  (`%APPDATA%/Godot/app_userdata/WolfParty/logs`), su sistema y su gráfica, y saber a quién se le cerró (a Cupido o al que lo vio).
+- [x] El juego exportado se cerraba al ver a alguien disfrazado subirse a un canto (`Disfraz._en_el_canto` pedía la animación ""): en
+  las copias no se sabía cuál era. En el editor solo salía un error. Prueba: `prueba_red` con el guion «trepar».
+- [ ] Crasheo avisado por quien lo ha probado: al descubrir a Cupido (que se ve como un elfo) por su doble salto o por disparar una
+  flecha. Lo del doble salto puede ser lo de arriba (se agarra a un canto al caer); lo de la flecha no se ha reproducido. Si vuelve a
+  pasar con la alpha5: el `godot.log` (`%APPDATA%/Godot/app_userdata/WolfParty/logs`), su sistema, su gráfica y a quién se le cerró.
 
 ## El pueblo
 - [x] Obstáculos de altura (murallas y muros altos): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo la muralla de 1,75 m la pasa

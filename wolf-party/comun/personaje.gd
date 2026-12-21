@@ -1205,7 +1205,7 @@ const SUBIR_ACABA := 0.6                 ## si le dan subiendo después de esta 
 
 var _trepar := {}                        # _datos_trepar()
 var _canto := {}                         # el canto en el que está (lo que dio Bordillos.buscar)
-var _trepa_anim: StringName = &""        # SUBIENDO: "subir" o "encaramarse"
+var _trepa_anim: StringName = &""        # SUBIENDO: "subir" o "encaramarse" (en una copia puede llegar un poco después que la fase)
 var _trepa_t := 0.0                      # s desde que se agarró, o desde que empezó a subir
 var _trepa_desde := Vector3.ZERO         # SUBIENDO: dónde empezó
 var _empuja_t := 0.0
@@ -1659,6 +1659,8 @@ func _imitar(delta: float) -> void:
 			_levantarse()
 	_aturdido_t = maxf(_aturdido_t - delta, 0.0)
 	_parado_t = maxf(_parado_t - delta, 0.0)
+	if en_bordillo():
+		_trepa_t += delta
 	_antes_de_moverse(delta)
 	var hace := minf((Time.get_ticks_usec() - _red_llegada) / 1000000.0, 0.2)
 	var meta := _red_pos + _red_vel * hace
@@ -1707,6 +1709,10 @@ func _del_servidor(metodo: StringName, args: Array) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _estado_red(estado: StringName) -> void:
 	_viajar(estado)
+	if estado in [&"agarrarse", &"subir", &"encaramarse"]:        # la copia lleva la cuenta de por dónde va (la usa Disfraz)
+		_trepa_t = 0.0
+		if estado != &"agarrarse":
+			_trepa_anim = estado
 
 
 @rpc("any_peer", "call_remote", "reliable")

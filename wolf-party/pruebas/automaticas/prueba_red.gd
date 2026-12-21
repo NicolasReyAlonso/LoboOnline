@@ -41,6 +41,7 @@ extends Node
 ## Con --wp-entrada=K (en el anfitrión; 0 a 3) todos empiezan por esa entrada del pueblo, y no por una al azar. Con
 ## --wp-hablar=S, a los S s abre el chat y dice algo por el general y otra cosa por el de los lobos, esté vivo o muerto.
 ## Guion "aletear" (Cupido: a los 2 s se pone delante de la cámara de otro y a los 3 da un doble salto; a los 7, otro planeando).
+## Guion "trepar": cerca del primero de los otros, se encarama a un canto (a los 2 y a los 8 s) y se cuelga de otro y sube (a los 5 y 11).
 ## Con --wp-guion-desde=S el guion no empieza hasta los S s (lo de antes, quieto). Con --wp-fin=S el servidor da
 ## por ganador al pueblo a los S s (para ver la pantalla del final sin que muera nadie). Los sonidos de la partida que
 ## le tocan a cada equipo (Sonidos.avisar) se escriben también (SONIDO <yo> <nombre>).
@@ -249,6 +250,28 @@ func _extra(p: Personaje) -> String:
 	if disfrazado != (forma == ReglasPartida.Forma.ELFO and ReglasPartida.rol_de(p) != "elfo") or p.modelo.visible == disfrazado:
 		t += " INCOHERENTE"
 	return t
+
+
+# se agarra al primer canto de ese tipo (Bordillos) de los regalos fijos
+func _trepar(tipo: StringName) -> void:
+	var antes := _yo.global_position
+	var mejor := {}
+	for n: Node3D in get_parent().get_parent().find_children("Regalo*", "Node3D", true, false):
+		if not mejor.is_empty() or String(n.name).begins_with("RegaloSuelto"):
+			continue
+		for k in 16 * 12 * 6:                    # todo alrededor, de cerca a lejos y cada vez más alto
+			var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * (k % 16) / 16.0)
+			_yo.global_position = n.global_position - d * (0.6 + 0.1 * (k / 16 % 12)) + Vector3.UP * (0.05 + 0.2 * (k / 192))
+			var c := Bordillos.buscar(_yo, _yo._trepar, d)
+			if not c.is_empty() and c.tipo == tipo and Bordillos.cabe(_yo, c.arriba):
+				mejor = c
+				break
+	_yo.global_position = antes
+	print("RED %d trepa (%s) a %s" % [Red.mi_id(), tipo, mejor.get("borde", "nada")])
+	if not mejor.is_empty() and tipo == &"encaramarse":
+		_yo._empezar_subida(mejor, tipo)
+	elif not mejor.is_empty():
+		_yo._agarrarse(mejor)
 
 
 func _pulsar(accion: StringName, si: bool) -> void:
@@ -522,6 +545,11 @@ func _seguir_guion() -> void:
 				_yo.velocity = Vector3.ZERO
 				print("RED %d se pone delante de %s" % [Red.mi_id(), otro.name])
 			_pulsar(&"saltar", _entre(3.0, 3.1) or _entre(3.45, 3.55) or _entre(7.0, 7.1) or _entre(7.45, 8.5))
+		"trepar":
+			for k in 4:
+				if _entre(2.0 + k * 3.0, 2.05 + k * 3.0) and _yo.fase != Personaje.Fase.SUBIENDO and not _yo.en_bordillo():
+					_trepar(&"colgar" if k % 2 else &"encaramarse")
+			_pulsar(&"saltar", _entre(5.8, 5.9) or _entre(11.8, 11.9))
 		"combo":
 			var otro := _a_quien()
 			if otro and (_entre(2.0, 2.05) or _entre(7.0, 7.05)):
