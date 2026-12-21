@@ -550,9 +550,9 @@ func _efecto_ritual(a: Personaje) -> Node3D:
 	chispas.initial_velocity_max = 0.9
 	chispas.emitting = true
 	raiz.add_child(chispas)
-	var fuera := _aro_suelo(raiz, 1.1, Color(ORO, 0.55))
+	var fuera := _aro_suelo(raiz, 1.1, Color(0.95, 0.62, 0.05, 0.9))
 	fuera.name = "Aro"
-	var lleno := _aro_suelo(raiz, 1.1, Color(1.0, 0.95, 0.7, 0.9))       # se cierra hasta el de fuera: lo que falta
+	var lleno := _aro_suelo(raiz, 1.1, Color(1.0, 0.80, 0.25, 0.95))     # crece hasta el de fuera: lo que falta
 	lleno.name = "Cuenta"
 	lleno.scale = Vector3.ONE * 0.05
 	lleno.create_tween().tween_property(lleno, "scale", Vector3.ONE, REVIVIR_S)
@@ -566,9 +566,10 @@ func _aro_suelo(en: Node3D, radio: float, color: Color) -> MeshInstance3D:
 	anillo.mesh = plano
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA          # mezcla normal: sumado, sobre la nieve no se vería
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = false
+	m.render_priority = 1
 	m.albedo_texture = Efectos.textura_aro()
 	m.albedo_color = color
 	anillo.material_override = m
