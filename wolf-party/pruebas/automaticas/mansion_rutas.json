@@ -1,0 +1,1366 @@
+{
+ "saltos": [
+  {
+   "ruta": "espiral del árbol",
+   "desde": [
+    4.4,
+    0,
+    5.4
+   ],
+   "hasta": [
+    1.5,
+    0.5,
+    5.0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral del árbol",
+   "desde": [
+    1.9,
+    0.5,
+    5.0
+   ],
+   "hasta": [
+    -1.0911481154043465,
+    1.1400563499208678,
+    4.879487246653028
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral del árbol, hueco de 1.4 m",
+   "desde": [
+    -4.532765849298862,
+    2.2022375464339334,
+    -1.4904184875370112
+   ],
+   "hasta": [
+    -2.0946810629766492,
+    2.703019854704136,
+    -4.15970570591873
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral del árbol, hueco de 1.6 m",
+   "desde": [
+    -3.8178877702313705,
+    6.113835041057707,
+    -0.6900530874562887
+   ],
+   "hasta": [
+    -1.326097046039846,
+    6.768636493177246,
+    -3.4868102010398525
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral del árbol, hueco de 1.8 m",
+   "desde": [
+    3.4327016974040685,
+    8.04196601652584,
+    0.2266122572563779
+   ],
+   "hasta": [
+    0.8881380416021007,
+    8.824440738294195,
+    3.1385435587838573
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "tabla escondidiza de 10.7",
+   "desde": [
+    -3.2342022351384636,
+    10.138447824191301,
+    -0.7146548764911199
+   ],
+   "hasta": "Tabla11",
+   "quien": "todos"
+  },
+  {
+   "ruta": "tabla escondidiza de 10.7",
+   "desde": "Tabla11",
+   "hasta": [
+    1.0678494025101994,
+    11.23909008877635,
+    -2.7083831487568033
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "tabla escondidiza de 12.5",
+   "desde": [
+    2.8094596534618272,
+    11.817110299756195,
+    -0.8300707283304748
+   ],
+   "hasta": "Tabla12",
+   "quien": "todos"
+  },
+  {
+   "ruta": "tabla escondidiza de 12.5",
+   "desde": "Tabla12",
+   "hasta": [
+    -0.6025788639492563,
+    13.15662471177289,
+    2.3996363152206404
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "descansillo a espiral",
+   "desde": [
+    -8.6,
+    5,
+    0
+   ],
+   "hasta": [
+    -3.9056994818652853,
+    6.0,
+    1.1957755922244494e-15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral a descansillo",
+   "desde": [
+    -3.5056994818652853,
+    6.0,
+    1.1957755922244494e-15
+   ],
+   "hasta": [
+    -7.6,
+    5,
+    0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "descansillo a espiral",
+   "desde": [
+    8.6,
+    5,
+    0
+   ],
+   "hasta": [
+    4.3616580310880835,
+    4.0,
+    -8.012235820121052e-16
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "espiral a descansillo",
+   "desde": [
+    3.9616580310880836,
+    4.0,
+    -8.012235820121052e-16
+   ],
+   "hasta": [
+    7.6,
+    5,
+    0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Norte1",
+   "desde": [
+    0.0,
+    5.0,
+    -10.4
+   ],
+   "hasta": "Norte1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Norte1",
+   "desde": "Norte1",
+   "hasta": [
+    -1.3511724839919036e-15,
+    7.0,
+    -3.6777202072538864
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Norte1, de vuelta",
+   "desde": [
+    0.0,
+    7.0,
+    -3.2777202072538865
+   ],
+   "hasta": "Norte1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Norte1, de vuelta",
+   "desde": "Norte1",
+   "hasta": [
+    0.0,
+    5.0,
+    -9.8
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Oeste2",
+   "desde": [
+    -10.4,
+    10.0,
+    0.0
+   ],
+   "hasta": "Oeste2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Oeste2",
+   "desde": "Oeste2",
+   "hasta": [
+    -2.9937823834196893,
+    10.0,
+    1.6498467059393955e-15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Oeste2, de vuelta",
+   "desde": [
+    -2.5937823834196894,
+    10.0,
+    0.0
+   ],
+   "hasta": "Oeste2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Oeste2, de vuelta",
+   "desde": "Oeste2",
+   "hasta": [
+    -9.8,
+    10.0,
+    0.0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Este2",
+   "desde": [
+    10.4,
+    10.0,
+    0.0
+   ],
+   "hasta": "Este2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Este2",
+   "desde": "Este2",
+   "hasta": [
+    3.449740932642488,
+    8.0,
+    -1.4786499668668796e-15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Este2, de vuelta",
+   "desde": [
+    3.049740932642488,
+    8.0,
+    0.0
+   ],
+   "hasta": "Este2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "columpio Este2, de vuelta",
+   "desde": "Este2",
+   "hasta": [
+    9.8,
+    10.0,
+    0.0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático",
+   "desde": [
+    -10.4,
+    15.0,
+    0
+   ],
+   "hasta": "PuenteO1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático",
+   "desde": "PuenteO1",
+   "hasta": "PuenteO2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático",
+   "desde": "PuenteO2",
+   "hasta": [
+    -2.081865284974093,
+    14.000000000000002,
+    -2.0409283602989965e-15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático, de vuelta",
+   "desde": [
+    -1.681865284974093,
+    14.0,
+    -2.0409283602989965e-15
+   ],
+   "hasta": "PuenteO2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático, de vuelta",
+   "desde": "PuenteO2",
+   "hasta": "PuenteO1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente oeste del ático, de vuelta",
+   "desde": "PuenteO1",
+   "hasta": [
+    -9.8,
+    15.0,
+    0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático",
+   "desde": [
+    10.4,
+    15.0,
+    0
+   ],
+   "hasta": "PuenteE1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático",
+   "desde": "PuenteE1",
+   "hasta": "PuenteE2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático",
+   "desde": "PuenteE2",
+   "hasta": [
+    1.8405540409767525,
+    15.0,
+    -0.22193278636257338
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático, de vuelta",
+   "desde": [
+    1.4405540409767523,
+    15.0,
+    -0.22193278636257338
+   ],
+   "hasta": "PuenteE2",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático, de vuelta",
+   "desde": "PuenteE2",
+   "hasta": "PuenteE1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "puente este del ático, de vuelta",
+   "desde": "PuenteE1",
+   "hasta": [
+    9.8,
+    15.0,
+    0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "de la galería sur a la espiral",
+   "desde": [
+    0,
+    5.0,
+    11.4
+   ],
+   "hasta": [
+    1.0124592915645165e-15,
+    5.0,
+    4.133678756476684
+   ],
+   "quien": "elfo"
+  },
+  {
+   "ruta": "de la galería sur a la espiral",
+   "desde": [
+    0,
+    10.0,
+    11.4
+   ],
+   "hasta": [
+    1.5782080408493768e-15,
+    9.0,
+    3.2217616580310886
+   ],
+   "quien": "elfo"
+  },
+  {
+   "ruta": "atajo de Cuarto de Calderas",
+   "desde": [
+    -18.6,
+    -5.0,
+    6.999999999999999
+   ],
+   "hasta": [
+    -21.4,
+    -3.9,
+    6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Calderas",
+   "desde": [
+    -21.4,
+    -3.9,
+    6.6
+   ],
+   "hasta": [
+    -21.4,
+    -2.8,
+    8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Calderas",
+   "desde": [
+    -21.4,
+    -2.8,
+    8.2
+   ],
+   "hasta": [
+    -21.4,
+    -1.6,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Calderas",
+   "desde": [
+    -21.8,
+    -1.6,
+    10.2
+   ],
+   "hasta": [
+    -18.8,
+    0.0,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Armería",
+   "desde": [
+    18.6,
+    -5.0,
+    -6.999999999999999
+   ],
+   "hasta": [
+    21.4,
+    -3.9,
+    -6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Armería",
+   "desde": [
+    21.4,
+    -3.9,
+    -6.6
+   ],
+   "hasta": [
+    21.4,
+    -2.8,
+    -8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Armería",
+   "desde": [
+    21.4,
+    -2.8,
+    -8.2
+   ],
+   "hasta": [
+    21.4,
+    -1.6,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Armería",
+   "desde": [
+    21.8,
+    -1.6,
+    -10.2
+   ],
+   "hasta": [
+    18.8,
+    0.0,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Gran Biblioteca",
+   "desde": [
+    -18.6,
+    0.0,
+    -6.999999999999999
+   ],
+   "hasta": [
+    -21.4,
+    1.1,
+    -6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Gran Biblioteca",
+   "desde": [
+    -21.4,
+    1.1,
+    -6.6
+   ],
+   "hasta": [
+    -21.4,
+    2.2,
+    -8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Gran Biblioteca",
+   "desde": [
+    -21.4,
+    2.2,
+    -8.2
+   ],
+   "hasta": [
+    -21.4,
+    3.4,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Gran Biblioteca",
+   "desde": [
+    -21.8,
+    3.4,
+    -10.2
+   ],
+   "hasta": [
+    -18.8,
+    5.0,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Salón de Estar",
+   "desde": [
+    18.6,
+    0.0,
+    6.999999999999999
+   ],
+   "hasta": [
+    21.4,
+    1.1,
+    6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Salón de Estar",
+   "desde": [
+    21.4,
+    1.1,
+    6.6
+   ],
+   "hasta": [
+    21.4,
+    2.2,
+    8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Salón de Estar",
+   "desde": [
+    21.4,
+    2.2,
+    8.2
+   ],
+   "hasta": [
+    21.4,
+    3.4,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Salón de Estar",
+   "desde": [
+    21.8,
+    3.4,
+    10.2
+   ],
+   "hasta": [
+    18.8,
+    5.0,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Dormitorio Principal",
+   "desde": [
+    18.6,
+    5.0,
+    -6.999999999999999
+   ],
+   "hasta": [
+    21.4,
+    6.1,
+    -6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Dormitorio Principal",
+   "desde": [
+    21.4,
+    6.1,
+    -6.6
+   ],
+   "hasta": [
+    21.4,
+    7.2,
+    -8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Dormitorio Principal",
+   "desde": [
+    21.4,
+    7.2,
+    -8.2
+   ],
+   "hasta": [
+    21.4,
+    8.4,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Dormitorio Principal",
+   "desde": [
+    21.8,
+    8.4,
+    -10.2
+   ],
+   "hasta": [
+    18.8,
+    10.0,
+    -10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Niños",
+   "desde": [
+    -18.6,
+    10.0,
+    6.999999999999999
+   ],
+   "hasta": [
+    -21.4,
+    11.1,
+    6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Niños",
+   "desde": [
+    -21.4,
+    11.1,
+    6.6
+   ],
+   "hasta": [
+    -21.4,
+    12.2,
+    8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Niños",
+   "desde": [
+    -21.4,
+    12.2,
+    8.2
+   ],
+   "hasta": [
+    -21.4,
+    13.4,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Cuarto de Niños",
+   "desde": [
+    -21.8,
+    13.4,
+    10.2
+   ],
+   "hasta": [
+    -18.8,
+    15.0,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Estudio",
+   "desde": [
+    18.6,
+    10.0,
+    6.999999999999999
+   ],
+   "hasta": [
+    21.4,
+    11.1,
+    6.999999999999999
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Estudio",
+   "desde": [
+    21.4,
+    11.1,
+    6.6
+   ],
+   "hasta": [
+    21.4,
+    12.2,
+    8.6
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Estudio",
+   "desde": [
+    21.4,
+    12.2,
+    8.2
+   ],
+   "hasta": [
+    21.4,
+    13.4,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "atajo de Estudio",
+   "desde": [
+    21.8,
+    13.4,
+    10.2
+   ],
+   "hasta": [
+    18.8,
+    15.0,
+    10.2
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Camerino Secreto",
+   "desde": [
+    -17.55,
+    -5.0,
+    7.9
+   ],
+   "hasta": [
+    -17.55,
+    -3.775,
+    5.3
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Camerino Secreto",
+   "desde": [
+    -17.55,
+    -3.775,
+    5.6
+   ],
+   "hasta": [
+    -17.55,
+    -2.55,
+    3.15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Vestidor Secreto",
+   "desde": [
+    17.55,
+    0.0,
+    -7.9
+   ],
+   "hasta": [
+    17.55,
+    1.225,
+    -5.3
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Vestidor Secreto",
+   "desde": [
+    17.55,
+    1.225,
+    -5.6
+   ],
+   "hasta": [
+    17.55,
+    2.45,
+    -3.15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Escondite de Invitados",
+   "desde": [
+    -17.55,
+    5.0,
+    -7.9
+   ],
+   "hasta": [
+    -17.55,
+    6.225,
+    -5.3
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "subida al Escondite de Invitados",
+   "desde": [
+    -17.55,
+    6.225,
+    -5.6
+   ],
+   "hasta": [
+    -17.55,
+    7.45,
+    -3.15
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "altillo de la biblioteca",
+   "desde": [
+    -16.2,
+    0.0,
+    -9.6
+   ],
+   "hasta": [
+    -13.3,
+    1.2,
+    -9.0
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "altillo de la biblioteca",
+   "desde": [
+    -13.3,
+    1.2,
+    -8.3
+   ],
+   "hasta": [
+    -13.3,
+    2.5,
+    -11
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": [
+    -21.4,
+    15.0,
+    4.8
+   ],
+   "hasta": [
+    -21.4,
+    16.2,
+    1.7
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": [
+    -21.9,
+    16.2,
+    1.7
+   ],
+   "hasta": "Noria1",
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": "Noria1",
+   "hasta": [
+    -13.4,
+    19.8,
+    1.7
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": [
+    -13.4,
+    19.8,
+    1.2
+   ],
+   "hasta": "Engranaje",
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": "Engranaje",
+   "hasta": "Pendulo",
+   "quien": "todos"
+  },
+  {
+   "ruta": "engranajes de la torre",
+   "desde": "Pendulo",
+   "hasta": [
+    -18.0,
+    21.0,
+    7.4
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "estrella del observatorio",
+   "desde": [
+    14.6,
+    15.0,
+    8.2
+   ],
+   "hasta": [
+    14.6,
+    16.2,
+    10.8
+   ],
+   "quien": "todos"
+  },
+  {
+   "ruta": "estrella del observatorio",
+   "desde": [
+    14.2,
+    16.2,
+    10.8
+   ],
+   "hasta": [
+    17.0,
+    17.4,
+    10.8
+   ],
+   "quien": "todos"
+  }
+ ],
+ "cornisas": [
+  {
+   "nombre": "Camerino Secreto",
+   "salto": [
+    -17.55,
+    -2.55,
+    2.15
+   ],
+   "baja": [
+    -12.95,
+    0.0,
+    3.15
+   ],
+   "cara": [
+    0,
+    0,
+    -1
+   ],
+   "fin": [
+    -12.95,
+    0.0,
+    2.15
+   ],
+   "arriba": [
+    -12.95,
+    0.0,
+    1
+   ],
+   "dentro": [
+    -17.5,
+    0.0,
+    1
+   ],
+   "debajo": [
+    [
+     -12.95,
+     -4.4,
+     3.15
+    ],
+    [
+     -12.95,
+     -5.0,
+     4.35
+    ]
+   ]
+  },
+  {
+   "nombre": "Vestidor Secreto",
+   "salto": [
+    17.55,
+    2.45,
+    -2.15
+   ],
+   "baja": [
+    12.95,
+    5.0,
+    -3.15
+   ],
+   "cara": [
+    0,
+    0,
+    1
+   ],
+   "fin": [
+    12.95,
+    5.0,
+    -2.15
+   ],
+   "arriba": [
+    12.95,
+    5.0,
+    -1
+   ],
+   "dentro": [
+    17.5,
+    5.0,
+    -1
+   ],
+   "debajo": [
+    [
+     12.95,
+     0.6,
+     -3.15
+    ],
+    [
+     12.95,
+     0.0,
+     -4.35
+    ]
+   ]
+  },
+  {
+   "nombre": "Escondite de Invitados",
+   "salto": [
+    -17.55,
+    7.45,
+    -2.15
+   ],
+   "baja": [
+    -12.95,
+    10.0,
+    -3.15
+   ],
+   "cara": [
+    0,
+    0,
+    1
+   ],
+   "fin": [
+    -12.95,
+    10.0,
+    -2.15
+   ],
+   "arriba": [
+    -12.95,
+    10.0,
+    -1
+   ],
+   "dentro": [
+    -17.5,
+    10.0,
+    -1
+   ],
+   "debajo": [
+    [
+     -12.95,
+     5.6,
+     -3.15
+    ],
+    [
+     -12.95,
+     5.0,
+     -4.35
+    ]
+   ]
+  },
+  {
+   "nombre": "Mirador de la Fachada",
+   "salto": [
+    -4.65,
+    14.5,
+    11.51
+   ],
+   "baja": [
+    1.9,
+    12.65,
+    10.8
+   ],
+   "cara": [
+    0,
+    0,
+    1
+   ],
+   "fin": [
+    0,
+    17.05,
+    11.51
+   ],
+   "arriba": [
+    0,
+    17.05,
+    12.6
+   ],
+   "dentro": [
+    1.2,
+    17.05,
+    13.2
+   ],
+   "debajo": [
+    [
+     0,
+     10,
+     10.6
+    ],
+    [
+     1.6,
+     12.65,
+     10.8
+    ]
+   ]
+  }
+ ],
+ "salas": [
+  {
+   "nombre": "01. Bodega",
+   "sitio": [
+    -14.2,
+    -5.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "02. Cuarto de Calderas",
+   "sitio": [
+    -14.2,
+    -5.0,
+    6
+   ]
+  },
+  {
+   "nombre": "05. Comedor Principal",
+   "sitio": [
+    14.2,
+    -5.0,
+    6
+   ]
+  },
+  {
+   "nombre": "06. Armería",
+   "sitio": [
+    14.2,
+    -5.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "07. Gran Biblioteca",
+   "sitio": [
+    -14.2,
+    0.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "08. Sala de Música",
+   "sitio": [
+    -14.2,
+    0.0,
+    6
+   ]
+  },
+  {
+   "nombre": "09. Salón de Estar",
+   "sitio": [
+    14.2,
+    0.0,
+    6
+   ]
+  },
+  {
+   "nombre": "10. Invernadero",
+   "sitio": [
+    14.2,
+    0.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "21. Dormitorio Azul",
+   "sitio": [
+    -14.2,
+    5.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "12. Sala de Juegos",
+   "sitio": [
+    -14.2,
+    5.0,
+    6
+   ]
+  },
+  {
+   "nombre": "13. Galería de Arte",
+   "sitio": [
+    14.2,
+    5.0,
+    6
+   ]
+  },
+  {
+   "nombre": "14. Dormitorio Principal",
+   "sitio": [
+    14.2,
+    5.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "15. Cuarto de Invitados",
+   "sitio": [
+    -14.2,
+    10.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "16. Cuarto de Niños",
+   "sitio": [
+    -14.2,
+    10.0,
+    6
+   ]
+  },
+  {
+   "nombre": "17. Estudio",
+   "sitio": [
+    14.2,
+    10.0,
+    6
+   ]
+  },
+  {
+   "nombre": "18. Taller de Invenciones",
+   "sitio": [
+    14.2,
+    10.0,
+    -6
+   ]
+  },
+  {
+   "nombre": "19. Torre del Reloj",
+   "sitio": [
+    -14.2,
+    15.0,
+    6
+   ]
+  },
+  {
+   "nombre": "20. Observatorio y Ático",
+   "sitio": [
+    14.2,
+    15.0,
+    6
+   ]
+  },
+  {
+   "nombre": "03. Mazmorra",
+   "sitio": [
+    -5.5,
+    -5.0,
+    0.0
+   ]
+  },
+  {
+   "nombre": "04. Gran Cocina",
+   "sitio": [
+    6.5,
+    -5.0,
+    0.0
+   ]
+  },
+  {
+   "nombre": "11. Gran Atrio Central",
+   "sitio": [
+    0.0,
+    0.0,
+    8.0
+   ]
+  }
+ ]
+}

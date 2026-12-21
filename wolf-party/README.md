@@ -44,8 +44,8 @@ Android, Android Studio: en *Configuración del editor → Exportar → Android*
 ellas el juego va igual, en silencio). Al arrancar sale un error de autoload por el complemento: no afecta.
 
 ## Estructura
-- `mapas/pueblo/`: el mapa. `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
-- `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`).
+- `mapas/pueblo/`: el mapa. `mapas/mansion/`: el segundo, en bloques grises (ver [La mansión](#la-mansión)). `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
+- `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`) y las plataformas que se mueven (`plataforma/`, ver [La mansión](#la-mansión)).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
   que patinen los pies), `mareo.gd` (la animación de aturdido), `ficha_personaje.gd`, `selector.gd`, `camara_tercera_persona.gd`, `interactuable.gd` (lo que se apunta y se usa con E / X), `marcador.gd`
@@ -210,6 +210,26 @@ la dejan para la cápsula del elfo (0,48 m) y no la de Cupido (0,54). Lo marca `
 del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a generar el mapa. Los regalos fijos (0,8, 1,2 y 1,75 m), los tejados y los
 aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
+## La mansión
+El segundo mapa, a medio hacer: 21 salas en cinco pisos alrededor de un atrio con el árbol, **en bloques grises** y sin red. Se
+prueba abriendo `mapas/mansion/mansion.tscn` y ejecutando esa escena (F6); todavía no sale en ningún menú. La genera
+`lobo-characters/mapa/mansion` (leer su `NOTAS.md`): **`mansion.tscn` se reescribe al volver a generarla**.
+- **A toda sala se llega andando**, por las escaleras del atrio y las dos de atrás (azules). Los bots no trepan.
+- **Plataformeo** (naranja): la espiral del árbol hasta el ático, siete trampillas para subir de una sala a la de encima y el altillo de
+  la biblioteca. El salto de la galería sur a la espiral (turquesa) es del elfo.
+- **Plataformas que se mueven** (rojo, nodo `Moviles`): tres columpios de las galerías a la espiral, los puentes del ático, dos tablas de
+  la espiral que se esconden en el árbol (tiemblan antes) y, en la torre, la noria, el engranaje y el péndulo que llevan a la campana.
+  `objetos/plataforma/plataforma_movil.gd` dice dónde está cada una según la hora de un reloj común (`mecanismos.gd`); en red lo pone en
+  hora el servidor, sin tirones (falta probarlo entre dos equipos). **Se choca con ellas por todos lados y uno se agarra a sus cantos**; a
+  quien está en el suelo y le baja una encima, `mecanismos.gd` lo saca de debajo sin hacerle daño. De lo que cuelgan también es
+  sólido: las vigas se pisan (a la del norte se entra desde la galería) y las cuerdas chocan, menos con la cámara (grupo `cuerdas`).
+- **Cornisas** (rosa): cuatro sitios a los que solo se llega colgado, saltando a la cornisa, yendo de lado unos 4,6 m (de 6 a 10 s) y
+  subiendo donde se abre la pared. Tres son cuartos secretos entre dos pisos: el Camerino (de Calderas a la Sala de Música), el Vestidor
+  (del Invernadero al Dormitorio Principal) y el Escondite (del Dormitorio Azul al Cuarto de Invitados). El cuarto es el Mirador de la
+  Fachada, desde la pasarela del ático. En cada uno hay una marca `Premio...` (nodo `Marcas`), aún sin nada que recoger.
+- **Camas**: 21.
+- **Medidas**: pisos de 5 m, así que caer al atrio desde el primero casi no duele, desde el segundo quita un 73 % y desde el ático mata.
+
 ## La escoba
 Instancias de `objetos/escoba/escoba.tscn` puestas en el mapa (el nodo va a ras de suelo). Solo la monta quien tenga la
 habilidad `escoba`: apuntándola a menos de 3,5 m y con E / X, parado en el suelo.
@@ -283,6 +303,12 @@ ni pidiendo ir hacia atrás. Según lo alto que les quede el canto sobre los pie
   `Personaje` cuenta como suelo hasta 48° (`PENDIENTE_MAX`; los tejados del pueblo tienen de 44 a 46°). El alero de las casas
   está a unos 2,6-2,8 m: llegan todos con un salto, menos Cupido, que necesita el aletazo. No valen los personajes, las cajas y regalos sueltos (`RigidBody3D`) ni lo del grupo `sin_agarre` (puertas, rejas,
   campanas).
+- **Cornisas** (grupo `cornisa`): de estas se cuelga uno aunque encima no quepa de pie, y se va de lado hasta donde haya sitio para
+  subir; mientras no lo hay, el aviso dice «A / D: ir de lado». Su cara tiene que bajar al menos 0,75 m, con 0,3 m libres encima para
+  las manos. Las usa la mansión.
+- **Plataformas que se mueven** (grupo `plataformas_moviles`): valen como los demás cantos. El canto apunta de cuál es (`"movil"`) y el
+  cuerpo va con ella, colgado y subiendo. Si lo lleva contra una pared o un suelo, o le da otra plataforma, se suelta. La física las ve un
+  paso por detrás del nodo (`Bordillos.como_la_ve_la_fisica`).
 - **Código**: la parte «bordillos» de `comun/personaje.gd` (fases `COLGADO` y `SUBIENDO`) y `comun/bordillos.gd` (los rayos y la
   cápsula). Subiendo, el cuerpo sigue lo que avanza el hueso `Root` de la animación, que el `AnimationTree` no le aplica al modelo
   (`root_motion_track`); mientras está en el canto, el árbol avanza a mano (`advance`) en el mismo paso de física, para que con
@@ -764,6 +790,12 @@ Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al
 
 La segunda graba lo que hace el lobo fotograma a fotograma ante la misma partitura: se compara el JSON de antes y de
 después de un cambio.
+
+```bash
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=malla,andar quien=lobo   # la mansión: a toda sala se llega sin saltar
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=moviles quien=bruja      # también agarres (a las móviles, y choques con ellas), cornisas, saltos, camas, mono (corre al azar) y reloj; con parte=1/3 se reparten entre procesos
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=fotos /ruta/para/fotos
+```
 
 ## La bruja
 Modelo, física de la ropa y animaciones vienen del repo `lobo-characters` (`bruja/export`); `montaje.gd`, `control.gd`,

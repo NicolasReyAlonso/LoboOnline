@@ -392,7 +392,7 @@ func aviso() -> String:
 	if cama:
 		return "Descansando: muévete para levantarte"
 	if fase == Fase.COLGADO:
-		return "Espacio / A: subir     Ctrl / B: soltarse"
+		return ("Espacio / A: subir" if _canto.get("de_pie", true) else "A / D: ir de lado") + "     Ctrl / B: soltarse"
 	return apuntado.texto_de_uso(self) if apuntado else ""
 
 
@@ -1205,6 +1205,7 @@ const SUBIR_ACABA := 0.6                 ## si le dan subiendo después de esta 
 
 var _trepar := {}                        # _datos_trepar()
 var _canto := {}                         # el canto en el que está (lo que dio Bordillos.buscar)
+var _canto_en := Transform3D.IDENTITY     # si el canto es de una plataforma que se mueve, dónde estaba ella al apuntarlo
 var _trepa_anim: StringName = &""        # SUBIENDO: "subir" o "encaramarse" (en una copia puede llegar un poco después que la fase)
 var _trepa_t := 0.0                      # s desde que se agarró, o desde que empezó a subir
 var _trepa_desde := Vector3.ZERO         # SUBIENDO: dónde empezó
@@ -1271,6 +1272,7 @@ func _buscar_bordillo() -> void:
 	var c := Bordillos.buscar(self, _trepar, frente)
 	if c.is_empty():
 		return
+	_apuntar_canto(c)
 	match c.tipo:
 		&"saltito":
 			if not _saltito_usado:
@@ -1284,6 +1286,33 @@ func _buscar_bordillo() -> void:
 			_agarrarse(c)
 		&"encaramarse":
 			_empezar_subida(c, &"encaramarse")
+
+
+# Un canto recién buscado, si es de una plataforma que se mueve: la física la ve donde estaba en el paso anterior; se pasa a
+# donde está ya el nodo (que es donde se dibuja) y se apunta dónde está, para ir con ella (_ir_con_el_canto)
+func _apuntar_canto(c: Dictionary) -> void:
+	if c.has("movil"):
+		_canto_en = Bordillos.como_la_ve_la_fisica(c.movil)
+		_mover_canto(c)
+
+
+# lleva el canto "c" a donde está ahora su plataforma. Devuelve lo que se ha movido
+func _mover_canto(c: Dictionary) -> Transform3D:
+	var ahora: Transform3D = (c.movil as Node3D).global_transform
+	var paso := ahora * _canto_en.affine_inverse()
+	_canto_en = ahora
+	for k: String in ["borde", "colgado", "arriba"]:
+		if c.has(k):
+			c[k] = paso * (c[k] as Vector3)
+	c.normal = paso.basis * (c.normal as Vector3)
+	return paso
+
+
+# colgado de una plataforma que se mueve, o subiéndose a ella: el cuerpo va con ella
+func _ir_con_el_canto() -> void:
+	var paso := _mover_canto(_canto)
+	global_position = paso * global_position
+	_trepa_desde = paso * _trepa_desde
 
 
 func _agarrarse(c: Dictionary) -> void:
@@ -1329,9 +1358,13 @@ func _seguir_desfase(delta: float, encima := 0.0) -> void:
 func _en_bordillo(delta: float) -> void:
 	_trepa_t += delta
 	velocity = Vector3.ZERO
+	var movil: Variant = _canto.get("movil")
+	if movil != null and is_instance_valid(movil) and (movil as Node).is_inside_tree():
+		_ir_con_el_canto()
 	var n: Vector3 = _canto.normal
 	modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(-n.x, -n.z), 1.0 - exp(-14.0 * delta))
-	if not Bordillos.sigue(self, _canto):
+	if not (is_instance_valid(movil) if movil != null else Bordillos.sigue(self, _canto)) \
+			or fase == Fase.COLGADO and Bordillos.hay_moviles(self) and Bordillos.se_da_un_golpe(self, _canto):
 		_soltarse()
 		return
 	if fase == Fase.SUBIENDO:
@@ -1352,7 +1385,7 @@ func _en_bordillo(delta: float) -> void:
 	_empuja_t = _empuja_t + delta if hacia > 0.5 and quieto_colgado else 0.0
 	if controlable and (tecla(&"descender") or hacia < -0.5):
 		_soltarse()
-	elif controlable and (tecla_recien(&"saltar") or _empuja_t >= EMPUJA_S) and Bordillos.cabe(self, _canto.arriba):
+	elif controlable and (tecla_recien(&"saltar") or _empuja_t >= EMPUJA_S) and Bordillos.se_sube(self, _canto):
 		_empezar_subida(_canto, &"subir")
 	else:
 		var movio := false
@@ -1394,9 +1427,13 @@ func _desplazarse_colgado(paso: float) -> bool:
 		return false
 	var antes := global_position
 	var n: Vector3 = _canto.normal
-	global_position = antes + Vector3.UP.cross(n) * paso
-	var c := Bordillos.buscar(self, _trepar, -n)
+	var movil: AnimatableBody3D = _canto.get("movil")
+	var fisica := Bordillos.como_la_ve_la_fisica(movil) * movil.global_transform.affine_inverse() if movil else Transform3D.IDENTITY
+	global_position = fisica * (antes + Vector3.UP.cross(n) * paso)
+	var c := Bordillos.buscar(self, _trepar, fisica.basis * -n)
 	global_position = antes
+	if not c.is_empty():
+		_apuntar_canto(c)
 	if c.is_empty() or c.tipo != &"colgar" or (c.normal as Vector3).dot(n) < 0.9 \
 			or absf((c.colgado as Vector3).y - antes.y) > LATERAL_ALTURA_MAX:
 		return false

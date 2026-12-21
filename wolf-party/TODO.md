@@ -41,6 +41,19 @@
 - [ ] Campos de texto con mando (nombre, código de sala, IP, servidor): no se pueden rellenar sin teclado; haría falta un teclado
   en pantalla.
 
+## La mansión
+- [x] Bloques grises: 21 salas, escaleras, espiral, atajos y camas, probados con los 10 personajes (`prueba_mansion`; ver «La mansión» en
+  el README). Pendiente: jugarla con gente y ajustar las medidas en `plano.py`.
+- [ ] Red: elegir mapa en la sala (`Red.PARTIDA` y `menu_principal.gd` apuntan siempre al pueblo), entradas propias
+  (`partida_red.gd` gira las suyas alrededor del centro, y aquí caerían en los muros), minimapa por pisos, malla de los bots, ciclo
+  de día, y campana, estrella y árbol de los adornos (`objetivos.gd` los busca por los nombres del pueblo).
+- [x] Cornisas: tres cuartos secretos y el mirador, a los que solo se llega colgado y yendo de lado, probados con los 10 personajes.
+  Pendiente: decidir qué premio hay en cada uno (nodo `Marcas`) y si se tarda demasiado en cruzarlas (Cupido, 10 s).
+- [x] Plataformas que se mueven (`objetos/plataforma`): columpios, puentes del ático, tablas escondidizas, noria, engranaje y péndulo.
+  Se choca con ellas, uno se agarra a sus cantos y sus vigas y cuerdas son sólidas; probadas con los 10 personajes. Pendiente: verlas entre dos equipos (el reloj ya lo manda el servidor; si lo
+  pone en hora de golpe, sale lanzado quien esté encima de una) y ajustar los tiempos jugando.
+- [ ] Puertas, y el arte sala a sala con el exterior.
+
 ## Personajes
 - [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el
   cuerpo al caer derribado (ver «Sonido» en el README, prueba `prueba_sonido`). Pendiente: oírlo y ajustar; el elfo

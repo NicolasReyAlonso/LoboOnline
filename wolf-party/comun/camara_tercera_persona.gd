@@ -91,6 +91,8 @@ func _atravesar_personajes() -> void:
 	_mirar_personajes = 0.2
 	for p: Node in get_tree().get_nodes_in_group(&"personajes"):
 		_brazo.add_excluded_object((p as CollisionObject3D).get_rid())
+	for c: Node in get_tree().get_nodes_in_group(&"cuerdas"):          # tan finas que solo harían que diera saltos
+		_brazo.add_excluded_object((c as CollisionObject3D).get_rid())
 
 
 ## Se pone detrás de un personaje que mira hacia "giro" (rad) y vuelve a coger el ratón.
