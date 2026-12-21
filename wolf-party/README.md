@@ -106,16 +106,27 @@ las mismas texturas. Los objetos sueltos que son de alguien (escoba, azada, poci
   puede llamar como un uniform, aunque esté en otro archivo; Godot usa el uniform sin avisar.
 - `Toon.activo = false`, antes de cargar los personajes, los deja como estaban.
 
+## Opciones
+`interfaz/opciones.gd` (`Opciones.abrir(nodo)`, o `Opciones.abrir(nodo, &"graficos")`): el botón «Opciones» del menú principal, del de
+elegir personaje y del de la partida en red. Dos pestañas (LB / RB o Re Pág / Av Pág): **Sonido** (ver «Sonido») y **Gráficos**:
+calidad (aquí abajo), pantalla, resolución y contador de fps. Todo se aplica al momento.
+- **Pantalla**: ventana, ventana sin bordes (ocupa la pantalla entera) o pantalla completa. No sale en el móvil ni en la web.
+- **Resolución**: en ventana, el tamaño de la ventana (los que caben en la pantalla). Con la pantalla entera, a la que se pinta el
+  3D (se multiplica con la de la calidad); la interfaz va siempre a la nativa y no se cambia la del monitor.
+- Lo lleva `Graficos` y se guarda en `user://graficos.cfg`; se pone solo al arrancar. Si no se ha elegido nada, la ventana no se toca.
+  En las pruebas (escenas de `res://pruebas/` o `--wp-prueba...`) tampoco, ni con el juego metido en el editor.
+- **Pestaña o fila nueva**: `PESTANAS`, y `_barra()` o `_lista()`. Prueba: `pruebas/automaticas/prueba_opciones.tscn`.
+
 ## Gráficos (móvil)
 `comun/graficos.gd` (autoload `Graficos`) tiene tres niveles: **Alta** (el juego tal cual, sin tocar nada: es el del
-escritorio), **Media** y **Baja** (para móviles). Se elige en el menú principal (*Gráficos*; se guarda en
-`user://graficos.cfg`). En **Automático**, el escritorio va en Alta y un móvil en Media, con resolución dinámica: el 3D se
+escritorio), **Media** y **Baja** (para móviles). Se elige en «Opciones», pestaña *Gráficos* (en mitad
+de una partida, las luces, el césped y la nieve no cambian hasta la siguiente). En **Automático**, el escritorio va en Alta y un móvil en Media, con resolución dinámica: el 3D se
 pinta entre el 55 % y el 75 % de la pantalla y sube o baja solo según los fps (la interfaz siempre a la nativa).
 Media y Baja: sin MSAA (el proyecto lo tiene en 4x), filtrado anisotrópico y LOD más bajos, sombra del sol en un solo corte
 y más corta, sin glow, y menos césped y nieve. Lo de cada nivel está en `PERFILES`; las luces, el entorno, el césped y la
 nieve se ajustan al entrar en el árbol, sin tocar las escenas.
 Para probarlo en el escritorio: `--wp-movil` (simula un móvil), `--wp-graficos=alta|media|baja` y `--wp-fps` (fps, % de
-resolución del 3D y dibujos por fotograma; también está el botón *FPS* en el menú). Prueba: `pruebas/automaticas/prueba_graficos.tscn`.
+resolución del 3D y dibujos por fotograma; también está en las opciones). Prueba: `pruebas/automaticas/prueba_graficos.tscn`.
 
 ## Controles
 | Acción | Teclado y ratón | Mando Xbox |
@@ -598,8 +609,7 @@ Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
 - **Música** (`comun/sonido/musica.gd`, `Sonidos.musica.poner(sitio)`): en los menús y de día, `Beneath_the_Pine_Boughs` (en
   la partida, más floja); de noche, `Bitter_North`, desde el segundo 10,5 (antes casi no se oye). Se cruzan poco a poco; la
   cambia `Ambiente` con la hora. Qué tema y a cuántos dB va en cada sitio, en `SITIOS`.
-- **Volúmenes** (`interfaz/ajustes_sonido.gd`, `AjustesSonido.abrir(nodo)`): general, música, efectos y ambiente, uno por bus.
-  El botón «Sonido» está en el menú principal, en el de elegir personaje y en el de la partida en red. Se guardan en
+- **Volúmenes** (en las opciones, pestaña *Sonido*): general, música, efectos y ambiente, uno por bus. Se guardan en
   `user://sonido.cfg` (`Sonidos.volumen`, `poner_volumen`, `guardar_volumenes`).
 - **Dónde está**: `sound/efectos/<origen>/<nombre>/NN.ogg`, varias variantes de cada uno, y `sound/efectos/catalogo.json`.
   Los hace `sound/herramientas/hacer_efectos.py` (Python con numpy, scipy y soundfile, y ffmpeg si está); con `--meta <carpeta ogg
@@ -748,6 +758,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio, los controles de volumen en los tres menús y los avisos
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_menus.tscn   # lo que suena en cada menú, y al entrar y salir alguien de la sala
+godot --path . res://pruebas/automaticas/prueba_opciones.tscn -- /ruta/para/fotos   # las opciones: pestañas, listas, cada modo de pantalla y cada resolución
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
 

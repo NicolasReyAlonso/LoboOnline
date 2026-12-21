@@ -1,4 +1,4 @@
-# Prueba de la música (Musica) y de los volúmenes (Sonidos, AjustesSonido): cada sitio con su tema, uno solo a la vez
+# Prueba de la música (Musica) y de los volúmenes (Sonidos, Opciones): cada sitio con su tema, uno solo a la vez
 # después del cambio; las barras se mueven con el teclado, se guardan y se cierran con Esc sin cerrar lo de debajo, en el
 # menú principal, el de elegir personaje y el de la partida en red. Y los avisos (Sonidos.avisar). No toca los volúmenes guardados del jugador.
 #   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- <carpeta de fotos>   # fotos: sin --headless
@@ -90,14 +90,14 @@ func _ready() -> void:
 
 # abre el sonido con su botón, mueve la música con el teclado, se sale con Esc y mira que se ha guardado
 func _barras(menu: Node, donde: String) -> void:
-	var boton: Button = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Sonido")[0]
+	var boton: Button = menu.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Opciones")[0]
 	boton.grab_focus()
 	await _tecla(KEY_ENTER)
-	var a := menu.find_children("*", "AjustesSonido", true, false)
+	var a := menu.find_children("*", "Opciones", true, false)
 	comprobar("%s: el botón abre los volúmenes" % donde, a.size() == 1)
 	if a.is_empty():
 		return
-	var s := a[0] as AjustesSonido
+	var s := a[0] as Opciones
 	for b in Sonidos.BUSES:
 		s.barras[b].value = 1.0
 	await _tecla(KEY_DOWN)

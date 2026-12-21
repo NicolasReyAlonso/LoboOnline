@@ -11,15 +11,16 @@ var puerto := 20000 + OS.get_process_id() % 10000
 func _ready() -> void:
 	Red.opciones["wp-crear"] = ""                  # así no guarda el nombre ni los roles
 	Sonidos.fichero = "user://prueba_foco_sonido.cfg"
+	var arbol := get_tree()                        # al salir de la sala, Red cambia de escena y esta deja el árbol
 	await _menu_principal()
 	await _clasico()
-	await _ajustes_sonido()
+	await _opciones()
 	await _selector()
 	await _sala_red_fuera()
 	await _sala_red_dentro()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Sonidos.fichero))
 	print("FALLOS ", fallos)
-	get_tree().quit()
+	arbol.quit()
 
 
 func _menu_principal() -> void:
@@ -39,10 +40,13 @@ func _clasico() -> void:
 	ServidorLobo.desconectar()
 
 
-func _ajustes_sonido() -> void:
-	var a := AjustesSonido.abrir(self)
+func _opciones() -> void:
+	var a := Opciones.abrir(self)
 	await frames(10)
-	todo_alcanzable("volúmenes", a)
+	todo_alcanzable("opciones: sonido", a)
+	a.poner_pestana(&"graficos")
+	await frames(3)
+	todo_alcanzable("opciones: gráficos", a)
 	a.free()
 
 

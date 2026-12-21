@@ -15,7 +15,7 @@ const AVISO_REPITE_S := 0.3               ## s que tienen que pasar para que se 
 const BUS := &"Efectos"
 const BUS_AMBIENTE := &"Ambiente"         ## el ambiente del mapa (bucle_dia, bucle_noche), para poder bajarlo aparte
 const BUS_MUSICA := &"Musica"
-const BUSES: Array[StringName] = [&"Master", BUS_MUSICA, BUS, BUS_AMBIENTE]   ## los que tienen su volumen (AjustesSonido)
+const BUSES: Array[StringName] = [&"Master", BUS_MUSICA, BUS, BUS_AMBIENTE]   ## los que tienen su volumen (Opciones)
 
 ## Cuánto llega cada familia (por el principio del nombre): metros a los que suena al volumen de la muestra
 ## (unit_size) y hasta dónde se oye (max_distance).

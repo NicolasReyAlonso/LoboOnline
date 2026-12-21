@@ -34,6 +34,8 @@
 - [x] Menús con mando: la cruceta llega a todo en el menú principal, la sala en red, el clásico, el selector y los volúmenes
   (`TemaLobo.vecino` / `unir_fila`, prueba `prueba_foco`); B vuelve atrás en la sala en red; la lista de salas y la de la
   votación conservan el foco al redibujarse. Pendiente: probar la votación con mando en una partida real.
+- [x] Opciones con pestañas (sonido y gráficos: calidad, pantalla, resolución y fps) en los tres menús (ver «Opciones» en el README,
+  prueba `prueba_opciones`). Pendiente: probarlas en Linux, en macOS y con dos monitores.
 - [ ] Revisar los controles del móvil: funcionan, pero son algo toscos.
 - [ ] Campos de texto con mando (nombre, código de sala, IP, servidor): no se pueden rellenar sin teclado; haría falta un teclado
   en pantalla.

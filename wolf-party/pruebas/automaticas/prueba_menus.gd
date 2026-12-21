@@ -39,12 +39,12 @@ func _menu_principal() -> void:
 	suena("al abrirse el menú, nada", [])
 	await tecla(KEY_DOWN)
 	suena("abajo", ["mover"])
-	_boton(menu, "Sonido").grab_focus()
+	_boton(menu, "Opciones").grab_focus()
 	await frames(3)
 	suena("si el foco lo mueve el juego, nada", [])
 	await tecla(KEY_ENTER)
 	suena("abrir los volúmenes", ["aceptar"])
-	var s := menu.find_children("*", "AjustesSonido", true, false)[0] as AjustesSonido
+	var s := menu.find_children("*", "Opciones", true, false)[0] as Opciones
 	await tecla(KEY_LEFT)
 	suena("bajar una barra", ["mover"])
 	await tecla(KEY_ESCAPE)
@@ -58,10 +58,10 @@ func _menu_principal() -> void:
 	var b := _boton(menu, "Wolf Party en red")
 	await raton(b, false)
 	suena("el ratón por encima de un botón", ["mover"])
-	b = _boton(menu, "Sonido")
+	b = _boton(menu, "Opciones")
 	await raton(b, true)
 	suena("un clic", ["mover", "aceptar"])
-	comprobar("ha llegado al botón", menu.find_children("*", "AjustesSonido", true, false).size() == 1)
+	comprobar("ha llegado al botón", menu.find_children("*", "Opciones", true, false).size() == 1)
 	menu.free()
 
 
