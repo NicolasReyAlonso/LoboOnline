@@ -8,6 +8,8 @@
 #   Montaje.ropa(m, "Botas", false)               # quitar o poner una prenda (PRENDAS)
 #   Montaje.arma(m, "Hacha")                      # el arma en la mano: Hacha, Escopeta, Rifle o "" (ninguna)
 #   Montaje.cartuchos(m, true)                    # los cartuchos en la mano (solo al recargar)
+#   Montaje.espalda(m, "Rifle", true)             # la copia del arma colgada a la espalda (ESPALDA), que se ve o no
+#   Montaje.boca(m, "Escopeta")                   # dónde está ahora la boca del cañón (en el mundo), para el tiro
 # La instancia tiene que estar ya en el árbol. El personaje mira a +z.
 extends RefCounted
 
@@ -28,6 +30,15 @@ const PIES = ["Cazador_Pie_Izq", "Cazador_Pie_Der"]
 # van en la mano derecha (hueso del mismo nombre); las animaciones coger_* la hacen aparecer al agarrarla
 const ARMAS = ["Hacha", "Escopeta", "Rifle"]
 const CARTUCHOS = {"Escopeta": "Cazador_Cartuchos_Escopeta", "Rifle": "Cazador_Cartucho_Rifle"}
+# las armas que no lleva en la mano van colgadas a la espalda, por detrás de la mochila: una copia fija de cada una (sin
+# esqueleto, en su pose de reposo) pegada a un hueso. Por arma: el hueso, dónde va su centro, hacia dónde apunta la punta
+# (cañón o filo) y hacia dónde mira su costado (el +X de su hueso), todo en el espacio del modelo en reposo (mira a +z: la
+# espalda es -z y su izquierda, +x). Las escopetas, cruzadas; el hacha, de lado bajo la mochila.
+const ESPALDA = {
+	"Escopeta": ["UpperChest", Vector3(0.0, 1.42, -0.36), Vector3(0.45, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
+	"Rifle": ["UpperChest", Vector3(0.0, 1.42, -0.39), Vector3(-0.45, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
+	"Hacha": ["Spine", Vector3(0.0, 1.02, -0.27), Vector3(-1.0, -0.3, 0.0), Vector3(0.0, 0.0, -1.0)],
+}
 
 
 static func leer(ruta: String) -> Dictionary:
@@ -53,7 +64,92 @@ static func montar(inst: Node3D, carpeta: String) -> Dictionary:
 	for p in PRENDAS:
 		ropa(montaje, p, true)
 	arma(montaje, "")
+	_colgar(montaje)
+	_bocas(montaje)
 	return montaje
+
+
+# la boca de cada arma de fuego en el espacio de su hueso: el centro de los vértices de la punta del cañón (el arma va a lo
+# largo del -Y de su hueso)
+static func _bocas(montaje: Dictionary) -> void:
+	var sk: Skeleton3D = montaje.esqueleto
+	montaje["bocas"] = {}
+	for a in CARTUCHOS:
+		var orig: Array = _mallas(montaje.inst, "Cazador_" + a)
+		var hueso := sk.find_bone(a)
+		if orig.is_empty() or hueso < 0:
+			continue
+		var malla: Mesh = (orig[0] as MeshInstance3D).mesh
+		var inv := sk.get_bone_global_rest(hueso).affine_inverse()
+		var puntos: Array[Vector3] = []
+		var bajo := INF
+		for s in malla.get_surface_count():
+			for v: Vector3 in malla.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var q := inv * v
+				puntos.append(q)
+				bajo = minf(bajo, q.y)
+		var suma := Vector3.ZERO
+		var cuantos := 0
+		for q in puntos:
+			if q.y < bajo + 0.015:
+				suma += q
+				cuantos += 1
+		montaje.bocas[a] = [hueso, suma / maxi(cuantos, 1)]
+
+
+## Dónde está ahora la boca de "nombre" (Escopeta o Rifle), en el mundo; la mano derecha si no se sabe.
+static func boca(montaje: Dictionary, nombre: String) -> Vector3:
+	var sk: Skeleton3D = montaje.esqueleto
+	var b: Array = montaje.get("bocas", {}).get(nombre, [])
+	if b.is_empty():
+		return sk.global_transform * sk.get_bone_global_pose(sk.find_bone("RightHand")).origin
+	return sk.global_transform * sk.get_bone_global_pose(b[0]) * (b[1] as Vector3)
+
+
+# hace las copias de la espalda (montaje.espalda: arma -> MeshInstance3D)
+static func _colgar(montaje: Dictionary) -> void:
+	var sk: Skeleton3D = montaje.esqueleto
+	montaje["espalda"] = {}
+	for a in ESPALDA:
+		var orig: Array = _mallas(montaje.inst, "Cazador_" + a)
+		var hueso_arma := sk.find_bone(a)
+		if orig.is_empty() or hueso_arma < 0:
+			continue
+		var malla: Mesh = (orig[0] as MeshInstance3D).mesh
+		var dato: Array = ESPALDA[a]
+		var del_arma := sk.get_bone_global_rest(hueso_arma)       # el agarre; el arma va a lo largo de su -Y
+		var inv := del_arma.affine_inverse()
+		var bajo := INF
+		var alto := -INF
+		for s in malla.get_surface_count():
+			for v: Vector3 in malla.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				var y := (inv * v).y
+				bajo = minf(bajo, y)
+				alto = maxf(alto, y)
+		var punta := (dato[2] as Vector3).normalized()
+		var x := (dato[3] as Vector3) - punta * (dato[3] as Vector3).dot(punta)
+		x = x.normalized()
+		var y_ := -punta
+		var base := Basis(x, y_, x.cross(y_))
+		var centro_y := (bajo + alto) / 2.0
+		var colgada := Transform3D(base, (dato[1] as Vector3) - y_ * centro_y)   # el centro del arma en dato[1]
+		var sujeta := BoneAttachment3D.new()
+		sujeta.name = "Espalda_" + a
+		sujeta.bone_name = dato[0]
+		sk.add_child(sujeta)
+		var copia := MeshInstance3D.new()
+		copia.name = "Cazador_Espalda_" + a
+		copia.mesh = malla
+		sujeta.add_child(copia)
+		copia.transform = sk.get_bone_global_rest(sk.find_bone(dato[0])).affine_inverse() * colgada * inv
+		montaje.espalda[a] = copia
+
+
+## Enseña u oculta la copia de "nombre" colgada a la espalda.
+static func espalda(montaje: Dictionary, nombre: String, si: bool) -> void:
+	var copia: MeshInstance3D = montaje.get("espalda", {}).get(nombre)
+	if copia:
+		copia.visible = si
 
 
 # enseña el arma que lleva en la mano ("" para ninguna)

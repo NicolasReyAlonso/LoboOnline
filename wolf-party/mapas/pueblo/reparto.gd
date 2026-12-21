@@ -1,7 +1,8 @@
 class_name Reparto
 extends Node
 ## Reparte los objetos por las casas, al azar y sin repetir sitio ni poner dos iguales en la misma casa: las cartas sueltas
-## de la vidente, la vela, las pociones de vitalidad y de veneno, los haces de flechas de Cupido y las azadas. Las escobas no: están fuera, en la escena.
+## de la vidente, la vela, las pociones de vitalidad y de veneno, los haces de flechas de Cupido, las cajas de cartuchos y
+## de balas del cazador y las azadas. Las escobas no: están fuera, en la escena.
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). Las cartas y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
@@ -21,6 +22,8 @@ signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada
 @export var cartas := 4               ## cartas sueltas para la vidente (una al azar del Mazo cada una)
 @export var velas := 1
 @export var flechas := 6              ## haces de flechas para Cupido (Cupido.por_hallazgo en cada uno)
+@export var cartuchos := 2            ## cajas de cartuchos para el cazador (una recarga de escopeta cada una)
+@export var balas := 2                ## cajas de balas para el cazador (una recarga de rifle cada una)
 @export var semilla := 0              ## 0: distinto cada vez
 
 var dias := 0                         ## repartos hechos (el primero y uno por amanecer)
@@ -66,7 +69,8 @@ func repartir() -> void:
 	_ocupados.clear()
 	_ayer = _hoy
 	_hoy = {}
-	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas], [&"veneno", venenos]]:
+	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas], [&"veneno", venenos],
+			[&"cartuchos", cartuchos], [&"balas", balas]]:
 		for k in par[1]:
 			_poner(par[0])
 	var hay: Array[Azada] = []

@@ -2,7 +2,8 @@ class_name Hallazgo
 extends Interactuable
 ## Un objeto de los que aparecen al azar por las casas y se recogen con E / X: la poción de vitalidad (para quien tenga la
 ## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la de veneno (&"pociones": la bruja), la carta suelta (&"cartas": la vidente; una al azar del Mazo), la vela
-## (&"cartas" o &"vela": la vidente y Papá Noel) y el haz de flechas (&"flechas": Cupido). Los lobos no recogen nada,
+## (&"cartas" o &"vela": la vidente y Papá Noel), el haz de flechas (&"flechas": Cupido) y los paquetes de munición
+## (&"armas": el cazador; una caja de cartuchos para la escopeta o de balas para el rifle). Los lobos no recogen nada,
 ## pero los rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
 
@@ -22,7 +23,15 @@ const TIPOS := {
 	&"flechas": {"nombre": "haz de flechas", "habilidad": &"flechas", "de": "Cupido", "color": Color(1.0, 0.40, 0.65),
 		"modelo": "res://personajes/cupido/modelo/flecha.glb", "alto": 0.12, "escala": 1.0, "copias": 5, "largo": 0.566,
 		"recoger": "el haz de flechas", "solo": "solo las recoge", "lleno": "El carcaj está lleno"},
+	&"cartuchos": {"nombre": "caja de cartuchos", "habilidad": &"armas", "de": "el cazador", "color": Color(1.0, 0.42, 0.30),
+		"municion": "cartuchos", "alto": 0.0, "escala": 2.6, "lleno": "No caben más cartuchos"},
+	&"balas": {"nombre": "caja de balas", "habilidad": &"armas", "de": "el cazador", "color": Color(1.0, 0.80, 0.35),
+		"municion": "balas", "alto": 0.0, "escala": 2.6, "lleno": "No caben más balas"},
 }
+const CARTON := Color(0.62, 0.45, 0.28)
+const LATON := Color(0.86, 0.68, 0.30)
+const COBRE := Color(0.78, 0.45, 0.25)
+const ROJO_CARTUCHO := Color(0.72, 0.12, 0.10)
 
 @export var tipo: StringName = &"vitalidad"
 
@@ -51,6 +60,8 @@ func _ready() -> void:
 
 # el modelo, o varios cruzados en abanico (las flechas: el origen está en la cola, se centran para que giren por el medio)
 func _modelo(d: Dictionary) -> Node3D:
+	if d.has("municion"):
+		return Hallazgo.caja_municion(d.municion)
 	var escena := load(d.modelo) as PackedScene
 	if d.get("copias", 1) == 1:
 		return escena.instantiate() as Node3D
@@ -61,6 +72,75 @@ func _modelo(d: Dictionary) -> Node3D:
 		c.transform = Transform3D(giro, giro * Vector3(0, 0, d.largo / 2.0) + Vector3(0, 0.015 * i, 0))
 		n.add_child(c)
 	return n
+
+
+## La caja abierta de munición: "cartuchos", los 2 de una recarga de escopeta (rojos, de culote de latón), o "balas", las
+## 7 de una recarga de rifle (de latón con la punta de cobre), de pie en su caja de cartón. Hecha a mano: mide unos cm
+## (se agranda con "escala").
+static func caja_municion(cual: String) -> Node3D:
+	var raiz := Node3D.new()
+	raiz.name = "Caja_" + cual
+	var es_escopeta := cual == "cartuchos"
+	var filas := [2] if es_escopeta else [4, 3]
+	var radio := 0.0105 if es_escopeta else 0.0058
+	var paso := radio * 2.25
+	var hondo := filas.size() * paso + 0.008
+	var ancho: float = int(filas.max()) * paso + 0.008
+	var alto := 0.032 if es_escopeta else 0.026
+	var caja := MeshInstance3D.new()
+	caja.name = "Carton"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(ancho, alto, hondo)
+	bm.material = _mate(CARTON)
+	caja.mesh = bm
+	caja.position.y = alto / 2.0
+	raiz.add_child(caja)
+	var tapa := MeshInstance3D.new()       # la tapa, abierta hacia atrás
+	tapa.name = "Tapa"
+	var tm := BoxMesh.new()
+	tm.size = Vector3(ancho, 0.003, hondo)
+	tm.material = bm.material
+	tapa.mesh = tm
+	tapa.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-70.0)), Vector3(0, alto + hondo / 2.0 * 0.34, -hondo / 2.0 - 0.012))
+	raiz.add_child(tapa)
+	for f in filas.size():
+		var n: int = filas[f]
+		for k in n:
+			var x := (k - (n - 1) / 2.0) * paso
+			var z := (f - (filas.size() - 1) / 2.0) * paso
+			raiz.add_child(_cartucho(es_escopeta, radio, Vector3(x, 0.004, z)))
+	return raiz
+
+
+static func _cartucho(escopeta: bool, radio: float, en: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = en
+	var partes: Array = [[0.018, LATON, radio * 1.06], [0.050, ROJO_CARTUCHO, radio]] if escopeta \
+		else [[0.040, LATON, radio], [0.014, COBRE, radio * 0.55]]
+	var y := 0.0
+	for i in partes.size():
+		var parte: Array = partes[i]
+		var largo: float = parte[0]
+		var cm := CylinderMesh.new()
+		cm.height = largo
+		cm.bottom_radius = parte[2] if i == 0 or escopeta else radio
+		cm.top_radius = parte[2]
+		cm.radial_segments = 10
+		cm.rings = 1
+		cm.material = _mate(parte[1])
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.position.y = y + largo / 2.0
+		n.add_child(mi)
+		y += largo
+	return n
+
+
+static func _mate(color: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.6
+	return m
 
 
 # un brillo suave de cara a la cámara, para que se vea desde la puerta
@@ -121,7 +201,8 @@ func _es_de(quien: Personaje) -> bool:
 func usar(quien: Personaje) -> void:
 	if quien.recoger(tipo):
 		recogido.emit(self, quien)
-		var son := {&"vitalidad": &"recoger_pocion", &"veneno": &"recoger_pocion", &"flechas": &"recoger_flechas"}.get(tipo, &"recoger") as StringName
+		var son := {&"vitalidad": &"recoger_pocion", &"veneno": &"recoger_pocion", &"flechas": &"recoger_flechas",
+			&"cartuchos": &"cartucho", &"balas": &"cartucho"}.get(tipo, &"recoger") as StringName
 		Sonidos.tocar(son, global_position + Vector3.UP * 0.3, -3.0)
 		queue_free()
 

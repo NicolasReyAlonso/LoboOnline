@@ -153,16 +153,19 @@ Casas de jengibre alrededor del árbol, con 21 en las que se puede entrar. Lo ge
 - **Puertas** (`objetos/puerta`): E / X abre y cierra. Cerradas paran el paso, los tiros y las pociones.
 - **Camas** (`objetos/cama`): una o dos por casa. Cualquiera se tumba con E / X para dormir (no curan), sin poder
   defenderse. Se levanta al moverse, al saltar o con E / X (de noche en una partida, no); un golpe lo tira de la cama.
-- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 4 de veneno, 3 azadas, 4 cartas de la vidente y la vela, en
+- **Objetos al azar** (`reparto.gd`, nodo `Reparto`): 7 pociones de vitalidad, 4 de veneno, 3 azadas, 4 cartas de la vidente y la vela,
+  6 haces de flechas de Cupido y 2 cajas de cartuchos y 2 de balas del cazador, en
   mesas, estantes y suelos de las casas. Cada amanecer se vuelve a repartir todo en otras casas (`semilla` para repetir
   un reparto); lo recogido no vuelve hasta el día siguiente. Las escobas no: están fuera. Los lobos rompen de un zarpazo
-  pociones, cartas, vela, flechas y azadas.
+  pociones, cartas, vela, flechas, cajas de munición y azadas.
   - *Poción de vitalidad* (la bruja, Papá Noel y Baltasar): la bruja la bebe (+50) o la lanza, y cura 50 a todos los que
     pille a 3 m (a Baltasar, además, +30 de maná la azul); Papá Noel se la bebe; Baltasar se la bebe para el maná. Bebida o lanzada,
     quita el veneno.
   - *Poción de veneno* (la bruja, hasta 3): ver [Las pociones](#las-pociones).
   - *Carta* (la vidente): una carta al azar para su mazo, si no lleva ya 10. *Vela* (la vidente y Papá Noel): de
     noche los salva fuera de la cama.
+  - *Caja de cartuchos* y *caja de balas* (el cazador): una recarga entera de reserva, de escopeta (2) o de rifle (7),
+    hasta 3 de cada (ver [El cazador](#el-cazador)). Son de cartón con la munición de pie (`Hallazgo.caja_municion`).
 - **Día y noche** (`ciclo_dia.gd`, nodo `CicloDia`): sol, luna, cielo, niebla, estrellas y farolas cambian con la hora. El
   día (de 7:00 a 20:00) dura `dia_s` s (180) y la noche `noche_s` (60); `hora` es la de partida y `avanza` la para. En red
   lo lleva el servidor.
@@ -295,8 +298,8 @@ cada lado y contra una pared). Los ataques buscan a quién dar en el grupo `golp
 | Lobo: rugido | hasta 10 (según la distancia) | radial, fuerte |
 | Bruja: poción roja | hasta 25 (según la distancia) | radial |
 | Cazador: hachazo | 30 | hacia delante |
-| Cazador: escopeta | 5 por perdigón (8), menos de 8 m en adelante | poco por perdigón |
-| Cazador: rifle | 32 | poco |
+| Cazador: escopeta | 3,75 por perdigón (30 si dan los 8), menos de 8 m en adelante (también en partida: no se rebaja) | poco por perdigón |
+| Cazador: rifle | 10 (también en partida: no se rebaja) | poco |
 | Vidente: carta | 18 | poco |
 | Papá Noel: directo de izquierda · directo de derecha · gancho de izquierda | 14 · 16 · 26 (56 el combo) | poco · poco · fuerte |
 | Cupido: flecha | 12 (también en partida: no se rebaja) | nada |
@@ -342,19 +345,32 @@ cruceta; ver [Skins](#skins)).
   `godot/prueba_rig`).
 
 ## El cazador
-Shooter en tercera persona con tres armas; siempre lleva una en la mano. La rueda o la cruceta izquierda / derecha
-cambia de arma (la coge de la espalda: `coger_*`).
+Shooter en tercera persona con tres armas; siempre lleva una en la mano y las otras dos colgadas a la espalda (las
+escopetas cruzadas y el hacha de lado bajo la mochila: copias fijas pegadas a un hueso, `ESPALDA` en `montaje.gd`). La
+rueda, la cruceta izquierda / derecha o tocarla en el panel cambia de arma (la coge de la espalda a mitad de `coger_*` y
+la de antes va a la espalda; en un canto, las tres a la espalda).
+- **Panel de armas** (`armas/armas_hud.gd`, abajo a la derecha, como el de las pociones de la bruja): las tres, con la
+  que lleva levantada y más grande, su nombre y lo que hace, y debajo «cargador / reserva». Los iconos los dibuja
+  `armas/hacer_iconos.tscn` con las armas del modelo.
 - **Hacha**: clic izq. / RT, hachazo (sin apuntar).
 - **Escopeta** (2 cartuchos): apuntar con clic der. / LT pone la cámara al hombro (fov 50) y una mira ancha, un círculo
   del tamaño de la dispersión; disparar suelta 8 perdigones (28 m de alcance).
 - **Rifle de palanca** (7 balas): mira fina (cruz) y la cámara cierra (fov 24) y se mueve más despacio; 220 m. Tras
   cada tiro acciona la palanca.
 - Se dispara solo apuntando. Recargar: R / X (X solo si no hay nada que usar delante), o sola al vaciarse. La
-  escopeta abre la báscula y mete los dos; el rifle mete bala a bala y disparar o apuntar corta tras la que esté
+  escopeta abre la báscula y mete los que falten; el rifle mete bala a bala y disparar o apuntar corta tras la que esté
   metiendo.
+- **Munición finita**: empieza con los cargadores llenos y sin reserva; recargar gasta de la reserva (`reserva`), y sin
+  reserva no recarga (avisa: «Sin cartuchos: hay paquetes por las casas»; disparar en vacío suena a clic). La reserva se
+  llena con las cajas de las casas, una recarga entera cada una, hasta `recargas_maximas` (3: 6 cartuchos y 21 balas).
+- **Daño**: escopeta 3,75 por perdigón (30 si dan los 8 de cerca) y rifle 10; en partida no se rebaja (`ReglasPartida.danio`).
 - Apuntando anda mirando al frente como la bruja (piernas hacia donde va, `torso.gd`) y además se inclina con la
-  cámara. Los tiros son rayos desde el centro de la pantalla; dejan una marca provisional y la señal
-  `disparo(origen, direccion, impactos)` para colgar efectos.
+  cámara. Los tiros van al centro de la pantalla pero salen de la boca del arma (`Montaje.boca`): se mira dónde apunta
+  la cámara y se tira de la boca a ese punto; si algo se cruza antes (una esquina, un poste), dan en eso, y si la boca
+  ha atravesado una pared por estar pegado a ella, en la pared. Efectos (`efectos_disparo.gd`): fogonazo con luz y
+  humo en la boca, el rastro de cada perdigón o bala, y donde da, chispas y polvo y un agujero que se va a los 4 s
+  (solo en lo fijo: en un personaje, una diana o una caja, el chispazo). Queda la señal `disparo(origen, direccion,
+  impactos)`.
 - Modelo, armas y animaciones vienen de `lobo-characters` (`cazador/export/cazador_v84`); `montaje.gd`, `fisica.gd` y
   `mirada.gd` son copias de `godot/prueba_rig` (cazador.gd, cazador_camisa.gd, mirada.gd). Animaciones: piernas (reposo
   y marchas, saltos, caídas, caerse, levantarse) y, de cintura para arriba, lo que hace con el arma.
@@ -573,7 +589,8 @@ Provisional, pero cada cosa suena a lo que es. Efectos y música, sin voces.
   volver a empezar se cierran sin sonar), `campana_torre` y `campana_pequena` (un tañido al darles y otro cada vez que el
   balanceo llega a un lado, más flojo según se paran), `reja_subir`, `reja_bajar` y `reja_golpe` (al llegar abajo),
   `barricada_golpe`, `barricada_rota` y `barricada_montar`, `hielo_resbalar` (`SonidoCuerpo`: en el hielo, deprisa, al
-  frenar o torcer), `recoger`, `recoger_pocion`, `recoger_flechas` (`Hallazgo`), `hallazgo_roto`, `azada_rota`,
+  frenar o torcer), `recoger`, `recoger_pocion`, `recoger_flechas`, `cartucho` (las cajas de munición; `Hallazgo`),
+  `hallazgo_roto`, `azada_rota`,
   `reaparecer` y `cama`.
 - **Bucles** (`bucle_*`, una pieza que empalma consigo misma; `Sonidos.bucle(nombre, sigue, volumen_db, donde)`): el
   ambiente (`comun/sonido/ambiente.gd`, lo pone el pueblo: `bucle_dia` y `bucle_noche`, que se funden en una hora
@@ -613,6 +630,12 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_apuntar.tscn -- /
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- /ruta/para/fotos   # y secuencias para GIFs
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_tiros.tscn -- /ruta/para/fotos   # de la boca, daño, efectos, cajas y panel
+```
+```bash
+godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_armas_espalda.tscn -- /ruta/para/fotos   # vale con --headless
 ```
 ```bash
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_vidente.tscn -- /ruta/para/fotos   # y secuencias para GIFs

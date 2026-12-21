@@ -1,6 +1,7 @@
 # Prueba del cazador en la escena de juego, con ratón, teclado y mando: hachazo, cambiar de arma (rueda y cruceta),
-# apuntar y disparar la escopeta y el rifle a las dianas (miras, cámara, daño, empuje), recargas (sola al vaciarse,
-# con R, bala a bala), golpes que recibe (vida, empujón, derribo y levantarse) y el zarpazo del lobo (el que más daño
+# apuntar y disparar la escopeta y el rifle a las dianas (miras, cámara, daño, empuje), munición finita (sin reserva no
+# recarga; las cajas de cartuchos y balas dan una recarga, hasta 3) y recargas (sola al vaciarse, con R, bala a bala,
+# hasta que se acaba la reserva), golpes que recibe (vida, empujón, derribo y levantarse) y el zarpazo del lobo (el que más daño
 # hace). Guarda fotos y secuencias (<carpeta>/<seccion>_NNN.png, para GIFs) y dice qué falla.
 #   godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cazador.tscn -- <carpeta de fotos>
 extends "res://pruebas/automaticas/prueba_apuntar.gd"
@@ -27,8 +28,8 @@ func _ready() -> void:
 	await seg(1.0)
 	c = juego.personaje as Cazador
 	comprobar("jugando con el cazador", c != null and c.controlable)
-	comprobar("empieza con el hacha y los cargadores llenos", c.arma == &"hacha" and c.balas[&"escopeta"] == 2
-		and c.balas[&"rifle"] == 7, [c.arma, c.balas])
+	comprobar("empieza con el hacha, los cargadores llenos y sin reserva", c.arma == &"hacha" and c.balas[&"escopeta"] == 2
+		and c.balas[&"rifle"] == 7 and c.reserva[&"escopeta"] == 0 and c.reserva[&"rifle"] == 0, [c.arma, c.balas, c.reserva])
 	comprobar("usa la rueda (la cámara no hace zoom con ella)", c.usa_rueda())
 	comprobar("vida llena en el marcador", c.vida == 100.0 and juego.marcador._vida_texto.text == "100 / 100",
 		juego.marcador._vida_texto.text)
@@ -83,25 +84,42 @@ func _ready() -> void:
 	await boton_raton(MOUSE_BUTTON_LEFT)
 	comprobar("dispara: queda 1 cartucho", c.balas[&"escopeta"] == 1, c.balas)
 	comprobar("los perdigones dan en la diana (a unos 8 m)", d1.golpes - golpes >= 4, d1.golpes - golpes)
-	comprobar("y le quitan vida", d1.vida < vida - 15.0, [vida, d1.vida])
+	var dados := d1.golpes - golpes
+	comprobar("y le quitan hasta 3,75 por perdigón (a 8 m apenas pierden fuerza)", vida - d1.vida <= 3.75 * dados + 0.01
+		and vida - d1.vida > 3.4 * dados, [dados, vida - d1.vida])
 	comprobar("marcas de los impactos", get_tree().get_nodes_in_group(&"impactos").size() >= 4)
 	await grabar("escopeta", 0.8)
 	await apuntar_a(d1.global_position + Vector3.UP * 1.1)
 	await boton_raton(MOUSE_BUTTON_LEFT)
 	comprobar("segundo tiro: vacía", c.balas[&"escopeta"] == 0, c.balas)
 	await seg(0.75)
-	comprobar("vacía, recarga sola", c.brazos == "recargar_escopeta" and not c.apuntando, c.brazos)
+	comprobar("vacía y sin reserva: no recarga y avisa", not c._recargando() and c.aviso().begins_with("Sin cartuchos"),
+		[c.brazos, c.aviso()])
+	await boton_raton(MOUSE_BUTTON_LEFT)
+	comprobar("disparar en vacío no hace nada", c.balas[&"escopeta"] == 0 and not c._recargando(), c.brazos)
 	raton(MOUSE_BUTTON_RIGHT, false)
+	await seg(0.5)
+	comprobar("caja de cartuchos: una recarga de reserva", c.puede_recoger(&"cartuchos") and c.recoger(&"cartuchos")
+		and c.reserva[&"escopeta"] == 2, c.reserva)
+	c.recoger(&"cartuchos")
+	c.recoger(&"cartuchos")
+	comprobar("caben 3 recargas (6 cartuchos): la cuarta caja no", c.reserva[&"escopeta"] == 6
+		and not c.puede_recoger(&"cartuchos") and not c.recoger(&"cartuchos"), c.reserva)
+	comprobar("las cajas de balas son del rifle; lo demás no lo recoge", c.puede_recoger(&"balas")
+		and not c.puede_recoger(&"vitalidad") and not c.puede_recoger(&"flechas"))
+	await pulsar_tecla(KEY_R)
+	await seg(0.1)
+	comprobar("R: recarga", c.brazos == "recargar_escopeta", c.brazos)
 	await grabar("recarga_escopeta", 2.3)
-	comprobar("recargada: 2 cartuchos y vuelve al porte", c.balas[&"escopeta"] == 2 and c.brazos == "porte_escopeta",
-		[c.balas, c.brazos])
+	comprobar("recargada: 2 cartuchos de la reserva (quedan 4) y vuelve al porte", c.balas[&"escopeta"] == 2
+		and c.reserva[&"escopeta"] == 4 and c.brazos == "porte_escopeta", [c.balas, c.reserva, c.brazos])
 
 	# --- rifle (con mando) ---------------------------------------------------------------------------------------
 	await boton(JOY_BUTTON_DPAD_RIGHT)
 	comprobar("cruceta der.: coge el rifle", c.arma == &"rifle" and c.brazos.begins_with("coger"), [c.arma, c.brazos])
 	await seg(1.3)
 	reponer()
-	colocar(Vector3(18, 0, -8), 0.0)
+	colocar(Vector3(19.5, 0, -8), 0.0)           # con la Diana2 fuera de la línea de la boca a la diana lejana
 	await seg(0.5)
 	eje(JOY_AXIS_TRIGGER_LEFT, 1.0)
 	await seg(0.9)
@@ -115,7 +133,7 @@ func _ready() -> void:
 	await seg(0.05)
 	eje(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	comprobar("RT: dispara el rifle", c.balas[&"rifle"] == 6, c.balas)
-	comprobar("da a la diana lejana (46 m) y le quita 32", is_equal_approx(d3.vida, vida - 32.0), [vida, d3.vida])
+	comprobar("da a la diana lejana (46 m) y le quita 10", is_equal_approx(d3.vida, vida - 10.0), [vida, d3.vida])
 	await grabar("rifle", 0.8)
 	comprobar("acciona la palanca y vuelve a apuntar", c.brazos == "apuntar_rifle", c.brazos)
 	await apuntar_a(d3.global_position + Vector3.UP * 1.1)
@@ -127,11 +145,23 @@ func _ready() -> void:
 	eje(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	await seg(0.4)
 	await boton(JOY_BUTTON_X)
+	comprobar("X sin reserva: no recarga", not c._recargando(), c.brazos)
+	c.recoger(&"balas")
+	comprobar("caja de balas: 7 de reserva", c.reserva[&"rifle"] == 7, c.reserva)
+	await boton(JOY_BUTTON_X)
 	comprobar("X sin nada delante: recarga", c.brazos.begins_with("recargar_rifle"), c.brazos)
 	await grabar("recarga_rifle", 2.4)
-	comprobar("bala a bala hasta 7 y vuelve al porte", c.balas[&"rifle"] == 7 and c.brazos == "porte_rifle",
-		[c.balas, c.brazos])
+	comprobar("bala a bala hasta 7 (de la reserva quedan 5) y vuelve al porte", c.balas[&"rifle"] == 7
+		and c.reserva[&"rifle"] == 5 and c.brazos == "porte_rifle", [c.balas, c.reserva, c.brazos])
+	# se acaba la reserva a mitad de recarga
+	c.balas[&"rifle"] = 3
+	c.reserva[&"rifle"] = 1
+	await pulsar_tecla(KEY_R)
+	await seg(1.8)
+	comprobar("mete la única que queda y para", c.balas[&"rifle"] == 4 and c.reserva[&"rifle"] == 0
+		and c.brazos == "porte_rifle", [c.balas, c.reserva, c.brazos])
 	# cortar la recarga disparando
+	c.reserva[&"rifle"] = 7
 	c.balas[&"rifle"] = 3
 	await pulsar_tecla(KEY_R)
 	await seg(0.6)

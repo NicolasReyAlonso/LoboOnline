@@ -221,11 +221,11 @@ func _acciones(p: Personaje, nombre: String) -> void:
 		"cazador":
 			lista = [["escopeta", func() -> void: p._tiro_hecho(&"escopeta", p.global_position + Vector3.UP * 1.5, delante, []),
 					["disparo_escopeta"], 0.8],
-				["recarga de la escopeta", func() -> void: p._recargar(), ["recargar_abrir", "recargar_cerrar"], 2.5],
+				["recarga de la escopeta", func() -> void: p.recoger(&"cartuchos"); p._recargar(), ["recargar_abrir", "recargar_cerrar"], 2.5],
 				["coger el rifle", func() -> void: p._coger(&"rifle"), ["coger_arma"], 1.5],
 				["rifle", func() -> void: p._tiro_hecho(&"rifle", p.global_position + Vector3.UP * 1.5, delante, []),
 					["disparo_rifle"], 1.2],
-				["recarga del rifle", func() -> void: p._recargar(), ["recargar_abrir", "cartucho"], 2.5]]
+				["recarga del rifle", func() -> void: p.recoger(&"balas"); p._recargar(), ["recargar_abrir", "cartucho"], 2.5]]
 		"bruja":
 			lista = [["poción roja", func() -> void: p._soltar_pocion(p.global_position + Vector3.UP * 1.6, abajo * 6.0, "roja"),
 					["pocion_lanzar", "pocion_roja"], 2.0],

@@ -15,7 +15,8 @@ extends Node
 ## más cercana, anda hasta ella y le pega dos veces), "romper" (va a la barricada más cercana y le pega), "matar" (se
 ## pone delante del primero de los otros y le pega hasta que muere), "emboscar" (ataca detrás de la cámara del otro,
 ## donde no lo ve, y luego delante) y "beber" (Papá Noel o la bruja: a los 2 s va a la poción de vitalidad más cercana,
-## la recoge a los 3 y se la bebe a los 5), "destrozar" (lobo: a los 2 s va a la poción de vitalidad más cercana y le da
+## la recoge a los 3 y se la bebe a los 5), "municion" (cazador: coge la escopeta, la vacía contra el primero de los otros,
+## a los 4 s va a la caja de cartuchos más cercana, la recoge a los 5 y recarga a los 6), "destrozar" (lobo: a los 2 s va a la poción de vitalidad más cercana y le da
 ## zarpazos), "inspeccionar" (vidente: a los 2 s se pone delante del primero de los otros y a los 3 le da con la carta de
 ## revelación, a los 5 con la de resbalón y a los 13 con la de teletransporte, que los cambia de sitio) y "escudo" (Baltasar: a los 2 s apunta el escudo a ninguna parte y a los 3 se lo pone él). Con
 ## --wp-pocion=azul la bruja lanza pociones de vitalidad, y con verde de veneno (guion "disparar"). Las cajas que se hayan movido y las barricadas rotas se escriben también (CAJA ...,
@@ -364,6 +365,25 @@ func _seguir_guion() -> void:
 					_yo.global_position.distance_to(_cosa.global_position) if is_instance_valid(_cosa) else -1.0])
 			_pulsar(&"interactuar", _entre(3.0, 3.1))
 			_pulsar(&"recargar", _entre(5.0, 5.1))
+		"municion":
+			var otro := _a_quien()
+			_pulsar(&"arma_siguiente", _entre(0.5, 0.55))           # del hacha a la escopeta
+			if otro and _t < 3.8:
+				_apuntar_a(otro.global_position + Vector3.UP)
+			_pulsar(&"accion_secundaria", _t > 1.8 and _t < 3.8)
+			_pulsar(&"accion_principal", _entre(2.6, 2.65) or _entre(3.4, 3.45))
+			if _entre(4.0, 4.05) and _cosa == null:
+				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
+					if h.tipo == &"cartuchos" and (_cosa == null or h.global_position.distance_to(_yo.global_position)
+							< _cosa.global_position.distance_to(_yo.global_position)):
+						_cosa = h
+				if _cosa:
+					print("RED %d va a %s" % [Red.mi_id(), _cosa.get_path()])
+					_al_lado_de(_cosa)
+			if is_instance_valid(_cosa) and _entre(4.1, 5.1):
+				_apuntar_a(_cosa.global_position)
+			_pulsar(&"interactuar", _entre(5.0, 5.1))
+			_pulsar(&"recargar", _entre(6.0, 6.1))
 		"empujar":
 			if _entre(1.0, 1.05):
 				for n: Node3D in get_tree().get_nodes_in_group(&"empujable"):

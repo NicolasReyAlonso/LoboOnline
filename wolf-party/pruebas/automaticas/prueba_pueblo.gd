@@ -237,7 +237,8 @@ func _reparto() -> void:
 				mal.append("azada encima de un mueble")
 			if (r._ocupados[s][1] as Node3D).global_position.distance_to(s.global_position) > 0.3:
 				mal.append("%s fuera de su sitio" % que)
-		if n != {&"carta": r.cartas, &"vela": 1, &"vitalidad": r.pociones, &"flechas": r.flechas, &"veneno": r.venenos, &"azada": r.azadas}:
+		if n != {&"carta": r.cartas, &"vela": 1, &"vitalidad": r.pociones, &"flechas": r.flechas, &"veneno": r.venenos,
+				&"cartuchos": r.cartuchos, &"balas": r.balas, &"azada": r.azadas}:
 			mal.append(n)
 		ayer = hoy
 	comprobar("60 repartos (días): las cosas justas, sin repetir en una casa, las cartas y la vela donde entra cualquiera y la vela cada día en otra casa",
@@ -246,6 +247,7 @@ func _reparto() -> void:
 	comprobar("y cada vez en un sitio", distintos > 25, distintos)
 	await get_tree().physics_frame
 	comprobar("no sobra nada de los repartos anteriores", get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + r.cartas + 1 + r.flechas + r.venenos
+		+ r.cartuchos + r.balas
 		and get_tree().get_nodes_in_group(&"azadas").size() == r.azadas, get_tree().get_nodes_in_group(&"hallazgos").size())
 
 	# lo recogido no vuelve hasta el amanecer (CicloDia), y entonces se reparte todo otra vez
@@ -263,7 +265,8 @@ func _reparto() -> void:
 	await seg(0.6)
 	await get_tree().physics_frame
 	comprobar("al amanecer se reparte otra vez, con todo", r.dias == dias + 1 and de_tipo(&"vitalidad").size() == r.pociones
-		and get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + r.cartas + 1 + r.flechas + r.venenos, [r.dias - dias, de_tipo(&"vitalidad").size()])
+		and get_tree().get_nodes_in_group(&"hallazgos").size() == r.pociones + r.cartas + 1 + r.flechas + r.venenos + r.cartuchos + r.balas,
+		[r.dias - dias, de_tipo(&"vitalidad").size()])
 	ciclo.hora = antes
 	ciclo.avanza = avanzaba
 

@@ -7,14 +7,21 @@ extends Personaje
 ##   hacha:     clic izq. / RT  hachazo (sin apuntar)
 ##   escopeta:  clic der. / LT  apuntar (mira ancha) · clic izq. / RT  disparar (8 perdigones, poco alcance) · 2 cartuchos
 ##   rifle:     clic der. / LT  apuntar (mira fina, la cámara cierra) · clic izq. / RT  disparar (lejos) y palanca · 7 balas
-##   rueda / cruceta izq.-der.: cambiar de arma (coge la nueva de la espalda) · R / X: recargar (también si se dispara sin
-##   balas; el rifle mete bala a bala, y disparar o apuntar lo corta tras la que esté metiendo)
+##   rueda / cruceta izq.-der.: cambiar de arma (coge la nueva de la espalda; las otras van colgadas a la espalda, Montaje.ESPALDA)
+##   R / X: recargar (también si se dispara sin balas; el rifle mete bala a bala, y disparar o apuntar lo corta tras la que
+##   esté metiendo)
+##
+## La munición se acaba: empieza con los cargadores llenos y sin reserva, y recargar gasta de la reserva. La reserva se
+## llena con los paquetes que hay por las casas (Hallazgo &"cartuchos" y &"balas", Reparto), una recarga entera cada uno,
+## hasta recargas_maximas de cada arma. Lo que lleva lo enseña ArmasHud (abajo a la derecha).
+## Daño: la escopeta quita 30 si dan los 8 perdigones de cerca y el rifle 10, también en partida (no se rebaja).
 ##   en el aire, contra un canto: se agarra solo (Personaje, «bordillos»). Colgado, Espacio / A sube y Ctrl / B suelta.
 ##   En el canto guarda el arma (las dos manos agarradas) y al volver al suelo la coge otra vez
 ##
 ## Apuntando se anda hacia cualquier lado mirando al frente, como la bruja: las piernas van hacia donde se va (o de
 ## espaldas) y el tronco se contragira (comun/torso.gd); además se inclina con la cámara para que el arma siga la mira.
-## Los tiros salen del centro de la pantalla (rayos desde la cámara).
+## Los tiros van hacia el centro de la pantalla (rayos desde la cámara), pero salen de la boca del arma: si algo se cruza
+## entre la boca y donde apunta (una esquina, el marco de una puerta), dan en eso. Los efectos, en EfectosDisparo.
 ##
 ## Árbol de animación (montado en _crear_arbol):
 ##   output <- arriba (Blend2, de cintura para arriba) <- estados (piernas: suelo, saltos, caídas, caerse, levantarse)
@@ -40,6 +47,8 @@ const ATERRIZAJE_C_FIN := 0.30
 const GOLPE_HACHA_S := 0.56          ## hachazo: el filo abajo
 const ENTRAN_CARTUCHOS_S := 1.34     ## recargar_escopeta: los dos cartuchos dentro
 const ENTRA_BALA_S := 0.50           ## recargar_rifle_cartucho: la bala dentro
+const COGE_S := 0.35                 ## coger_*: el arma deja la espalda y aparece en la mano
+const PAQUETES := {&"cartuchos": &"escopeta", &"balas": &"rifle"}   ## paquete de munición (Hallazgo) -> arma
 
 const ESTADOS := ["suelo", "saltar", "saltar_corriendo", "caer", "caer_corriendo", "aterrizar", "aterrizar_corriendo",
 	"caerse", "levantarse", "aturdido", "agarrarse", "colgado", "subir", "encaramarse", "colgado_lateral_der", "colgado_lateral_izq"]
@@ -64,11 +73,13 @@ const DESPUES := {"hachazo": "guardia_hacha", "coger_hacha": "guardia_hacha",
 
 @export_group("Armas")
 ## por arma de fuego: balas del cargador, perdigones por tiro, semiángulo de dispersión (rad), alcance y desde dónde
-## pierden fuerza (m), daño por perdigón, empuje (m/s por perdigón), y la cámara al apuntar (fov, sensibilidad)
+## pierden fuerza (m), daño por perdigón (en partida no se rebaja), empuje (m/s por perdigón), y la cámara al apuntar
+## (fov, sensibilidad). La escopeta: 8 × 3,75 = 30 si dan todos.
 @export var escopeta := {"cargador": 2, "perdigones": 8, "abertura": 0.06, "alcance": 28.0, "caida": 8.0,
-	"danio": 5.0, "empuje": 1.3, "fov": 50.0, "sensibilidad": 0.6, "sacudida": 0.035}
+	"danio": 3.75, "empuje": 1.3, "fov": 50.0, "sensibilidad": 0.6, "sacudida": 0.035}
 @export var rifle := {"cargador": 7, "perdigones": 1, "abertura": 0.0, "alcance": 220.0, "caida": 220.0,
-	"danio": 32.0, "empuje": 3.5, "fov": 24.0, "sensibilidad": 0.32, "sacudida": 0.02}
+	"danio": 10.0, "empuje": 3.5, "fov": 24.0, "sensibilidad": 0.32, "sacudida": 0.02}
+@export var recargas_maximas := 3    ## recargas enteras de reserva que puede llevar de cada arma (6 cartuchos, 21 balas)
 @export var danio_hacha := 30.0
 @export var empuje_hacha := 6.0
 @export var alcance_hacha := 2.3
@@ -77,7 +88,8 @@ var montaje: Dictionary
 var torso := Torso.new()
 var arbol: AnimationTree
 var arma: StringName = &"hacha"
-var balas := {&"escopeta": 2, &"rifle": 7}
+var balas := {&"escopeta": 2, &"rifle": 7}        ## las del cargador
+var reserva := {&"escopeta": 0, &"rifle": 0}      ## las de repuesto, para recargar (los paquetes de las casas)
 var brazos := "guardia_hacha"        ## lo que hacen ahora (BRAZOS)
 var apuntando := false
 
@@ -90,6 +102,7 @@ var _de_espaldas := false
 var _arriba := 1.0
 var _levantandose := -1.0
 var _en_canto := false               # en un canto: sin arma en la mano
+var _hud: ArmasHud
 
 
 ## Su ragdoll (Ragdoll.activar): la mano derecha lleva el arma que tenga, que si no se queda tiesa en el aire.
@@ -111,6 +124,7 @@ func _preparar_modelo() -> void:
 	_crear_arbol()
 	Montaje.arma(montaje, "Hacha")
 	balas = {&"escopeta": int(escopeta.cargador), &"rifle": int(rifle.cargador)}
+	reserva = {&"escopeta": 0, &"rifle": 0}
 
 
 # filtra un nodo de mezcla a las pistas de "Spine" y lo que cuelga de él (también el arma y sus piezas)
@@ -304,6 +318,7 @@ func _actualizar_brazos(delta: float) -> void:
 			_levantandose = -1.0
 			_poner_estado(estado_anim)
 			_coger(arma)
+	_poner_espalda()
 	var quiere_arriba := 0.0 if esta_derribado() or _levantandose >= 0.0 or cama or _en_canto else 1.0
 	_arriba = move_toward(_arriba, quiere_arriba, delta / 0.2)
 	arbol.set("parameters/arriba/blend_amount", _arriba)
@@ -318,24 +333,29 @@ func _actualizar_brazos(delta: float) -> void:
 			_golpe_hacha()
 		elif brazos == "recargar_escopeta" and _brazos_t >= ENTRAN_CARTUCHOS_S:
 			_hecho = true
-			sonar(&"recargar_cerrar", Vector3.INF, -4.0, false, true)    # los dos cartuchos dentro: la cierra
-			balas[&"escopeta"] = int(escopeta.cargador)
+			sonar(&"recargar_cerrar", Vector3.INF, -4.0, false, true)    # los cartuchos dentro: la cierra
+			var meter := mini(int(escopeta.cargador) - balas[&"escopeta"], reserva[&"escopeta"])
+			balas[&"escopeta"] += meter
+			reserva[&"escopeta"] -= meter
 		elif brazos.begins_with("recargar_rifle_cartucho") and _brazos_t >= ENTRA_BALA_S:
 			_hecho = true
 			sonar(&"cartucho", Vector3.INF, -4.0, false, true)
-			balas[&"rifle"] = mini(balas[&"rifle"] + 1, int(rifle.cargador))
+			if reserva[&"rifle"] > 0 and balas[&"rifle"] < int(rifle.cargador):
+				balas[&"rifle"] += 1
+				reserva[&"rifle"] -= 1
 
 	# al acabar la de una vez, la siguiente
 	if DESPUES.has(brazos) and _brazos_t >= anim_player.get_animation(_anim(brazos)).length:
 		var sig: String = DESPUES[brazos]
 		if brazos == "recargar_rifle_empieza" and _cortar_recarga:
 			sig = "recargar_rifle_acaba"
-		elif brazos.begins_with("recargar_rifle_cartucho") and (_cortar_recarga or balas[&"rifle"] >= int(rifle.cargador)):
+		elif brazos.begins_with("recargar_rifle_cartucho") and (_cortar_recarga or balas[&"rifle"] >= int(rifle.cargador)
+				or reserva[&"rifle"] <= 0):
 			sig = "recargar_rifle_acaba"
 		elif brazos.begins_with("disparar") and balas[arma] <= 0:
 			sig = "porte_" + a
 		_poner_brazos(sig)
-		if brazos.begins_with("porte") and balas.get(arma, 1) <= 0:
+		if brazos.begins_with("porte") and balas.get(arma, 1) <= 0 and reserva.get(arma, 0) > 0:
 			_recargar()
 
 	# apuntar: con arma de fuego, en el suelo, sin estar cogiéndola ni recargando
@@ -372,7 +392,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cambiar_arma(1)
 	elif event.is_action_pressed(&"arma_anterior"):
 		_cambiar_arma(-1)
-	elif event.is_action_pressed(&"recargar"):
+	elif event.is_action_pressed(&"recargar") and puede_recargar():
 		en_todos(&"_recargar")
 
 
@@ -387,21 +407,30 @@ func _accion_pulsada(cual: StringName) -> void:
 	elif brazos == "apuntar_" + String(arma):
 		if balas[arma] > 0:
 			_disparar()
-		else:
+		elif puede_recargar():
 			en_todos(&"_recargar")
+		else:
+			sonar(&"cartucho", Vector3.INF, -14.0, false, true)      # clic en vacío: no queda nada
 
 
 ## Pulsado interactuar (E / X): usar lo que se tenga delante y, si no hay nada, recargar.
 func _interactuar() -> void:
 	if apuntado and apuntado.usable(self):
 		super()
-	else:
+	elif puede_recargar():
 		en_todos(&"_recargar")
 
 
 func _cambiar_arma(paso: int) -> void:
 	var i := (ARMAS.find(arma) + paso + ARMAS.size()) % ARMAS.size()
 	en_todos(&"_coger", [ARMAS[i]])
+
+
+## Coger "cual" (tocándola en ArmasHud): como la rueda, si ahora se puede cambiar de arma.
+func elegir(cual: StringName) -> void:
+	if cual == arma or not controlable or esta_derribado() or esta_aturdido() or _levantandose >= 0.0 or en_bordillo():
+		return
+	en_todos(&"_coger", [cual])
 
 
 func _cortar_la_recarga() -> void:
@@ -423,10 +452,20 @@ func propiedades_red() -> Array[StringName]:
 
 
 func info_red() -> String:
-	return "arma=%s brazos=%s balas=%d/%d" % [arma, brazos, balas[&"escopeta"], balas[&"rifle"]]
+	return "arma=%s brazos=%s balas=%d/%d reserva=%d/%d" % [arma, brazos, balas[&"escopeta"], balas[&"rifle"],
+		reserva[&"escopeta"], reserva[&"rifle"]]
 
 
-## Coge "cual" de la espalda (la que llevaba desaparece: no hay animación de guardarla).
+# las que no lleva en la mano, a la espalda: todas menos la suya (hasta que la saca, a mitad de coger_*); en un canto,
+# también la suya (la ha guardado para agarrarse). Derribado la ha soltado: no está ni en la mano ni a la espalda.
+func _poner_espalda() -> void:
+	for a: StringName in ARMAS:
+		var suya := a == arma
+		var sacandola := suya and brazos == "coger_" + String(a) and _brazos_t < COGE_S
+		Montaje.espalda(montaje, String(a).capitalize(), not suya or _en_canto or sacandola)
+
+
+## Coge "cual" de la espalda (la que llevaba va a la espalda de golpe: no hay animación de guardarla).
 func _coger(cual: StringName) -> void:
 	arma = cual
 	_cortar_recarga = false
@@ -434,52 +473,80 @@ func _coger(cual: StringName) -> void:
 	_poner_brazos("coger_" + String(cual))
 
 
+## ¿Le falta alguna en el cargador y le queda de reserva?
+func puede_recargar() -> bool:
+	return _de_fuego() and balas[arma] < int(_datos().cargador) and reserva[arma] > 0
+
+
 func _recargar() -> void:
-	if not _de_fuego() or _recargando() or _en_canto or brazos.begins_with("coger") or balas[arma] >= int(_datos().cargador):
+	if not puede_recargar() or _recargando() or _en_canto or brazos.begins_with("coger"):
 		return
 	_cortar_recarga = false
 	_poner_brazos("recargar_escopeta" if arma == &"escopeta" else "recargar_rifle_empieza")
 
 
-## Rayos desde el centro de la pantalla: cada perdigón, con su desvío dentro de la abertura. Los tira el dueño; en todos
-## (también en las copias) se dispara con lo que ha dado (_tiro_hecho).
+## Cada perdigón va hacia el centro de la pantalla, con su desvío dentro de la abertura, pero sale de la boca del arma:
+## primero se mira dónde apunta (rayo desde la cámara, empezando a la altura de la boca para que no cuente lo que hay entre
+## la cámara y el cazador) y luego se tira de la boca a ese punto; si algo se cruza antes, da en eso. Y si la boca ha
+## atravesado una pared (pegado a ella), dan en la pared. Los tira el dueño; en todos (también en las copias) se dispara
+## con lo que ha dado (_tiro_hecho). El daño no se rebaja en partida (ReglasPartida.danio).
 func _disparar() -> void:
 	var d := _datos()
 	var vista: Camera3D = camara.vista() if camara else get_viewport().get_camera_3d()
 	var centro := get_viewport().get_visible_rect().size / 2.0
 	var desde := vista.project_ray_origin(centro)
 	var hacia := vista.project_ray_normal(centro)
+	var boca := Montaje.boca(montaje, String(arma).capitalize())
+	var inicio := desde + hacia * maxf((boca - desde).dot(hacia), 0.0)
 	var espacio := get_world_3d().direct_space_state
+	var pegado := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.45, boca, 1, [get_rid()]))
 	var impactos := []
 	for i in int(d.perdigones):
 		var dir := _dispersar(hacia, d.abertura)
-		var rayo := PhysicsRayQueryParameters3D.create(desde, desde + dir * d.alcance, 1, [get_rid()])
-		var choque := espacio.intersect_ray(rayo)
+		var fin: Vector3 = inicio + dir * float(d.alcance)
+		var choque := pegado
 		if choque.is_empty():
-			continue
-		impactos.append([choque.position, choque.normal])
-		var lejos: float = global_position.distance_to(choque.position)
-		var k := clampf(1.0 - maxf(lejos - d.caida, 0.0) / maxf(d.alcance - d.caida, 0.01), 0.2, 1.0)
+			var mira := espacio.intersect_ray(PhysicsRayQueryParameters3D.create(inicio, fin, 1, [get_rid()]))
+			var blanco: Vector3 = mira.position if not mira.is_empty() else fin
+			var tramo := blanco - boca
+			choque = espacio.intersect_ray(PhysicsRayQueryParameters3D.create(boca,
+				boca + tramo.normalized() * (tramo.length() + 0.05), 1, [get_rid()]))
+			if choque.is_empty():
+				impactos.append([blanco, Vector3.ZERO, false])        # no ha dado en nada: solo el rastro
+				continue
 		var quien: Object = choque.collider
+		var fijo: bool = quien is StaticBody3D or quien is CSGShape3D or quien is GridMap     # el agujero se queda pegado
+		impactos.append([choque.position, choque.normal, not fijo])
+		var lejos: float = boca.distance_to(choque.position)
+		var k := clampf(1.0 - maxf(lejos - d.caida, 0.0) / maxf(d.alcance - d.caida, 0.01), 0.2, 1.0)
+		var va: Vector3 = (choque.position - boca).normalized()
 		if quien.has_method(&"recibir_golpe"):
-			golpear(quien, d.danio * k, (dir + Vector3.UP * 0.15) * d.empuje * k)
+			golpear(quien, d.danio * k / ReglasPartida.danio, (va + Vector3.UP * 0.15) * d.empuje * k)
 		elif quien is RigidBody3D:
 			var rb := quien as RigidBody3D
-			empujar(rb, dir * d.empuje * k * minf(rb.mass, 30.0), choque.position - rb.global_position)
-	en_todos(&"_tiro_hecho", [arma, desde, hacia, impactos])
+			empujar(rb, va * d.empuje * k * minf(rb.mass, 30.0), choque.position - rb.global_position)
+	en_todos(&"_tiro_hecho", [arma, boca, hacia, impactos])
 	sacudida.emit(d.sacudida, 0.15)
 
 
-## El tiro ya hecho, con lo que ha dado (pares [posición, normal]): animación, bala menos y marcas.
+## El tiro ya hecho desde la boca "desde", con lo que ha dado ([posición, normal, ¿se mueve?]; normal cero: no ha dado
+## en nada y la posición es hasta dónde llegó): animación, bala menos y efectos (EfectosDisparo: en lo que se mueve, como
+## un personaje, una diana o una caja, solo el chispazo; el agujero, en paredes y suelos).
 func _tiro_hecho(con: StringName, desde: Vector3, hacia: Vector3, impactos: Array) -> void:
 	if con != arma:
 		_coger(con)
 	balas[arma] = maxi(balas[arma] - 1, 0)
 	_poner_brazos("disparar_" + String(arma))
 	sonar(&"disparo_%s" % arma, desde)
-	for i in impactos:
-		_marca(i[0], i[1])
-	disparo.emit(desde, hacia, impactos.map(func(i: Array) -> Vector3: return i[0]))
+	var mundo := get_parent()
+	EfectosDisparo.fogonazo(mundo, desde, hacia, arma)
+	var dados := []
+	for i: Array in impactos:
+		EfectosDisparo.rastro(mundo, desde, i[0], 0.016 if arma == &"rifle" else 0.008)
+		if (i[1] as Vector3) != Vector3.ZERO:
+			EfectosDisparo.impacto(mundo, i[0], i[1], i.size() > 2 and i[2])
+			dados.append(i[0])
+	disparo.emit(desde, hacia, dados)
 
 
 func _dispersar(dir: Vector3, abertura: float) -> Vector3:
@@ -514,31 +581,6 @@ func _golpe_hacha() -> void:
 		hacia.y = 0.0
 		if hacia.length() < alcance_hacha and hacia.normalized().dot(frente) > 0.25:
 			empujar(rb, (frente * 4.0 + Vector3.UP * 2.0) * rb.mass)
-
-
-# marca provisional del impacto (hasta que tenga sus efectos)
-func _marca(donde: Vector3, normal: Vector3) -> void:
-	var disco := CylinderMesh.new()
-	disco.top_radius = 0.04
-	disco.bottom_radius = 0.04
-	disco.height = 0.005
-	disco.radial_segments = 10
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.05, 0.04, 0.03, 0.9)
-	disco.material = mat
-	var marca := MeshInstance3D.new()
-	marca.name = "Impacto"
-	marca.mesh = disco
-	marca.add_to_group(&"impactos")
-	get_parent().add_child(marca)
-	var n := normal.normalized() if normal.length() > 0.01 else Vector3.UP
-	marca.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, n)), donde + n * 0.01)
-	var fundido := marca.create_tween()
-	fundido.tween_interval(4.0)
-	fundido.tween_property(mat, "albedo_color:a", 0.0, 1.0)
-	fundido.tween_callback(marca.queue_free)
 
 
 # hacia donde mira la cámara
@@ -606,21 +648,51 @@ func mira() -> Dictionary:
 	return {"forma": &"cruz", "abertura": 0.0}
 
 
+## Lo que lleva lo enseña ArmasHud; aquí, el arma y la cuenta en texto (cargador / reserva).
 func municion() -> String:
 	if not _de_fuego():
 		return "Hacha"
-	return "%s  %d / %d" % [String(arma).capitalize(), balas[arma], int(_datos().cargador)]
+	return "%s  %d / %d" % [String(arma).capitalize(), balas[arma], reserva[arma]]
+
+
+func panel_hud() -> Control:
+	if _hud == null or not is_instance_valid(_hud):
+		_hud = ArmasHud.new(self)
+	return _hud
+
+
+## Lo más que cabe de reserva de "cual" (en cartuchos o balas).
+func max_reserva(cual: StringName) -> int:
+	return recargas_maximas * int((escopeta if cual == &"escopeta" else rifle).cargador)
+
+
+## Los paquetes de munición de las casas (Hallazgo): &"cartuchos" para la escopeta, &"balas" para el rifle.
+func puede_recoger(que: StringName) -> bool:
+	var cual: StringName = PAQUETES.get(que, &"")
+	return cual != &"" and reserva[cual] < max_reserva(cual)
+
+
+## Una recarga entera más de reserva (en las copias no se vuelve a mirar: lo ha decidido el servidor).
+func recoger(que: StringName) -> bool:
+	var cual: StringName = PAQUETES.get(que, &"")
+	if cual == &"" or (not es_copia() and not puede_recoger(que)):
+		return false
+	var cargador := int((escopeta if cual == &"escopeta" else rifle).cargador)
+	reserva[cual] = mini(reserva[cual] + cargador, max_reserva(cual))
+	return true
 
 
 func aviso() -> String:
 	if _de_fuego() and balas[arma] <= 0 and not _recargando():
+		if reserva[arma] <= 0:
+			return "Sin %s: hay paquetes por las casas" % ("cartuchos" if arma == &"escopeta" else "balas")
 		return "R / X: recargar"
 	return super()
 
 
 func info() -> String:
-	return super() + "\narma: %s   brazos: %s (%.2f s)   balas: escopeta %d, rifle %d" % [arma, brazos, _brazos_t,
-		balas[&"escopeta"], balas[&"rifle"]]
+	return super() + "\narma: %s   brazos: %s (%.2f s)   balas: escopeta %d + %d, rifle %d + %d" % [arma, brazos, _brazos_t,
+		balas[&"escopeta"], reserva[&"escopeta"], balas[&"rifle"], reserva[&"rifle"]]
 
 
 func recolocar(donde: Transform3D) -> void:

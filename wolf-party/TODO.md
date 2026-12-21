@@ -62,8 +62,15 @@ Ninguno apuntado.
 - [x] Bruja: la roja ya no es infinita: hasta 5, una cada 7 s, y 1,5 s entre tiros (`max_rojas`, `recarga_roja`,
   `espera_tiro`; `prueba_rojas`). En el panel, «n / 5» con la barrita de la siguiente. Pendiente: probarlo en una partida
   de verdad y ver si 5 y 7 s quedan bien.
-- [ ] Cazador: guardar el arma en la espalda (ahora desaparece al coger otra), efectos de los disparos, y que las balas
-  salgan de la boca del arma si algo se cruza entre ella y la mira.
+- [ ] Cazador: mejorar el modelado y las animaciones (más adelante; en `lobo-characters`).
+- [x] Cazador: las armas que no lleva van colgadas a la espalda (`prueba_armas_espalda`); efectos de los disparos
+  (fogonazo, rastro, chispas, polvo y agujero); las balas salen de la boca del arma y dan en lo que se cruce entre ella y
+  la mira (`prueba_tiros`). Pendiente: verlo en el pueblo de noche y en una partida en red de verdad.
+- [x] Cazador: daño de la escopeta 30 si dan los 8 perdigones y del rifle 10, sin rebaja en partida. Munición finita:
+  empieza con los cargadores llenos y sin reserva; 2 cajas de cartuchos y 2 de balas al día por las casas, una recarga
+  cada una, hasta 3 de cada arma. Panel de armas abajo a la derecha (`ArmasHud`), con «cargador / reserva». Probado en
+  red local (guion `municion` de `prueba_red`). Pendiente: probarlo en una partida de verdad (¿bastan 4 cajas al día?) y
+  un sonido propio para disparar en vacío (ahora es `cartucho` muy bajo) y para recoger las cajas.
 - [ ] Elfo: efectos de la azada y del aturdimiento (los sonidos ya están).
 - [ ] Baltasar: efectos del bastonazo y del escudo volando hacia el aliado (ahora es una bola dorada provisional). Los sonidos ya están.
 - [ ] Baltasar: que el escudo solo señale a los de su equipo, cuando haya equipos.
