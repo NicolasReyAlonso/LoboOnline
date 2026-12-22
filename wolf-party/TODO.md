@@ -44,7 +44,8 @@
 ## La mansión
 - [x] Bloques grises: 21 salas, escaleras, espiral, atajos y camas, probados con los 10 personajes (`prueba_mansion`; ver «La mansión» en
   el README). Pendiente: jugarla con gente y ajustar las medidas en `plano.py`.
-- [ ] Red: elegir mapa en la sala (`Red.PARTIDA` y `menu_principal.gd` apuntan siempre al pueblo), entradas propias
+- [x] Elegir mapa para probar: en el menú principal y, jugando, en el de elegir personaje (`mapas/mapas.gd`, `prueba_mapas`).
+- [ ] Red: elegir mapa en la sala (`Red.PARTIDA` apunta siempre al pueblo), entradas propias
   (`partida_red.gd` gira las suyas alrededor del centro, y aquí caerían en los muros), minimapa por pisos, malla de los bots, ciclo
   de día, y campana, estrella y árbol de los adornos (`objetivos.gd` los busca por los nombres del pueblo).
 - [x] Cornisas: tres cuartos secretos y el mirador, a los que solo se llega colgado y yendo de lado, probados con los 10 personajes.

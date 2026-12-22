@@ -81,7 +81,7 @@ func _ready() -> void:
 	var titulo := TemaLobo.texto("Wolf Party", 64, TemaLobo.ACENTO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(titulo)
-	_estado = TemaLobo.texto("Cargando el pueblo", 20, TemaLobo.TEXTO)
+	_estado = TemaLobo.texto(Mapas.cargando(ruta), 20, TemaLobo.TEXTO)
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(_estado)
 	_barra = ProgressBar.new()
@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 		var progreso := []
 		var estado := ResourceLoader.load_threaded_get_status(ruta, progreso)
 		_barra.value = (progreso[0] if not progreso.is_empty() else 0.0) * (80.0 if esperar else 100.0)
-		_estado.text = "Cargando el pueblo" + puntos
+		_estado.text = Mapas.cargando(ruta) + puntos
 		if estado == ResourceLoader.THREAD_LOAD_LOADED:
 			_cargado = true
 			get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(ruta) as PackedScene)

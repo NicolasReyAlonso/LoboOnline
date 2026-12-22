@@ -9,6 +9,7 @@ signal resaltado(ficha: FichaPersonaje)
 signal elegido(ficha: FichaPersonaje)
 signal salir                 ## volver al menú principal
 signal skin_cambiada(ficha: FichaPersonaje, skin: StringName)
+signal mapa_elegido(escena: String)   ## irse a otro mapa (preparar_mapas)
 
 var _botones := {}       # ficha -> Button
 var _lista: VBoxContainer
@@ -19,6 +20,7 @@ var _nombre_skin: Label
 var _actual: FichaPersonaje      # el resaltado
 var _skins := {}                 # ficha -> skin elegida
 var _se_puede_volver := false
+var _mapas: VBoxContainer
 
 
 func _init() -> void:
@@ -54,6 +56,10 @@ func _init() -> void:
 	_nombre_skin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fila_skin.add_child(_nombre_skin)
 	_fila_skin.add_child(_flecha("▶", 1))
+	_mapas = VBoxContainer.new()
+	_mapas.add_theme_constant_override(&"separation", 14)
+	_mapas.visible = false
+	caja.add_child(_mapas)
 	var opciones := Button.new()
 	opciones.text = "Opciones"
 	opciones.custom_minimum_size.y = 40
@@ -110,6 +116,22 @@ func preparar(fichas: Array[FichaPersonaje]) -> void:
 		b.gui_input.connect(_en_boton.bind(b))
 		_lista.add_child(b)
 		_botones[f] = b
+
+
+## Un botón para irse a cada uno de los demás mapas (Mapas.LISTA). "actual": la escena de este.
+func preparar_mapas(actual: String) -> void:
+	for m in Mapas.LISTA:
+		if m.escena == actual:
+			continue
+		var b := Button.new()
+		b.text = "Ir a otro mapa: %s" % m.nombre
+		b.custom_minimum_size.y = 40
+		b.add_theme_font_size_override(&"font_size", 16)
+		b.mouse_entered.connect(b.grab_focus)
+		b.focus_entered.connect(func() -> void: _descripcion.text = m.descripcion)
+		b.pressed.connect(func() -> void: mapa_elegido.emit(m.escena))
+		_mapas.add_child(b)
+		_mapas.visible = true
 
 
 func abrir(actual: FichaPersonaje, se_puede_volver: bool) -> void:

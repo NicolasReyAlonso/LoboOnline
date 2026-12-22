@@ -3,8 +3,8 @@
 Al arrancar sale el menú principal (`menu/menu_principal.tscn`), con dos modos:
 - **Clásico**: el juego del Lobo online. Es un cliente más del mismo servidor que la web (`Backend/`): una sala puede
   tener jugadores de Godot y del navegador a la vez. Ver [Modo clásico](#modo-clásico).
-- **Wolf Party**: el pueblo de Navidad (`mapas/pueblo/pueblo.tscn`, ver [El pueblo](#el-pueblo)). Al entrar se elige personaje; desde ese menú (Esc / Start)
-  se vuelve al menú principal.
+- **Wolf Party**: el modo nuevo. Se elige mapa, [el pueblo](#el-pueblo) o [la mansión](#la-mansión), y al entrar, personaje; desde ese menú (Esc / Start)
+  se pasa al otro mapa o se vuelve al menú principal. Los mapas que salen están en `mapas/mapas.gd` (`Mapas.LISTA`).
 
 ## Modo clásico
 - `clasico/red/cliente_socketio.gd`: cliente de Socket.IO en GDScript sobre `WebSocketPeer` (Godot no trae uno). Habla
@@ -216,7 +216,7 @@ aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/auto
 
 ## La mansión
 El segundo mapa: 21 salas en cinco pisos alrededor de un atrio con el árbol. Tiene ya todo su arte, por dentro y por fuera, pero aún no tiene red. Se
-prueba abriendo `mapas/mansion/mansion.tscn` y ejecutando esa escena (F6); todavía no sale en ningún menú. La genera
+prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `mapas/mansion/mansion.tscn` (F6). La genera
 `lobo-characters/mapa/mansion` (leer su `NOTAS.md`): **`mansion.tscn` se reescribe al volver a generarla**.
 - **Cómo se lee la casa**: canto de latón, ahí uno se puede subir o agarrar; terciopelo rojo, se mueve; friso dorado tallado, cornisa por la que se
   va colgado; hielo, nadie se agarra.
@@ -794,6 +794,7 @@ godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_sonido_pueblo.tscn   # puertas, campanas, reja, barricada, recoger y romper, cama, reloj y ambiente
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_musica.tscn -- /ruta/para/fotos   # la música de cada sitio, los controles de volumen en los tres menús y los avisos
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_menus.tscn   # lo que suena en cada menú, y al entrar y salir alguien de la sala
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mapas.tscn   # elegir mapa en el menú, jugar, pasar de uno a otro y volver
 godot --path . res://pruebas/automaticas/prueba_opciones.tscn -- /ruta/para/fotos   # las opciones: pestañas, listas, cada modo de pantalla y cada resolución
 ```
 Las pruebas con ventana pueden fallar si se usa el ordenador mientras corren (al perder el foco se sueltan las teclas).
