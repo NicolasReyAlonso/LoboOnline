@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c01t6g3h1fy2q"
-path="res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.ctex"
+path.bptc="res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.bptc.ctex"
+path.astc="res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fee7f917c7ebcb8007726bcb22d5e5a2"
@@ -14,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_ajustado_color.png"
-dest_files=["res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.ctex"]
+dest_files=["res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.bptc.ctex", "res://.godot/imported/hombre_lobo_ajustado_color.png-8c4f160ce2c5ed521ff4f3e75155231e.astc.ctex"]
 
 [params]
 
