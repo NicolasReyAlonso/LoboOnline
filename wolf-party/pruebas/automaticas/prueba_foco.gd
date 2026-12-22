@@ -28,6 +28,12 @@ func _menu_principal() -> void:
 	add_child(menu)
 	await frames(10)
 	todo_alcanzable("menú principal", menu)
+	menu._elegir_mapa(true)
+	await frames(3)
+	todo_alcanzable("elegir mapa", menu)
+	menu._elegir_mapa(false)
+	await frames(3)
+	todo_alcanzable("y de vuelta en el menú principal", menu)
 	menu.free()
 
 
@@ -55,6 +61,7 @@ func _selector() -> void:
 	var s := SelectorPersonaje.new()
 	add_child(s)
 	s.preparar(fichas)
+	s.preparar_mapas(Mapas.LISTA[0].escena)
 	s.abrir(fichas[0], true)
 	await frames(10)
 	todo_alcanzable("elegir personaje", s)

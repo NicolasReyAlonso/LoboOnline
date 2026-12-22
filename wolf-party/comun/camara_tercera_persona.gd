@@ -5,6 +5,8 @@ extends Node3D
 ## personaje la usa: Personaje.usa_rueda()).
 ## Estructura: este nodo (giro Y) > Inclinacion (giro X) > Brazo (SpringArm3D, no atraviesa paredes) > Camara.
 
+const PARED_LADO := 0.3                   ## m que deja con la pared de al lado al apartarse en los menús
+
 @export var objetivo: Node3D
 @export var altura := 1.75                ## punto que mira, sobre los pies del objetivo (m)
 @export var distancia := 5.5
@@ -224,7 +226,21 @@ func _rueda_ajena() -> bool:
 
 
 func _lado() -> float:
-	return lerpf(desplazamiento, apuntar_lado, _apunta)
+	return lerpf(_lado_menu(), apuntar_lado, _apunta)
+
+
+## El desplazamiento de los menús, lo que quepa: con una pared cerca, en proporción a lo que se ha acercado la cámara (si no,
+## el personaje se sale de la pantalla) y sin atravesar la que tenga al lado, que el brazo no la mira.
+func _lado_menu() -> float:
+	if desplazamiento == 0.0:
+		return 0.0
+	var d := desplazamiento * _brazo.get_hit_length() / maxf(_brazo.spring_length, 0.01)
+	var de := _camara.global_position
+	var rayo := PhysicsRayQueryParameters3D.create(de, de + _camara.global_basis.x * (d + signf(d) * PARED_LADO), _brazo.collision_mask)
+	var choca := get_world_3d().direct_space_state.intersect_ray(rayo)
+	if not choca.is_empty():
+		d = signf(d) * maxf(de.distance_to(choca.position) - PARED_LADO, 0.0)
+	return d
 
 
 func _tope_arriba() -> float:

@@ -1,14 +1,18 @@
 extends Control
 ## Menú principal: elegir modo de juego. Se maneja con ratón, táctil, teclado o mando (cruceta / stick y A).
 ##  - Clásico: el juego del Lobo online, compatible con la web (mismo servidor y mismas salas).
-##  - Wolf Party: el modo nuevo, en desarrollo.
+##  - Wolf Party: el modo nuevo, en desarrollo. Al pulsarlo se elige el mapa (Mapas.LISTA); con B o Esc se vuelve.
 
 const CLASICO := "res://clasico/inicio/inicio_clasico.tscn"
-const WOLF_PARTY := "res://mapas/pueblo/pueblo.tscn"
 const WOLF_PARTY_RED := "res://red/sala_red.tscn"
 
+var _titulo: Label
+var _sub: Label
 var _descripcion: Label
 var _primero: Button
+var _wolf_party: Button
+var _modos: VBoxContainer                # los botones de elegir modo y, en su sitio, los de elegir mapa
+var _mapas: VBoxContainer
 
 
 func _ready() -> void:
@@ -26,23 +30,30 @@ func _ready() -> void:
 	caja.add_theme_constant_override(&"separation", 8)
 	centro.add_child(caja)
 
-	var titulo := TemaLobo.texto("LOBO", 72, TemaLobo.ACENTO)
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caja.add_child(titulo)
-	var sub := TemaLobo.texto("Elige cómo jugar", 18, TemaLobo.APAGADO)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caja.add_child(sub)
+	_titulo = TemaLobo.texto("LOBO", 72, TemaLobo.ACENTO)
+	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caja.add_child(_titulo)
+	_sub = TemaLobo.texto("Elige cómo jugar", 18, TemaLobo.APAGADO)
+	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caja.add_child(_sub)
 	caja.add_child(_hueco(10))
+	_modos = _botonera(caja)
+	_mapas = _botonera(caja)
+	_mapas.visible = false
 
-	_primero = _opcion(caja, "Clásico", "El juego del Lobo de siempre, online. Puedes jugar en la misma sala que quien entre desde la web.",
+	_primero = _opcion(_modos, "Clásico", "El juego del Lobo de siempre, online. Puedes jugar en la misma sala que quien entre desde la web.",
 		_ir.bind(CLASICO))
-	_opcion(caja, "Wolf Party", "El modo nuevo, en 3D. Todavía en desarrollo.", _ir.bind(WOLF_PARTY))
-	_opcion(caja, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
+	_wolf_party = _opcion(_modos, "Wolf Party", "El modo nuevo, en 3D. Todavía en desarrollo.", _elegir_mapa.bind(true))
+	_opcion(_modos, "Wolf Party en red", "Crear una partida o unirse a la de otro equipo (en local o en la misma red).",
 		_ir.bind(WOLF_PARTY_RED))
-	_opcion(caja, "Opciones", "Sonido y gráficos: volúmenes, calidad, resolución y pantalla completa." if Graficos.con_ventana()
+	_opcion(_modos, "Opciones", "Sonido y gráficos: volúmenes, calidad, resolución y pantalla completa." if Graficos.con_ventana()
 		else "Sonido y gráficos: volúmenes y calidad.", func() -> void: Opciones.abrir(self))
 	if OS.get_name() != "Web":
-		_opcion(caja, "Salir", "Cerrar el juego.", get_tree().quit)
+		_opcion(_modos, "Salir", "Cerrar el juego.", get_tree().quit)
+
+	for m in Mapas.LISTA:
+		_opcion(_mapas, m.nombre, m.descripcion, func() -> void: Mapas.ir_a(get_tree(), m.escena))
+	_opcion(_mapas, "Volver", "Volver a elegir cómo jugar.", _elegir_mapa.bind(false))
 
 	caja.add_child(_hueco(8))
 	_descripcion = TemaLobo.texto("", 17, TemaLobo.APAGADO)
@@ -71,6 +82,30 @@ func _ready() -> void:
 			_primero.grab_focus()).call_deferred()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if _mapas.visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"menu_volver")):
+		get_viewport().set_input_as_handled()
+		Sonidos.menu.volver()
+		_elegir_mapa(false)
+
+
+## Pone los botones de los mapas en el sitio de los de los modos, o al revés.
+func _elegir_mapa(si: bool) -> void:
+	_mapas.custom_minimum_size.y = _modos.size.y     # con menos botones, que no se mueva el título
+	_modos.visible = not si
+	_mapas.visible = si
+	_titulo.text = "Wolf Party" if si else "LOBO"
+	_sub.text = "Elige el mapa" if si else "Elige cómo jugar"
+	(_mapas.get_child(0) as Button if si else _wolf_party).grab_focus()
+
+
+func _botonera(caja: VBoxContainer) -> VBoxContainer:
+	var b := VBoxContainer.new()
+	b.add_theme_constant_override(&"separation", 8)
+	caja.add_child(b)
+	return b
+
+
 func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar: Callable) -> Button:
 	var b := TemaLobo.boton(titulo, 56)
 	b.add_theme_font_size_override(&"font_size", 26)
@@ -81,10 +116,7 @@ func _opcion(caja: VBoxContainer, titulo: String, descripcion: String, al_pulsar
 
 
 func _ir(escena: String) -> void:
-	if escena == WOLF_PARTY:              # el mapa tarda: con pantalla de carga
-		PantallaCarga.ir_a(get_tree(), escena)
-	else:
-		get_tree().change_scene_to_file(escena)
+	get_tree().change_scene_to_file(escena)
 
 
 func _hueco(alto: float) -> Control:

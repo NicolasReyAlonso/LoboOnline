@@ -47,10 +47,12 @@ func _ready() -> void:
 		return
 	fichas = FichaPersonaje.todas()
 	selector.preparar(fichas)
+	selector.preparar_mapas(scene_file_path)
 	selector.resaltado.connect(_mostrar)
 	selector.elegido.connect(jugar)
 	selector.salir.connect(_al_menu_principal)
 	selector.skin_cambiada.connect(_al_cambiar_skin)
+	selector.mapa_elegido.connect(func(escena: String) -> void: Mapas.ir_a(get_tree(), escena))
 	abrir_menu()
 
 
