@@ -10,189 +10,192 @@
 [ext_resource type="Material" path="res://mapas/mansion/materiales/Cuadros.tres" id="r8"]
 [ext_resource type="Material" path="res://mapas/mansion/materiales/Cuerda.tres" id="r9"]
 [ext_resource type="Material" path="res://mapas/mansion/materiales/Damasco.tres" id="r10"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Espiga.tres" id="r11"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Fachada.tres" id="r12"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Fuego.tres" id="r13"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Hielo.tres" id="r14"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Hoja.tres" id="r15"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Ladrillo.tres" id="r16"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Laton.tres" id="r17"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Libros.tres" id="r18"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Losas.tres" id="r19"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Luz.tres" id="r20"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Marmol.tres" id="r21"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Moqueta.tres" id="r22"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Nieve.tres" id="r23"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Oro.tres" id="r24"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/PanOro.tres" id="r25"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Pizarra.tres" id="r26"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Rama.tres" id="r27"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/RamaNevada.tres" id="r28"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Rayas.tres" id="r29"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Redonda.tres" id="r30"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Roble.tres" id="r31"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Sillares.tres" id="r32"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Tablones.tres" id="r33"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Tela.tres" id="r34"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Vidrio.tres" id="r35"]
-[ext_resource type="Material" path="res://mapas/mansion/materiales/Yeso.tres" id="r36"]
-[ext_resource type="PackedScene" path="res://mapas/pueblo/modelos/m_cama.glb" id="r37"]
-[ext_resource type="PackedScene" path="res://objetos/escoba/escoba.tscn" id="r38"]
-[ext_resource type="Shader" path="res://pruebas/entorno_lobo/cuadros.gdshader" id="r39"]
-[ext_resource type="Script" path="res://mapas/mansion/mansion.gd" id="r40"]
-[ext_resource type="Script" path="res://objetos/plataforma/mecanismos.gd" id="r41"]
-[ext_resource type="Script" path="res://objetos/plataforma/plataforma_movil.gd" id="r42"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Tabla_150_130.glb" id="r43"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Columpio_180_140.glb" id="r44"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_430.glb" id="r45"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Columpio_140_180.glb" id="r46"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_400.glb" id="r47"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_560.glb" id="r48"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Puente_150_140.glb" id="r49"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Noria_150_150.glb" id="r50"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Radio_440_6.glb" id="r51"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Engranaje_190_190.glb" id="r52"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Pendulo_170_170.glb" id="r53"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_440.glb" id="r54"]
-[ext_resource type="Script" path="res://objetos/cama/cama.gd" id="r55"]
-[ext_resource type="Script" path="res://mapas/mansion/zonas.gd" id="r56"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_01.glb" id="r57"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_02.glb" id="r58"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_05.glb" id="r59"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_06.glb" id="r60"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_07.glb" id="r61"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_08.glb" id="r62"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_09.glb" id="r63"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_10.glb" id="r64"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_12.glb" id="r65"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_13.glb" id="r66"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_14.glb" id="r67"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_15.glb" id="r68"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_16.glb" id="r69"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_17.glb" id="r70"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_18.glb" id="r71"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_19.glb" id="r72"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_20.glb" id="r73"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_21.glb" id="r74"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_03.glb" id="r75"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_04.glb" id="r76"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_P0.glb" id="r77"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A1.glb" id="r78"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A2.glb" id="r79"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A3.glb" id="r80"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A4.glb" id="r81"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_AR.glb" id="r82"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO0.glb" id="r83"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO1.glb" id="r84"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO2.glb" id="r85"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO3.glb" id="r86"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO4.glb" id="r87"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE0.glb" id="r88"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE1.glb" id="r89"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE2.glb" id="r90"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE3.glb" id="r91"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE4.glb" id="r92"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_V0.glb" id="r93"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_V1.glb" id="r94"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S2.glb" id="r95"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S5.glb" id="r96"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S6.glb" id="r97"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xs.glb" id="r98"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xn.glb" id="r99"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xe.glb" id="r100"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xo.glb" id="r101"]
-[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xt.glb" id="r102"]
-[ext_resource type="Script" path="res://mapas/mansion/sombras.gd" id="r103"]
-[ext_resource type="Script" path="res://comun/camara_tercera_persona.gd" id="r104"]
-[ext_resource type="Script" path="res://comun/selector.gd" id="r105"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Esmalte.tres" id="r11"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Espiga.tres" id="r12"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Fachada.tres" id="r13"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Fuego.tres" id="r14"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Hielo.tres" id="r15"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Hoja.tres" id="r16"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Ladrillo.tres" id="r17"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Laminas.tres" id="r18"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Laton.tres" id="r19"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Libros.tres" id="r20"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Losas.tres" id="r21"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Luz.tres" id="r22"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Marmol.tres" id="r23"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Moqueta.tres" id="r24"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Nieve.tres" id="r25"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Oro.tres" id="r26"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/PanOro.tres" id="r27"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Pizarra.tres" id="r28"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Plata.tres" id="r29"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Rama.tres" id="r30"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/RamaNevada.tres" id="r31"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Rayas.tres" id="r32"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Redonda.tres" id="r33"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Roble.tres" id="r34"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Sillares.tres" id="r35"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Tablones.tres" id="r36"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Tela.tres" id="r37"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Vidrio.tres" id="r38"]
+[ext_resource type="Material" path="res://mapas/mansion/materiales/Yeso.tres" id="r39"]
+[ext_resource type="PackedScene" path="res://mapas/pueblo/modelos/m_cama.glb" id="r40"]
+[ext_resource type="PackedScene" path="res://objetos/escoba/escoba.tscn" id="r41"]
+[ext_resource type="Shader" path="res://pruebas/entorno_lobo/cuadros.gdshader" id="r42"]
+[ext_resource type="Script" path="res://mapas/mansion/mansion.gd" id="r43"]
+[ext_resource type="Script" path="res://objetos/plataforma/mecanismos.gd" id="r44"]
+[ext_resource type="Script" path="res://objetos/plataforma/plataforma_movil.gd" id="r45"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Tabla_150_130.glb" id="r46"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Columpio_180_140.glb" id="r47"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_430.glb" id="r48"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Columpio_140_180.glb" id="r49"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_400.glb" id="r50"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_560.glb" id="r51"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Puente_150_140.glb" id="r52"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Noria_150_150.glb" id="r53"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Radio_440_6.glb" id="r54"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Engranaje_190_190.glb" id="r55"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/m_Pendulo_170_170.glb" id="r56"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_440.glb" id="r57"]
+[ext_resource type="Script" path="res://objetos/cama/cama.gd" id="r58"]
+[ext_resource type="Script" path="res://mapas/mansion/zonas.gd" id="r59"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_01.glb" id="r60"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_02.glb" id="r61"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_05.glb" id="r62"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_06.glb" id="r63"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_07.glb" id="r64"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_08.glb" id="r65"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_09.glb" id="r66"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_10.glb" id="r67"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_12.glb" id="r68"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_13.glb" id="r69"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_14.glb" id="r70"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_15.glb" id="r71"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_16.glb" id="r72"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_17.glb" id="r73"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_18.glb" id="r74"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_19.glb" id="r75"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_20.glb" id="r76"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_21.glb" id="r77"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_03.glb" id="r78"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_04.glb" id="r79"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_P0.glb" id="r80"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A1.glb" id="r81"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A2.glb" id="r82"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A3.glb" id="r83"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_A4.glb" id="r84"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_AR.glb" id="r85"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO0.glb" id="r86"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO1.glb" id="r87"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO2.glb" id="r88"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO3.glb" id="r89"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EO4.glb" id="r90"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE0.glb" id="r91"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE1.glb" id="r92"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE2.glb" id="r93"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE3.glb" id="r94"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_EE4.glb" id="r95"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_V0.glb" id="r96"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_V1.glb" id="r97"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S2.glb" id="r98"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S5.glb" id="r99"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_S6.glb" id="r100"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xs.glb" id="r101"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xn.glb" id="r102"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xe.glb" id="r103"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xo.glb" id="r104"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/z_Xt.glb" id="r105"]
+[ext_resource type="Script" path="res://mapas/mansion/sombras.gd" id="r106"]
+[ext_resource type="Script" path="res://comun/camara_tercera_persona.gd" id="r107"]
+[ext_resource type="Script" path="res://comun/selector.gd" id="r108"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.6, 0.6, 0.6, 1)
 shader_parameter/color_oscuro = Color(0.54, 0.54, 0.54, 1)
 shader_parameter/color_linea = Color(0.36, 0.36, 0.36, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.82, 0.82, 0.81, 1)
 shader_parameter/color_oscuro = Color(0.77, 0.77, 0.76, 1)
 shader_parameter/color_linea = Color(0.55, 0.55, 0.55, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.5, 0.48, 0.45, 1)
 shader_parameter/color_oscuro = Color(0.45, 0.43, 0.4, 1)
 shader_parameter/color_linea = Color(0.3, 0.29, 0.27, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.34, 0.34, 0.36, 1)
 shader_parameter/color_oscuro = Color(0.31, 0.31, 0.33, 1)
 shader_parameter/color_linea = Color(0.2, 0.2, 0.2, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.88, 0.58, 0.26, 1)
 shader_parameter/color_oscuro = Color(0.8, 0.51, 0.21, 1)
 shader_parameter/color_linea = Color(0.5, 0.3, 0.1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.5, 0.6, 0.76, 1)
 shader_parameter/color_oscuro = Color(0.44, 0.54, 0.7, 1)
 shader_parameter/color_linea = Color(0.27, 0.34, 0.46, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.3, 0.74, 0.7, 1)
 shader_parameter/color_oscuro = Color(0.26, 0.67, 0.63, 1)
 shader_parameter/color_linea = Color(0.12, 0.4, 0.38, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.93, 0.47, 0.72, 1)
 shader_parameter/color_oscuro = Color(0.86, 0.4, 0.65, 1)
 shader_parameter/color_linea = Color(0.5, 0.2, 0.36, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.86, 0.36, 0.34, 1)
 shader_parameter/color_oscuro = Color(0.78, 0.3, 0.29, 1)
 shader_parameter/color_linea = Color(0.48, 0.15, 0.15, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_10"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.22, 0.42, 0.27, 1)
 shader_parameter/color_oscuro = Color(0.19, 0.37, 0.24, 1)
 shader_parameter/color_linea = Color(0.12, 0.25, 0.15, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_11"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.98, 0.84, 0.3, 1)
 shader_parameter/color_oscuro = Color(0.93, 0.78, 0.24, 1)
 shader_parameter/color_linea = Color(0.6, 0.5, 0.1, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_12"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.92, 0.95, 1, 1)
 shader_parameter/color_oscuro = Color(0.89, 0.92, 0.97, 1)
 shader_parameter/color_linea = Color(0.8, 0.84, 0.9, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
 render_priority = 0
-shader = ExtResource("r39")
+shader = ExtResource("r42")
 shader_parameter/color_claro = Color(0.33, 0.37, 0.46, 1)
 shader_parameter/color_oscuro = Color(0.3, 0.33, 0.42, 1)
 shader_parameter/color_linea = Color(0.2, 0.22, 0.3, 1)
@@ -1086,7 +1089,7 @@ outline_size = 5
 outline_color = Color(0, 0, 0, 0.85)
 
 [node name="Mansion" type="Node3D"]
-script = ExtResource("r40")
+script = ExtResource("r43")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_18")
@@ -4706,12 +4709,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.85, 0)
 shape = SubResource("ConvexPolygonShape3D_274")
 
 [node name="Moviles" type="Node3D" parent="."]
-script = ExtResource("r41")
+script = ExtResource("r44")
 
 [node name="Tabla11" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(0.454, 0, -0.891, 0, 1, 0, 0.891, 0, 0.454, -1.2867, 10.61, -2.5253)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 4
 eje = Vector3(0.454, 0, 0.891)
 recorrido = 1.5
@@ -4720,7 +4723,7 @@ fase = 0.675
 largo = 1
 cara = 0.09
 
-[node name="Malla" parent="Moviles/Tabla11" instance=ExtResource("r43")]
+[node name="Malla" parent="Moviles/Tabla11" instance=ExtResource("r46")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Tabla11"]
 shape = SubResource("BoxShape3D_276")
@@ -4728,7 +4731,7 @@ shape = SubResource("BoxShape3D_276")
 [node name="Tabla12" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, 1.7139, 12.41, 1.7139)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 4
 eje = Vector3(-0.7071, 0, -0.7071)
 recorrido = 1.5
@@ -4737,7 +4740,7 @@ fase = 0.125
 largo = 1
 cara = 0.09
 
-[node name="Malla" parent="Moviles/Tabla12" instance=ExtResource("r43")]
+[node name="Malla" parent="Moviles/Tabla12" instance=ExtResource("r46")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Tabla12"]
 shape = SubResource("BoxShape3D_276")
@@ -4745,7 +4748,7 @@ shape = SubResource("BoxShape3D_276")
 [node name="Norte1" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, -6.7139)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 0
 eje = Vector3(0, 0, -1)
 recorrido = 1.1861
@@ -4754,7 +4757,7 @@ fase = 0
 largo = 4.3
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Norte1" instance=ExtResource("r44")]
+[node name="Malla" parent="Moviles/Norte1" instance=ExtResource("r47")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Norte1"]
 shape = SubResource("BoxShape3D_278")
@@ -4763,7 +4766,7 @@ shape = SubResource("BoxShape3D_278")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0, -0.67)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Norte1/Cuerda" instance=ExtResource("r45")]
+[node name="Malla" parent="Moviles/Norte1/Cuerda" instance=ExtResource("r48")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Norte1/Cuerda"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
@@ -4773,7 +4776,7 @@ shape = SubResource("BoxShape3D_279")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 0, 0.67)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Norte1/Cuerda2" instance=ExtResource("r45")]
+[node name="Malla" parent="Moviles/Norte1/Cuerda2" instance=ExtResource("r48")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Norte1/Cuerda2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
@@ -4783,7 +4786,7 @@ shape = SubResource("BoxShape3D_279")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0, -0.67)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Norte1/Cuerda3" instance=ExtResource("r45")]
+[node name="Malla" parent="Moviles/Norte1/Cuerda3" instance=ExtResource("r48")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Norte1/Cuerda3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
@@ -4793,7 +4796,7 @@ shape = SubResource("BoxShape3D_279")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 0, 0.67)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Norte1/Cuerda4" instance=ExtResource("r45")]
+[node name="Malla" parent="Moviles/Norte1/Cuerda4" instance=ExtResource("r48")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Norte1/Cuerda4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
@@ -4802,7 +4805,7 @@ shape = SubResource("BoxShape3D_279")
 [node name="Oeste2" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3719, 9.9, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 0
 eje = Vector3(-1, 0, 0)
 recorrido = 1.5281
@@ -4811,7 +4814,7 @@ fase = 0.33
 largo = 4
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Oeste2" instance=ExtResource("r46")]
+[node name="Malla" parent="Moviles/Oeste2" instance=ExtResource("r49")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Oeste2"]
 shape = SubResource("BoxShape3D_281")
@@ -4820,7 +4823,7 @@ shape = SubResource("BoxShape3D_281")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 0, -0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Oeste2/Cuerda" instance=ExtResource("r47")]
+[node name="Malla" parent="Moviles/Oeste2/Cuerda" instance=ExtResource("r50")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Oeste2/Cuerda"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -4830,7 +4833,7 @@ shape = SubResource("BoxShape3D_282")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 0, 0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Oeste2/Cuerda2" instance=ExtResource("r47")]
+[node name="Malla" parent="Moviles/Oeste2/Cuerda2" instance=ExtResource("r50")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Oeste2/Cuerda2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -4840,7 +4843,7 @@ shape = SubResource("BoxShape3D_282")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67, 0, -0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Oeste2/Cuerda3" instance=ExtResource("r47")]
+[node name="Malla" parent="Moviles/Oeste2/Cuerda3" instance=ExtResource("r50")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Oeste2/Cuerda3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -4850,7 +4853,7 @@ shape = SubResource("BoxShape3D_282")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67, 0, 0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Oeste2/Cuerda4" instance=ExtResource("r47")]
+[node name="Malla" parent="Moviles/Oeste2/Cuerda4" instance=ExtResource("r50")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Oeste2/Cuerda4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
@@ -4859,7 +4862,7 @@ shape = SubResource("BoxShape3D_282")
 [node name="Este2" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5999, 8.3, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 0
 eje = Vector3(1, 0, 0)
 recorrido = 1.3001
@@ -4868,7 +4871,7 @@ fase = 0.66
 largo = 5.6
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Este2" instance=ExtResource("r46")]
+[node name="Malla" parent="Moviles/Este2" instance=ExtResource("r49")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Este2"]
 shape = SubResource("BoxShape3D_281")
@@ -4877,7 +4880,7 @@ shape = SubResource("BoxShape3D_281")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 0, -0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Este2/Cuerda" instance=ExtResource("r48")]
+[node name="Malla" parent="Moviles/Este2/Cuerda" instance=ExtResource("r51")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Este2/Cuerda"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -4887,7 +4890,7 @@ shape = SubResource("BoxShape3D_283")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 0, 0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Este2/Cuerda2" instance=ExtResource("r48")]
+[node name="Malla" parent="Moviles/Este2/Cuerda2" instance=ExtResource("r51")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Este2/Cuerda2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -4897,7 +4900,7 @@ shape = SubResource("BoxShape3D_283")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67, 0, -0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Este2/Cuerda3" instance=ExtResource("r48")]
+[node name="Malla" parent="Moviles/Este2/Cuerda3" instance=ExtResource("r51")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Este2/Cuerda3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -4907,7 +4910,7 @@ shape = SubResource("BoxShape3D_283")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.67, 0, 0.87)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Este2/Cuerda4" instance=ExtResource("r48")]
+[node name="Malla" parent="Moviles/Este2/Cuerda4" instance=ExtResource("r51")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Este2/Cuerda4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -4916,7 +4919,7 @@ shape = SubResource("BoxShape3D_283")
 [node name="PuenteO1" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.194, 14.6072, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 1
 eje = Vector3(0, 1, 0)
 recorrido = 0.4
@@ -4925,7 +4928,7 @@ fase = 0
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/PuenteO1" instance=ExtResource("r49")]
+[node name="Malla" parent="Moviles/PuenteO1" instance=ExtResource("r52")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/PuenteO1"]
 shape = SubResource("BoxShape3D_285")
@@ -4933,7 +4936,7 @@ shape = SubResource("BoxShape3D_285")
 [node name="PuenteO2" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6379, 14.1928, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 1
 eje = Vector3(0, 1, 0)
 recorrido = 0.4
@@ -4942,7 +4945,7 @@ fase = 0.5
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/PuenteO2" instance=ExtResource("r49")]
+[node name="Malla" parent="Moviles/PuenteO2" instance=ExtResource("r52")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/PuenteO2"]
 shape = SubResource("BoxShape3D_285")
@@ -4950,7 +4953,7 @@ shape = SubResource("BoxShape3D_285")
 [node name="PuenteE1" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.118, 14.9, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 1
 eje = Vector3(0, 1, 0)
 recorrido = 0.4
@@ -4959,7 +4962,7 @@ fase = 0
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/PuenteE1" instance=ExtResource("r49")]
+[node name="Malla" parent="Moviles/PuenteE1" instance=ExtResource("r52")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/PuenteE1"]
 shape = SubResource("BoxShape3D_285")
@@ -4967,7 +4970,7 @@ shape = SubResource("BoxShape3D_285")
 [node name="PuenteE2" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4859, 14.9, 0)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 1
 eje = Vector3(0, 1, 0)
 recorrido = 0.4
@@ -4976,7 +4979,7 @@ fase = 0.5
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/PuenteE2" instance=ExtResource("r49")]
+[node name="Malla" parent="Moviles/PuenteE2" instance=ExtResource("r52")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/PuenteE2"]
 shape = SubResource("BoxShape3D_285")
@@ -4984,7 +4987,7 @@ shape = SubResource("BoxShape3D_285")
 [node name="Noria1" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 1.7)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 2
 eje = Vector3(-1, 0, 0)
 recorrido = 1.9
@@ -4993,7 +4996,7 @@ fase = 0
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Noria1" instance=ExtResource("r50")]
+[node name="Malla" parent="Moviles/Noria1" instance=ExtResource("r53")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Noria1"]
 shape = SubResource("BoxShape3D_287")
@@ -5001,7 +5004,7 @@ shape = SubResource("BoxShape3D_287")
 [node name="Noria2" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 1.7)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 2
 eje = Vector3(-1, 0, 0)
 recorrido = 1.9
@@ -5010,7 +5013,7 @@ fase = 0.25
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Noria2" instance=ExtResource("r50")]
+[node name="Malla" parent="Moviles/Noria2" instance=ExtResource("r53")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Noria2"]
 shape = SubResource("BoxShape3D_287")
@@ -5018,7 +5021,7 @@ shape = SubResource("BoxShape3D_287")
 [node name="Noria3" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 1.7)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 2
 eje = Vector3(-1, 0, 0)
 recorrido = 1.9
@@ -5027,7 +5030,7 @@ fase = 0.5
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Noria3" instance=ExtResource("r50")]
+[node name="Malla" parent="Moviles/Noria3" instance=ExtResource("r53")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Noria3"]
 shape = SubResource("BoxShape3D_287")
@@ -5035,7 +5038,7 @@ shape = SubResource("BoxShape3D_287")
 [node name="Noria4" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 1.7)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 2
 eje = Vector3(-1, 0, 0)
 recorrido = 1.9
@@ -5044,7 +5047,7 @@ fase = 0.75
 largo = 1
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Noria4" instance=ExtResource("r50")]
+[node name="Malla" parent="Moviles/Noria4" instance=ExtResource("r53")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Noria4"]
 shape = SubResource("BoxShape3D_287")
@@ -5052,7 +5055,7 @@ shape = SubResource("BoxShape3D_287")
 [node name="Radio1" type="AnimatableBody3D" parent="Moviles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 0.87)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 3
 eje = Vector3(0, 0, -1)
 recorrido = 0
@@ -5063,12 +5066,12 @@ cara = 0.1
 collision_layer = 0
 collision_mask = 0
 
-[node name="Malla" parent="Moviles/Radio1" instance=ExtResource("r51")]
+[node name="Malla" parent="Moviles/Radio1" instance=ExtResource("r54")]
 
 [node name="Radio2" type="AnimatableBody3D" parent="Moviles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.7, 18.1, 0.87)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 3
 eje = Vector3(0, 0, -1)
 recorrido = 0
@@ -5079,12 +5082,12 @@ cara = 0.1
 collision_layer = 0
 collision_mask = 0
 
-[node name="Malla" parent="Moviles/Radio2" instance=ExtResource("r51")]
+[node name="Malla" parent="Moviles/Radio2" instance=ExtResource("r54")]
 
 [node name="Engranaje" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 20.175, 4.4)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 3
 eje = Vector3(0, 1, 0)
 recorrido = 0
@@ -5093,7 +5096,7 @@ fase = 0
 largo = 1
 cara = 0.125
 
-[node name="Malla" parent="Moviles/Engranaje" instance=ExtResource("r52")]
+[node name="Malla" parent="Moviles/Engranaje" instance=ExtResource("r55")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Engranaje"]
 shape = SubResource("CylinderShape3D_290")
@@ -5101,7 +5104,7 @@ shape = SubResource("CylinderShape3D_290")
 [node name="Pendulo" type="AnimatableBody3D" parent="Moviles" groups=["plataformas_moviles"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 19.9, 4.3)
 sync_to_physics = false
-script = ExtResource("r42")
+script = ExtResource("r45")
 movimiento = 0
 eje = Vector3(-1, 0, 0)
 recorrido = 1.7
@@ -5110,7 +5113,7 @@ fase = 0
 largo = 4.4
 cara = 0.1
 
-[node name="Malla" parent="Moviles/Pendulo" instance=ExtResource("r53")]
+[node name="Malla" parent="Moviles/Pendulo" instance=ExtResource("r56")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Pendulo"]
 shape = SubResource("BoxShape3D_292")
@@ -5119,7 +5122,7 @@ shape = SubResource("BoxShape3D_292")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0, -0.82)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Pendulo/Cuerda" instance=ExtResource("r54")]
+[node name="Malla" parent="Moviles/Pendulo/Cuerda" instance=ExtResource("r57")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Pendulo/Cuerda"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
@@ -5129,7 +5132,7 @@ shape = SubResource("BoxShape3D_293")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0, 0.82)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Pendulo/Cuerda2" instance=ExtResource("r54")]
+[node name="Malla" parent="Moviles/Pendulo/Cuerda2" instance=ExtResource("r57")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Pendulo/Cuerda2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
@@ -5139,7 +5142,7 @@ shape = SubResource("BoxShape3D_293")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0, -0.82)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Pendulo/Cuerda3" instance=ExtResource("r54")]
+[node name="Malla" parent="Moviles/Pendulo/Cuerda3" instance=ExtResource("r57")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Pendulo/Cuerda3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
@@ -5149,7 +5152,7 @@ shape = SubResource("BoxShape3D_293")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 0, 0.82)
 sync_to_physics = false
 
-[node name="Malla" parent="Moviles/Pendulo/Cuerda4" instance=ExtResource("r54")]
+[node name="Malla" parent="Moviles/Pendulo/Cuerda4" instance=ExtResource("r57")]
 
 [node name="Forma" type="CollisionShape3D" parent="Moviles/Pendulo/Cuerda4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
@@ -5157,295 +5160,295 @@ shape = SubResource("BoxShape3D_293")
 
 [node name="Cama" type="Area3D" parent="Salas/01_Bodega"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, -5, -8)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/01_Bodega/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/01_Bodega/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 0
 
 [node name="Choques" parent="Salas/01_Bodega/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/02_CuartoDeCalderas"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, -5, 3)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/02_CuartoDeCalderas/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/02_CuartoDeCalderas/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 1
 
 [node name="Choques" parent="Salas/02_CuartoDeCalderas/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/07_GranBiblioteca"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 0, -3.2)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/07_GranBiblioteca/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/07_GranBiblioteca/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 4
 
 [node name="Choques" parent="Salas/07_GranBiblioteca/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/08_SalaDeMusica"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 0, 7.2)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/08_SalaDeMusica/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/08_SalaDeMusica/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 5
 
 [node name="Choques" parent="Salas/08_SalaDeMusica/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/09_SalonDeEstar"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.5, 0, 10.5)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/09_SalonDeEstar/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/09_SalonDeEstar/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 6
 
 [node name="Choques" parent="Salas/09_SalonDeEstar/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/10_Invernadero"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 0, -6.4)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/10_Invernadero/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/10_Invernadero/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 7
 
 [node name="Choques" parent="Salas/10_Invernadero/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/21_DormitorioAzul"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 5, -5)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/21_DormitorioAzul/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/21_DormitorioAzul/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 17
 
 [node name="Choques" parent="Salas/21_DormitorioAzul/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/12_SalaDeJuegos"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 5, 3.2)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/12_SalaDeJuegos/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/12_SalaDeJuegos/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 8
 
 [node name="Choques" parent="Salas/12_SalaDeJuegos/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/13_GaleriaDeArte"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 5, 6.4)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/13_GaleriaDeArte/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/13_GaleriaDeArte/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 9
 
 [node name="Choques" parent="Salas/13_GaleriaDeArte/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/14_DormitorioPrincipal"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 5, -3.6)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/14_DormitorioPrincipal/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/14_DormitorioPrincipal/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 10
 
 [node name="Choques" parent="Salas/14_DormitorioPrincipal/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/15_CuartoDeInvitados"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 10, -4)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/15_CuartoDeInvitados/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/15_CuartoDeInvitados/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 11
 
 [node name="Choques" parent="Salas/15_CuartoDeInvitados/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama2" type="Area3D" parent="Salas/15_CuartoDeInvitados"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -21.5, 10, -8)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/15_CuartoDeInvitados/Cama2" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/15_CuartoDeInvitados/Cama2" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 11
 
 [node name="Choques" parent="Salas/15_CuartoDeInvitados/Cama2/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/16_CuartoDeNinos"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.6, 10, 10.5)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/16_CuartoDeNinos/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/16_CuartoDeNinos/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 12
 
 [node name="Choques" parent="Salas/16_CuartoDeNinos/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama2" type="Area3D" parent="Salas/16_CuartoDeNinos"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17.4, 10, 10.5)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/16_CuartoDeNinos/Cama2" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/16_CuartoDeNinos/Cama2" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 12
 
 [node name="Choques" parent="Salas/16_CuartoDeNinos/Cama2/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/17_Estudio"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.5, 10, 10.5)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/17_Estudio/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/17_Estudio/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 13
 
 [node name="Choques" parent="Salas/17_Estudio/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/18_TallerDeInvenciones"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 10, -5.6)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/18_TallerDeInvenciones/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/18_TallerDeInvenciones/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 14
 
 [node name="Choques" parent="Salas/18_TallerDeInvenciones/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/20_ObservatorioYAtico"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 15, 5.2)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/20_ObservatorioYAtico/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/20_ObservatorioYAtico/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 16
 
 [node name="Choques" parent="Salas/20_ObservatorioYAtico/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama2" type="Area3D" parent="Salas/20_ObservatorioYAtico"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 21.5, 15, 2.2)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/20_ObservatorioYAtico/Cama2" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/20_ObservatorioYAtico/Cama2" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 16
 
 [node name="Choques" parent="Salas/20_ObservatorioYAtico/Cama2/Modelo" groups=["muebles"]]
 
 [node name="Cama" type="Area3D" parent="Salas/03_Mazmorra"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.5, -5, -7.85)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/03_Mazmorra/Cama" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/03_Mazmorra/Cama" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 18
 
 [node name="Choques" parent="Salas/03_Mazmorra/Cama/Modelo" groups=["muebles"]]
 
 [node name="Cama2" type="Area3D" parent="Salas/03_Mazmorra"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.5, -5, -3.85)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/03_Mazmorra/Cama2" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/03_Mazmorra/Cama2" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 18
 
 [node name="Choques" parent="Salas/03_Mazmorra/Cama2/Modelo" groups=["muebles"]]
 
 [node name="Cama3" type="Area3D" parent="Salas/03_Mazmorra"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.5, -5, 0.15)
-script = ExtResource("r55")
+script = ExtResource("r58")
 
-[node name="Modelo" parent="Salas/03_Mazmorra/Cama3" instance=ExtResource("r37") groups=["por_zonas"]]
+[node name="Modelo" parent="Salas/03_Mazmorra/Cama3" instance=ExtResource("r40") groups=["por_zonas"]]
 metadata/zona = 18
 
 [node name="Choques" parent="Salas/03_Mazmorra/Cama3/Modelo" groups=["muebles"]]
 
 [node name="Arte" type="Node3D" parent="."]
-script = ExtResource("r56")
+script = ExtResource("r59")
 origen = Vector3(-24, -5, -20)
 celda = Vector3(2, 2.5, 2)
 cuantas = Vector3i(24, 12, 18)
-materiales = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31"), ExtResource("r32"), ExtResource("r33"), ExtResource("r34"), ExtResource("r35"), ExtResource("r36")]
+materiales = [ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25"), ExtResource("r26"), ExtResource("r27"), ExtResource("r28"), ExtResource("r29"), ExtResource("r30"), ExtResource("r31"), ExtResource("r32"), ExtResource("r33"), ExtResource("r34"), ExtResource("r35"), ExtResource("r36"), ExtResource("r37"), ExtResource("r38"), ExtResource("r39")]
 bits = PackedInt64Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33019644608513, 33019644608513, 33019648802817, 33019648802816, 33019648802816, 33019648802816, 33052943187968, 33052943187968, 33052943187968, 33052934799368, 33052934799368, 33052930605064, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33019644608513, 33019644608513, 33019648802817, 33019648802816, 33019648802816, 33019648802816, 33052943187968, 33052943187968, 33052943187968, 33052934799368, 33054008541192, 33054004346888, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33019644608513, 33019644608513, 33019648802817, 33019648802816, 33019648802816, 33019648802816, 33052934799360, 33052934799360, 33052934799360, 33052934799368, 33054004346888, 33054004346888, -1, -1, -1, -1, -1, -1, 32985349881859, 32985349881859, 32985349881859, 32985350144003, 32985350144003, 32985350144003, 32986356776961, 32986356776961, 32985417252865, 32985417252865, 32987564736512, 32987565260800, 32987565260800, 32987497889792, 32987498151944, 32987498151948, 33017562923020, 33017562923020, 32985350406284, 32985350406284, 32985349881996, 68719477784780, 68719477784780, 68719477784780, 32985349881859, 32985349881859, 32985349881859, 32985350144003, 32985350144003, 32985350144003, 32986356776963, 32986356776963, 32985417252867, 32985417252865, 32987564736512, 32987565260800, 32987565260800, 32987497889792, 32987498151944, 32987498151948, 33017562923148, 33017562923148, 32985350406284, 32985350406284, 32985349881996, 68719477784780, 68719477784780, 68719477784780, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985551994883, 32985551994883, 32985350668290, 32985350668290, 32985350668290, 32985350144000, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32991793119372, 32991793119372, 32985350406284, 32985350406284, 32985349881996, 68719477784716, 68719477784716, 68719477784716, 33260227788835, 33260227788835, 33260227788835, 32985349881891, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32987498152076, 32987498152076, 32985350406284, 32985350406284, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32987498152076, 32987498152076, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32987498151948, 32987498151948, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985417777155, 32985417777155, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985349881868, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 32985349881868, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260295684131, 33260295684131, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985349881868, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260228050979, 33260228050979, 33260295684131, 33260295684131, 32985350668289, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260228050979, 33260228050979, 33260295684130, 33260295684130, 32985350668289, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 33260227788851, 33260227788851, 33260227788851, 33260227788835, 33260228050979, 33260228050979, 33260295684098, 33260295684098, 33260295684099, 32985350668291, 32985350668289, 32985350668289, 32985350668288, 32985350668296, 32985350668300, 32987498151948, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881868, 32985349881868, 32985349881868, 33260227788851, 33260227788851, 33260227788851, 33260227788835, 33260228050979, 33260228050979, 33260295684098, 33260295684098, 32985417777155, 32985350668291, 32985350668289, 32985350668289, 32985350668288, 32985350668296, 32985350668300, 32987498151948, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881868, 32985349881868, 32985349881868, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33054050484241, 33054050484241, 33054008541201, 33054016929792, 33019657191424, 33019657191424, 33054016929792, 33054016929792, 33054016929792, 33054008541192, 33054067261448, 33054067261448, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33122786746385, 33122786746385, 33054008541201, 33054016929792, 33019657191424, 33019657191424, 33054016929792, 33054016929792, 33054016929792, 33054008541192, 68307158827016, 68307158827016, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33122786746385, 33122786746385, 33054008541185, 33054008541184, 33019648802816, 33019648802816, 33054008541184, 33054008541184, 33054008541184, 33054008541192, 68307158827016, 68307158827016, -1, -1, -1, -1, -1, -1, 32985349881859, 32985349881859, 32985349881859, 32985350144003, 32985350144003, 32985350144003, 32986356776961, 32986356776961, 32985417252865, 32985417252865, 32987564736512, 32987565260800, 32987565260800, 32987497889792, 32987498151944, 32987498151948, 33017562923020, 33017562923020, 32985350406284, 32985350406284, 32985349881996, 68719477784780, 68719477784780, 68719477784780, 32985349881859, 32985349881859, 32985349881859, 32985350144003, 32985350144003, 32985350144003, 32986356776963, 32986356776963, 32985417252867, 32985417252865, 32987564736512, 32987565260800, 32987565260800, 32987497889792, 32987498151944, 32987498151948, 33017562923148, 33017562923148, 32985350406284, 32985350406284, 32985349881996, 68719477784780, 68719477784780, 68719477784780, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985349881859, 32985551994883, 32985551994883, 32985350668290, 32985350668290, 32985350668290, 32985350144000, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32991793119372, 32991793119372, 32985350406284, 32985350406284, 32985349881996, 68719477784716, 68719477784716, 68719477784716, 33260227788835, 33260227788835, 33260227788835, 32985349881891, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32987498152076, 32987498152076, 32985350406284, 32985350406284, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32985350668292, 32987498152076, 32987498152076, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985349881859, 32985349881859, 32985417777155, 32985417777155, 32985350668290, 32985350668290, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668292, 32985350668292, 32987498151948, 32987498151948, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 32985417777155, 32985417777155, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985349881868, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 32985349881868, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260295684131, 33260295684131, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985349881868, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260228050979, 33260228050979, 33260295684131, 33260295684131, 32985350668289, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 33260227788835, 33260227788835, 33260227788835, 33260227788835, 33260228050979, 33260228050979, 33260295684130, 33260295684130, 32985350668289, 32985350668289, 32985350668289, 32985350668288, 32985350668288, 32985350668296, 32985350668296, 32985350668296, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881996, 32985349881996, 32985349881996, 33260227788851, 33260227788851, 33260227788851, 33260227788835, 33260228050979, 33260228050979, 33260295684098, 33260295684098, 33260295684099, 32985350668291, 32985350668289, 32985350668289, 32985350668288, 32985350668296, 32985350668300, 32987498151948, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881868, 32985349881868, 32985349881868, 33260227788851, 33260227788851, 33260227788851, 33260227788835, 33260228050979, 33260228050979, 33260295684098, 33260295684098, 32985417777155, 32985350668291, 32985350668289, 32985350668289, 32985350668288, 32985350668296, 32985350668300, 32987498151948, 32987498151948, 32987498151948, 32985350406156, 32985350406156, 32985349881868, 32985349881868, 32985349881868, 32985349881868, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33054050484240, 33054050484240, 33054016929808, 33054016929792, 33054033707008, 33054033707008, 33054016929792, 33054016929792, 33054016929792, 33054016929792, 33054067261440, 33054067261440, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33122786746384, 33122786746384, 33054016929808, 33054016929792, 33054033707008, 33054033707008, 68238389018624, 68238389018624, 33054016929792, 33054016929792, 68307158827008, 68307158827008, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33122786746384, 33122786746384, 33054016929792, 33054016929792, 33054016929792, 33054016929792, 68238389018624, 68238389018624, 33054016929792, 33054008541184, 68307158827008, 68307158827008, -1, -1, -1, -1, -1, -1, 60473187901554, 60473187902066, 60541907378802, 59442395742834, 59442395742834, 59442395742320, 51884276803312, 51884276803568, 69480153769968, 65090697193456, 65090697193456, 65090428760048, 65090428764144, 63990917119984, 63990917111792, 68388963655664, 59612600638960, 59612600638896, 51196075180232, 51196075180488, 51196075180520, 68788244447724, 68719516582380, 68719516582124, 60473187901682, 60473187902194, 60541907378930, 59442412520178, 68238505543410, 68238505543408, 69476462847728, 69476462847984, 69488743704560, 65090697193456, 65090697197552, 65090697199600, 65090697199600, 63991185571824, 63991185547248, 68938987905008, 68958583692784, 68958583692784, 68788261360104, 68788261360104, 68788261356008, 68788244578796, 68719516582380, 68719516582124, 60473187894448, 60473187895026, 60473187895026, 68238505543410, 68242800527090, 68242800527088, 69480220944112, 69488810878960, 69488743770096, 69488743704560, 69488743708656, 69488743710704, 69488743710704, 68389232082928, 68389232058352, 68938987905016, 68941135388664, 68941135388664, 68792690545128, 68792690545128, 68788395574248, 33535153013736, 33535144494072, 33535144493272, 24189295789234, 24189295789234, 24189304178354, 68169786066674, 68242800527090, 68242800527088, 68389232142064, 69488743770096, 69488743770096, 69488743770096, 69488743708656, 68389232082936, 68389232074744, 68389232074746, 68389232058362, 68938987905018, 68941135388666, 68941135388666, 68792690545128, 68792690545128, 68719676097256, 15942958580424, 15942958449368, 15942958448856, 24189295789106, 24189295789106, 24189295789106, 68169786065970, 68174081049648, 68174081049648, 68389232142320, 68389232142320, 68389232142320, 68389769013232, 68389768953840, 68389768953850, 68389768953850, 68389768953850, 68389232066554, 68938987905018, 68938987905018, 68938987905018, 68723970933224, 68723970933224, 15943101055688, 15942958449352, 15942958449368, 15942958449368, 24189258039346, 24189262233650, 24189262233650, 24189262233650, 24189258039344, 24189258039344, 68406412011512, 68406412011512, 68406412011512, 68389769013240, 68389768953850, 68389768953850, 68406948823034, 68406948823034, 68406948806650, 68389768962042, 68389768962042, 68389768962034, 13743901638856, 13743901638856, 15942924894920, 15942924894920, 15942920700616, 15942920700616, 24189257908274, 33260230017074, 33260230017074, 33260227788803, 33260227788803, 33260227788803, 50814225836024, 68406412011514, 68406412011514, 68406948816890, 68406948823034, 68406948823034, 68406948823034, 68406948823034, 68406948806642, 68389768962034, 68389768962032, 68381179027440, 11063842046656, 15461888557760, 16011644371656, 16011644371656, 16011644371656, 16011644371656, 24189295657010, 33260267765810, 33260267765811, 33260227788803, 33260227788803, 33260227788803, 68406143444986, 68406412011514, 68406412011514, 68406412011514, 68406948823034, 68406948823034, 68406948823034, 68406948823024, 68406948798448, 68389768962032, 68389768962032, 68381179026416, 68238505411296, 68238505411552, 16011686314984, 16011677926344, 16011677926344, 16011677926344, 24189295788658, 33260267766386, 33260276156019, 33260292810355, 68517679343347, 68517679343267, 68406143444986, 68406412011514, 68440771749882, 68440771749874, 68441308561394, 68406948823026, 68406948823026, 68408022564848, 68408022540272, 68390842703856, 68390842703856, 68381179026416, 68238639796976, 68238639797232, 15461947282408, 16011686314984, 16011677926376, 16011677926376, 32985388810866, 33260266718834, 33260275107571, 33268882745075, 68526269277939, 68526269277859, 68406143444978, 68406411880434, 68440771749874, 68440771749872, 68441308561392, 68406948823024, 68408022564848, 68408022556656, 68408022540272, 68390842703856, 68390842703856, 68382252768240, 68238639796976, 68238639797232, 15462081631224, 15461930633208, 15393202767864, 15393202636776, 32985389859570, 32989684827890, 32989692167922, 24202205726450, 68251390314226, 63853343803058, 68303064229858, 68303332665330, 68440771749872, 68440771684336, 68441308559344, 68406948823024, 68408022564848, 68408022556656, 68408022540272, 68390842703856, 68390842703856, 68244813814768, 68238639796976, 68238639796976, 15393362154232, 15393211156216, 15393202767608, 15393202636520, 32985389727922, 32989684696242, 32989692036274, 24202188948658, 24197893980338, 19799847469106, 50693698316256, 68286152796144, 68286152861680, 68251793123312, 68268972996592, 68268972996592, 68270046730224, 68270583603184, 68270583586800, 68252330008560, 68253403750384, 59448720792560, 15393362019024, 15393362019024, 15393362150104, 15393211156184, 15393202767576, 15393202636480, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68252329838576, 68252329969648, 68252329969648, 68248035002224, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68252329838576, 68252329969648, 68252329969648, 68248035002224, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33054050615312, 33054050615312, 33054017060880, 33054033707008, 33054033707008, 33054033707008, 33054033707008, 33054033707008, 33054033707008, 33054016930816, 33122786739200, 33122786739200, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68444597919760, 68444597919760, 33054017060880, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 33054016930816, 68307158828032, 68307158828032, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68444597919760, 68444597919760, 33054017060864, 68238405795840, 68238405795840, 68238405795840, 68238389018624, 68238389018624, 68238389018624, 33054016929792, 68307158827008, 68307158827008, -1, -1, -1, -1, -1, -1, 60473187901554, 60473187902066, 60541907378802, 59442395742834, 59442395742834, 59442395742320, 51884276803312, 51884276803568, 69480153769968, 65090697193456, 65090697193456, 65090428760048, 65090428764144, 63990917119984, 63990917111792, 68388963655664, 59612600638960, 59612600638896, 51196075180232, 51196075180488, 51196075180520, 68788244447724, 68719516582380, 68719516582124, 60473187901682, 60473187902194, 60541907378930, 59442412520178, 68238505543410, 68238505543408, 69476462847728, 69476462847984, 69488743704560, 65090697193456, 65090697197552, 65090697199600, 65090697199600, 63991185571824, 63991185547248, 68938987905008, 68958583692784, 68958583692784, 68788261360104, 68788261360104, 68788261356008, 68788244578796, 68719516582380, 68719516582124, 60473187894448, 60473187895026, 60473187895026, 68238505543410, 68242800527090, 68242800527088, 69480220944112, 69488810878960, 69488743770096, 69488743704560, 69488743708656, 69488743710704, 69488743710704, 68389232082928, 68389232058352, 68938987905016, 68941135388664, 68941135388664, 68792690545128, 68792690545128, 68788395574248, 33535153013736, 33535144494072, 33535144493272, 24189295789234, 24189295789234, 24189304178354, 68169786066674, 68242800527090, 68242800527088, 68389232142064, 69488743770096, 69488743770096, 69488743770096, 69488743708656, 68389232082936, 68389232074744, 68389232074746, 68389232058362, 68938987905018, 68941135388666, 68941135388666, 68792690545128, 68792690545128, 68719676097256, 15942958580424, 15942958449368, 15942958448856, 24189295789106, 24189295789106, 24189295789106, 68169786065970, 68174081049648, 68174081049648, 68389232142320, 68389232142320, 68389232142320, 68389769013232, 68389768953840, 68389768953850, 68389768953850, 68389768953850, 68389232066554, 68938987905018, 68938987905018, 68938987905018, 68723970933224, 68723970933224, 15943101055688, 15942958449352, 15942958449368, 15942958449368, 24189258039346, 24189262233650, 24189262233650, 24189262233650, 24189258039344, 24189258039344, 68406412011512, 68406412011512, 68406412011512, 68389769013240, 68389768953850, 68389768953850, 68406948823034, 68406948823034, 68406948806650, 68389768962042, 68389768962042, 68389768962034, 13743901638856, 13743901638856, 15942924894920, 15942924894920, 15942920700616, 15942920700616, 24189257908274, 33260230017074, 33260230017074, 33260227788803, 33260227788803, 33260227788803, 50814225836024, 68406412011514, 68406412011514, 68406948816890, 68406948823034, 68406948823034, 68406948823034, 68406948823034, 68406948806642, 68389768962034, 68389768962032, 68381179027440, 11063842046656, 15461888557760, 16011644371656, 16011644371656, 16011644371656, 16011644371656, 24189295657010, 33260267765810, 33260267765811, 33260227788803, 33260227788803, 33260227788803, 68406143444986, 68406412011514, 68406412011514, 68406412011514, 68406948823034, 68406948823034, 68406948823034, 68406948823024, 68406948798448, 68389768962032, 68389768962032, 68381179026416, 68238505411296, 68238505411552, 16011686314984, 16011677926344, 16011677926344, 16011677926344, 24189295788658, 33260267766386, 33260276156019, 33260292810355, 68517679343347, 68517679343267, 68406143444986, 68406412011514, 68440771749882, 68440771749874, 68441308561394, 68406948823026, 68406948823026, 68408022564848, 68408022540272, 68390842703856, 68390842703856, 68381179026416, 68238639796976, 68238639797232, 15461947282408, 16011686314984, 16011677926376, 16011677926376, 32985388810866, 33260266718834, 33260275107571, 33268882745075, 68526269277939, 68526269277859, 68406143444978, 68406411880434, 68440771749874, 68440771749872, 68441308561392, 68406948823024, 68408022564848, 68408022556656, 68408022540272, 68390842703856, 68390842703856, 68382252768240, 68238639796976, 68238639797232, 15462081631224, 15461930633208, 15393202767864, 15393202636776, 32985389859570, 32989684827890, 32989692167922, 24202205726450, 68251390314226, 63853343803058, 68303064229858, 68303332665330, 68440771749872, 68440771684336, 68441308559344, 68406948823024, 68408022564848, 68408022556656, 68408022540272, 68390842703856, 68390842703856, 68244813814768, 68238639796976, 68238639796976, 15393362154232, 15393211156216, 15393202767608, 15393202636520, 32985389727922, 32989684696242, 32989692036274, 24202188948658, 24197893980338, 19799847469106, 50693698316256, 68286152796144, 68286152861680, 68251793123312, 68268972996592, 68268972996592, 68270046730224, 68270583603184, 68270583586800, 68252330008560, 68253403750384, 59448720792560, 15393362019024, 15393362019024, 15393362150104, 15393211156184, 15393202767576, 15393202636480, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68252329838576, 68252329969648, 68252329969648, 68248035002224, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68252329838576, 68252329969648, 68252329969648, 68248035002224, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 33054049566736, 33054067392528, 33054033838096, 33054033707008, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238389019648, 68307158828032, 33122785690624, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877386256, 68375878434832, 68238405926928, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238389019648, 68307158828032, 68307157779456, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877386240, 68375878434816, 68238389149696, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238389018624, 68307158828032, 68307157779456, -1, -1, -1, -1, -1, -1, 60473187894064, 60473187894128, 60473187902320, 60541924156240, 60541924155728, 60541924147472, 51885350479824, 51885350547440, 69476395745264, 65086939168752, 63987293323248, 63986756452336, 63986756386800, 63986756419568, 64003936288752, 68401714364400, 59644410257392, 59644410256688, 50646319387648, 50646319388416, 50646319388416, 50577599911712, 50577583134496, 50577583130400, 60473187894192, 60473187894256, 60473204679664, 69338017178576, 69338017178576, 69338017178576, 69477536591824, 69486126530544, 69489280647152, 69506460516336, 68406948888560, 68406948921328, 68406948855792, 68406948855792, 68406814638064, 68406948855792, 68440771723248, 68440771714864, 68238505563408, 68238505563920, 50646319519504, 50577600042800, 50577583265584, 50577583261488, 25293110773136, 25293110773712, 25293127559120, 69338017195984, 69346607130576, 69346607130576, 69502165544912, 69506460516336, 69506460516336, 69506460516336, 68406948888560, 68406948921328, 68406948855792, 68406948855792, 68406948855792, 68406948855792, 68406948855792, 68406948847536, 68788529814992, 68788529815504, 68788529815504, 51127355852752, 51127339075536, 50577583261456, 25293110773136, 25293110773136, 25293127550352, 69269297718736, 69346607130576, 69346607130576, 69506460512208, 69506460516336, 69506460516336, 68406948888560, 68406948888560, 68406948921328, 68406948921328, 68406948921328, 68406948855792, 68406948855792, 68406948855792, 68406948847536, 68719810338256, 68719810338256, 68719810338768, 51127355852496, 51127339075280, 50577583261264, 25293110773008, 25293110773008, 25293110773136, 69269297710480, 69277887645072, 69277887645072, 69506460516304, 69506460516336, 69506460516336, 68406948888560, 68406948921328, 68441308659696, 68441308659696, 68441308659696, 68408022597616, 68408022597616, 68408022597616, 68406948855728, 13743897444552, 13743897444552, 13743897444552, 51127339075264, 51127339075264, 50577583130176, 25288773861648, 25288773861648, 25288773861648, 25288773861648, 25288773861648, 23089750606096, 68406948888560, 68441308626928, 68441308626936, 68441308626936, 68408022663160, 68442382401520, 68442382401520, 68441308659696, 68442382335984, 68408022597616, 68408022597616, 68390842728432, 13743897444552, 13743897444552, 13743897444552, 15942924912320, 15942924912320, 15393167001152, 25357501726992, 25357501726992, 25357501726992, 25357501726992, 24257990099200, 19859943588096, 68441308626936, 68441308626936, 68441308626936, 68441308626936, 68442382401528, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581232, 11063850436160, 15461896947264, 15461896963648, 15461888575040, 15461888575040, 15393169081920, 25357535282000, 25357535282000, 25357535281936, 69338017243984, 68238505616192, 68238505616192, 68441308626936, 68441308626936, 68441308626936, 68441308626936, 68442382401528, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581104, 63840458934080, 68238505445184, 50646319421248, 15461947332416, 15461930522432, 15393202636608, 24189304177488, 24258023654224, 24258040431568, 68238505632720, 68264275437504, 68264275437504, 68441308626936, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581104, 68238774013792, 68238774017888, 68238773886816, 15461947316064, 15461930506080, 15393211029344, 24189304177616, 24189304177616, 24223680693200, 68281455305680, 68298635175888, 68298635175872, 68440637538280, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68442382335984, 68408022597616, 68403727613808, 68238774013808, 68238774017904, 68238774017904, 15461947449200, 15393211162480, 15393211029344, 59373676283840, 59373676283856, 59408052783056, 68212735829968, 68229915699152, 68229915699072, 68440637538272, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68442382335984, 68408022597616, 68386547744624, 68238773981040, 68238773985136, 68238773985136, 50577868463984, 50577851686768, 50577583249248, 59373676283264, 59373676283280, 59408052782480, 24232270628240, 24232270627088, 24232270627072, 50711012534240, 68303869673456, 68303869673456, 68270583676912, 68442382368752, 68442382368752, 68442382401520, 68408022597616, 68408022597616, 68270583644144, 68270583627760, 68249108782896, 15461947278928, 15461947412048, 15462215847504, 50577868459600, 50577851682384, 50577583244864, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68238438432768, 68238439481344, 68238405926912, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405813248, 68307158844416, 68307157795840, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877388288, 68375878436864, 68238405926912, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405813248, 68444597797888, 68444596749312, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877388288, 68375878436864, 68238405926912, 68238405795840, 68238405795840, 66039382540288, 68238405795840, 68238405795840, 68238405795840, 68238405812224, 68444596749312, 68444596749312, -1, -1, -1, -1, -1, -1, 60473187894064, 60473187894128, 60473187902320, 60541924156240, 60541924155728, 60541924147472, 51885350479824, 51885350547440, 69476395745264, 65086939168752, 63987293323248, 63986756452336, 63986756386800, 63986756419568, 64003936288752, 68401714364400, 59644410257392, 59644410256688, 50646319387648, 50646319388416, 50646319388416, 50577599911712, 50577583134496, 50577583130400, 60473187894192, 60473187894256, 60473204679664, 69338017178576, 69338017178576, 69338017178576, 69477536591824, 69486126530544, 69489280647152, 69506460516336, 68406948888560, 68406948921328, 68406948855792, 68406948855792, 68406814638064, 68406948855792, 68440771723248, 68440771714864, 68238505563408, 68238505563920, 50646319519504, 50577600042800, 50577583265584, 50577583261488, 25293110773136, 25293110773712, 25293127559120, 69338017195984, 69346607130576, 69346607130576, 69502165544912, 69506460516336, 69506460516336, 69506460516336, 68406948888560, 68406948921328, 68406948855792, 68406948855792, 68406948855792, 68406948855792, 68406948855792, 68406948847536, 68788529814992, 68788529815504, 68788529815504, 51127355852752, 51127339075536, 50577583261456, 25293110773136, 25293110773136, 25293127550352, 69269297718736, 69346607130576, 69346607130576, 69506460512208, 69506460516336, 69506460516336, 68406948888560, 68406948888560, 68406948921328, 68406948921328, 68406948921328, 68406948855792, 68406948855792, 68406948855792, 68406948847536, 68719810338256, 68719810338256, 68719810338768, 51127355852496, 51127339075280, 50577583261264, 25293110773008, 25293110773008, 25293110773136, 69269297710480, 69277887645072, 69277887645072, 69506460516304, 69506460516336, 69506460516336, 68406948888560, 68406948921328, 68441308659696, 68441308659696, 68441308659696, 68408022597616, 68408022597616, 68408022597616, 68406948855728, 13743897444552, 13743897444552, 13743897444552, 51127339075264, 51127339075264, 50577583130176, 25288773861648, 25288773861648, 25288773861648, 25288773861648, 25288773861648, 23089750606096, 68406948888560, 68441308626928, 68441308626936, 68441308626936, 68408022663160, 68442382401520, 68442382401520, 68441308659696, 68442382335984, 68408022597616, 68408022597616, 68390842728432, 13743897444552, 13743897444552, 13743897444552, 15942924912320, 15942924912320, 15393167001152, 25357501726992, 25357501726992, 25357501726992, 25357501726992, 24257990099200, 19859943588096, 68441308626936, 68441308626936, 68441308626936, 68441308626936, 68442382401528, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581232, 11063850436160, 15461896947264, 15461896963648, 15461888575040, 15461888575040, 15393169081920, 25357535282000, 25357535282000, 25357535281936, 69338017243984, 68238505616192, 68238505616192, 68441308626936, 68441308626936, 68441308626936, 68441308626936, 68442382401528, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581104, 63840458934080, 68238505445184, 50646319421248, 15461947332416, 15461930522432, 15393202636608, 24189304177488, 24258023654224, 24258040431568, 68238505632720, 68264275437504, 68264275437504, 68441308626936, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68408022581104, 68238774013792, 68238774017888, 68238773886816, 15461947316064, 15461930506080, 15393211029344, 24189304177616, 24189304177616, 24223680693200, 68281455305680, 68298635175888, 68298635175872, 68440637538280, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68442382335984, 68408022597616, 68403727613808, 68238774013808, 68238774017904, 68238774017904, 15461947449200, 15393211162480, 15393211029344, 59373676283840, 59373676283856, 59408052783056, 68212735829968, 68229915699152, 68229915699072, 68440637538272, 68441308626936, 68442382368760, 68442382368760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382335984, 68442382335984, 68408022597616, 68386547744624, 68238773981040, 68238773985136, 68238773985136, 50577868463984, 50577851686768, 50577583249248, 59373676283264, 59373676283280, 59408052782480, 24232270628240, 24232270627088, 24232270627072, 50711012534240, 68303869673456, 68303869673456, 68270583676912, 68442382368752, 68442382368752, 68442382401520, 68408022597616, 68408022597616, 68270583644144, 68270583627760, 68249108782896, 15461947278928, 15461947412048, 15462215847504, 50577868459600, 50577851682384, 50577583244864, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68238438301696, 68238438301696, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405812224, 68238438318080, 68238438318080, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877257216, 68375877257216, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405795840, 68238405812224, 68444596749312, 68444596749312, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877257216, 68375877257216, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382556672, 68444596749312, 68444596749312, -1, -1, -1, -1, -1, -1, 59373692926464, 59373692992064, 68169786014272, 68169786014272, 68169785948672, 68169785935872, 68429363113664, 68429363248832, 68377823641536, 63979777163248, 63996957032432, 63995614855152, 63995614855152, 63995614855152, 64038564528048, 68436611039024, 68436611038512, 68436074101040, 50577599915264, 50577599952128, 50577600017664, 50577600017664, 50577600017664, 50577599919360, 59373692943872, 59373693009472, 68169786031680, 68169786031680, 68307224919616, 68307224899136, 68429363113664, 68429363249088, 68429363281872, 68437953216496, 68437953216496, 68437953216496, 68437953216496, 68437953216496, 68436879474672, 68436611039024, 68436611039024, 68436610972976, 68307225048352, 68307225081120, 68169786193200, 68169786193200, 68169786193168, 68169785963776, 59373692935296, 60473204767936, 69269297790912, 69269297790784, 69406736678720, 69406736674368, 68437953183424, 68437953183680, 68437953216464, 68438087434224, 68438087434224, 68438087434224, 68437953216496, 68442248183792, 68442248183792, 68441174441904, 68436879474480, 68436879408432, 68324404919600, 68324941823280, 68170323066160, 68170591501616, 68170054630672, 68170054532096, 24189320846464, 25288832605312, 69269297716608, 69269297725248, 69406736678720, 69406736674368, 68437953183424, 68437953216448, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68438087434032, 68437013691696, 68324404919600, 68324941790512, 68170591403056, 68170591464496, 68170054593552, 68170054593536, 24189320878208, 25288832637056, 25288832637312, 23089750606096, 23089750606096, 23089748508944, 68442248150720, 68442248183744, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68442382401328, 68438087433520, 68186965961744, 68187502832656, 68170591398928, 15394033331200, 15393496460288, 15393479683072, 24189264238592, 25288780191744, 25288780191744, 23089750606096, 23089750606096, 23089748508944, 68442248183488, 68442248183744, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433520, 13194152141824, 15393175397376, 15393460610048, 15393460675584, 15393460675584, 15393175462912, 24189285210112, 24189285210112, 59511096252416, 59511096252416, 59511096252416, 19791238699008, 68442248183744, 68442248183744, 68442382401472, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433008, 10995145728000, 15393192239104, 15393192240128, 15393192240128, 15393192240128, 15393192239104, 59373692958720, 59373692959296, 59511131912768, 68307224934976, 68307224934976, 68307224934912, 68442248052672, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401392, 68442382401328, 68438087433008, 68307225141536, 68307225141536, 68169786058016, 50577599980800, 50577599980800, 50577597882624, 59373692959232, 59373692959296, 59511131912768, 68307224952384, 68307224952384, 68307224952320, 68442248052672, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401392, 68442382401328, 68438087433008, 68307225147696, 68307225147696, 68169786195248, 50577599984896, 50577599984896, 50577599983872, 59373692960256, 59373692960320, 59373692960320, 68332994756160, 68332994756160, 68332994756096, 68373528575936, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924656, 68442382401328, 68438087433008, 68308030454064, 68308164672816, 68170725719344, 68170457251072, 68169786160384, 68169786029312, 59373692960256, 59425232567808, 68221325581888, 68229915532864, 68195555794496, 68195555794432, 68373528575936, 68373528707008, 68442382401472, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924784, 68373662924592, 68373662924592, 68335008217904, 68170591500336, 68170725719088, 68170725719056, 68170725686272, 68170591466512, 68169786160144, 59373692951552, 59425232559104, 68221325581312, 68229915515904, 68195555777536, 68195555776512, 68372186398400, 68373528707008, 68442382401472, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924784, 68369367957296, 68369367957296, 68326418266416, 68170591332352, 68170725551104, 68170725682176, 68170725682176, 68170591462416, 68169786156048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877255168, 68375877255168, 68238405795840, 68238405795840, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039381508096, 68375877271552, 68375877271552, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877322752, 68375877322752, 68238405795840, 68238405795840, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039382540288, 66039381508096, 68444596748288, 68444596748288, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877322752, 68375877322752, 66039382540288, 66039382540288, 66039382540288, 66039381491712, 48447194398720, 66039382540288, 66039381491712, 66039381508096, 68444596748288, 68444596748288, -1, -1, -1, -1, -1, -1, 59373692926464, 59373692992064, 68169786014272, 68169786014272, 68169785948672, 68169785935872, 68429363113664, 68429363248832, 68377823641536, 63979777163248, 63996957032432, 63995614855152, 63995614855152, 63995614855152, 64038564528048, 68436611039024, 68436611038512, 68436074101040, 50577599915264, 50577599952128, 50577600017664, 50577600017664, 50577600017664, 50577599919360, 59373692943872, 59373693009472, 68169786031680, 68169786031680, 68307224919616, 68307224899136, 68429363113664, 68429363249088, 68429363281872, 68437953216496, 68437953216496, 68437953216496, 68437953216496, 68437953216496, 68436879474672, 68436611039024, 68436611039024, 68436610972976, 68307225048352, 68307225081120, 68169786193200, 68169786193200, 68169786193168, 68169785963776, 59373692935296, 60473204767936, 69269297790912, 69269297790784, 69406736678720, 69406736674368, 68437953183424, 68437953183680, 68437953216464, 68438087434224, 68438087434224, 68438087434224, 68437953216496, 68442248183792, 68442248183792, 68441174441904, 68436879474480, 68436879408432, 68324404919600, 68324941823280, 68170323066160, 68170591501616, 68170054630672, 68170054532096, 24189320846464, 25288832605312, 69269297716608, 69269297725248, 69406736678720, 69406736674368, 68437953183424, 68437953216448, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68438087434032, 68437013691696, 68324404919600, 68324941790512, 68170591403056, 68170591464496, 68170054593552, 68170054593536, 24189320878208, 25288832637056, 25288832637312, 23089750606096, 23089750606096, 23089748508944, 68442248150720, 68442248183744, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68442382401328, 68438087433520, 68186965961744, 68187502832656, 68170591398928, 15394033331200, 15393496460288, 15393479683072, 24189264238592, 25288780191744, 25288780191744, 23089750606096, 23089750606096, 23089748508944, 68442248183488, 68442248183744, 68442248183760, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433520, 13194152141824, 15393175397376, 15393460610048, 15393460675584, 15393460675584, 15393175462912, 24189285210112, 24189285210112, 59511096252416, 59511096252416, 59511096252416, 19791238699008, 68442248183744, 68442248183744, 68442382401472, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433008, 10995145728000, 15393192239104, 15393192240128, 15393192240128, 15393192240128, 15393192239104, 59373692958720, 59373692959296, 59511131912768, 68307224934976, 68307224934976, 68307224934912, 68442248052672, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401392, 68442382401328, 68438087433008, 68307225141536, 68307225141536, 68169786058016, 50577599980800, 50577599980800, 50577597882624, 59373692959232, 59373692959296, 59511131912768, 68307224952384, 68307224952384, 68307224952320, 68442248052672, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401520, 68442382401392, 68442382401328, 68438087433008, 68307225147696, 68307225147696, 68169786195248, 50577599984896, 50577599984896, 50577599983872, 59373692960256, 59373692960320, 59373692960320, 68332994756160, 68332994756160, 68332994756096, 68373528575936, 68442248183744, 68442382401504, 68442382401520, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924656, 68442382401328, 68438087433008, 68308030454064, 68308164672816, 68170725719344, 68170457251072, 68169786160384, 68169786029312, 59373692960256, 59425232567808, 68221325581888, 68229915532864, 68195555794496, 68195555794432, 68373528575936, 68373528707008, 68442382401472, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924784, 68373662924592, 68373662924592, 68335008217904, 68170591500336, 68170725719088, 68170725719056, 68170725686272, 68170591466512, 68169786160144, 59373692951552, 59425232559104, 68221325581312, 68229915515904, 68195555777536, 68195555776512, 68372186398400, 68373528707008, 68442382401472, 68442382401520, 68442382401520, 68373662924784, 68373662924784, 68373662924784, 68373662924784, 68369367957296, 68369367957296, 68326418266416, 68170591332352, 68170725551104, 68170725682176, 68170725682176, 68170591462416, 68169786156048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877255168, 68375877255168, 66039382540288, 66039382540288, 30855010451456, 30855010451456, 13262623080448, 66039315431424, 66039382540288, 66039379394560, 68375877255168, 68375877255168, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877320704, 68375877320704, 66039382540288, 66039382540288, 30855010451456, 30855010451456, 13262824407040, 66039382540288, 66039382540288, 66039379394560, 68444596731904, 68444596731904, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68375877320704, 68375877320704, 30855008354304, 30855008354304, 30855010451456, 30855009402880, 13262824407040, 30855010451456, 66039379394560, 66039379394560, 68444596731904, 68444596731904, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68377823504064, 68412183281344, 68411377974976, 68411378106304, 68411378106304, 68411378106336, 68411378106352, 68411378106160, 68411378106160, 68411378104624, 68436074166576, 68436074142000, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68412183244480, 68429363150528, 68429094715072, 68429094846400, 68429094846400, 68429094846448, 68429094846448, 68429094846256, 68428557975344, 68428557973808, 68437147908400, 68437147900208, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68429094710976, 68429094710976, 68429094715072, 68429094846400, 68429094846400, 68429094846448, 68429094846448, 68437684780848, 68437684780848, 68437684779312, 68429094844720, 68428557965616, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68429094710976, 68429094715072, 68437953085120, 68437953216448, 68437953216448, 68437953216496, 68437953216496, 68437953216304, 68437684780848, 68437684780336, 68437684779312, 68429094836528, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68437684645568, 68437684649664, 68437953085120, 68437953216448, 68437953216464, 68437953216496, 68437953216432, 68437953216304, 68437953216304, 68437953216304, 68437953214768, 68429094836528, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68437684647616, 68437684649664, 68437953085376, 68437953216448, 68437953216464, 68437953216496, 68437953216496, 68438087434032, 68438087434032, 68438087434032, 68438087432496, 68429363271984, -1, -1, -1, -1, -1, -1, 68307185078272, 68307185078272, 63909138567168, 55113045544960, 55113045544960, 55113045544960, 68441979614912, 68442248052416, 68442248052672, 68442248183744, 68442248183792, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433008, 68438087432496, 68429497489712, 68307218669568, 68307218669568, 68307218669568, 68307222863872, 68307222863872, 68307222863872, 68307218706432, 68307218706432, 68307222900736, 63909178486848, 63909178487360, 63909178487360, 68372723267264, 68442248052416, 68442248052672, 68442248183744, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68373662924592, 68369367957296, 68369367955760, 68343598151984, 68307224965376, 68307224965376, 68307224997888, 68307224998144, 68307222896896, 68307222896896, 68307222900736, 68307222900736, 68307224998912, 68324404868160, 68358764623424, 68358764623424, 68373260140224, 68373528575680, 68373528575936, 68373662924736, 68373662924784, 68373662924784, 68373662924784, 68373662924720, 68373662924592, 68369367957296, 68369367955760, 68360778021168, 68309104179456, 68309104179456, 68307762000128, 68307224998144, 68307222896896, 68307222896896, 68169783947264, 68169783947264, 68186965914752, 68367354541248, 68367354558144, 68367354558016, 68373260140224, 68373260140224, 68373528707008, 68373662924736, 68373662924752, 68373662924784, 68373662924784, 68373662924720, 68369367957296, 68369367957296, 68360778021168, 68360778004784, 68309238397184, 68309238397184, 68309238397184, 68307493566720, 68307222896896, 68307222896896, 68169783963648, 68178373898240, 68195555865728, 68229915587712, 68367354557632, 68367354557504, 68373260140224, 68373260140224, 68373528707008, 68373662924736, 68373662924752, 68373662924784, 68373662924784, 68373662924592, 68373662924592, 68369367955760, 68369367955760, 68360778004784, 68309238392832, 68309238393088, 68309238393088, 68308565223680, 68308296657152, 68307222915072, 68169783889920, 68178373824512, 68195555792000, 68229915513984, 68229915513984, 68212735643648, 68372723263168, 68373260140224, 68373528707008, 68373662924736, 68373662924736, 68373662924768, 68373662924784, 68373662924592, 68373662924592, 68369367955760, 68369367939376, 68343598135600, 68170993967104, 68171262535680, 68171262535680, 68171126237184, 68170857670656, 68169783928832, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68341513322496, 68341517516800, 66002874269696, 30818502180864, 30818502180864, 22022409158656, 13261549338624, 30853869600768, 30853936709632, 66038305652736, 68374801416192, 68374797221888, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68341517582336, 68341517582336, 66005021753344, 30820649664512, 30820649664512, 30818502180864, 13261683556352, 30853869600768, 30853936709632, 66038305652736, 68374801416192, 68374801416192, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68341515485184, 68341515485184, 30820647567360, 30820647567360, 30820649664512, 30818502180864, 13261683556352, 13261683556352, 30853933563904, 30853933563904, 68374801416192, 68374801416192, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68377823504064, 68412183281344, 68411377974976, 68411378106304, 68411378106304, 68411378106336, 68411378106352, 68411378106160, 68411378106160, 68411378104624, 68436074166576, 68436074142000, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68412183244480, 68429363150528, 68429094715072, 68429094846400, 68429094846400, 68429094846448, 68429094846448, 68429094846256, 68428557975344, 68428557973808, 68437147908400, 68437147900208, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68429094710976, 68429094710976, 68429094715072, 68429094846400, 68429094846400, 68429094846448, 68429094846448, 68437684780848, 68437684780848, 68437684779312, 68429094844720, 68428557965616, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68429094710976, 68429094715072, 68437953085120, 68437953216448, 68437953216448, 68437953216496, 68437953216496, 68437953216304, 68437684780848, 68437684780336, 68437684779312, 68429094836528, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68437684645568, 68437684649664, 68437953085120, 68437953216448, 68437953216464, 68437953216496, 68437953216432, 68437953216304, 68437953216304, 68437953216304, 68437953214768, 68429094836528, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68437684647616, 68437684649664, 68437953085376, 68437953216448, 68437953216464, 68437953216496, 68437953216496, 68438087434032, 68438087434032, 68438087434032, 68438087432496, 68429363271984, -1, -1, -1, -1, -1, -1, 68307185078272, 68307185078272, 63909138567168, 55113045544960, 55113045544960, 55113045544960, 68441979614912, 68442248052416, 68442248052672, 68442248183744, 68442248183792, 68442382401520, 68442382401520, 68442382401328, 68442382401328, 68438087433008, 68438087432496, 68429497489712, 68307218669568, 68307218669568, 68307218669568, 68307222863872, 68307222863872, 68307222863872, 68307224997888, 68307224997888, 68307224997888, 63909178486848, 63909178487360, 63909178487360, 68372723267264, 68442248052416, 68442248052672, 68442248183744, 68442382401520, 68442382401520, 68442382401520, 68442382401456, 68373662924592, 68369367957296, 68369367955760, 68343598151984, 68307224965376, 68307224965376, 68307224997888, 68307224998144, 68307222896896, 68307222896896, 68307224997888, 68307224997888, 68307224998912, 68324404868160, 68358764623424, 68358764623424, 68373260140224, 68373528575680, 68373528575936, 68373662924736, 68373662924784, 68373662924784, 68373662924784, 68373662924720, 68373662924592, 68369367957296, 68369367955760, 68360778021168, 68309104179456, 68309104179456, 68307762000128, 68307224998144, 68307222896896, 68307222896896, 68169786044416, 68169786044416, 68186965914752, 68367354541248, 68367354558144, 68367354558016, 68373260140224, 68373260140224, 68373528707008, 68373662924736, 68373662924752, 68373662924784, 68373662924784, 68373662924720, 68369367957296, 68369367957296, 68360778021168, 68360778004784, 68309238397184, 68309238397184, 68309238397184, 68307493566720, 68307222896896, 68307222896896, 68169786061824, 68178375996416, 68195555865728, 68229915587712, 68367354557632, 68367354557504, 68373260140224, 68373260140224, 68373528707008, 68373662924736, 68373662924752, 68373662924784, 68373662924784, 68373662924592, 68373662924592, 68369367955760, 68369367955760, 68360778004784, 68309238392832, 68309238393088, 68309238393088, 68308565223680, 68308296657152, 68307222915072, 68169785988096, 68178375922688, 68195555792000, 68229915513984, 68229915513984, 68212735643648, 68372723263168, 68373260140224, 68373528707008, 68373662924736, 68373662924736, 68373662924768, 68373662924784, 68373662924592, 68373662924592, 68369367955760, 68369367939376, 68343598135600, 68170993967104, 68171262535680, 68171262535680, 68171126237184, 68170857670656, 68169783928832, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68356348703744, 68356348703744, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373653102592, 59373653102592, 19791234502656, 19791234502656, 19791234502656, 19791234502656, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373692956672, 59373692956736, 19791274356800, 19791274356800, 19791274348608, 19791274348608, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373692956672, 59373693022272, 24189320934464, 19791274423360, 19791274357824, 19791274349632, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373692956672, 59373693022272, 24189320934592, 24197910869184, 19799864292544, 19799864284224, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373692974080, 59382282974208, 59382282974336, 59382282957952, 54984236381312, 54984236372992, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 59373692965888, 59382282900480, 59382282900608, 59382282884224, 54984236373120, 54984236371968, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68373528574976, 68373528574976, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791234502656, 19791234502656, 19791234502656, 19791234502656, 19791234502656, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791274348544, 19791274348608, 19791274348608, 19791274348608, 19791234502656, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791274348544, 19791274348608, 19791274348608, 19791274348608, 19791274348544, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791274348544, 19791274348608, 19791274348608, 19791274348608, 19791274348544, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791274349568, 24189320860672, 24189320860672, 24189320859648, 19791274348544, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19791274349568, 24189320860672, 24189320860672, 24189320859648, 19791274348544, 19791226114048, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 68369233561600, 68369233561600, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
 
-[node name="z_01" parent="Arte" instance=ExtResource("r57")]
+[node name="z_01" parent="Arte" instance=ExtResource("r60")]
 
-[node name="z_02" parent="Arte" instance=ExtResource("r58")]
+[node name="z_02" parent="Arte" instance=ExtResource("r61")]
 
-[node name="z_05" parent="Arte" instance=ExtResource("r59")]
+[node name="z_05" parent="Arte" instance=ExtResource("r62")]
 
-[node name="z_06" parent="Arte" instance=ExtResource("r60")]
+[node name="z_06" parent="Arte" instance=ExtResource("r63")]
 
-[node name="z_07" parent="Arte" instance=ExtResource("r61")]
+[node name="z_07" parent="Arte" instance=ExtResource("r64")]
 
-[node name="z_08" parent="Arte" instance=ExtResource("r62")]
+[node name="z_08" parent="Arte" instance=ExtResource("r65")]
 
-[node name="z_09" parent="Arte" instance=ExtResource("r63")]
+[node name="z_09" parent="Arte" instance=ExtResource("r66")]
 
-[node name="z_10" parent="Arte" instance=ExtResource("r64")]
+[node name="z_10" parent="Arte" instance=ExtResource("r67")]
 
-[node name="z_12" parent="Arte" instance=ExtResource("r65")]
+[node name="z_12" parent="Arte" instance=ExtResource("r68")]
 
-[node name="z_13" parent="Arte" instance=ExtResource("r66")]
+[node name="z_13" parent="Arte" instance=ExtResource("r69")]
 
-[node name="z_14" parent="Arte" instance=ExtResource("r67")]
+[node name="z_14" parent="Arte" instance=ExtResource("r70")]
 
-[node name="z_15" parent="Arte" instance=ExtResource("r68")]
+[node name="z_15" parent="Arte" instance=ExtResource("r71")]
 
-[node name="z_16" parent="Arte" instance=ExtResource("r69")]
+[node name="z_16" parent="Arte" instance=ExtResource("r72")]
 
-[node name="z_17" parent="Arte" instance=ExtResource("r70")]
+[node name="z_17" parent="Arte" instance=ExtResource("r73")]
 
-[node name="z_18" parent="Arte" instance=ExtResource("r71")]
+[node name="z_18" parent="Arte" instance=ExtResource("r74")]
 
-[node name="z_19" parent="Arte" instance=ExtResource("r72")]
+[node name="z_19" parent="Arte" instance=ExtResource("r75")]
 
-[node name="z_20" parent="Arte" instance=ExtResource("r73")]
+[node name="z_20" parent="Arte" instance=ExtResource("r76")]
 
-[node name="z_21" parent="Arte" instance=ExtResource("r74")]
+[node name="z_21" parent="Arte" instance=ExtResource("r77")]
 
-[node name="z_03" parent="Arte" instance=ExtResource("r75")]
+[node name="z_03" parent="Arte" instance=ExtResource("r78")]
 
-[node name="z_04" parent="Arte" instance=ExtResource("r76")]
+[node name="z_04" parent="Arte" instance=ExtResource("r79")]
 
-[node name="z_P0" parent="Arte" instance=ExtResource("r77")]
+[node name="z_P0" parent="Arte" instance=ExtResource("r80")]
 
-[node name="z_A1" parent="Arte" instance=ExtResource("r78")]
+[node name="z_A1" parent="Arte" instance=ExtResource("r81")]
 
-[node name="z_A2" parent="Arte" instance=ExtResource("r79")]
+[node name="z_A2" parent="Arte" instance=ExtResource("r82")]
 
-[node name="z_A3" parent="Arte" instance=ExtResource("r80")]
+[node name="z_A3" parent="Arte" instance=ExtResource("r83")]
 
-[node name="z_A4" parent="Arte" instance=ExtResource("r81")]
+[node name="z_A4" parent="Arte" instance=ExtResource("r84")]
 
-[node name="z_AR" parent="Arte" instance=ExtResource("r82")]
+[node name="z_AR" parent="Arte" instance=ExtResource("r85")]
 
-[node name="z_EO0" parent="Arte" instance=ExtResource("r83")]
+[node name="z_EO0" parent="Arte" instance=ExtResource("r86")]
 
-[node name="z_EO1" parent="Arte" instance=ExtResource("r84")]
+[node name="z_EO1" parent="Arte" instance=ExtResource("r87")]
 
-[node name="z_EO2" parent="Arte" instance=ExtResource("r85")]
+[node name="z_EO2" parent="Arte" instance=ExtResource("r88")]
 
-[node name="z_EO3" parent="Arte" instance=ExtResource("r86")]
+[node name="z_EO3" parent="Arte" instance=ExtResource("r89")]
 
-[node name="z_EO4" parent="Arte" instance=ExtResource("r87")]
+[node name="z_EO4" parent="Arte" instance=ExtResource("r90")]
 
-[node name="z_EE0" parent="Arte" instance=ExtResource("r88")]
+[node name="z_EE0" parent="Arte" instance=ExtResource("r91")]
 
-[node name="z_EE1" parent="Arte" instance=ExtResource("r89")]
+[node name="z_EE1" parent="Arte" instance=ExtResource("r92")]
 
-[node name="z_EE2" parent="Arte" instance=ExtResource("r90")]
+[node name="z_EE2" parent="Arte" instance=ExtResource("r93")]
 
-[node name="z_EE3" parent="Arte" instance=ExtResource("r91")]
+[node name="z_EE3" parent="Arte" instance=ExtResource("r94")]
 
-[node name="z_EE4" parent="Arte" instance=ExtResource("r92")]
+[node name="z_EE4" parent="Arte" instance=ExtResource("r95")]
 
-[node name="z_V0" parent="Arte" instance=ExtResource("r93")]
+[node name="z_V0" parent="Arte" instance=ExtResource("r96")]
 
-[node name="z_V1" parent="Arte" instance=ExtResource("r94")]
+[node name="z_V1" parent="Arte" instance=ExtResource("r97")]
 
-[node name="z_S2" parent="Arte" instance=ExtResource("r95")]
+[node name="z_S2" parent="Arte" instance=ExtResource("r98")]
 
-[node name="z_S5" parent="Arte" instance=ExtResource("r96")]
+[node name="z_S5" parent="Arte" instance=ExtResource("r99")]
 
-[node name="z_S6" parent="Arte" instance=ExtResource("r97")]
+[node name="z_S6" parent="Arte" instance=ExtResource("r100")]
 
-[node name="z_Xs" parent="Arte" instance=ExtResource("r98")]
+[node name="z_Xs" parent="Arte" instance=ExtResource("r101")]
 
-[node name="z_Xn" parent="Arte" instance=ExtResource("r99")]
+[node name="z_Xn" parent="Arte" instance=ExtResource("r102")]
 
-[node name="z_Xe" parent="Arte" instance=ExtResource("r100")]
+[node name="z_Xe" parent="Arte" instance=ExtResource("r103")]
 
-[node name="z_Xo" parent="Arte" instance=ExtResource("r101")]
+[node name="z_Xo" parent="Arte" instance=ExtResource("r104")]
 
-[node name="z_Xt" parent="Arte" instance=ExtResource("r102")]
+[node name="z_Xt" parent="Arte" instance=ExtResource("r105")]
 
 [node name="Sombras" type="Node3D" parent="."]
-script = ExtResource("r103")
+script = ExtResource("r106")
 
 [node name="Luces" type="Node3D" parent="."]
 
@@ -6122,14 +6125,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 22.9, 7.4)
 [node name="Estrella" type="Marker3D" parent="Marcas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 17.4, 10.8)
 
-[node name="Escoba" parent="Escobas" instance=ExtResource("r38")]
+[node name="Escoba" parent="Escobas" instance=ExtResource("r41")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 10.6)
 
 [node name="Inicio" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.6)
 
 [node name="Camara" type="Node3D" parent="."]
-script = ExtResource("r104")
+script = ExtResource("r107")
 
 [node name="Inclinacion" type="Node3D" parent="Camara"]
 
@@ -6161,4 +6164,4 @@ offset_bottom = 190.0
 label_settings = SubResource("LabelSettings_296")
 
 [node name="Selector" type="CanvasLayer" parent="."]
-script = ExtResource("r105")
+script = ExtResource("r108")

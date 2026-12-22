@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mapas/mansion/metal.gdshader" id="s"]
+[ext_resource type="Texture2DArray" path="res://mapas/mansion/texturas/luz.webp" id="luz"]
+[ext_resource type="Texture2D" path="res://mapas/mansion/texturas/plata.png" id="reflejo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/luz = ExtResource("luz")
+shader_parameter/reflejo = ExtResource("reflejo")

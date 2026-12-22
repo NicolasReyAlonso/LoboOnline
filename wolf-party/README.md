@@ -44,7 +44,7 @@ Android, Android Studio: en *Configuración del editor → Exportar → Android*
 ellas el juego va igual, en silencio). Al arrancar sale un error de autoload por el complemento: no afecta.
 
 ## Estructura
-- `mapas/pueblo/`: el mapa. `mapas/mansion/`: el segundo, con el arte a medias (ver [La mansión](#la-mansión)). `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
+- `mapas/pueblo/`: el mapa. `mapas/mansion/`: el segundo (ver [La mansión](#la-mansión)). `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
 - `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`) y las plataformas que se mueven (`plataforma/`, ver [La mansión](#la-mansión)).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
@@ -215,8 +215,7 @@ del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a genera
 aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
 ## La mansión
-El segundo mapa, a medio hacer: 21 salas en cinco pisos alrededor de un atrio con el árbol, sin red. Tiene arte toda la casa, el atrio, lo de fuera
-y dos salas piloto (Gran Biblioteca y Salón de Estar); en las demás, los muebles son cómodas de relleno. Se
+El segundo mapa: 21 salas en cinco pisos alrededor de un atrio con el árbol. Tiene ya todo su arte, por dentro y por fuera, pero aún no tiene red. Se
 prueba abriendo `mapas/mansion/mansion.tscn` y ejecutando esa escena (F6); todavía no sale en ningún menú. La genera
 `lobo-characters/mapa/mansion` (leer su `NOTAS.md`): **`mansion.tscn` se reescribe al volver a generarla**.
 - **Cómo se lee la casa**: canto de latón, ahí uno se puede subir o agarrar; terciopelo rojo, se mueve; friso dorado tallado, cornisa por la que se
