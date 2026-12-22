@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mapas/mansion/arte.gdshader" id="s"]
+[ext_resource type="Texture2DArray" path="res://mapas/mansion/texturas/luz.webp" id="luz"]
+[ext_resource type="Texture2D" path="res://mapas/mansion/texturas/sillares.png" id="dibujo"]
+[ext_resource type="Texture2D" path="res://mapas/mansion/texturas/sillares_n.png" id="relieve"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/luz = ExtResource("luz")
+shader_parameter/dibujo = ExtResource("dibujo")
+shader_parameter/relieve = ExtResource("relieve")
+shader_parameter/fuerza = 1.0
+shader_parameter/brillo = 0.0

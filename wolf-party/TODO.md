@@ -52,7 +52,9 @@
 - [x] Plataformas que se mueven (`objetos/plataforma`): columpios, puentes del ático, tablas escondidizas, noria, engranaje y péndulo.
   Se choca con ellas, uno se agarra a sus cantos y sus vigas y cuerdas son sólidas; probadas con los 10 personajes. Pendiente: verlas entre dos equipos (el reloj ya lo manda el servidor; si lo
   pone en hora de golpe, sale lanzado quien esté encima de una) y ajustar los tiempos jugando.
-- [ ] Puertas, y el arte sala a sala con el exterior.
+- [x] Arte: toda la casa por dentro y por fuera, el atrio con el árbol, lo que se mueve y dos salas piloto (Gran Biblioteca y Salón de Estar).
+  Pendiente: que el autor dé por bueno el estilo y verlo en un móvil.
+- [ ] Muebles de las otras 19 salas (ahora, cómodas de relleno), puertas y, si hay ciclo de día, el uniforme `cielo` de `luz.gdshaderinc`.
 
 ## Personajes
 - [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el

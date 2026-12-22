@@ -131,6 +131,10 @@ func _hacer_malla() -> void:
 	var region := NavigationServer3D.region_create()
 	NavigationServer3D.region_set_map(region, mapa_nav)
 	NavigationServer3D.region_set_navigation_mesh(region, malla)
+	# el servidor la prepara en otro hilo: con la máquina cargada tarda más que los fotogramas de medio segundo, y no habría ningún camino
+	var limite := Time.get_ticks_msec() + 15000
+	while not NavigationServer3D.map_get_closest_point_owner(mapa_nav, juego.inicio.global_position).is_valid() and Time.get_ticks_msec() < limite:
+		await get_tree().physics_frame
 	await seg(0.5)
 	print("MALLA %d polígonos" % malla.get_polygon_count())
 

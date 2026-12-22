@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://mapas/mansion/brilla.gdshader" id="s"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("s")
+shader_parameter/fuerza = Vector3(3.0, 1.9, 0.9)

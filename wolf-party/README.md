@@ -44,7 +44,7 @@ Android, Android Studio: en *Configuración del editor → Exportar → Android*
 ellas el juego va igual, en silencio). Al arrancar sale un error de autoload por el complemento: no afecta.
 
 ## Estructura
-- `mapas/pueblo/`: el mapa. `mapas/mansion/`: el segundo, en bloques grises (ver [La mansión](#la-mansión)). `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
+- `mapas/pueblo/`: el mapa. `mapas/mansion/`: el segundo, con el arte a medias (ver [La mansión](#la-mansión)). `pruebas/entorno_lobo/` es el suelo de cuadros de antes, que siguen usando las pruebas.
 - `objetos/`: cosas del mapa que se usan (`escoba/`, `azada/`, `puerta/`, `cama/` y `hallazgo/`) y las plataformas que se mueven (`plataforma/`, ver [La mansión](#la-mansión)).
 - `comun/`: `personaje.gd` (movimiento, salto, entrada; base de todos),
   `clips.gd` (animaciones hechas en el juego a partir de las del modelo), `trayectoria.gd` (la parábola al apuntar), `marchas.gd` (reposo y andar / trotar / correr sin
@@ -215,19 +215,26 @@ del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a genera
 aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
 ## La mansión
-El segundo mapa, a medio hacer: 21 salas en cinco pisos alrededor de un atrio con el árbol, **en bloques grises** y sin red. Se
+El segundo mapa, a medio hacer: 21 salas en cinco pisos alrededor de un atrio con el árbol, sin red. Tiene arte toda la casa, el atrio, lo de fuera
+y dos salas piloto (Gran Biblioteca y Salón de Estar); en las demás, los muebles son cómodas de relleno. Se
 prueba abriendo `mapas/mansion/mansion.tscn` y ejecutando esa escena (F6); todavía no sale en ningún menú. La genera
 `lobo-characters/mapa/mansion` (leer su `NOTAS.md`): **`mansion.tscn` se reescribe al volver a generarla**.
-- **A toda sala se llega andando**, por las escaleras del atrio y las dos de atrás (azules). Los bots no trepan.
-- **Plataformeo** (naranja): la espiral del árbol hasta el ático, siete trampillas para subir de una sala a la de encima y el altillo de
-  la biblioteca. El salto de la galería sur a la espiral (turquesa) es del elfo.
-- **Plataformas que se mueven** (rojo, nodo `Moviles`): tres columpios de las galerías a la espiral, los puentes del ático, dos tablas de
+- **Cómo se lee la casa**: canto de latón, ahí uno se puede subir o agarrar; terciopelo rojo, se mueve; friso dorado tallado, cornisa por la que se
+  va colgado; hielo, nadie se agarra.
+- **La luz va horneada** en `texturas/luz.webp` (una capa por zona; `luz.gdshaderinc`): las lámparas de `Luces` solo alumbran a los personajes y a las
+  camas. `sombras.gd` pone una sombra redonda debajo de cada personaje. A los modelos les pone el material `materiales.gd`, al importarlos.
+- **Solo se dibuja lo que se ve desde la cámara**: `zonas.gd`, en el nodo `Arte`, enseña y esconde las partes de la casa según la celda en la que está.
+  Los materiales van los primeros en la escena a propósito: si no, Godot se puede quedar colgado al cargarla.
+- **A toda sala se llega andando**, por las escaleras del atrio y las dos de atrás. Los bots no trepan.
+- **Plataformeo** (canto de latón): la espiral del árbol hasta el ático, siete trampillas para subir de una sala a la de encima y el altillo de
+  la biblioteca. El salto de la galería sur a la espiral (de hielo) es del elfo.
+- **Plataformas que se mueven** (de terciopelo rojo, nodo `Moviles`): tres columpios de las galerías a la espiral, los puentes del ático, dos tablas de
   la espiral que se esconden en el árbol (tiemblan antes) y, en la torre, la noria, el engranaje y el péndulo que llevan a la campana.
   `objetos/plataforma/plataforma_movil.gd` dice dónde está cada una según la hora de un reloj común (`mecanismos.gd`); en red lo pone en
   hora el servidor, sin tirones (falta probarlo entre dos equipos). **Se choca con ellas por todos lados y uno se agarra a sus cantos**; a
   quien está en el suelo y le baja una encima, `mecanismos.gd` lo saca de debajo sin hacerle daño. De lo que cuelgan también es
   sólido: las vigas se pisan (a la del norte se entra desde la galería) y las cuerdas chocan, menos con la cámara (grupo `cuerdas`).
-- **Cornisas** (rosa): cuatro sitios a los que solo se llega colgado, saltando a la cornisa, yendo de lado unos 4,6 m (de 6 a 10 s) y
+- **Cornisas** (con friso dorado): cuatro sitios a los que solo se llega colgado, saltando a la cornisa, yendo de lado unos 4,6 m (de 6 a 10 s) y
   subiendo donde se abre la pared. Tres son cuartos secretos entre dos pisos: el Camerino (de Calderas a la Sala de Música), el Vestidor
   (del Invernadero al Dormitorio Principal) y el Escondite (del Dormitorio Azul al Cuarto de Invitados). El cuarto es el Mirador de la
   Fachada, desde la pasarela del ático. En cada uno hay una marca `Premio...` (nodo `Marcas`), aún sin nada que recoger.
@@ -799,6 +806,7 @@ después de un cambio.
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=malla,andar quien=lobo   # la mansión: a toda sala se llega sin saltar
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=moviles quien=bruja      # también agarres (a las móviles, y choques con ellas), cornisas, saltos, camas, mono (corre al azar) y reloj; con parte=1/3 se reparten entre procesos
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=fotos /ruta/para/fotos
+godot --path . --resolution 960x540 res://pruebas/automaticas/fotos_mansion.tscn -- /ruta/ entrada salon2      # fotos rápidas del arte; en el script, cómo pedir otras y cómo sacarlas sin tarjeta gráfica
 ```
 
 ## La bruja

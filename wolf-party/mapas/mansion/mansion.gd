@@ -1,10 +1,10 @@
 extends "res://pruebas/entorno_lobo/entorno_lobo.gd"
-## La mansión de Navidad, de momento en bloques grises: 21 salas en cinco alturas alrededor de un atrio con el árbol gigante.
-## Se juega dentro; lo de fuera es decorado. Cada color dice para qué es la pieza: naranja, plataformeo; rojo, lo que se
-## mueve (objetos/plataforma); azul, escaleras; rosa, cornisas por las que se va colgado;
-## amarillo, objetivos (la campana de votar y la estrella); gris oscuro, muebles y barandas; turquesa, el tramo de la espiral
-## al que solo llega el elfo desde la galería (nadie se agarra a él: grupo "sin_agarre").
-## La escena la escribe lobo-characters/mapa/mansion/a_godot.py a partir de plano.py: si se cambia a mano, no volver a generarla.
+## La mansión de Navidad: 21 salas en cinco alturas alrededor de un atrio con el árbol gigante. Se juega dentro; lo de fuera es
+## decorado. Cómo se lee la casa: canto de latón, ahí uno se puede subir o agarrar; terciopelo rojo, se mueve (objetos/plataforma);
+## friso dorado tallado, cornisa por la que se va colgado; hielo, el tramo de la espiral al que solo llega el elfo desde la galería
+## (nadie se agarra a él: grupo "sin_agarre").
+## La luz de la casa va horneada (luz.gdshaderinc): las lámparas de "Luces" solo alumbran a los personajes y a lo que no es de la casa.
+## La escena la escribe lobo-characters/mapa/mansion/a_godot.py: si se cambia a mano, no volver a generarla.
 
 
 ## La primera vez se entra mirando al árbol (en el menú se le ve de frente, con el árbol detrás).
