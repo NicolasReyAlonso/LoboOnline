@@ -51,7 +51,10 @@
   (`prueba_partida_mansion`; en red, `prueba_red` con `--wp-mapa=mansion`). Pendiente: jugarla con gente (si con pocos jugadores se hace grande,
   cuántos adornos, la luz del día) y verla en un móvil de verdad.
 - [x] Cornisas: tres cuartos secretos y el mirador, a los que solo se llega colgado y yendo de lado, probados con los 10 personajes.
-  Pendiente: decidir qué premio hay en cada uno (nodo `Marcas`) y si se tarda demasiado en cruzarlas (Cupido, 10 s).
+  Pendiente: ver si se tarda demasiado en cruzarlas (Cupido, 10 s).
+- [x] Premios de los escondites de la mansión, a sorteo cada día: otra estrella, un racimo que vale por tres adornos y dos tazas de
+  chocolate caliente que curan del todo a cualquiera, lobos incluidos. Pendiente: jugarlo con gente y ver si 12 adornos siguen siendo una
+  buena meta (ahora puede haber hasta 12 al día: 9 y el racimo).
 - [x] Plataformas que se mueven (`objetos/plataforma`): columpios, puentes del ático, tablas escondidizas, noria, engranaje y péndulo.
   Se choca con ellas, uno se agarra a sus cantos y sus vigas y cuerdas son sólidas; probadas con los 10 personajes. Pendiente: verlas entre dos equipos (el reloj ya lo manda el servidor; si lo
   pone en hora de golpe, sale lanzado quien esté encima de una) y ajustar los tiempos jugando.

@@ -4,9 +4,14 @@ extends Interactuable
 ## habilidad &"pociones" o &"beber": la bruja, Papá Noel y Baltasar), la de veneno (&"pociones": la bruja), la carta suelta (&"cartas": la vidente; una al azar del Mazo), la vela
 ## (&"cartas" o &"vela": la vidente y Papá Noel), el haz de flechas (&"flechas": Cupido) y los paquetes de munición
 ## (&"armas": el cazador; una caja de cartuchos para la escopeta o de balas para el rifle) y, en partida, los adornos del
-## árbol de la plaza (&"adorno": cualquiera menos los lobos, de uno en uno; ver Objetivos). Los lobos no recogen nada,
-## pero los rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
+## árbol de la plaza (&"adorno": cualquiera menos los lobos, de uno en uno; ver Objetivos). Los lobos no recogen nada de eso,
+## pero lo rompen de un zarpazo (recibir_golpe). Quien lo recoge decide si le cabe
 ## (Personaje.puede_recoger / recoger). Dónde aparecen lo decide el mapa (mapas/pueblo/reparto.gd).
+##
+## Los premios de los escondites (Reparto.premios) los coge cualquiera y no delatan: la taza de chocolate caliente
+## (&"chocolate": cura del todo y quita el veneno, también a los lobos; se bebe al cogerla y con toda la vida no se puede), el
+## racimo (&"racimo": tres adornos que se llevan de una vez; los lobos no) y otra estrella (&"estrella": una vida de más, como la
+## del mirador; no se rompe). Los dos últimos, solo en partida.
 
 signal recogido(cual: Hallazgo, quien: Personaje)
 
@@ -29,13 +34,20 @@ const TIPOS := {
 	&"balas": {"nombre": "caja de balas", "habilidad": &"armas", "de": "el cazador", "color": Color(1.0, 0.80, 0.35),
 		"municion": "balas", "alto": 0.0, "escala": 2.6, "lleno": "No caben más balas"},
 	&"adorno": {"nombre": "adorno", "adorno": true, "color": Color(1.0, 0.82, 0.30), "alto": 0.12, "escala": 1.0},
+	&"racimo": {"nombre": "racimo de adornos", "adorno": true, "cuantos": 3, "color": Color(1.0, 0.82, 0.30), "alto": 0.16, "escala": 1.0},
+	&"estrella": {"nombre": "estrella", "color": Objetivos.ORO, "alto": 0.45, "escala": 1.0},
+	&"chocolate": {"nombre": "taza de chocolate caliente", "color": Color(1.0, 0.62, 0.35), "alto": 0.0, "escala": 2.4},
 }
 const CARTON := Color(0.62, 0.45, 0.28)
 const LATON := Color(0.86, 0.68, 0.30)
 const COBRE := Color(0.78, 0.45, 0.25)
 const ROJO_CARTUCHO := Color(0.72, 0.12, 0.10)
 
-static var _cajas := {}                # "cartuchos" / "balas" -> su malla
+const LOZA := Color(0.80, 0.10, 0.12)
+const NATA := Color(0.97, 0.93, 0.86)
+const CACAO := Color(0.23, 0.10, 0.05)
+
+static var _cajas := {}                # "cartuchos" / "balas" / "taza" -> su malla
 
 @export var tipo: StringName = &"vitalidad"
 
@@ -72,7 +84,11 @@ func _modelo(d: Dictionary) -> Node3D:
 	if d.has("municion"):
 		return Hallazgo.caja_municion(d.municion)
 	if d.has("adorno"):
-		return Objetivos.bola(d.color, 0.14)
+		return Objetivos.racimo(d.color, d.get("cuantos", 1), 0.14)
+	if tipo == &"estrella":
+		return Objetivos.icono_estrella(0.6)
+	if tipo == &"chocolate":
+		return Hallazgo.taza()
 	var escena := load(d.modelo) as PackedScene
 	if d.get("copias", 1) == 1:
 		return escena.instantiate() as Node3D
@@ -120,6 +136,11 @@ static func _malla_de_caja(es_escopeta: bool) -> ArrayMesh:
 			var x := (k - (n - 1) / 2.0) * paso
 			var z := (f - (filas.size() - 1) / 2.0) * paso
 			_cartucho(piezas, es_escopeta, radio, Vector3(x, 0.004, z))
+	return _unir(piezas)
+
+
+# una sola malla con todas las piezas ([malla, dónde, color]), con el color en los vértices
+static func _unir(piezas: Array) -> ArrayMesh:
 	var puntos := PackedVector3Array()
 	var normales := PackedVector3Array()
 	var colores := PackedColorArray()
@@ -148,6 +169,63 @@ static func _malla_de_caja(es_escopeta: bool) -> ArrayMesh:
 	m.roughness = 0.6
 	malla.surface_set_material(0, m)
 	return malla
+
+
+## La taza de chocolate caliente: roja con una cenefa de nata, el chocolate con sus nubes y un bastón de caramelo. También es
+## una sola malla y mide unos cm.
+static func taza() -> Node3D:
+	if not _cajas.has("taza"):
+		var piezas := []
+		_disco(piezas, 0.036, 0.042, 0.012, 0.0, LOZA)
+		_disco(piezas, 0.042, 0.044, 0.030, 0.012, LOZA)
+		_disco(piezas, 0.0455, 0.0455, 0.014, 0.042, NATA)
+		_disco(piezas, 0.044, 0.045, 0.024, 0.056, LOZA)
+		_disco(piezas, 0.0465, 0.0465, 0.005, 0.080, NATA)
+		_disco(piezas, 0.040, 0.040, 0.002, 0.0845, CACAO)
+		var asa := TorusMesh.new()
+		asa.inner_radius = 0.017
+		asa.outer_radius = 0.028
+		asa.rings = 16
+		asa.ring_segments = 8
+		piezas.append([asa, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.058, 0.046, 0.0)), LOZA])
+		for nube: Vector3 in [Vector3(0.012, 0.091, 0.016), Vector3(-0.004, 0.090, -0.018), Vector3(0.022, 0.090, -0.008)]:
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.015, 0.012, 0.015)
+			piezas.append([bm, Transform3D(Basis.from_euler(Vector3(0.2, nube.x * 90.0, 0.15)), nube), NATA])
+		# el bastón: un palo inclinado que acaba en gancho, a rayas
+		var camino: Array[Vector3] = []
+		for i in 7:
+			camino.append(Vector3(-0.012, 0.075, 0.010).lerp(Vector3(-0.034, 0.142, 0.010), i / 6.0))
+		for i in range(1, 8):
+			var a := PI * i / 7.0
+			camino.append(Vector3(-0.034 - 0.014 * (1.0 - cos(a)), 0.142 + 0.016 * sin(a), 0.010))
+		for i in camino.size() - 1:
+			var v := camino[i + 1] - camino[i]
+			var palo := CylinderMesh.new()
+			palo.top_radius = 0.0052
+			palo.bottom_radius = 0.0052
+			palo.height = v.length() * 1.12
+			palo.radial_segments = 8
+			palo.rings = 1
+			piezas.append([palo, Transform3D(Basis(Quaternion(Vector3.UP, v.normalized())), (camino[i] + camino[i + 1]) / 2.0),
+				LOZA if i % 2 else NATA])
+		_cajas["taza"] = _unir(piezas)
+	var raiz := Node3D.new()
+	raiz.name = "Taza"
+	var mi := MeshInstance3D.new()
+	mi.mesh = _cajas["taza"]
+	raiz.add_child(mi)
+	return raiz
+
+
+static func _disco(piezas: Array, abajo: float, arriba: float, alto: float, y: float, color: Color) -> void:
+	var cm := CylinderMesh.new()
+	cm.bottom_radius = abajo
+	cm.top_radius = arriba
+	cm.height = alto
+	cm.radial_segments = 20
+	cm.rings = 1
+	piezas.append([cm, Transform3D(Basis.IDENTITY, Vector3.UP * (y + alto / 2.0)), color])
 
 
 static func _cartucho(piezas: Array, escopeta: bool, radio: float, en: Vector3) -> void:
@@ -203,13 +281,21 @@ func _process(delta: float) -> void:
 
 func texto_de_uso(quien: Personaje) -> String:
 	var d: Dictionary = TIPOS[tipo]
-	if tipo == &"adorno":
+	if tipo == &"chocolate":
+		return "E / X: beber el chocolate caliente (te cura del todo)" if usable(quien) else "Chocolate caliente: ya tienes toda la vida"
+	if tipo == &"estrella":
+		return "E / X: coger la estrella (una vida de más)" if usable(quien) else "Ya llevas una estrella"
+	if d.has("adorno"):
 		var o := Objetivos.de(self)
+		var varios := int(d.get("cuantos", 1))
 		if Objetivos.es_lobo(quien):
-			return "Un adorno para el árbol (de un zarpazo, se rompe)"
+			return "%s para el árbol (de un zarpazo, se rompe)" % ("Un adorno" if varios == 1 else "Un racimo de %d adornos" % varios)
 		if o and o.con_adorno.has(quien):
 			return "Ya llevas un adorno: cuélgalo en el árbol %s" % Red.mapa().del_arbol
-		return "E / X: coger el adorno (para el árbol %s)" % Red.mapa().del_arbol if o else ""
+		if o == null:
+			return ""
+		return ("E / X: coger el adorno (para el árbol %s)" if varios == 1 else "E / X: coger el racimo (vale por " + str(varios)
+			+ " adornos en el árbol %s)") % Red.mapa().del_arbol
 	if quien is Lobo:
 		return "%s (de un zarpazo, se rompe)" % (String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1))
 	if not _es_de(quien):
@@ -220,10 +306,22 @@ func texto_de_uso(quien: Personaje) -> String:
 
 
 func usable(quien: Personaje) -> bool:
-	if tipo == &"adorno":
-		var o := Objetivos.de(self)
-		return o != null and o.puede_coger_adorno(quien)
-	return _es_de(quien) and quien.puede_recoger(tipo)
+	return _puede(quien) if es_de_todos() else _es_de(quien) and quien.puede_recoger(tipo)
+
+
+## ¿Lo coge cualquiera, sea del rol que sea? (los adornos y los premios de los escondites)
+func es_de_todos() -> bool:
+	return not TIPOS[tipo].has("habilidad")
+
+
+# lo que es de todos, ¿lo puede coger ahora "quien"?
+func _puede(quien: Personaje) -> bool:
+	if tipo == &"chocolate":
+		return not quien.muerto and not quien.esta_derribado() and quien.vida < quien.vida_maxima
+	var o := Objetivos.de(self)
+	if o == null:
+		return false
+	return o.puede_coger_estrella(quien) if tipo == &"estrella" else o.puede_coger_adorno(quien)
 
 
 # ¿tiene la habilidad (o una de las habilidades) para recogerlo?
@@ -233,12 +331,18 @@ func _es_de(quien: Personaje) -> bool:
 
 
 func usar(quien: Personaje) -> void:
-	if tipo == &"adorno":
+	if tipo == &"chocolate":
+		_beberse(quien)
+		return
+	if es_de_todos():
 		var o := Objetivos.de(self)
-		if o and o.puede_coger_adorno(quien):
-			o.coger_adorno(quien, _color)
+		if o and _puede(quien):
+			if tipo == &"estrella":
+				o.coger_estrella(quien, false)
+			else:
+				o.coger_adorno(quien, _color, TIPOS[tipo].get("cuantos", 1))
+				Sonidos.tocar(&"recoger", global_position + Vector3.UP * 0.3, -3.0)
 			recogido.emit(self, quien)
-			Sonidos.tocar(&"recoger", global_position + Vector3.UP * 0.3, -3.0)
 			queue_free()
 		return
 	if quien.recoger(tipo):
@@ -249,25 +353,33 @@ func usar(quien: Personaje) -> void:
 		queue_free()
 
 
+# (en red, en todos: ya lo ha decidido el servidor) la vida la pone el servidor; los demás, el sonido y las chispas
+func _beberse(quien: Personaje) -> void:
+	quien.recibir_efecto(&"quitar_veneno", [])
+	quien.curar(quien.vida_maxima)
+	quien.sonar(&"beber", Vector3.INF, -4.0, false, true)
+	quien.sonar(&"curar", Vector3.INF, -3.0, false, true)
+	Efectos.chispazo(get_parent(), quien.global_position + Vector3.UP * 1.2, Vector3.UP, TIPOS[tipo].color, "Chocolate", 1.0)
+	recogido.emit(self, quien)
+	queue_free()
+
+
 func libre_en_red(quien: Personaje) -> bool:
-	if tipo == &"adorno":
-		var o := Objetivos.de(self)
-		return not is_queued_for_deletion() and o != null and o.puede_coger_adorno(quien)
-	return not is_queued_for_deletion() and quien.puede_recoger(tipo)
+	return not is_queued_for_deletion() and (_puede(quien) if es_de_todos() else quien.puede_recoger(tipo))
 
 
-## Todo lo que se recoge es de un rol (TIPOS: "habilidad"), menos los adornos.
+## Todo lo que se recoge es de un rol (TIPOS: "habilidad"), menos los adornos y los premios.
 func es_habilidad(_quien: Personaje) -> bool:
-	return tipo != &"adorno"
+	return not es_de_todos()
 
 
 func punto_de_uso() -> Vector3:
 	return global_position + Vector3.UP * 0.2
 
 
-## Un zarpazo de un lobo lo rompe (lo decide el servidor: Red.golpe); los golpes de los demás no le hacen nada.
+## Un zarpazo de un lobo lo rompe (lo decide el servidor: Red.golpe), menos la estrella; los golpes de los demás no le hacen nada.
 func recibir_golpe(_danio: float, _empuje: Vector3, autor: Node = null, _aturde := 0.0) -> void:
-	if autor is Lobo and get_parent() is Reparto and (tipo != &"adorno" or Objetivos.es_lobo(autor)):
+	if autor is Lobo and get_parent() is Reparto and tipo != &"estrella" and (not TIPOS[tipo].has("adorno") or Objetivos.es_lobo(autor)):
 		(get_parent() as Reparto).romper_cosa(self)
 
 
@@ -291,7 +403,7 @@ func estallar() -> void:
 	malla.size = Vector3.ONE * 0.05
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = _color if tipo == &"adorno" else TIPOS[tipo].color
+	mat.albedo_color = _color if TIPOS[tipo].has("adorno") else TIPOS[tipo].color
 	malla.material = mat
 	chispas.mesh = malla
 	get_parent().add_child(chispas)

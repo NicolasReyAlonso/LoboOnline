@@ -6,10 +6,11 @@ extends Node3D
 ##    una en el mirador de la torre del reloj a la que se llega por los tejados (la que tiene la pasarela al lado). La coge
 ##    cualquiera, lobos incluidos (E / X), y se ve encima de quien la lleva. Los golpes no se la quitan. Es una vida de más:
 ##    cuando muere, sea por lo que sea, se gasta y él se levanta al momento con toda la vida donde ha caído o, si ahí no se
-##    puede estar de pie, en el sitio más cercano donde sí (ReglasPartida). Una sola por ciclo de día y noche.
+##    puede estar de pie, en el sitio más cercano donde sí (ReglasPartida). Una sola por ciclo de día y noche. En la mansión hay
+##    otra en uno de los escondites (Reparto.premios, Hallazgo tipo &"estrella"): son iguales, y cada uno puede llevar una.
 ##  - Salvar la Navidad: por las casas aparecen adornos (Reparto: "adornos" al día, Hallazgo tipo &"adorno") que cualquiera
 ##    menos los lobos puede llevar, de uno en uno, al árbol gigante de la plaza (E / X junto al árbol). Si a quien lleva uno le
-##    dan un golpe (o muere), el adorno se rompe; los lobos rompen de un zarpazo los que estén en las casas. Con "meta"
+##    dan un golpe (o muere), el adorno se rompe (el racimo de los escondites vale por tres, y se rompe entero); los lobos rompen de un zarpazo los que estén en las casas. Con "meta"
 ##    adornos en el árbol gana el pueblo (ReglasPartida).
 ##
 ## Dónde está cada cosa lo dice el mapa, con sitio_estrella() y arbol_adornos() (la mansión: el observatorio y el árbol del
@@ -32,13 +33,14 @@ var meta := META
 var adornos := 0                       ## colgados en el árbol
 var estrella: Estrella
 var arbol: ArbolNavidad
-var portador: Personaje                ## quien lleva la estrella (null: nadie)
+var con_estrella := {}                 ## Personaje -> la estrella que lleva encima (metadato "del_mirador")
+var portador: Personaje:               ## quien lleva la estrella del mirador (null: nadie)
+	get: return _quien_lleva(true)
 var con_adorno := {}                   ## Personaje -> la bola que lleva encima
 var mirador := Vector3.ZERO            ## dónde aparece la estrella (Vector3.ZERO: el mapa no tiene torre)
 ## Cómo es el árbol: el nodo de su centro, lo que mide su cono por abajo y desde cuánto se cuelga (m), y dónde va cada
 ## adorno (vacío: en espiral, como en el pueblo).
 var _arbol := {"nodo": null, "radio": ARBOL_RADIO, "cerca": 5.0, "sitios": PackedVector3Array(), "sin_tapar": []}
-var _sobre_portador: Node3D            ## la estrella encima de quien la lleva
 var _bolas_arbol: Array[Node3D] = []
 
 
@@ -148,9 +150,21 @@ func _al_amanecer() -> void:
 		_poner_estrella()
 
 
-## ¿Hay estrella en juego (en el mirador o encima de alguien)?
+## ¿Está en juego la estrella del mirador (allí o encima de alguien)?
 func hay_estrella() -> bool:
-	return is_instance_valid(portador) or estrella.disponible     # si quien la llevaba se ha ido, habrá otra
+	return portador != null or estrella.disponible     # si quien la llevaba se ha ido, habrá otra
+
+
+## ¿Lleva alguien la estrella de un escondite? Mientras la lleve no se pone otra (Reparto).
+func hay_estrella_de_escondite() -> bool:
+	return _quien_lleva(false) != null
+
+
+func _quien_lleva(del_mirador: bool) -> Personaje:
+	for p in con_estrella:
+		if is_instance_valid(p) and con_estrella[p].get_meta(&"del_mirador") == del_mirador:
+			return p
+	return null
 
 
 # (servidor) si no hay ninguna, aparece en el mirador
@@ -162,44 +176,49 @@ func _poner_estrella() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _estrella_en(donde: Vector3) -> void:
-	_quitar_de_encima()
 	estrella.poner(donde)
 	if reglas:
 		reglas.avisar("Ha aparecido una estrella %s: quien la lleve tiene una vida de más." % Red.mapa().mirador)
 
 
-## (Estrella.usar, en todos) "quien" la coge.
-func coger_estrella(quien: Personaje) -> void:
-	estrella.esconder()
-	portador = quien
-	_sobre_portador = _icono_estrella()
-	_sobre_portador.name = "EstrellaEncima"
-	quien.add_child(_sobre_portador, true)
-	_colocar_encima(quien, _sobre_portador, 0.0)
+## ¿Puede "quien" coger una estrella? (cualquiera, si no lleva ya una)
+func puede_coger_estrella(quien: Personaje) -> bool:
+	return not quien.muerto and not con_estrella.has(quien)
+
+
+## (Estrella.usar y Hallazgo.usar, en todos) "quien" coge la del mirador o la de un escondite.
+func coger_estrella(quien: Personaje, del_mirador := true) -> void:
+	if con_estrella.has(quien):
+		return
+	if del_mirador:
+		estrella.esconder()
+	var encima := Objetivos.icono_estrella()
+	encima.name = "EstrellaEncima"
+	encima.set_meta(&"del_mirador", del_mirador)
+	quien.add_child(encima, true)
+	con_estrella[quien] = encima
+	_colocar_encima(quien, encima, 0.0)
 	Sonidos.tocar(&"recoger", quien.global_position + Vector3.UP, 0.0)
 	if reglas and ReglasPartida.es_mio(quien):
 		reglas.avisar("Llevas la estrella: si mueres, te levantas al momento donde hayas caído. Vale una vez.")
 
 
-func _quitar_de_encima() -> void:
-	if is_instance_valid(_sobre_portador):
-		_sobre_portador.queue_free()
-	_sobre_portador = null
-	portador = null
-
-
-## (servidor, ReglasPartida) Ha muerto "p": si llevaba la estrella, se gasta (true: se levanta).
+## (servidor, ReglasPartida) Ha muerto "p": si llevaba una estrella, se gasta (true: se levanta).
 func gastar_estrella(p: Personaje) -> bool:
-	if p != portador:
+	if not con_estrella.has(p):
 		return false
-	_avisar(&"_estrella_gastada", [])
+	_avisar(&"_estrella_gastada", [p.get_path()])
 	return true
 
 
 @rpc("authority", "call_remote", "reliable")
-func _estrella_gastada() -> void:
-	_quitar_de_encima()
-	estrella.esconder()
+func _estrella_gastada(ruta: NodePath) -> void:
+	var p := get_node_or_null(ruta) as Personaje
+	if p == null or not con_estrella.has(p):
+		return
+	if is_instance_valid(con_estrella[p]):
+		con_estrella[p].queue_free()
+	con_estrella.erase(p)
 
 
 # --- morir y volver ---------------------------------------------------------------------------------------------------
@@ -212,11 +231,12 @@ func al_morir(p: Personaje) -> void:
 
 # lo que llevan encima, sobre el modelo (que es lo que se ve), en cada fotograma
 func _process(_delta: float) -> void:
-	for p: Personaje in con_adorno.keys():
-		if is_instance_valid(p) and is_instance_valid(con_adorno[p]):
-			_colocar_encima(p, con_adorno[p], 0.0)
-	if is_instance_valid(portador) and is_instance_valid(_sobre_portador):
-		_colocar_encima(portador, _sobre_portador, 0.0)
+	for llevan: Dictionary in [con_adorno, con_estrella]:
+		for p in llevan.keys():
+			if not is_instance_valid(p):           # se ha ido de la partida
+				llevan.erase(p)
+			elif is_instance_valid(llevan[p]):
+				_colocar_encima(p, llevan[p], 0.0)
 
 
 # (servidor) le han dado: si llevaba un adorno, se rompe
@@ -298,17 +318,18 @@ func puede_coger_adorno(quien: Personaje) -> bool:
 	return not es_lobo(quien) and not quien.muerto and not con_adorno.has(quien)
 
 
-## (Hallazgo.usar, en todos) "quien" coge un adorno de las casas.
-func coger_adorno(quien: Personaje, color: Color) -> void:
+## (Hallazgo.usar, en todos) "quien" coge un adorno de las casas, o un racimo que vale por "cuantos".
+func coger_adorno(quien: Personaje, color: Color, cuantos := 1) -> void:
 	if con_adorno.has(quien):
 		return
-	var bola := Objetivos.bola(color, 0.16)
+	var bola := Objetivos.racimo(color, cuantos, 0.16)
 	bola.name = "AdornoEncima"
 	quien.add_child(bola, true)
 	con_adorno[quien] = bola
 	_colocar_encima(quien, bola, 0.0)
 	if reglas and ReglasPartida.es_mio(quien):
-		reglas.avisar("Llevas un adorno: cuélgalo en el árbol %s (E / X). Si te dan un golpe, se rompe." % Red.mapa().del_arbol)
+		reglas.avisar("Llevas %s en el árbol %s (E / X). Si te dan un golpe, se rompe." % ["un adorno: cuélgalo" if cuantos == 1
+			else "un racimo de %d adornos: cuélgalo" % cuantos, Red.mapa().del_arbol])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -332,16 +353,19 @@ func colgar(quien: Personaje) -> void:
 		return
 	var bola: Node3D = con_adorno[quien]
 	con_adorno.erase(quien)
-	var color := COLORES_ADORNO[0]
+	var colores: Array[Color] = [COLORES_ADORNO[0]]
 	if is_instance_valid(bola):
-		color = bola.get_meta(&"color", color)
+		colores = bola.get_meta(&"colores", colores)
 		bola.queue_free()
-	adornos += 1
-	_bola_en_el_arbol(adornos - 1, color)
+	for color in colores:
+		adornos += 1
+		if adornos <= meta:                   # los que sobran de un racimo no tienen sitio
+			_bola_en_el_arbol(adornos - 1, color)
 	Sonidos.tocar(&"campana_pequena", arbol.global_position + Vector3.UP * 2.0, -4.0)
 	adorno_colgado.emit(adornos)
 	if reglas:
-		reglas.avisar("Un adorno más en el árbol: %d de %d." % [mini(adornos, meta), meta])
+		reglas.avisar("%s en el árbol: %d de %d." % ["Un adorno más" if colores.size() == 1 else "%d adornos más" % colores.size(),
+			mini(adornos, meta), meta])
 		if multiplayer.is_server() and adornos >= meta:
 			reglas.ganar(&"pueblo", "Han salvado la Navidad: el árbol está listo.")
 
@@ -435,8 +459,28 @@ static func bola(color: Color, radio: float, brillo_extra := 0.35) -> Node3D:
 	return raiz
 
 
+## "cuantas" bolas juntas, la primera de ese color y las demás de los que le siguen; los colores, en el metadato "colores". Con
+## una es una bola suelta.
+static func racimo(color: Color, cuantas: int, radio: float) -> Node3D:
+	var colores: Array[Color] = []
+	var primero := maxi(COLORES_ADORNO.find(color), 0)
+	for i in cuantas:
+		colores.append(color if i == 0 else COLORES_ADORNO[(primero + i) % COLORES_ADORNO.size()])
+	var raiz := Objetivos.bola(color, radio) if cuantas == 1 else Node3D.new()
+	raiz.set_meta(&"colores", colores)
+	if cuantas > 1:
+		for i in cuantas:
+			var b := Objetivos.bola(colores[i], radio)
+			var ang := TAU * i / cuantas
+			b.position = Vector3(cos(ang) * radio * 1.2, radio * 0.8 * (i % 2), sin(ang) * radio * 1.2)
+			if i > 0:                           # con un brillo basta: sumados, las de atrás se ven lavadas
+				b.get_node(^"Brillo").free()
+			raiz.add_child(b)
+	return raiz
+
+
 ## La estrella: una de cinco puntas dorada de cara a la cámara, con su luz.
-func _icono_estrella(tamano := 0.5) -> Node3D:
+static func icono_estrella(tamano := 0.5) -> Node3D:
 	var raiz := Node3D.new()
 	var s := Sprite3D.new()
 	s.name = "Estrella"
@@ -504,7 +548,7 @@ class Estrella extends Interactuable:
 		cerca = 1.9
 
 	func _ready() -> void:
-		_cuerpo = objetivos._icono_estrella(0.7)
+		_cuerpo = Objetivos.icono_estrella(0.7)
 		_cuerpo.name = "Cuerpo"
 		(_cuerpo.get_node(^"Luz") as OmniLight3D).light_energy = 2.5
 		(_cuerpo.get_node(^"Luz") as OmniLight3D).omni_range = 5.0
@@ -552,17 +596,19 @@ class Estrella extends Interactuable:
 		_cuerpo.position.y = 0.65 + 0.08 * sin(_t * 2.0)
 
 	func texto_de_uso(quien: Personaje) -> String:
+		if objetivos.con_estrella.has(quien) and disponible:
+			return "Ya llevas una estrella"
 		return "E / X: coger la estrella (una vida de más)" if usable(quien) else ""
 
 	func usable(quien: Personaje) -> bool:
-		return disponible and not quien.muerto
+		return disponible and objetivos.puede_coger_estrella(quien)
 
 	func usar(quien: Personaje) -> void:
 		if disponible:
 			objetivos.coger_estrella(quien)
 
 	func libre_en_red(quien: Personaje) -> bool:
-		return disponible and not quien.muerto
+		return usable(quien)
 
 	func punto_de_uso() -> Vector3:
 		return global_position + Vector3.UP * 0.5

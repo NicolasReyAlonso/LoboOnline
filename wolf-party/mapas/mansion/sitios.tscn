@@ -1157,10 +1157,6 @@ metadata/clase = &"suelo"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.09, 10, 1.26)
 metadata/clase = &"suelo"
 
-[node name="Suelo11" type="Marker3D" parent="CuartoDeNinos" unique_id=1621343427 groups=["sitios_objeto"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.88, 10, 9.349999)
-metadata/clase = &"suelo"
-
 [node name="Suelo12" type="Marker3D" parent="CuartoDeNinos" unique_id=499322927 groups=["sitios_objeto"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.57, 10, 8.09)
 metadata/clase = &"suelo"

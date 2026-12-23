@@ -12,6 +12,7 @@ const SEPARADOS := 1.3               ## m entre dos sitios
 const REJILLA := 0.3
 const ALTO_MAX := 1.35               ## m sobre el suelo a los que aún se coge
 const RADIO := 0.24                  ## m libres alrededor
+const ENTRE_CAMAS := 2.2              ## m a los que dos camas estorban
 const TRAS := [Vector3(-1, 0, 0), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 0, 1)]
 
 # nombre: [parte de la casa que lo dibuja, x, z, suelo, solo se llega por una cornisa]
@@ -101,7 +102,10 @@ func _pie_para(donde: Vector3, desde: Vector3) -> Vector3:
 			var plano := Vector2(q.x - donde.x, q.z - donde.z).length()
 			if plano > 1.7 or donde.y - q.y > ALTO_MAX or q.y > donde.y + 0.35 or (lejos == 0.0 and plano > 0.6):
 				continue
-			var pecho := q + Vector3.UP * 1.1
+			var piso := _rayo(q + Vector3.UP * 0.4, q + Vector3.DOWN * 0.5)      # la malla va unos cm por encima del suelo
+			if piso.is_empty():
+				continue
+			var pecho: Vector3 = piso.position + Vector3.UP * 1.1
 			var choque := _rayo(pecho, uso)
 			if not choque.is_empty() and (choque.position as Vector3).distance_to(uso) > 0.12:
 				continue
@@ -118,9 +122,13 @@ func _llega_justo(desde: Vector3, hasta: Vector3) -> bool:
 
 ## Lo que le pasa a un sitio ("" = vale).
 func _defecto(donde: Vector3, desde: Vector3) -> String:
+	var camas := 0
 	for e in estorbos:
 		if e.distance_to(donde) < 1.5:
 			return "junto a una cama"
+		camas += int(e.distance_to(donde) < ENTRE_CAMAS)
+	if camas > 1:                                       # se mire a donde se mire, la mira cae en una
+		return "entre dos camas"
 	var bajo := _rayo(donde + Vector3.UP * 0.3, donde + Vector3.DOWN * 0.15)
 	if bajo.is_empty() or (bajo.normal as Vector3).y < 0.95 or bajo.collider is AnimatableBody3D:
 		return "sin apoyo"
@@ -236,7 +244,8 @@ func _sitios() -> void:
 func _cuantos() -> Dictionary:
 	var r: Reparto = juego.reparto
 	return {&"carta": r.cartas, &"vela": r.velas, &"vitalidad": r.pociones, &"flechas": r.flechas, &"veneno": r.venenos,
-		&"cartuchos": r.cartuchos, &"balas": r.balas, &"azada": r.azadas}
+		&"cartuchos": r.cartuchos, &"balas": r.balas, &"azada": r.azadas,
+		&"chocolate": r.premios.size()}             # sin partida, todos los premios son chocolate (ver prueba_premios)
 
 
 func _reparto() -> void:
@@ -335,6 +344,14 @@ func _recoger() -> void:
 			d = h.global_position - p.global_position
 			p.modelo.rotation.y = atan2(d.x, d.z)
 			await get_tree().physics_frame
+			for k in 3:                                 # la mira puede haber caído en una cama, que va antes: se mira a otro lado
+				if p.apuntado == h:
+					break
+				p.modelo.rotation.y += PI / 2.0
+				juego.camara.detras(p.modelo.rotation.y)
+				await seg(0.2)
+			var apunta := str(p.apuntado)
+			var esta := p.global_position
 			tecla(KEY_E, true)
 			await seg(0.1)
 			tecla(KEY_E, false)
@@ -342,5 +359,6 @@ func _recoger() -> void:
 			if not is_instance_valid(h) or h.is_queued_for_deletion():
 				cogidos += 1
 			else:
-				print("  se queda sin coger %s en %s desde %s" % [par[1], h.global_position, pie])
+				print("  se queda sin coger %s en %s desde %s: estaba en %s y apuntaba a %s (tapado=%s)" % [par[1], h.global_position, pie, esta, apunta,
+					Interactuable._tapado(p, h, esta + Vector3.UP * 1.1)])
 		comprobar("%s recoge %s" % par, cogidos == intentos and cogidos > 0 and _de(par[1]).size() == antes - cogidos, [cogidos, intentos])

@@ -239,10 +239,18 @@ prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `map
 - **Cornisas** (con friso dorado): cuatro sitios a los que solo se llega colgado, saltando a la cornisa, yendo de lado unos 4,6 m (de 6 a 10 s) y
   subiendo donde se abre la pared. Tres son cuartos secretos entre dos pisos: el Camerino (de Calderas a la Sala de Música), el Vestidor
   (del Invernadero al Dormitorio Principal) y el Escondite (del Dormitorio Azul al Cuarto de Invitados). El cuarto es el Mirador de la
-  Fachada, desde la pasarela del ático. En cada uno hay una marca `Premio...` (nodo `Marcas`), aún sin premio propio: de momento sale lo mismo que en las demás salas.
+  Fachada, desde la pasarela del ático. Además de lo que sale en las demás salas, cada uno esconde un **premio**, y cada amanecer se sortea cuál toca en cuál (`Reparto.premios`,
+  en `objetos.tscn`; probado con `prueba_premios`). Los coge cualquiera y no delatan (son `Hallazgo`):
+  - **Otra estrella** (una): una vida de más, igual que la del observatorio. Las dos pueden estar en juego a la vez, pero cada uno lleva solo
+    una. Mientras alguien lleve la de un escondite no sale otra: en su lugar hay chocolate. No se rompe.
+  - **Un racimo de adornos** (uno): se lleva de una vez y vale por tres en el árbol. Como los adornos: los lobos no lo cogen, lo rompen, y si a
+    quien lo lleva le dan un golpe se rompe entero.
+  - **Chocolate caliente** (dos): cura del todo y quita el veneno a cualquiera, lobos incluidos. Se bebe al cogerlo; con toda la vida no se
+    puede, así que se queda ahí para quien le haga falta, o hasta que un lobo lo rompa.
+  - Fuera de una partida no hay ni vidas de más ni árbol: los cuatro son chocolate.
 - **Objetos al azar**: los del pueblo (mismo `reparto.gd`), pero muchos más: 28 pociones de vitalidad, 16 de veneno, 20 cajas de cartuchos y 20 de balas,
   26 haces de flechas, 20 cartas, 6 velas y 12 azadas, unas cinco cosas por sala, sin dos iguales en la misma. Cuántos se cambia en
-  `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 319 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
+  `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 318 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
   estos no salen cartas ni velas), y los pone `mansion.gd`, aparte de `mansion.tscn`. Si se mueven muebles, `prueba_objetos_mansion` dice qué
   sitios ya no valen y, con `buscar`, los elige otra vez. Vuelven a salir al reiniciar (R) y cada amanecer.
   Solo se dibujan los de la parte de la casa que se ve y a menos de 20 m (`zonas.gd`).
@@ -644,6 +652,7 @@ su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
   - En partida, por las casas hay `Reparto.adornos` (5) adornos al día: bolas de Navidad de colores (`Hallazgo`, tipo
     `adorno`). Cualquiera menos los lobos los coge, de uno en uno, y se le ve encima. El albino también: es del pueblo.
   - Se cuelgan en el árbol gigante de la plaza (E / X a su lado). El reloj enseña cuántos hay.
+  - En la mansión hay además un racimo que vale por tres (ver los premios de los escondites, en «La mansión»).
   - Si a quien lleva uno le dan un golpe, o muere, se rompe. Los lobos rompen de un zarpazo los que están en las casas.
 - **Ganar** (`ReglasPartida._mirar_victoria` y `ganar`):
   - **Los lobos**, cuando han matado a gente del pueblo el doble de veces (`VECES`) que gente tenía el pueblo al empezar: con 6
@@ -762,6 +771,7 @@ godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_elfo.tscn -- /rut
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_baltasar_efectos.tscn -- /ruta/para/fotos   # la estela del bastón, el chispazo, el escudito que vuela y el destello; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_cupido_efectos.tscn -- /ruta/para/fotos   # la cola de la flecha, los corazones, el corazón roto, el aletazo y las plumas al planear; vale con --headless
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetivos.tscn -- /ruta/para/fotos   # la estrella del mirador, las entradas por las que se reaparece, los adornos y el árbol (sin red); vale con --headless
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_premios.tscn   # los premios de los escondites de la mansión: el sorteo, la segunda estrella, el racimo y el chocolate
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_azada.tscn -- /ruta/para/fotos  # la azada en la pantalla, la estela, el golpe y las estrellas del aturdimiento; vale con --headless
 ```
 ```bash

@@ -18,6 +18,7 @@ flechas = 26
 cartuchos = 20
 balas = 20
 adornos = 9
+premios = Array[StringName]([&"estrella", &"racimo", &"chocolate", &"chocolate"])
 
 [node name="Entradas" type="Node3D" parent="."]
 
