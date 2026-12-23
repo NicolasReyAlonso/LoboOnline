@@ -12,6 +12,7 @@ const SEPARADOS := 1.3               ## m entre dos sitios
 const REJILLA := 0.3
 const ALTO_MAX := 1.35               ## m sobre el suelo a los que aún se coge
 const RADIO := 0.24                  ## m libres alrededor
+const ENTRE_CAMAS := 2.2              ## m a los que dos camas estorban
 const TRAS := [Vector3(-1, 0, 0), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 0, 1)]
 
 # nombre: [parte de la casa que lo dibuja, x, z, suelo, solo se llega por una cornisa]
@@ -118,9 +119,13 @@ func _llega_justo(desde: Vector3, hasta: Vector3) -> bool:
 
 ## Lo que le pasa a un sitio ("" = vale).
 func _defecto(donde: Vector3, desde: Vector3) -> String:
+	var camas := 0
 	for e in estorbos:
 		if e.distance_to(donde) < 1.5:
 			return "junto a una cama"
+		camas += int(e.distance_to(donde) < ENTRE_CAMAS)
+	if camas > 1:                                       # se mire a donde se mire, la mira cae en una
+		return "entre dos camas"
 	var bajo := _rayo(donde + Vector3.UP * 0.3, donde + Vector3.DOWN * 0.15)
 	if bajo.is_empty() or (bajo.normal as Vector3).y < 0.95 or bajo.collider is AnimatableBody3D:
 		return "sin apoyo"
