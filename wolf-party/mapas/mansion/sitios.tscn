@@ -1,0 +1,1370 @@
+[gd_scene format=3]
+
+[node name="Sitios" type="Node3D" unique_id=1288611147]
+
+[node name="Mazmorra" type="Node3D" parent="." unique_id=1272437642]
+metadata/zona = "03"
+
+[node name="Mesa1" type="Marker3D" parent="Mazmorra" unique_id=1633216041 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.39, -3.8, -7.71)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Mazmorra" unique_id=418565063 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.37, -3.8, 7.3399997)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Mazmorra" unique_id=426899045 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1099997, -4.2, 3.3799999)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Mazmorra" unique_id=2003104155 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7799997, -4.2999997, -7.35)
+metadata/clase = &"mesa"
+
+[node name="Suelo5" type="Marker3D" parent="Mazmorra" unique_id=1272972854 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41, -5, -1.64)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Mazmorra" unique_id=1110644132 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, -5, 8.49)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Mazmorra" unique_id=2011300377 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.49, -5, -1.88)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Mazmorra" unique_id=49650785 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -5, 3.4199998)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Mazmorra" unique_id=1755135653 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, -5, -6.7)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Mazmorra" unique_id=2078601069 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3199997, -5, -3.46)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Mazmorra" unique_id=1512648218 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.52, -5, 6.16)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Mazmorra" unique_id=467218067 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.82, -5, 0.52)
+metadata/clase = &"suelo"
+
+[node name="GranCocina" type="Node3D" parent="." unique_id=1586613494]
+metadata/zona = "04"
+
+[node name="Mesa1" type="Marker3D" parent="GranCocina" unique_id=507462538 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -4.0499997, -2.48)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="GranCocina" unique_id=2059888565 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.54, -4.0499997, 7.41)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="GranCocina" unique_id=1262520822 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22, -4.0499997, 1.02)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="GranCocina" unique_id=79105764 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98999995, -4.0499997, -7.35)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="GranCocina" unique_id=241058138 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.97, -4.0499997, -3.1799998)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="GranCocina" unique_id=113749070 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.53, -4.0499997, 3.51)
+metadata/clase = &"mesa"
+
+[node name="Mesa7" type="Marker3D" parent="GranCocina" unique_id=418896022 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79999995, -4.0499997, 0.98999995)
+metadata/clase = &"mesa"
+
+[node name="Suelo8" type="Marker3D" parent="GranCocina" unique_id=1597054801 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -5, 8.51)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="GranCocina" unique_id=944992447 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3999996, -5, -8.29)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="GranCocina" unique_id=1594654676 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.31, -5, 5.5699997)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="GranCocina" unique_id=1339483777 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.49, -5, -1.42)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="GranCocina" unique_id=1065701861 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, -5, 4.65)
+metadata/clase = &"suelo"
+
+[node name="PasillosSotano" type="Node3D" parent="." unique_id=497593393]
+metadata/zona = "P0"
+
+[node name="Suelo1" type="Marker3D" parent="PasillosSotano" unique_id=883603087 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.48, -5, 3.1599998)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="PasillosSotano" unique_id=1013124666 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, -5, -11.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="PasillosSotano" unique_id=989958482 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.57, -5, 11.0199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="PasillosSotano" unique_id=2001544659 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.98, -5, -11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="PasillosSotano" unique_id=1394278974 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, -5, 11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="PasillosSotano" unique_id=751799400 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.42, -5, -0.16)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="PasillosSotano" unique_id=318864501 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.92, -5, -6.0899997)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="PasillosSotano" unique_id=1208654987 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.54, -5, 11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="PasillosSotano" unique_id=1203544868 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6999998, -5, -9.46)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="PasillosSotano" unique_id=517566858 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.29, -5, 9.76)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="PasillosSotano" unique_id=951455491 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.389999, -5, -11.79)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="PasillosSotano" unique_id=791789414 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.809999, -5, -5.6)
+metadata/clase = &"suelo"
+
+[node name="Atrio" type="Node3D" parent="." unique_id=1510860998]
+metadata/zona = "A1"
+
+[node name="Mesa1" type="Marker3D" parent="Atrio" unique_id=573182057 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9399999, 1.27, 4.38)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Atrio" unique_id=469781486 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.49, 0.7, 3.6799998)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Atrio" unique_id=51788927 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.01, 0.5, 5.5299997)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Atrio" unique_id=165483355 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.71, 1.0799999, 5.5899997)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="Atrio" unique_id=587463501 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.48, 1.4499999, 4.11)
+metadata/clase = &"mesa"
+
+[node name="Suelo6" type="Marker3D" parent="Atrio" unique_id=1777019092 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.95, 0, -11.88)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Atrio" unique_id=1651258867 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.91, 0, -11.91)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Atrio" unique_id=1199387426 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0, -7.4199996)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Atrio" unique_id=1578488609 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.53, 0, 11.509999)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Atrio" unique_id=1770624680 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.49, 0, 10.95)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Atrio" unique_id=1355308847 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -1.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Atrio" unique_id=892619414 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.309999, 0, -1.9399999)
+metadata/clase = &"suelo"
+
+[node name="Galerias1" type="Node3D" parent="." unique_id=1452323143]
+metadata/zona = "A2"
+
+[node name="Suelo1" type="Marker3D" parent="Galerias1" unique_id=2126538449 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7699995, 5, -10.07)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="Galerias1" unique_id=1624617241 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5199995, 5, 11.24)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="Galerias1" unique_id=1502459915 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 5, 11.55)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="Galerias1" unique_id=1176817166 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.559999, 5, -11.2699995)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="Galerias1" unique_id=1910304288 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 5, 0.16)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Galerias1" unique_id=1388811349 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 5, 9.38)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Galerias1" unique_id=980868170 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.08, 5, 0.81)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Galerias1" unique_id=2007754352 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.01, 5, -9.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Galerias1" unique_id=836277861 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5199995, 5, -4.5899997)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Galerias1" unique_id=1352018079 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.559999, 5, 4.61)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Galerias1" unique_id=1686446567 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.509999, 5, -3.75)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Galerias1" unique_id=695654088 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.28, 5, 5.27)
+metadata/clase = &"suelo"
+
+[node name="Galerias2" type="Node3D" parent="." unique_id=376609347]
+metadata/zona = "A3"
+
+[node name="Suelo1" type="Marker3D" parent="Galerias2" unique_id=1401026248 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.41, 10, -5.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="Galerias2" unique_id=820963806 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2699995, 10, 11.49)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="Galerias2" unique_id=222310991 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 10, -11.61)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="Galerias2" unique_id=1411034320 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.77, 10, 11.54)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="Galerias2" unique_id=481609436 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.13, 10, -0.11)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Galerias2" unique_id=2105443527 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 10, -11.49)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Galerias2" unique_id=1436003664 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.28, 10, 9.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Galerias2" unique_id=450426893 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.53, 10, 3.78)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Galerias2" unique_id=2017451538 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.29, 10, -11.55)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Galerias2" unique_id=2124252253 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 10, -9.46)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Galerias2" unique_id=873843913 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.55, 10, 5.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Galerias2" unique_id=993837871 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58, 10, -5.48)
+metadata/clase = &"suelo"
+
+[node name="Galerias3" type="Node3D" parent="." unique_id=1729353394]
+metadata/zona = "A4"
+
+[node name="Suelo1" type="Marker3D" parent="Galerias3" unique_id=571692893 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.31, 15, -11.28)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="Galerias3" unique_id=1217784997 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.53, 15, 11.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="Galerias3" unique_id=596762878 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.55, 15, 10.62)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="Galerias3" unique_id=745589870 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5199995, 15, -5.22)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="Galerias3" unique_id=1773813204 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.49, 15, -1.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Galerias3" unique_id=1340362642 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.89, 15, -11.54)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Galerias3" unique_id=524464982 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.469999, 15, 3.1299999)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Galerias3" unique_id=599628796 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.49, 15, -9.4)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Galerias3" unique_id=1203423442 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.389999, 15, 4.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Galerias3" unique_id=873284972 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.49, 15, -11.49)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Galerias3" unique_id=772467699 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 15, -9.389999)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Galerias3" unique_id=1770827270 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.559999, 15, 7.0299997)
+metadata/clase = &"suelo"
+
+[node name="CamerinoSecreto" type="Node3D" parent="." unique_id=1695967885]
+metadata/zona = "S2"
+metadata/dificil = true
+
+[node name="Suelo1" type="Marker3D" parent="CamerinoSecreto" unique_id=668772996 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.11, 0, 1.65)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="CamerinoSecreto" unique_id=199750149 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9, 0, 0.44)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="CamerinoSecreto" unique_id=398495599 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.44, 0, 1.67)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="CamerinoSecreto" unique_id=1494125689 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.66, 0, 0.44)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="CamerinoSecreto" unique_id=556614154 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.38, 0, 0.7)
+metadata/clase = &"suelo"
+
+[node name="VestidorSecreto" type="Node3D" parent="." unique_id=1795786236]
+metadata/zona = "S5"
+metadata/dificil = true
+
+[node name="Suelo1" type="Marker3D" parent="VestidorSecreto" unique_id=955377950 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.18, 5, -0.84999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="VestidorSecreto" unique_id=1496462774 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.54, 5, -1.73)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="VestidorSecreto" unique_id=1313389909 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.059999, 5, -0.62)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="VestidorSecreto" unique_id=1693637755 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.97, 5, -1.4399999)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="VestidorSecreto" unique_id=906819370 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.96, 5, -1.5699999)
+metadata/clase = &"suelo"
+
+[node name="EsconditeDeInvitados" type="Node3D" parent="." unique_id=1234065348]
+metadata/zona = "S6"
+metadata/dificil = true
+
+[node name="Suelo1" type="Marker3D" parent="EsconditeDeInvitados" unique_id=1845162348 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.02, 10, -1.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="EsconditeDeInvitados" unique_id=1755618446 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 10, -0.61)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="EsconditeDeInvitados" unique_id=1411821061 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.89, 10, -0.62)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="EsconditeDeInvitados" unique_id=1366180046 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.299999, 10, -0.89)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="EsconditeDeInvitados" unique_id=1492223356 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.37, 10, -2.05)
+metadata/clase = &"suelo"
+
+[node name="Mirador" type="Node3D" parent="." unique_id=1375816678]
+metadata/zona = "V1"
+metadata/dificil = true
+
+[node name="Suelo1" type="Marker3D" parent="Mirador" unique_id=2016737666 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 17.05, 13.03)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="Mirador" unique_id=1780566122 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.78, 17.05, 12.74)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="Mirador" unique_id=1177506890 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 17.05, 13.7)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="Mirador" unique_id=802902292 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 17.05, 12.11)
+metadata/clase = &"suelo"
+
+[node name="Bodega" type="Node3D" parent="." unique_id=1610089204]
+metadata/zona = "01"
+
+[node name="Mesa1" type="Marker3D" parent="Bodega" unique_id=311235200 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.199999, -3.8, -2.28)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Bodega" unique_id=1724339076 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.63, -3.8999999, -8.95)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Bodega" unique_id=1891743367 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.27, -4.1, -5.2799997)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Bodega" unique_id=1405567667 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, -3.8999999, -8.99)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="Bodega" unique_id=1268372763 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.48, -3.8999999, -9.3)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="Bodega" unique_id=131887081 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, -4.2999997, -3.86)
+metadata/clase = &"mesa"
+
+[node name="Mesa7" type="Marker3D" parent="Bodega" unique_id=786855522 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.99, -4.1, -4.71)
+metadata/clase = &"mesa"
+
+[node name="Suelo8" type="Marker3D" parent="Bodega" unique_id=760605331 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.58, -5, -0.55)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Bodega" unique_id=1887940735 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, -5, -11.33)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Bodega" unique_id=1100212149 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, -5, -5.1)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Bodega" unique_id=1502952961 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.32, -5, -0.59999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Bodega" unique_id=1804037157 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5199995, -5, -11.4)
+metadata/clase = &"suelo"
+
+[node name="CuartoDeCalderas" type="Node3D" parent="." unique_id=1095937742]
+metadata/zona = "02"
+
+[node name="Mesa1" type="Marker3D" parent="CuartoDeCalderas" unique_id=2094968561 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.88, -3.77, 5.71)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="CuartoDeCalderas" unique_id=774951301 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.38, -3.8999999, 7.0099998)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="CuartoDeCalderas" unique_id=1261413678 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.72, -3.8999999, 7.21)
+metadata/clase = &"mesa"
+
+[node name="Suelo4" type="Marker3D" parent="CuartoDeCalderas" unique_id=682522462 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.559999, -5, 11.44)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="CuartoDeCalderas" unique_id=1001619183 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.599999, -5, 0.66999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="CuartoDeCalderas" unique_id=1131674641 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.18, -5, 0.59)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="CuartoDeCalderas" unique_id=1581234969 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, -5, 6.06)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="CuartoDeCalderas" unique_id=1335716258 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.89, -5, 11.38)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="CuartoDeCalderas" unique_id=1094931125 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.35, -5, 0.66999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="CuartoDeCalderas" unique_id=452657411 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, -5, 8.78)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="CuartoDeCalderas" unique_id=1539312521 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.23, -5, 3.6599998)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="CuartoDeCalderas" unique_id=79336196 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.72, -5, 3.05)
+metadata/clase = &"suelo"
+
+[node name="Comedor" type="Node3D" parent="." unique_id=1973413904]
+metadata/zona = "05"
+
+[node name="Mesa1" type="Marker3D" parent="Comedor" unique_id=1472448754 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.69, -4.2, 7.5899997)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Comedor" unique_id=351148054 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.529999, -4, 2.51)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Comedor" unique_id=491839718 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.23, -4, 9.969999)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Comedor" unique_id=330225287 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, -4.2, 3.37)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="Comedor" unique_id=1933307796 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.26, -4, 4.8399997)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="Comedor" unique_id=866153456 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48, -4.2, 5.43)
+metadata/clase = &"mesa"
+
+[node name="Mesa7" type="Marker3D" parent="Comedor" unique_id=1890829426 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.189999, -4, 8.08)
+metadata/clase = &"mesa"
+
+[node name="Suelo8" type="Marker3D" parent="Comedor" unique_id=724454557 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.58, -5, 11.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Comedor" unique_id=51958499 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.69, -5, 0.58)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Comedor" unique_id=769994224 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.42, -5, 6)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Comedor" unique_id=676633647 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.279999, -5, 11.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Comedor" unique_id=695292162 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.83, -5, 0.42)
+metadata/clase = &"suelo"
+
+[node name="Armeria" type="Node3D" parent="." unique_id=543664465]
+metadata/zona = "06"
+
+[node name="Mesa1" type="Marker3D" parent="Armeria" unique_id=500414698 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.06, -3.8999999, -6.92)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Armeria" unique_id=1259528196 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.86, -4.2999997, -9.59)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Armeria" unique_id=2144172400 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, -3.8999999, -6.87)
+metadata/clase = &"mesa"
+
+[node name="Suelo4" type="Marker3D" parent="Armeria" unique_id=1059461206 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.96, -5, -0.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="Armeria" unique_id=1436984941 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.22, -5, -0.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Armeria" unique_id=985786010 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.22, -5, -4.7599998)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Armeria" unique_id=756757396 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.99, -5, -11.37)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Armeria" unique_id=1500299658 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.349999, -5, -5.92)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Armeria" unique_id=1830631178 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.55, -5, -0.84)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Armeria" unique_id=765320925 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.56, -5, -3.1999998)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Armeria" unique_id=838621534 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.699999, -5, -7.98)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Armeria" unique_id=890956189 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, -5, -3.81)
+metadata/clase = &"suelo"
+
+[node name="GranBiblioteca" type="Node3D" parent="." unique_id=1501566799]
+metadata/zona = "07"
+
+[node name="Mesa1" type="Marker3D" parent="GranBiblioteca" unique_id=421306566 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.389999, 1.1999999, -9.91)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="GranBiblioteca" unique_id=763693631 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 1.1, -6.8599997)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="GranBiblioteca" unique_id=1993984483 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.699999, 0.79999995, -5.39)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="GranBiblioteca" unique_id=572531827 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.74, 1.1999999, -8)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="GranBiblioteca" unique_id=2116196904 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.689999, 1.1, -7.5)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="GranBiblioteca" unique_id=244935057 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.83, 0.79999995, -6.2599998)
+metadata/clase = &"mesa"
+
+[node name="Suelo7" type="Marker3D" parent="GranBiblioteca" unique_id=1268149082 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.62, 0, -0.83)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="GranBiblioteca" unique_id=1614416655 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.42, 0, -0.56)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="GranBiblioteca" unique_id=128213700 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.88, 0, -11.309999)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="GranBiblioteca" unique_id=2054545944 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.34, 0, -0.79999995)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="GranBiblioteca" unique_id=381281863 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.08, 0, -4.4)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="GranBiblioteca" unique_id=255628235 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.75, 0, -2.9099998)
+metadata/clase = &"suelo"
+
+[node name="SalaDeMusica" type="Node3D" parent="." unique_id=1180831102]
+metadata/zona = "08"
+
+[node name="Mesa1" type="Marker3D" parent="SalaDeMusica" unique_id=2041747591 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 0.5, 10.889999)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="SalaDeMusica" unique_id=822588699 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 1.3, 3.6)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="SalaDeMusica" unique_id=1756734779 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.91, 0.5, 8.5)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="SalaDeMusica" unique_id=644447919 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.799999, 0.5, 8.429999)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="SalaDeMusica" unique_id=1261326267 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.3, 0.5, 9.03)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="SalaDeMusica" unique_id=1609991013 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.299999, 0.5, 8.98)
+metadata/clase = &"mesa"
+
+[node name="Suelo7" type="Marker3D" parent="SalaDeMusica" unique_id=459454155 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0, 0.64)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="SalaDeMusica" unique_id=898120252 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, 8.7699995)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="SalaDeMusica" unique_id=1348423476 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0, 5.14)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="SalaDeMusica" unique_id=327495157 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.28, 0, 5.52)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="SalaDeMusica" unique_id=244183878 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.17, 0, 0.69)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="SalaDeMusica" unique_id=1450215945 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 11.49)
+metadata/clase = &"suelo"
+
+[node name="SalonDeEstar" type="Node3D" parent="." unique_id=2082817417]
+metadata/zona = "09"
+
+[node name="Mesa1" type="Marker3D" parent="SalonDeEstar" unique_id=1168021925 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 1.1, 6.5899997)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="SalonDeEstar" unique_id=1166391126 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.58, 0.45, 2.1399999)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="SalonDeEstar" unique_id=434137222 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.49, 0.5, 4.21)
+metadata/clase = &"mesa"
+
+[node name="Suelo4" type="Marker3D" parent="SalonDeEstar" unique_id=257152142 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.29, 0, 11.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="SalonDeEstar" unique_id=353450601 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.55, 0, 0.64)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="SalonDeEstar" unique_id=431794845 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.02, 0, 11.41)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="SalonDeEstar" unique_id=1658039010 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.37, 0, 6.1)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="SalonDeEstar" unique_id=1673978330 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.679999, 0, 0.64)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="SalonDeEstar" unique_id=267684089 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.21, 0, 8.17)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="SalonDeEstar" unique_id=2108912725 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.76, 0, 3.6299999)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="SalonDeEstar" unique_id=1359310350 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.51, 0, 0.32999998)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="SalonDeEstar" unique_id=1769123403 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.529999, 0, 8.46)
+metadata/clase = &"suelo"
+
+[node name="Invernadero" type="Node3D" parent="." unique_id=804869705]
+metadata/zona = "10"
+
+[node name="Mesa1" type="Marker3D" parent="Invernadero" unique_id=1310110995 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.13, 1.23, -5.64)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Invernadero" unique_id=1208348668 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.59, 1, -2.06)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Invernadero" unique_id=1605630468 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.59, 0.59999996, -2.35)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Invernadero" unique_id=879650203 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.449999, 1.4, -10.69)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="Invernadero" unique_id=2117985021 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0.7, -7.21)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="Invernadero" unique_id=1342307658 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.72, 1, -3.83)
+metadata/clase = &"mesa"
+
+[node name="Mesa7" type="Marker3D" parent="Invernadero" unique_id=1883380090 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.61, 0.59999996, -3.48)
+metadata/clase = &"mesa"
+
+[node name="Suelo8" type="Marker3D" parent="Invernadero" unique_id=70296245 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0, -0.59999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Invernadero" unique_id=1115385687 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.21, 0, -8.67)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Invernadero" unique_id=1942690549 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.95, 0, -11.41)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Invernadero" unique_id=1959093011 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.88, 0, -8.01)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Invernadero" unique_id=903758563 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 0, -3.48)
+metadata/clase = &"suelo"
+
+[node name="DormitorioAzul" type="Node3D" parent="." unique_id=1055568800]
+metadata/zona = "21"
+
+[node name="Mesa1" type="Marker3D" parent="DormitorioAzul" unique_id=160801530 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.82, 5.7999997, -9.57)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="DormitorioAzul" unique_id=1024222556 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.49, 5.6, -2.31)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="DormitorioAzul" unique_id=230200698 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.199999, 6.23, -5.69)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="DormitorioAzul" unique_id=1934871315 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.54, 5.6, -3.52)
+metadata/clase = &"mesa"
+
+[node name="Suelo5" type="Marker3D" parent="DormitorioAzul" unique_id=173170139 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.49, 5, -0.57)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="DormitorioAzul" unique_id=1175523414 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.06, 5, -11.3)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="DormitorioAzul" unique_id=1604720187 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.39, 5, -7.16)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="DormitorioAzul" unique_id=925315837 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.9, 5, -0.81)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="DormitorioAzul" unique_id=1265000698 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.789999, 5, -9.32)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="DormitorioAzul" unique_id=659454283 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.63, 5, -6.3199997)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="DormitorioAzul" unique_id=631360265 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.67, 5, -3.56)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="DormitorioAzul" unique_id=593778048 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.18, 5, -3.49)
+metadata/clase = &"suelo"
+
+[node name="SalaDeJuegos" type="Node3D" parent="." unique_id=1496418052]
+metadata/zona = "12"
+
+[node name="Mesa1" type="Marker3D" parent="SalaDeJuegos" unique_id=1914169701 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.75, 5.85, 9.34)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="SalaDeJuegos" unique_id=458504430 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.59, 5.85, 2.99)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="SalaDeJuegos" unique_id=328405602 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.41, 6.1, 7.54)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="SalaDeJuegos" unique_id=939152473 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 5.85, 3.9099998)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="SalaDeJuegos" unique_id=709725763 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.9, 6.1, 9.71)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="SalaDeJuegos" unique_id=1343661608 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.52, 5.85, 8.42)
+metadata/clase = &"mesa"
+
+[node name="Mesa7" type="Marker3D" parent="SalaDeJuegos" unique_id=482609179 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.93, 5.85, 4.21)
+metadata/clase = &"mesa"
+
+[node name="Suelo8" type="Marker3D" parent="SalaDeJuegos" unique_id=621836733 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.54, 5, 0.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="SalaDeJuegos" unique_id=1955400081 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5, 6.91)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="SalaDeJuegos" unique_id=124384553 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.39, 5, 0.59999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="SalaDeJuegos" unique_id=1204851358 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.78, 5, 11.44)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="SalaDeJuegos" unique_id=672106520 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.16, 5, 0.59)
+metadata/clase = &"suelo"
+
+[node name="GaleriaDeArte" type="Node3D" parent="." unique_id=1203825853]
+metadata/zona = "13"
+
+[node name="Suelo1" type="Marker3D" parent="GaleriaDeArte" unique_id=1050674906 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.31, 5, 2.11)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="GaleriaDeArte" unique_id=986411532 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.71, 5, 11.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="GaleriaDeArte" unique_id=1971321637 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.599999, 5, 0.59)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="GaleriaDeArte" unique_id=1615075670 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.46, 5, 11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="GaleriaDeArte" unique_id=358699880 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.49, 5, 6.3599997)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="GaleriaDeArte" unique_id=1337747417 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.869999, 5, 1.8399999)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="GaleriaDeArte" unique_id=1723576617 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34, 5, 5.73)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="GaleriaDeArte" unique_id=761039949 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3, 5, 7.87)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="GaleriaDeArte" unique_id=1650284659 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.609999, 5, 10.61)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="GaleriaDeArte" unique_id=1578706995 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.81, 5, 5.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="GaleriaDeArte" unique_id=1312510180 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.16, 5, 8.45)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="GaleriaDeArte" unique_id=842513696 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.98, 5, 8.48)
+metadata/clase = &"suelo"
+
+[node name="DormitorioPrincipal" type="Node3D" parent="." unique_id=2053401785]
+metadata/zona = "14"
+
+[node name="Mesa1" type="Marker3D" parent="DormitorioPrincipal" unique_id=652020779 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.77, 6.1, -6.58)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="DormitorioPrincipal" unique_id=1563386373 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.679999, 5.9, -9.23)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="DormitorioPrincipal" unique_id=615707593 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.92, 5.45, -2.99)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="DormitorioPrincipal" unique_id=518692440 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6, -11.04)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="DormitorioPrincipal" unique_id=286307247 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.09, 6, -11.09)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="DormitorioPrincipal" unique_id=1620334445 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.57, 6.1, -6.8999996)
+metadata/clase = &"mesa"
+
+[node name="Suelo7" type="Marker3D" parent="DormitorioPrincipal" unique_id=524366585 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.73, 5, -5.3399997)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="DormitorioPrincipal" unique_id=413128777 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.21, 5, -10.69)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="DormitorioPrincipal" unique_id=12342332 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3, 5, -0.48)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="DormitorioPrincipal" unique_id=214467855 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.49, 5, -7.81)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="DormitorioPrincipal" unique_id=42241980 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.389999, 5, -6.56)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="DormitorioPrincipal" unique_id=664396521 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.049999, 5, -8.66)
+metadata/clase = &"suelo"
+
+[node name="CuartoDeInvitados" type="Node3D" parent="." unique_id=2008520706]
+metadata/zona = "15"
+
+[node name="Suelo1" type="Marker3D" parent="CuartoDeInvitados" unique_id=1082521600 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.84, 10, -10.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo2" type="Marker3D" parent="CuartoDeInvitados" unique_id=1953455441 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.51, 10, -0.52)
+metadata/clase = &"suelo"
+
+[node name="Suelo3" type="Marker3D" parent="CuartoDeInvitados" unique_id=2010439390 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.55, 10, -5.29)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="CuartoDeInvitados" unique_id=2051195682 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.82, 10, -11.36)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="CuartoDeInvitados" unique_id=882778143 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.89, 10, -4.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="CuartoDeInvitados" unique_id=1119004344 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.519999, 10, -6.56)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="CuartoDeInvitados" unique_id=1298966694 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 10, -7.69)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="CuartoDeInvitados" unique_id=972134023 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 10, -11.32)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="CuartoDeInvitados" unique_id=308446910 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.89, 10, -0.83)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="CuartoDeInvitados" unique_id=1915636021 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.57, 10, -8.38)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="CuartoDeInvitados" unique_id=1986264839 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.72, 10, -7.71)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="CuartoDeInvitados" unique_id=345495371 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.58, 10, -10.46)
+metadata/clase = &"suelo"
+
+[node name="CuartoDeNinos" type="Node3D" parent="." unique_id=2040996362]
+metadata/zona = "16"
+
+[node name="Mesa1" type="Marker3D" parent="CuartoDeNinos" unique_id=340493393 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.189999, 11.099999, 6.66)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="CuartoDeNinos" unique_id=1384284179 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.68, 11.099999, 7.5499997)
+metadata/clase = &"mesa"
+
+[node name="Suelo3" type="Marker3D" parent="CuartoDeNinos" unique_id=851641852 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.57, 10, 0.58)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="CuartoDeNinos" unique_id=150298731 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.49, 10, 11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="CuartoDeNinos" unique_id=248885702 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.46, 10, 0.42)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="CuartoDeNinos" unique_id=934433115 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.009999, 10, 6)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="CuartoDeNinos" unique_id=1516179865 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.609999, 10, 11.5199995)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="CuartoDeNinos" unique_id=751402607 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.529999, 10, 4.2599998)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="CuartoDeNinos" unique_id=1596971309 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.51, 10, 3)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="CuartoDeNinos" unique_id=1644815840 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.09, 10, 1.26)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="CuartoDeNinos" unique_id=1621343427 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.88, 10, 9.349999)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="CuartoDeNinos" unique_id=499322927 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.57, 10, 8.09)
+metadata/clase = &"suelo"
+
+[node name="Estudio" type="Node3D" parent="." unique_id=1433757583]
+metadata/zona = "17"
+
+[node name="Mesa1" type="Marker3D" parent="Estudio" unique_id=531450979 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.88, 11.099999, 6.5899997)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Estudio" unique_id=745242630 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.99, 10.8, 2.99)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Estudio" unique_id=900781161 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.02, 10.8, 3.09)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Estudio" unique_id=854027506 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.71, 11.099999, 7.48)
+metadata/clase = &"mesa"
+
+[node name="Suelo5" type="Marker3D" parent="Estudio" unique_id=1522151690 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.599999, 10, 11.4)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="Estudio" unique_id=684818966 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34, 10, 6.29)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="Estudio" unique_id=1712187343 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.23, 10, 0.59999996)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Estudio" unique_id=1964269798 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.69, 10, 11.44)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Estudio" unique_id=164184573 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.51, 10, 7.5499997)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Estudio" unique_id=1703698887 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.719999, 10, 0.65)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Estudio" unique_id=608565615 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.07, 10, 3.6399999)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Estudio" unique_id=922983457 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.62, 10, 10.62)
+metadata/clase = &"suelo"
+
+[node name="TallerDeInvenciones" type="Node3D" parent="." unique_id=933022809]
+metadata/zona = "18"
+
+[node name="Mesa1" type="Marker3D" parent="TallerDeInvenciones" unique_id=1520354746 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.199999, 10.9, -3.54)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="TallerDeInvenciones" unique_id=528008751 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.88, 10.9, -11.4)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="TallerDeInvenciones" unique_id=1686689114 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.82, 10.9, -10.7699995)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="TallerDeInvenciones" unique_id=2003542995 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 10.9, -3.01)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="TallerDeInvenciones" unique_id=1117612250 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.969999, 10.9, -11.29)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="TallerDeInvenciones" unique_id=1173861166 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.74, 10.9, -3.8899999)
+metadata/clase = &"mesa"
+
+[node name="Suelo7" type="Marker3D" parent="TallerDeInvenciones" unique_id=435088556 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.55, 10, -7.46)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="TallerDeInvenciones" unique_id=1779566707 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.36, 10, -6.56)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="TallerDeInvenciones" unique_id=268311928 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.65, 10, -0.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="TallerDeInvenciones" unique_id=1201579235 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.31, 10, -0.62)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="TallerDeInvenciones" unique_id=1197318159 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.26, 10, -7.4199996)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="TallerDeInvenciones" unique_id=770084593 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.32, 10, -3.9099998)
+metadata/clase = &"suelo"
+
+[node name="TorreDelReloj" type="Node3D" parent="." unique_id=1074562212]
+metadata/zona = "19"
+
+[node name="Mesa1" type="Marker3D" parent="TorreDelReloj" unique_id=1480925770 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.58, 16.199999, 1)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="TorreDelReloj" unique_id=1277645437 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.67, 16.199999, 2.3799999)
+metadata/clase = &"mesa"
+
+[node name="Suelo3" type="Marker3D" parent="TorreDelReloj" unique_id=51341268 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 15, 11.429999)
+metadata/clase = &"suelo"
+
+[node name="Suelo4" type="Marker3D" parent="TorreDelReloj" unique_id=262560494 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.62, 15, 0.69)
+metadata/clase = &"suelo"
+
+[node name="Suelo5" type="Marker3D" parent="TorreDelReloj" unique_id=1140470201 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.07, 15, 10.28)
+metadata/clase = &"suelo"
+
+[node name="Suelo6" type="Marker3D" parent="TorreDelReloj" unique_id=378947878 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 15, 6.0099998)
+metadata/clase = &"suelo"
+
+[node name="Suelo7" type="Marker3D" parent="TorreDelReloj" unique_id=1840313892 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.47, 15, 6.35)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="TorreDelReloj" unique_id=1013209770 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.76, 15, 1.28)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="TorreDelReloj" unique_id=903543972 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.16, 15, 10)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="TorreDelReloj" unique_id=767986829 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.48, 15, 7.8599997)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="TorreDelReloj" unique_id=1344629059 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.559999, 15, 4.19)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="TorreDelReloj" unique_id=804431317 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 15, 7.0099998)
+metadata/clase = &"suelo"
+
+[node name="Observatorio" type="Node3D" parent="." unique_id=197731045]
+metadata/zona = "20"
+
+[node name="Mesa1" type="Marker3D" parent="Observatorio" unique_id=2020621851 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.52, 15.4, 3.8799999)
+metadata/clase = &"mesa"
+
+[node name="Mesa2" type="Marker3D" parent="Observatorio" unique_id=796875279 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.099999, 16.199999, 11.48)
+metadata/clase = &"mesa"
+
+[node name="Mesa3" type="Marker3D" parent="Observatorio" unique_id=1583507915 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.01, 15.4, 2.3799999)
+metadata/clase = &"mesa"
+
+[node name="Mesa4" type="Marker3D" parent="Observatorio" unique_id=454069490 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.089999, 16.199999, 10.29)
+metadata/clase = &"mesa"
+
+[node name="Mesa5" type="Marker3D" parent="Observatorio" unique_id=200995409 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.13, 15.4, 2.3999999)
+metadata/clase = &"mesa"
+
+[node name="Mesa6" type="Marker3D" parent="Observatorio" unique_id=1387658762 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.91, 15.4, 4.21)
+metadata/clase = &"mesa"
+
+[node name="Suelo7" type="Marker3D" parent="Observatorio" unique_id=1886688846 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.02, 15, 11.5)
+metadata/clase = &"suelo"
+
+[node name="Suelo8" type="Marker3D" parent="Observatorio" unique_id=2035589783 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.32, 15, 5.68)
+metadata/clase = &"suelo"
+
+[node name="Suelo9" type="Marker3D" parent="Observatorio" unique_id=1914268265 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.71, 15, 0.64)
+metadata/clase = &"suelo"
+
+[node name="Suelo10" type="Marker3D" parent="Observatorio" unique_id=597704461 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.55, 15, 7.02)
+metadata/clase = &"suelo"
+
+[node name="Suelo11" type="Marker3D" parent="Observatorio" unique_id=1803235371 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.67, 15, 8.2)
+metadata/clase = &"suelo"
+
+[node name="Suelo12" type="Marker3D" parent="Observatorio" unique_id=29629594 groups=["sitios_objeto"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.389999, 15, 6.99)
+metadata/clase = &"suelo"

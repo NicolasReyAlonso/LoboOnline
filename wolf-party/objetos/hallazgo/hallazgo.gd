@@ -35,6 +35,8 @@ const LATON := Color(0.86, 0.68, 0.30)
 const COBRE := Color(0.78, 0.45, 0.25)
 const ROJO_CARTUCHO := Color(0.72, 0.12, 0.10)
 
+static var _cajas := {}                # "cartuchos" / "balas" -> su malla
+
 @export var tipo: StringName = &"vitalidad"
 
 var _cuerpo: Node3D
@@ -85,45 +87,70 @@ func _modelo(d: Dictionary) -> Node3D:
 
 ## La caja abierta de munición: "cartuchos", los 2 de una recarga de escopeta (rojos, de culote de latón), o "balas", las
 ## 7 de una recarga de rifle (de latón con la punta de cobre), de pie en su caja de cartón. Hecha a mano: mide unos cm
-## (se agranda con "escala").
+## (se agranda con "escala"). Es una sola malla con los colores en los vértices: en la mansión hay muchas a la vez.
 static func caja_municion(cual: String) -> Node3D:
 	var raiz := Node3D.new()
 	raiz.name = "Caja_" + cual
-	var es_escopeta := cual == "cartuchos"
+	var mi := MeshInstance3D.new()
+	mi.name = "Caja"
+	if not _cajas.has(cual):
+		_cajas[cual] = _malla_de_caja(cual == "cartuchos")
+	mi.mesh = _cajas[cual]
+	raiz.add_child(mi)
+	return raiz
+
+
+static func _malla_de_caja(es_escopeta: bool) -> ArrayMesh:
 	var filas := [2] if es_escopeta else [4, 3]
 	var radio := 0.0105 if es_escopeta else 0.0058
 	var paso := radio * 2.25
 	var hondo := filas.size() * paso + 0.008
 	var ancho: float = int(filas.max()) * paso + 0.008
 	var alto := 0.032 if es_escopeta else 0.026
-	var caja := MeshInstance3D.new()
-	caja.name = "Carton"
+	var piezas := []                       # [malla, dónde, color]
 	var bm := BoxMesh.new()
 	bm.size = Vector3(ancho, alto, hondo)
-	bm.material = _mate(CARTON)
-	caja.mesh = bm
-	caja.position.y = alto / 2.0
-	raiz.add_child(caja)
-	var tapa := MeshInstance3D.new()       # la tapa, abierta hacia atrás
-	tapa.name = "Tapa"
-	var tm := BoxMesh.new()
+	piezas.append([bm, Transform3D(Basis.IDENTITY, Vector3(0, alto / 2.0, 0)), CARTON])
+	var tm := BoxMesh.new()                # la tapa, abierta hacia atrás
 	tm.size = Vector3(ancho, 0.003, hondo)
-	tm.material = bm.material
-	tapa.mesh = tm
-	tapa.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-70.0)), Vector3(0, alto + hondo / 2.0 * 0.34, -hondo / 2.0 - 0.012))
-	raiz.add_child(tapa)
+	piezas.append([tm, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-70.0)), Vector3(0, alto + hondo / 2.0 * 0.34, -hondo / 2.0 - 0.012)), CARTON])
 	for f in filas.size():
 		var n: int = filas[f]
 		for k in n:
 			var x := (k - (n - 1) / 2.0) * paso
 			var z := (f - (filas.size() - 1) / 2.0) * paso
-			raiz.add_child(_cartucho(es_escopeta, radio, Vector3(x, 0.004, z)))
-	return raiz
+			_cartucho(piezas, es_escopeta, radio, Vector3(x, 0.004, z))
+	var puntos := PackedVector3Array()
+	var normales := PackedVector3Array()
+	var colores := PackedColorArray()
+	var indices := PackedInt32Array()
+	for pieza: Array in piezas:
+		var d: Array = (pieza[0] as PrimitiveMesh).get_mesh_arrays()
+		var t: Transform3D = pieza[1]
+		var primero := puntos.size()
+		for v: Vector3 in d[Mesh.ARRAY_VERTEX]:
+			puntos.append(t * v)
+			colores.append((pieza[2] as Color).srgb_to_linear())
+		for v: Vector3 in d[Mesh.ARRAY_NORMAL]:
+			normales.append(t.basis * v)
+		for i: int in d[Mesh.ARRAY_INDEX]:
+			indices.append(primero + i)
+	var todo := []
+	todo.resize(Mesh.ARRAY_MAX)
+	todo[Mesh.ARRAY_VERTEX] = puntos
+	todo[Mesh.ARRAY_NORMAL] = normales
+	todo[Mesh.ARRAY_COLOR] = colores
+	todo[Mesh.ARRAY_INDEX] = indices
+	var malla := ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, todo)
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.6
+	malla.surface_set_material(0, m)
+	return malla
 
 
-static func _cartucho(escopeta: bool, radio: float, en: Vector3) -> Node3D:
-	var n := Node3D.new()
-	n.position = en
+static func _cartucho(piezas: Array, escopeta: bool, radio: float, en: Vector3) -> void:
 	var partes: Array = [[0.018, LATON, radio * 1.06], [0.050, ROJO_CARTUCHO, radio]] if escopeta \
 		else [[0.040, LATON, radio], [0.014, COBRE, radio * 0.55]]
 	var y := 0.0
@@ -136,20 +163,8 @@ static func _cartucho(escopeta: bool, radio: float, en: Vector3) -> Node3D:
 		cm.top_radius = parte[2]
 		cm.radial_segments = 10
 		cm.rings = 1
-		cm.material = _mate(parte[1])
-		var mi := MeshInstance3D.new()
-		mi.mesh = cm
-		mi.position.y = y + largo / 2.0
-		n.add_child(mi)
+		piezas.append([cm, Transform3D(Basis.IDENTITY, en + Vector3.UP * (y + largo / 2.0)), parte[1]])
 		y += largo
-	return n
-
-
-static func _mate(color: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.6
-	return m
 
 
 # un brillo suave de cara a la cámara, para que se vea desde la puerta
@@ -193,8 +208,8 @@ func texto_de_uso(quien: Personaje) -> String:
 		if Objetivos.es_lobo(quien):
 			return "Un adorno para el árbol (de un zarpazo, se rompe)"
 		if o and o.con_adorno.has(quien):
-			return "Ya llevas un adorno: cuélgalo en el árbol de la plaza"
-		return "E / X: coger el adorno (para el árbol de la plaza)" if o else ""
+			return "Ya llevas un adorno: cuélgalo en el árbol %s" % Red.mapa().del_arbol
+		return "E / X: coger el adorno (para el árbol %s)" % Red.mapa().del_arbol if o else ""
 	if quien is Lobo:
 		return "%s (de un zarpazo, se rompe)" % (String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1))
 	if not _es_de(quien):

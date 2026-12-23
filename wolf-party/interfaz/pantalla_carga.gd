@@ -13,11 +13,11 @@ const CONSEJOS: Array[String] = [
 	"Si los lobos matan a alguien de noche, enseguida se hace de día.",
 	"Un elfo con azada puede tocar la campana de la torre del reloj: todos votan a quién echar del pueblo.",
 	"El lobo albino es del pueblo, aunque los lobos lo vean como a uno de ellos.",
-	"Lo que hay por las casas cambia de sitio cada día.",
+	"Lo que hay repartido por ahí cambia de sitio cada día.",
 	"Los lobos rompen de un zarpazo pociones, velas, cartas, flechas y azadas.",
 	"El veneno de la bruja dura 15 segundos y puede matar: una poción de vitalidad lo quita.",
 	"La carta de revelación le enseña a la vidente lo que es de verdad aquel a quien da.",
-	"Cada noche le llegan a la vidente dos cartas nuevas; por las casas hay más.",
+	"Cada noche le llegan a la vidente dos cartas nuevas; por el mapa hay más.",
 ]
 const CONSEJO_S := 6.0                ## s que se ve cada consejo
 const ESPERA_MAX := 75.0              ## s como mucho esperando a los demás (por si algo falla)

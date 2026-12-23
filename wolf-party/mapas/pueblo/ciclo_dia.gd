@@ -3,6 +3,7 @@ extends Node
 ## Ciclo de día y noche del pueblo: mueve el sol y la luna, cambia el cielo, la niebla, la luz ambiente, enciende las
 ## farolas al anochecer y enseña estrellas. Va dentro de la escena del pueblo, junto a WorldEnvironment, Sol y Farolas.
 ## Las nubes (nubes.gd) leen de aquí el tinte de su luz.
+## Otro mapa pone lo suyo con una clase hija que cambie _preparar() y _aplicar() (la mansión, ciclo_mansion.gd).
 ##
 ## El día (de AMANECE a ANOCHECE) dura dia_s segundos y la noche, noche_s. Al amanecer empieza un día nuevo: se vuelven a
 ## repartir los objetos (Reparto) y se llama a nuevo_dia() de los del grupo "nuevo_dia". Al anochecer se llama a
@@ -62,6 +63,11 @@ var _enviar_t := 0.0
 
 
 func _ready() -> void:
+	_preparar()
+
+
+# busca lo que va a cambiar con la hora
+func _preparar() -> void:
 	var pueblo := get_parent()
 	_sol = pueblo.get_node("Sol")
 	_entorno = (pueblo.get_node("WorldEnvironment") as WorldEnvironment).environment
@@ -95,7 +101,7 @@ func _process(delta: float) -> void:
 			_hora_red.rpc(hora, parado, dia)
 	_aplicar()
 	var cam := get_viewport().get_camera_3d()
-	if cam:
+	if cam and _estrellas:
 		_estrellas.global_position = cam.global_position
 
 

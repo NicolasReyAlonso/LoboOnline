@@ -49,7 +49,7 @@ const SOLO_M := 18.0                  ## nadie más del pueblo a menos de esto d
 const MIRAR_TESTIGOS_CADA := 0.5
 const APRENDER_CADA := 0.5
 const FRASES: Array[String] = ["Yo estaba durmiendo, lo juro.", "Sospecho de %s.", "A mí no me miréis.",
-	"%s se ha portado raro hoy.", "No lo tengo claro, voto a nadie.", "Anoche oí algo cerca de la plaza.",
+	"%s se ha portado raro hoy.", "No lo tengo claro, voto a nadie.", "Anoche oí algo cerca del árbol.",
 	"Que hable %s, que está muy callado.", "Yo soy del pueblo, de verdad."]
 const FRASES_LOBO_VISTO: Array[String] = ["¡%s es un lobo! Lo he visto.", "¡Cuidado con %s, es un lobo!",
 	"He visto a %s transformarse. ¡Es lobo!"]
@@ -57,6 +57,8 @@ const FRASES_ACUSAR: Array[String] = ["¡Es %s! Lo vi con mis propios ojos.", "V
 	"%s es lobo, no tengo ninguna duda."]
 
 enum Plan { PASEAR, A_LA_CAMA, CAZAR, ACECHAR, PELEAR, HUIR }
+
+const OTRO_PISO := 4.0                 ## m andando por cada metro de altura hasta otro piso
 
 static var _reservas := {}            # Cama -> id del bot que va a ella
 static var _presas := {}              # id del bot lobo -> Personaje al que va (para repartírselas)
@@ -238,7 +240,7 @@ func _lobo_conocido_cerca(metros: float) -> Personaje:
 	for o in partida.personajes():
 		if o == p or o.muerto or not _cree_lobo(o):
 			continue
-		var d := p.global_position.distance_to(o.global_position)
+		var d := _lejos_de(o.global_position)
 		if d < lejos:
 			lejos = d
 			mejor = o
@@ -294,7 +296,27 @@ func _pasear() -> void:
 		destino = otro.global_position
 	elif not puertas.is_empty() and dado < 0.8:   # delante de una puerta: en una calle
 		destino = _delante_de(puertas[_azar.randi() % puertas.size()] as Puerta, 2.5)
+	elif puertas.is_empty() and dado < 0.8:  # sin puertas (la mansión): a una sala cualquiera
+		destino = _una_sala(destino)
 	_ir_a(destino)
+
+
+# algún sitio de una sala al azar, de cualquier piso, a la que se llegue andando (si no hay, "si_no")
+func _una_sala(si_no: Vector3) -> Vector3:
+	var salas := {}                          # sala -> uno de sus sitios para objetos (Reparto)
+	for s: Node3D in get_tree().get_nodes_in_group(&"sitios_objeto"):
+		if not s.get_parent().get_meta(&"dificil", false) and (not salas.has(s.get_parent()) or _azar.randf() < 0.3):
+			salas[s.get_parent()] = s
+	if salas.is_empty():
+		return si_no
+	var donde: Vector3 = (salas.values()[_azar.randi() % salas.size()] as Node3D).global_position
+	return nav.cerca_de(donde) if nav else donde
+
+
+# lo que cuesta llegar a "a": en línea recta y, si está en otro piso, bastante más (hay que ir a por la escalera)
+func _lejos_de(a: Vector3) -> float:
+	var alto := absf(a.y - p.global_position.y)
+	return p.global_position.distance_to(a) + (alto * OTRO_PISO if alto > 2.5 else 0.0)
 
 
 func _ir_a_la_cama() -> void:
@@ -460,7 +482,7 @@ func _presa_sola() -> Personaje:
 	for o in partida.personajes():
 		if o == p or o.muerto or o.cama or _cree_lobo(o):
 			continue
-		var d := p.global_position.distance_to(o.global_position)
+		var d := _lejos_de(o.global_position)
 		if d < lejos and not _hay_alguien_cerca_de(o) and not _hay_testigos(o):
 			lejos = d
 			mejor = o
@@ -556,7 +578,7 @@ func _buscar_cama() -> Cama:
 		if not c.ocupada() and not (_reservas.has(c) and _reservas[c] != id):
 			libres.append(c)
 	libres.sort_custom(func(a: Cama, b: Cama) -> bool:
-		return p.global_position.distance_squared_to(a.global_position) < p.global_position.distance_squared_to(b.global_position))
+		return _lejos_de(a.global_position) < _lejos_de(b.global_position))
 	for c: Cama in libres.slice(0, 6):
 		if nav == null or not nav.lista:
 			return c
@@ -569,13 +591,24 @@ func _buscar_cama() -> Cama:
 
 # a un lado de la cama, en el suelo de la malla (el lado al que se llega)
 func _junto_a(c: Cama) -> Vector3:
-	var lado := c.global_basis.x.normalized()
-	var mejor := c.global_position
+	return al_lado_de_la_cama(c, nav, p.global_position)
+
+
+## Dónde ponerse para tumbarse en "c", viniendo de "desde": a un lado o, si están contra la pared o contra otra cama, a los
+## pies. Tiene que ser en el suelo (la malla también pasa por encima de las camas) y donde se llegue andando.
+static func al_lado_de_la_cama(c: Cama, malla: NavBots, desde: Vector3) -> Vector3:
+	var x := c.global_basis.x.normalized()
+	var z := c.global_basis.z.normalized()
+	var mejor := c.global_position + x
 	var lejos := INF
-	for s: float in [1.0, -1.0]:
-		var punto := c.global_position + lado * s * 1.0
-		var en_malla := nav.cerca_de(punto) if nav else punto
-		var d := en_malla.distance_to(punto)
+	for lado: Vector3 in [x, -x, z * 1.8, -z * 1.8]:
+		var punto := c.global_position + lado
+		var en_malla := malla.cerca_de(punto) if malla else punto
+		if malla and malla.lista:
+			var ruta := malla.camino(desde, en_malla)
+			if absf(en_malla.y - c.global_position.y) > 0.5 or ruta[ruta.size() - 1].distance_to(en_malla) > 0.5:
+				continue
+		var d := en_malla.distance_to(punto) + (0.5 if lado.length() > 1.5 else 0.0)
 		if d < lejos:
 			lejos = d
 			mejor = en_malla
@@ -613,7 +646,7 @@ func _buscar_presa() -> Personaje:
 		var es_presa := _cree_lobo(o) if rol == "lobo_albino" else not _cree_lobo(o)
 		if not es_presa:
 			continue
-		var d := p.global_position.distance_to(o.global_position)
+		var d := _lejos_de(o.global_position)
 		if o in cogidas:
 			d += 40.0                         # si no hay otra, también
 		if d < lejos:

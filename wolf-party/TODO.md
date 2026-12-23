@@ -45,9 +45,11 @@
 - [x] Bloques grises: 21 salas, escaleras, espiral, atajos y camas, probados con los 10 personajes (`prueba_mansion`; ver «La mansión» en
   el README). Pendiente: jugarla con gente y ajustar las medidas en `plano.py`.
 - [x] Elegir mapa para probar: en el menú principal y, jugando, en el de elegir personaje (`mapas/mapas.gd`, `prueba_mapas`).
-- [ ] Red: elegir mapa en la sala (`Red.PARTIDA` apunta siempre al pueblo), entradas propias
-  (`partida_red.gd` gira las suyas alrededor del centro, y aquí caerían en los muros), minimapa por pisos, malla de los bots, ciclo
-  de día, y campana, estrella y árbol de los adornos (`objetivos.gd` los busca por los nombres del pueblo).
+- [x] Objetos al azar, en abundancia (`mapas/mansion/objetos.tscn`, `prueba_objetos_mansion`); en red, probado con tres equipos (`--wp-mapa`): a todos les
+  sale lo mismo en el mismo sitio. Pendiente: ajustar las cantidades jugando.
+- [x] Red: mapa a elegir en la sala, entradas propias, día y noche, campana, estrella, árbol de los adornos, bots y minimapa por pisos
+  (`prueba_partida_mansion`; en red, `prueba_red` con `--wp-mapa=mansion`). Pendiente: jugarla con gente (si con pocos jugadores se hace grande,
+  cuántos adornos, la luz del día) y verla en un móvil de verdad.
 - [x] Cornisas: tres cuartos secretos y el mirador, a los que solo se llega colgado y yendo de lado, probados con los 10 personajes.
   Pendiente: decidir qué premio hay en cada uno (nodo `Marcas`) y si se tarda demasiado en cruzarlas (Cupido, 10 s).
 - [x] Plataformas que se mueven (`objetos/plataforma`): columpios, puentes del ático, tablas escondidizas, noria, engranaje y péndulo.

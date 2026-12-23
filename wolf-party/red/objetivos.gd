@@ -12,6 +12,9 @@ extends Node3D
 ##    dan un golpe (o muere), el adorno se rompe; los lobos rompen de un zarpazo los que estén en las casas. Con "meta"
 ##    adornos en el árbol gana el pueblo (ReglasPartida).
 ##
+## Dónde está cada cosa lo dice el mapa, con sitio_estrella() y arbol_adornos() (la mansión: el observatorio y el árbol del
+## atrio); si no los tiene, se buscan los del pueblo.
+##
 ## En red lo decide el servidor: la estrella aparece y se gasta y los adornos se rompen por sus RPC; coger y dejar cosas va
 ## por Red.usar, que se hace en todos los equipos a la vez.
 
@@ -32,6 +35,9 @@ var arbol: ArbolNavidad
 var portador: Personaje                ## quien lleva la estrella (null: nadie)
 var con_adorno := {}                   ## Personaje -> la bola que lleva encima
 var mirador := Vector3.ZERO            ## dónde aparece la estrella (Vector3.ZERO: el mapa no tiene torre)
+## Cómo es el árbol: el nodo de su centro, lo que mide su cono por abajo y desde cuánto se cuelga (m), y dónde va cada
+## adorno (vacío: en espiral, como en el pueblo).
+var _arbol := {"nodo": null, "radio": ARBOL_RADIO, "cerca": 5.0, "sitios": PackedVector3Array(), "sin_tapar": []}
 var _sobre_portador: Node3D            ## la estrella encima de quien la lleva
 var _bolas_arbol: Array[Node3D] = []
 
@@ -47,13 +53,18 @@ func _ready() -> void:
 	estrella.objetivos = self
 	add_child(estrella)
 	estrella.esconder()
-	var centro := _buscar_arbol()
+	var mapa := _mapa()
+	if mapa and mapa.has_method(&"arbol_adornos"):
+		_arbol.merge(mapa.arbol_adornos(meta), true)
+	var centro: Node3D = _arbol.nodo if _arbol.nodo else _buscar_arbol()
 	if centro:
 		arbol = ArbolNavidad.new()
 		arbol.objetivos = self
+		arbol.radio = _arbol.radio
+		arbol.cerca = _arbol.cerca
 		add_child(arbol)
 		arbol.global_position = centro.global_position
-		for c in centro.find_children("*", "CollisionObject3D", true, false):
+		for c in centro.find_children("*", "CollisionObject3D", true, false) + _arbol.sin_tapar:
 			c.add_to_group(&"muebles")          # el árbol no tapa a su propio "colgar" (Interactuable._tapado)
 	if reglas and reglas.ciclo:
 		reglas.ciclo.amanecer.connect(_al_amanecer)
@@ -90,6 +101,8 @@ func _buscar_mirador() -> Vector3:
 	var mapa := _mapa()
 	if mapa == null:
 		return Vector3.ZERO
+	if mapa.has_method(&"sitio_estrella"):
+		return mapa.sitio_estrella()
 	var adornos_mapa := mapa.get_node_or_null(^"Adornos")
 	var pasarela := mapa.get_node_or_null(^"Obstaculos/Pasarela") as Node3D
 	if adornos_mapa == null:
@@ -115,6 +128,8 @@ func _buscar_arbol() -> Node3D:
 
 # el mapa: el de la partida o, si no, el que tenga "Adornos" (el pueblo)
 func _mapa() -> Node:
+	if get_parent().has_method(&"sitio_estrella"):          # en una prueba, sin partida
+		return get_parent()
 	if reglas and reglas.partida and reglas.partida.entorno:
 		return reglas.partida.entorno
 	var adornos_mapa := get_tree().current_scene.find_child("Adornos", true, false)
@@ -150,7 +165,7 @@ func _estrella_en(donde: Vector3) -> void:
 	_quitar_de_encima()
 	estrella.poner(donde)
 	if reglas:
-		reglas.avisar("Ha aparecido una estrella en el mirador de la torre del reloj: quien la lleve tiene una vida de más.")
+		reglas.avisar("Ha aparecido una estrella %s: quien la lleve tiene una vida de más." % Red.mapa().mirador)
 
 
 ## (Estrella.usar, en todos) "quien" la coge.
@@ -293,7 +308,7 @@ func coger_adorno(quien: Personaje, color: Color) -> void:
 	con_adorno[quien] = bola
 	_colocar_encima(quien, bola, 0.0)
 	if reglas and ReglasPartida.es_mio(quien):
-		reglas.avisar("Llevas un adorno: cuélgalo en el árbol de la plaza (E / X). Si te dan un golpe, se rompe.")
+		reglas.avisar("Llevas un adorno: cuélgalo en el árbol %s (E / X). Si te dan un golpe, se rompe." % Red.mapa().del_arbol)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -342,7 +357,7 @@ func _bola_en_el_arbol(i: int, color: Color) -> void:
 	var bola := Objetivos.bola(color, 0.42, 1.2)      # más grandes y con más brillo que las bolas que ya trae el árbol
 	bola.name = "AdornoArbol%d" % i
 	arbol.add_child(bola, true)
-	bola.position = Vector3(cos(ang) * r, y, sin(ang) * r)
+	bola.position = _arbol.sitios[i] if i < _arbol.sitios.size() else Vector3(cos(ang) * r, y, sin(ang) * r)
 	bola.scale = Vector3.ONE * 0.01
 	bola.create_tween().tween_property(bola, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_bolas_arbol.append(bola)
@@ -556,6 +571,7 @@ class Estrella extends Interactuable:
 ## El árbol gigante de la plaza: quien lleva un adorno lo cuelga (E / X).
 class ArbolNavidad extends Interactuable:
 	var objetivos: Objetivos
+	var radio := Objetivos.ARBOL_RADIO
 
 	func _init() -> void:
 		super()
@@ -565,7 +581,7 @@ class ArbolNavidad extends Interactuable:
 	func _ready() -> void:
 		var forma := CollisionShape3D.new()
 		var cil := CylinderShape3D.new()
-		cil.radius = Objetivos.ARBOL_RADIO + 0.3
+		cil.radius = radio + 0.3
 		cil.height = 3.0
 		forma.shape = cil
 		forma.position.y = 1.5
@@ -577,7 +593,7 @@ class ArbolNavidad extends Interactuable:
 			return ""
 		if objetivos.con_adorno.has(quien):
 			return "E / X: colgar el adorno (%s)" % cuenta
-		return "El árbol de Navidad: %s. Los adornos están por las casas." % cuenta
+		return "El árbol de Navidad: %s. Los adornos están %s." % [cuenta, Red.mapa().por_donde]
 
 	func usable(quien: Personaje) -> bool:
 		return objetivos.con_adorno.has(quien) and not quien.muerto

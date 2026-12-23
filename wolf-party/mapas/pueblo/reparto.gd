@@ -6,7 +6,8 @@ extends Node
 ##
 ## Los sitios son los Marker3D del grupo "sitios_objeto" que trae cada casa (metadato "clase": &"mesa" o &"suelo"; las azadas
 ## solo van en el suelo). Las cartas y la vela no salen en las casas marcadas como difíciles (metadato "dificil"), a las que no
-## todos pueden entrar. Lo que se recoge no vuelve hasta el día siguiente: al amanecer (CicloDia) se quita lo que quede y se
+## todos pueden entrar. En la mansión las "casas" son las salas (mapas/mansion/sitios.tscn), y las cantidades, otras
+## (mapas/mansion/objetos.tscn). Lo que se recoge no vuelve hasta el día siguiente: al amanecer (CicloDia) se quita lo que quede y se
 ## reparte todo otra vez, cada cosa en casas distintas de las del día anterior si puede ser; las azadas que estén por ahí
 ## se mudan (las que lleva alguien, no).
 ##
@@ -38,6 +39,8 @@ var _nombres := 0                     # para que cada cosa se llame igual en tod
 func _ready() -> void:
 	add_to_group(&"repartos")
 	var ciclo := get_parent().get_node_or_null(^"CicloDia")
+	if ciclo == null:                 # en la mansión va dentro de "Objetos"
+		ciclo = get_parent().get_parent().get_node_or_null(^"CicloDia")
 	if ciclo and ciclo.has_signal(&"amanecer"):
 		ciclo.amanecer.connect(_al_amanecer)
 	if not Red.activa():              # en red, el servidor cuando estén todos
@@ -140,6 +143,8 @@ func _poner_en(que: StringName, ruta: NodePath, nombre: String) -> void:
 	h.tipo = que
 	add_child(h)
 	h.global_position = s.global_position
+	if s.get_parent().has_meta(&"zona"):      # en la mansión solo se dibuja la parte de la casa que se ve (zonas.gd)
+		get_tree().call_group(&"zonas", &"apuntar", h, s.get_parent().get_meta(&"zona"))
 	h.reset_physics_interpolation()
 	h.recogido.connect(_recogido)
 	_ocupados[s] = [que, h]
@@ -174,7 +179,7 @@ func _sitio_para(que: StringName) -> Marker3D:
 		var casa := s.get_parent()
 		if _ocupados.has(s) or (que == &"azada" and s.get_meta(&"clase", &"mesa") != &"suelo"):
 			continue
-		if que in [&"carta", &"vela"] and casa.owner and casa.owner.get_meta(&"dificil", false):
+		if que in [&"carta", &"vela"] and _dificil(casa):
 			continue
 		var n := int(usadas.get(casa, 0))
 		if n < menos:                 # primero las casas que tengan menos cosas
@@ -183,6 +188,10 @@ func _sitio_para(que: StringName) -> Marker3D:
 		if n == menos and n < 100:
 			mejores.append(s)
 	return mejores[_azar.randi() % mejores.size()] if not mejores.is_empty() else null
+
+
+func _dificil(casa: Node) -> bool:
+	return casa.get_meta(&"dificil", false) or (casa.owner and casa.owner.get_meta(&"dificil", false))
 
 
 func _en_el_suelo(s: Marker3D) -> Transform3D:

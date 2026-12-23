@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mapas/pueblo/reparto.gd" id="1"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/sitios.tscn" id="2"]
+
+[node name="Objetos" type="Node3D"]
+
+[node name="Sitios" parent="." instance=ExtResource("2")]
+
+[node name="Reparto" type="Node" parent="."]
+script = ExtResource("1")
+pociones = 28
+venenos = 16
+azadas = 12
+cartas = 20
+velas = 6
+flechas = 26
+cartuchos = 20
+balas = 20
+adornos = 9
+
+[node name="Entradas" type="Node3D" parent="."]
+
+[node name="Puerta" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.6)
+
+[node name="Bodega" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.5, -5, -5.5)
+
+[node name="Armeria" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.5, -5, -5.5)
+
+[node name="SalaDeMusica" type="Marker3D" parent="Entradas"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 0, 2.5)
+
+[node name="DormitorioAzul" type="Marker3D" parent="Entradas"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 5, -6.5)
+
+[node name="GaleriaDeArte" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 5, 3.5)
+
+[node name="CuartoDeNinos" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 10, 3.5)
+
+[node name="Taller" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.5, 10, -6.5)

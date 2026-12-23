@@ -206,3 +206,26 @@ rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2.0
+
+[shader_globals]
+
+mansion_cielo={
+"type": "vec3",
+"value": Vector3(0.36, 0.46, 0.7)
+}
+mansion_lamparas={
+"type": "float",
+"value": 1.0
+}
+mansion_fuera_abajo={
+"type": "vec3",
+"value": Vector3(0.1, 0.14, 0.27)
+}
+mansion_fuera_arriba={
+"type": "vec3",
+"value": Vector3(0.4, 0.55, 0.92)
+}
+mansion_cristal={
+"type": "vec4",
+"value": Vector4(0.015, 0.04, 0.147, 0.55)
+}

@@ -1,6 +1,6 @@
 extends Control
 ## Wolf Party en red: crear una sala (pública o privada) o entrar en una (de la lista o con su código), en la red local
-## o por internet, y la sala de espera: quién está, qué roles especiales entran (los pone el anfitrión) y cuántos lobos
+## o por internet, y la sala de espera: quién está, en qué mapa se juega y qué roles especiales entran (los pone el anfitrión) y cuántos lobos
 ## habrá. La red la llevan el autoload Red, SalasLan y SalasInternet.
 
 const ANCHO := 900.0
@@ -30,6 +30,9 @@ var _direcciones: Label
 var _lista: VBoxContainer
 var _roles: VBoxContainer
 var _casillas := {}                   # rol -> CheckBox (el anfitrión) o Label (los demás)
+var _mapas := {}                      # id del mapa -> su botón (el anfitrión)
+var _mapa: Label                      # el elegido (los demás)
+var _que_mapa: Label                  # cómo es
 var _reparto: Label
 var _empezar: Button
 var _salir_btn: Button
@@ -344,6 +347,7 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 	_direcciones = TemaLobo.texto("", 15, TemaLobo.APAGADO)
 	_direcciones.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sala.add_child(_direcciones)
+	_hacer_mapas()
 
 	var columnas := HBoxContainer.new()
 	columnas.add_theme_constant_override(&"separation", 28)
@@ -379,6 +383,11 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 	_roles.add_theme_constant_override(&"separation", 2)
 	columnas.add_child(_roles)
 	_roles.add_child(TemaLobo.texto("Roles especiales", 18))
+	var rejilla := GridContainer.new()   # en dos columnas: con el mapa encima, en una no caben a 720
+	rejilla.columns = 2
+	rejilla.add_theme_constant_override(&"h_separation", 12)
+	rejilla.add_theme_constant_override(&"v_separation", 2)
+	_roles.add_child(rejilla)
 	for rol in Red.ESPECIALES:
 		var f := Red.ficha(rol)
 		var nombre := (f.nombre if f else rol) + ("  (del pueblo)" if rol == "lobo_albino" else "")
@@ -386,11 +395,12 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 			var c := CheckBox.new()
 			c.text = nombre
 			c.toggled.connect(func(si: bool) -> void: Red.poner_rol(rol, si))
-			_roles.add_child(c)
+			rejilla.add_child(c)
 			_casillas[rol] = c
 		else:
 			var l := TemaLobo.texto(nombre, 17)
-			_roles.add_child(l)
+			l.custom_minimum_size.x = 180
+			rejilla.add_child(l)
 			_casillas[rol] = l
 	_reparto = TemaLobo.texto("", 15, TemaLobo.APAGADO)
 	_reparto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -410,6 +420,37 @@ func _hacer_sala(caja: VBoxContainer) -> void:
 	_empezar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_empezar.pressed.connect(Red.empezar)
 	botones.add_child(_empezar)
+
+
+# en qué mapa se juega: el anfitrión, un botón por cada uno; los demás leen cuál es
+func _hacer_mapas() -> void:
+	_mapas.clear()
+	_mapa = null
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override(&"separation", 10)
+	_sala.add_child(fila)
+	var titulo := TemaLobo.texto("Mapa", 18)
+	titulo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	fila.add_child(titulo)
+	if Red.soy_servidor():
+		var grupo := ButtonGroup.new()
+		for m in Mapas.LISTA:
+			var b := TemaLobo.boton(m.nombre, 40)
+			b.toggle_mode = true
+			b.button_group = grupo
+			b.custom_minimum_size.x = 150
+			b.pressed.connect(Red.poner_mapa.bind(m.id))
+			fila.add_child(b)
+			_mapas[m.id] = b
+	else:
+		_mapa = TemaLobo.texto("", 18, TemaLobo.ACENTO)
+		_mapa.autowrap_mode = TextServer.AUTOWRAP_OFF
+		fila.add_child(_mapa)
+	_que_mapa = TemaLobo.texto("", 15, TemaLobo.APAGADO)
+	_que_mapa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_que_mapa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_que_mapa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(_que_mapa)
 
 
 func _pintar() -> void:
@@ -471,6 +512,13 @@ func _pintar() -> void:
 		nombre.autowrap_mode = TextServer.AUTOWRAP_OFF
 		fila.add_child(nombre)
 		_lista.add_child(fila)
+
+	var mapa := Mapas.de(Red.sala.get("mapa", ""))
+	_que_mapa.text = mapa.descripcion
+	if _mapa:
+		_mapa.text = mapa.nombre
+	for m: String in _mapas:
+		(_mapas[m] as Button).set_pressed_no_signal(m == mapa.id)
 
 	var roles: Array = Red.sala.get("roles", [])
 	for rol: String in _casillas:

@@ -4,6 +4,8 @@
 # Sin tarjeta gráfica, con el dibujo de verdad (mobile) y no con el de OpenGL, que saca los colores más oscuros y vivos de lo que son:
 #   VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a godot --audio-driver Dummy --rendering-driver vulkan ...
 # Cada toma: nombre:x,y,z:x,y,z[:campo de visión] (desde dónde y a dónde mira). Sin ninguna, las de TOMAS.
+# Con hora=H (0 a 24), a esa hora: si no, con la luz de partida.
+# Con "objetos" salen los objetos al azar (siempre los mismos).
 # Con quien=lobo:x,y,z:giro sale además ese personaje, de pie (los pies en x, y, z; con 0 grados mira al sur). Vale repetirlo.
 extends Node3D
 
@@ -26,12 +28,18 @@ func _ready() -> void:
 	var donde := "user://"
 	var tomas := {}
 	var gente := []
+	var objetos := false
+	var hora := -1.0
 	for a in OS.get_cmdline_user_args():
 		var q := a.split(":")
-		if a.begins_with("quien="):
+		if a.begins_with("hora="):
+			hora = float(a.substr(5))
+		elif a.begins_with("quien="):
 			gente.append([q[0].substr(6), _v(q[1]), float(q[2])])
 		elif q.size() >= 3:
 			tomas[q[0]] = [_v(q[1]), _v(q[2]), float(q[3]) if q.size() > 3 else 70.0]
+		elif a == "objetos":
+			objetos = true
 		elif TOMAS.has(a):
 			tomas[a] = TOMAS[a]
 		elif a.begins_with("/"):
@@ -43,6 +51,16 @@ func _ready() -> void:
 	for n in ["HUD", "Selector", "Camara"]:
 		mapa.get_node(n).free()
 	add_child(mapa)
+	if hora >= 0.0:
+		var ciclo := (load("res://mapas/mansion/ciclo_mansion.gd") as GDScript).new() as CicloDia
+		ciclo.name = "CicloDia"
+		ciclo.hora = hora
+		ciclo.avanza = false
+		mapa.add_child(ciclo)
+	if objetos:
+		var o := (load("res://mapas/mansion/objetos.tscn") as PackedScene).instantiate()
+		o.get_node("Reparto").semilla = 3
+		mapa.add_child(o)
 	if not gente.is_empty():                                 # si el personaje se carga mientras se preparan las mallas del mapa, Godot se cuelga
 		await get_tree().create_timer(6.0).timeout
 	for g: Array in gente:
