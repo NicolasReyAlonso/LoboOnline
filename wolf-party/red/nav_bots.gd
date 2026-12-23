@@ -2,7 +2,8 @@ class_name NavBots
 extends NavigationRegion3D
 ## La malla de navegación del pueblo, para los bots (red/bot.gd). El mapa no trae una: se hace al empezar una partida con
 ## bots, solo en el servidor, con los choques del mapa (lo que hay en ZONA). Las puertas cuentan como paso abierto (los
-## bots las abren al llegar). Se calcula en otro hilo: hasta que está "lista", los bots van en línea recta.
+## bots las abren al llegar). Si el mapa tiene malla_bots(malla), ajusta ahí lo suyo (la mansión, con pisos y rampas, la
+## necesita más fina). Se calcula en otro hilo: hasta que está "lista", los bots van en línea recta.
 
 signal hecha
 
@@ -23,6 +24,10 @@ func _ready() -> void:
 	malla.cell_size = 0.25
 	malla.cell_height = 0.25
 	malla.filter_baking_aabb = ZONA
+	if get_parent().has_method(&"malla_bots"):
+		get_parent().malla_bots(malla)
+	NavigationServer3D.map_set_cell_size(get_navigation_map(), malla.cell_size)
+	NavigationServer3D.map_set_cell_height(get_navigation_map(), malla.cell_height)
 	var fuente := NavigationMeshSourceGeometryData3D.new()
 	# las puertas, sin choque mientras se lee el mapa: así el camino pasa por ellas
 	var quitadas := []

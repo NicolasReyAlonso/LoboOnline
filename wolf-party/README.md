@@ -215,13 +215,16 @@ del nodo (sin el número), no `pueblo.tscn`, que se reescribe al volver a genera
 aleros sí se agarran. Las alturas que sube cada uno agarrándose: `pruebas/automaticas/prueba_alturas.tscn`.
 
 ## La mansión
-El segundo mapa: 21 salas en cinco pisos alrededor de un atrio con el árbol. Tiene ya todo su arte, por dentro y por fuera, pero aún no tiene red. Se
+El segundo mapa: 21 salas en cinco pisos alrededor de un atrio con el árbol. Tiene ya todo su arte, por dentro y por fuera, y se juega en red. Se
 prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `mapas/mansion/mansion.tscn` (F6). La genera
 `lobo-characters/mapa/mansion` (leer su `NOTAS.md`): **`mansion.tscn` se reescribe al volver a generarla**.
 - **Cómo se lee la casa**: canto de latón, ahí uno se puede subir o agarrar; terciopelo rojo, se mueve; friso dorado tallado, cornisa por la que se
   va colgado; hielo, nadie se agarra.
 - **La luz va horneada** en `texturas/luz.webp` (una capa por zona; `luz.gdshaderinc`): las lámparas de `Luces` solo alumbran a los personajes y a las
-  camas. `sombras.gd` pone una sombra redonda debajo de cada personaje. A los modelos les pone el material `materiales.gd`, al importarlos.
+  camas. Las caras se ven solo por delante, menos las de tela y hoja (`arte_doble.gdshader`). `sombras.gd` pone una sombra redonda debajo de cada personaje. A los modelos les pone el material `materiales.gd`, al importarlos.
+- **Día y noche** (`ciclo_mansion.gd`, nodo `CicloDia`): el reloj es el del pueblo (`mapas/pueblo/ciclo_dia.gd`), pero aquí cambian cuánta luz entra por las
+  ventanas, lo que alumbran las lámparas (de noche, más bajas), lo que se ve detrás de los cristales y lo de fuera. Va por los parámetros
+  globales `mansion_*` de los sombreadores (`project.godot`).
 - **Solo se dibuja lo que se ve desde la cámara**: `zonas.gd`, en el nodo `Arte`, enseña y esconde las partes de la casa según la celda en la que está.
   Los materiales van los primeros en la escena a propósito: si no, Godot se puede quedar colgado al cargarla.
 - **A toda sala se llega andando**, por las escaleras del atrio y las dos de atrás. Los bots no trepan.
@@ -241,9 +244,16 @@ prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `map
   26 haces de flechas, 20 cartas, 6 velas y 12 azadas, unas cinco cosas por sala, sin dos iguales en la misma. Cuántos se cambia en
   `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 319 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
   estos no salen cartas ni velas), y los pone `mansion.gd`, aparte de `mansion.tscn`. Si se mueven muebles, `prueba_objetos_mansion` dice qué
-  sitios ya no valen y, con `buscar`, los elige otra vez. Vuelven a salir al reiniciar (R); cuando haya ciclo de día, también al amanecer.
+  sitios ya no valen y, con `buscar`, los elige otra vez. Vuelven a salir al reiniciar (R) y cada amanecer.
   Solo se dibujan los de la parte de la casa que se ve y a menos de 20 m (`zonas.gd`).
 - **Camas**: 21.
+- **En una partida** (`mansion.gd` le dice a la red dónde está cada cosa; probado con `prueba_partida_mansion`):
+  - Se aparece por ocho entradas, por todos los pisos (nodo `Entradas` de `objetos.tscn`), con sitio para seis en cada una.
+  - La **campana** de votar está en lo alto de la torre del reloj; la **estrella**, en lo más alto del observatorio, y los **adornos** (9 al día) se cuelgan en el
+    árbol del atrio desde cualquier lado.
+  - El **minimapa** enseña el plano del piso en el que se está (`minimapa/piso_N.webp`); los que andan por otro salen apagados, con la punta hacia arriba o
+    hacia abajo. Si cambia la casa hay que repetir los planos (`planos_mansion.tscn`).
+  - Los **bots** suben y bajan por las escaleras; como no hay puertas, pasean de sala en sala.
 - **Medidas**: pisos de 5 m, así que caer al atrio desde el primero casi no duele, desde el segundo quita un 73 % y desde el ático mata.
 
 ## La escoba
@@ -581,7 +591,7 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
   `Backend/src/wolfparty/relay.ts`). Nadie abre puertos. Las públicas salen en «Partidas en internet»
   (`red/salas_internet.gd`); a las privadas se entra con el código. El plan gratis de Render se duerme tras 15 min sin
   uso: la primera conexión puede tardar hasta un minuto. Por internet se manda la mitad de veces por segundo.
-- El anfitrión elige qué roles especiales entran (vidente, Cupido, Baltasar, bruja, Papá Noel, cazador y lobo albino) y
+- El anfitrión elige el mapa (`mapas/mapas.gd`: el pueblo o la mansión) y qué roles especiales entran (vidente, Cupido, Baltasar, bruja, Papá Noel, cazador y lobo albino) y
   empieza con 3 jugadores o más. El servidor reparte: lobos según los jugadores (3-5: 1 · 6-8: 2 · 9-12: 3 · 13-15: 4 ·
   16-20: 5), los especiales que quepan en el resto (al azar si no caben todos) y los demás, elfos. Nadie elige personaje
   (`--personaje` solo para las pruebas).
@@ -602,7 +612,7 @@ Desde «Wolf Party en red» (`red/sala_red.gd`) se crea una sala o se entra en u
 
 Al empezar sale una pantalla de carga (`interfaz/pantalla_carga.gd`) hasta que han cargado todos. Encima de los demás se ve
 su nombre en su color. Las reglas van en `red/reglas_partida.gd`:
-- Se empieza por las cuatro entradas del pueblo, al azar y repartidos: ninguna tiene más de uno que otra.
+- Se empieza por las entradas del mapa (cuatro en el pueblo, ocho en la mansión), al azar y repartidos: ninguna tiene más de uno que otra.
 - Todos se ven como elfos. Quien ve a otro usar algo de su rol lo ve desde entonces como es (se ha delatado ante él,
   y al delatado se le avisa); los demás lo siguen viendo disfrazado. Los lobos se ven entre ellos.
 - **Noche**: al anochecer muere quien no esté tumbado en una cama, menos los lobos, la vidente o Papá Noel con vela (se
@@ -811,6 +821,8 @@ después de un cambio.
 ```bash
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=malla,andar quien=lobo   # la mansión: a toda sala se llega sin saltar
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=moviles quien=bruja      # también agarres (a las móviles, y choques con ellas), cornisas, saltos, camas, mono (corre al azar) y reloj; con parte=1/3 se reparten entre procesos
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_partida_mansion.tscn      # lo que necesita para una partida: entradas, hora, objetivos y por dónde andan los bots; solo=entradas,hora,objetivos,bots
+godot --path . --rendering-method mobile res://pruebas/automaticas/planos_mansion.tscn      # hace los planos del minimapa
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetos_mansion.tscn      # los objetos al azar de la mansión: sitios, reparto y recogerlos; con "-- buscar" elige los sitios otra vez
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=fotos /ruta/para/fotos
 godot --path . --resolution 960x540 res://pruebas/automaticas/fotos_mansion.tscn -- /ruta/ entrada salon2      # fotos rápidas del arte; en el script, cómo pedir otras y cómo sacarlas sin tarjeta gráfica

@@ -39,6 +39,8 @@ var _nombres := 0                     # para que cada cosa se llame igual en tod
 func _ready() -> void:
 	add_to_group(&"repartos")
 	var ciclo := get_parent().get_node_or_null(^"CicloDia")
+	if ciclo == null:                 # en la mansión va dentro de "Objetos"
+		ciclo = get_parent().get_parent().get_node_or_null(^"CicloDia")
 	if ciclo and ciclo.has_signal(&"amanecer"):
 		ciclo.amanecer.connect(_al_amanecer)
 	if not Red.activa():              # en red, el servidor cuando estén todos

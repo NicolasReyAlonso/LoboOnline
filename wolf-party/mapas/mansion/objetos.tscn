@@ -17,3 +17,30 @@ velas = 6
 flechas = 26
 cartuchos = 20
 balas = 20
+adornos = 9
+
+[node name="Entradas" type="Node3D" parent="."]
+
+[node name="Puerta" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12.6)
+
+[node name="Bodega" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.5, -5, -5.5)
+
+[node name="Armeria" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18.5, -5, -5.5)
+
+[node name="SalaDeMusica" type="Marker3D" parent="Entradas"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 0, 2.5)
+
+[node name="DormitorioAzul" type="Marker3D" parent="Entradas"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.5, 5, -6.5)
+
+[node name="GaleriaDeArte" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 5, 3.5)
+
+[node name="CuartoDeNinos" type="Marker3D" parent="Entradas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 10, 3.5)
+
+[node name="Taller" type="Marker3D" parent="Entradas"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.5, 10, -6.5)

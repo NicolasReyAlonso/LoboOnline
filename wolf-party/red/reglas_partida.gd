@@ -6,7 +6,7 @@ extends Node
 ##    dejan a 19). Se pegan todos con todos. A 0 de vida se muere (Personaje._morir): el cuerpo se queda en el suelo y
 ##    su jugador pasa a mirar a los que siguen vivos (clic izq. / der.: el siguiente / el anterior) y sigue hablando por el
 ##    chat (ChatPartida). Al morir solo se dice quién ha sido, no lo que era.
-##  - Reaparecer: nadie queda fuera. El que muere vuelve con toda la vida en una de las cuatro entradas del pueblo, al azar
+##  - Reaparecer: nadie queda fuera. El que muere vuelve con toda la vida en una de las entradas del mapa, al azar
 ##    (PartidaRed.entrada). La primera vez espera ESPERA_S s, y cada una de las siguientes el doble que la anterior, hasta
 ##    ESPERA_TOPE (espera()).
 ##    Con la votación abierta, la cuenta se para. El que lleva la estrella del mirador se levanta a los ESTRELLA_S s donde ha
@@ -480,7 +480,7 @@ func _ha_muerto(peer: int, falta: float, estrella: bool) -> void:
 	if estrella:
 		_avisar("¡La estrella te salva! Ya no la llevas." if mio else "La estrella ha salvado a %s." % _nick(peer))
 	elif mio:
-		_avisar("Has muerto. Vuelves en %s por una de las entradas del pueblo." % _tiempo(falta), &"partida_muerte")
+		_avisar("Has muerto. Vuelves en %s por una de las entradas." % _tiempo(falta), &"partida_muerte")
 		_mirar_a_otro(1)
 	else:
 		_avisar("%s ha muerto." % _nick(peer), &"partida_muerte")
@@ -506,9 +506,9 @@ func _contar_vueltas(delta: float) -> void:
 		_ha_vuelto(peer, sitio, estrella)
 
 
-# (servidor) una de las cuatro entradas, al azar; cada uno en su hueco, que pueden volver varios a la vez
+# (servidor) una de las entradas, al azar; cada uno en su hueco, que pueden volver varios a la vez
 func _entrada_para(p: Personaje) -> Transform3D:
-	var t := partida.entrada(randi() % PartidaRed.ENTRADAS, peer_de(p))
+	var t := partida.entrada(randi() % partida.cuantas_entradas(), peer_de(p))
 	t.origin = objetivos.sitio_cerca(p, t.origin)
 	return t
 
@@ -543,7 +543,7 @@ func _ha_vuelto(peer: int, sitio: Transform3D, estrella: bool) -> void:
 		_siguiendo = null
 		partida.entorno.camara.seguir(p, p.ficha.camara_altura, p.ficha.camara_distancia)
 		partida.entorno.camara.detras(giro)
-		_avisar("Has vuelto al pueblo.", &"partida_amanecer")
+		_avisar(Red.mapa().vuelta, &"partida_amanecer")
 
 
 func _unhandled_input(event: InputEvent) -> void:

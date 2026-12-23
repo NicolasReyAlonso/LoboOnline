@@ -404,6 +404,8 @@ func _seguir_guion() -> void:
 				_yo.velocity = Vector3.ZERO
 				print("RED %d sube a la estrella (%.2f,%.2f,%.2f)" % [Red.mi_id(), _yo.global_position.x, _yo.global_position.y,
 					_yo.global_position.z])
+			if _entre(1.95, 2.0):
+				print("RED %d apunta a %s" % [Red.mi_id(), _yo.apuntado.get_path() if _yo.apuntado else NodePath("nada")])
 			_pulsar(&"interactuar", _entre(2.0, 2.1))
 		"adorno":
 			var o := Objetivos.de(self)
@@ -419,7 +421,7 @@ func _seguir_guion() -> void:
 			if is_instance_valid(_cosa) and _entre(desde + 0.05, desde + 0.5):
 				_apuntar_a(_cosa.global_position)
 			if o and o.arbol and _entre(desde + 1.5, desde + 1.55):
-				_yo.global_position = o.arbol.global_position + Vector3(0.0, 0.1, -4.3)
+				_yo.global_position = o.arbol.global_position + Vector3(0.0, 0.1, -maxf(4.3, o.arbol.radio + 1.4))
 				_yo.velocity = Vector3.ZERO
 				_yo.modelo.rotation.y = 0.0
 				_yo.camara.call(&"detras", 0.0)

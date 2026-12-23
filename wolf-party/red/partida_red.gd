@@ -6,7 +6,8 @@ extends Node
 ## en todos los equipos, como hijo de "Jugadores" y con el id de su jugador por nombre). Cada personaje es de su jugador
 ## (set_multiplayer_authority) y lleva un MultiplayerSynchronizer con lo que sus copias tienen que saber (ver la parte
 ## «red» de Personaje). Al propio lo sigue la cámara; a los demás se les pone una CamaraRemota y su nombre encima.
-## Se empieza por las cuatro entradas del pueblo, repartidos al azar y lo más igual que se pueda (_repartir_entradas).
+## Se empieza por las entradas del mapa, repartidos al azar y lo más igual que se pueda (_repartir_entradas): las que diga su
+## entradas() (la mansión) o, si no la tiene, cuatro calles en cruz (el pueblo).
 ## Si alguien se va, su personaje desaparece en todos. Se espera a que carguen todos ESPERA_MAX s como mucho: a quien
 ## no haya cargado entonces se le saca de la partida con un aviso (_echar_tarde).
 ##
@@ -21,13 +22,16 @@ const INTERVALO_INTERNET := 1.0 / 15.0  ## y por internet (todo pasa por el repe
 const ESPERA_MAX := 60.0              ## s esperando a que carguen todos; luego se empieza con los que hayan cargado
 const ECHAR_S := 3.0                  ## s que se le da al que llega tarde para que lea el aviso y se vaya solo
 const SEPARACION := 2.0               ## m entre jugadores al aparecer
-const ENTRADAS := 4                   ## las calles por las que se entra al pueblo: sur (la del inicio), este, norte y oeste
+const CALLES := 4                     ## por las que se entra al pueblo: sur (la del inicio), este, norte y oeste
+const JUNTOS := Vector2(1.1, 1.3)     ## m entre jugadores (de lado, hacia atrás) en las entradas propias de un mapa: son bajo techo
+const EN_CADA := 6                    ## los que caben en cada una de esas, en filas de tres
 const CAJAS_CADA := 3                 ## pasos de física entre envíos de las cajas que se mueven
 
 var entorno: Node3D                   ## el mapa (entorno_lobo.gd)
 var jugadores := Node3D.new()         ## donde aparecen los personajes
 var reglas := ReglasPartida.new()
 
+var _entradas: Array[Transform3D] = []   # las propias del mapa (vacío: las calles)
 var _aparecedor := MultiplayerSpawner.new()
 var _listos := {}
 var _empezada := false
@@ -45,6 +49,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	reglas.partida = self
+	if entorno.has_method(&"entradas"):
+		_entradas = entorno.entradas()
 	add_child(reglas)
 	add_child(jugadores)
 	add_child(_aparecedor)
@@ -131,7 +137,8 @@ func _echar_tarde(peer: int) -> void:
 # (servidor) por dónde empieza cada uno: id -> Transform3D (como entrada()). Al azar, pero sin que ninguna entrada tenga
 # más de uno que otra. Con --wp-entrada=K (pruebas), todos por esa
 func _repartir_entradas(ids: Array) -> Dictionary:
-	var cuales := range(ENTRADAS)
+	var hay := cuantas_entradas()
+	var cuales := range(hay)
 	cuales.shuffle()
 	var orden := ids.duplicate()
 	orden.shuffle()
@@ -140,7 +147,7 @@ func _repartir_entradas(ids: Array) -> Dictionary:
 		if Red.opciones.has("wp-entrada"):
 			r[orden[i]] = entrada(int(Red.opciones["wp-entrada"]), orden[i])
 		else:
-			r[orden[i]] = _por_entrada(cuales[i % ENTRADAS], i / ENTRADAS)
+			r[orden[i]] = _por_entrada(cuales[i % hay], i / hay)
 	return r
 
 
@@ -152,15 +159,25 @@ func _sitio(i: int) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, inicio * donde)
 
 
-## Dónde reaparece el jugador "peer" por la entrada "k" (0 a ENTRADAS - 1; la 0 es la del inicio): las cuatro calles salen de
-## la plaza en cruz, así que son el inicio girado alrededor del centro del mapa. Mira al pueblo, como al empezar.
+## Por cuántos sitios se entra a este mapa.
+func cuantas_entradas() -> int:
+	return CALLES if _entradas.is_empty() else _entradas.size()
+
+
+## Dónde reaparece el jugador "peer" por la entrada "k" (0 a cuantas_entradas() - 1; la 0 es la del inicio). Mira hacia dentro,
+## como al empezar.
 func entrada(k: int, peer: int) -> Transform3D:
 	var i := maxi(Red.ordenados(Red.reparto.keys()).find(peer), 0)
 	return _por_entrada(k, i)
 
 
+# las cuatro calles del pueblo salen de la plaza en cruz, así que son el inicio girado alrededor del centro del mapa
 func _por_entrada(k: int, i: int) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, k * TAU / ENTRADAS), Vector3.ZERO) * _sitio(i)
+	if not _entradas.is_empty():
+		var j := i % EN_CADA
+		return _entradas[k % _entradas.size()] * Transform3D(Basis.IDENTITY,
+			Vector3([0.0, -1.0, 1.0][j % 3] * JUNTOS.x, 0.1, (j / 3) * JUNTOS.y))
+	return Transform3D(Basis(Vector3.UP, k * TAU / CALLES), Vector3.ZERO) * _sitio(i)
 
 
 # lo llama el MultiplayerSpawner en todos los equipos con lo que ha mandado el servidor

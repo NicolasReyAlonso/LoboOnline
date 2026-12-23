@@ -160,7 +160,7 @@ func _una_vida_de_mas() -> void:
 func _entradas() -> void:
 	var partida := PartidaRed.new()
 	partida.entorno = juego
-	for k in PartidaRed.ENTRADAS:
+	for k in partida.cuantas_entradas():
 		var lejos := 0.0
 		var sitios := {}
 		var mira := true

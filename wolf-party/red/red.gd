@@ -27,10 +27,10 @@ extends Node
 ##   --wp-puerto=N  --nick=NOMBRE  --personaje=CARPETA (lobo, cazador...: ese personaje, sin reparto, para probar)
 ##   --wp-empezar=N                    el servidor empieza solo en cuanto haya N jugadores
 ##   --wp-prueba=GUION                 en la partida, mueve al personaje y escribe lo que ve (pruebas/automaticas/prueba_red.gd)
-##   --wp-mapa=res://...tscn           (todos) prueba: la partida, en ese mapa y no en PARTIDA
+##   --wp-mapa=ID                      (al crear) el mapa de la partida: pueblo, mansion... (Mapas.LISTA; sin él, el guardado)
 ##   --wp-dia=S  --wp-noche=S  --wp-hora=H   (anfitrión) cuánto dura el día y la noche, y a qué hora se empieza
 
-signal sala_cambiada                  ## ha entrado o salido alguien, o el anfitrión ha cambiado los roles
+signal sala_cambiada                  ## ha entrado o salido alguien, o el anfitrión ha cambiado los roles o el mapa
 signal conectado                      ## ya estamos en la sala (creada o unidos)
 signal fallo(texto: String)           ## no se ha podido crear o unirse, o se ha cortado
 signal jugador_fuera(id: int)         ## (en el servidor) alguien se ha ido de la partida
@@ -38,7 +38,6 @@ signal mapa_cargado(id: int)          ## (en el servidor) alguien ya tiene carga
 
 const PUERTO := 7777
 const MAX_JUGADORES := 20
-const PARTIDA := "res://mapas/pueblo/pueblo.tscn"
 const SALA := "res://red/sala_red.tscn"
 const MENU := "res://menu/menu_principal.tscn"
 const AJUSTES := "user://wolf_party.cfg"
@@ -63,7 +62,8 @@ var nick := ""
 var personaje := ""                   ## solo para pruebas (--personaje): el que llevo, sin reparto ("" = el del reparto)
 ## Los de la sala: peer -> {"nick": String, "personaje": String ("" = el del reparto)}. La manda el servidor.
 var jugadores := {}
-## Cómo es la sala (la manda el servidor): "publica" (bool), "codigo" (String) y "roles" (los especiales que entran).
+## Cómo es la sala (la manda el servidor): "publica" (bool), "codigo" (String), "roles" (los especiales que
+## entran) y "mapa" (dónde se juega: el id de uno de Mapas.LISTA).
 var sala := {}
 var puerto_abierto := PUERTO          ## el de la partida en la que estoy (o la que he abierto)
 var lan := SalasLan.new()             ## las salas que se oyen en la red local, y el anuncio de la mía
@@ -71,10 +71,12 @@ var internet := SalasInternet.new()   ## las salas públicas por internet
 var por_internet := false             ## la sala en la que estoy va por el repetidor
 var pestana_internet := false         ## la última pestaña de la sala: por internet o en tu red
 var roles_guardados: Array[String] = ESPECIALES.duplicate()   ## los últimos que puse como anfitrión
+var mapa_guardado := "pueblo"          ## y el último mapa
 var publica_guardada := true
 ## Lo que lleva cada uno en la partida (lo decide el servidor al empezar): peer -> {"nick", "personaje", "skin", "color"}.
 var reparto := {}
-## Cómo es la partida (lo decide el servidor al empezar): "dia_s" y "noche_s" (lo que duran), "hora" (a la que se empieza).
+## Cómo es la partida (lo decide el servidor al empezar): "dia_s" y "noche_s" (lo que duran), "hora" (a la que se empieza)
+## y "mapa" (el id del mapa en el que se juega).
 var ajustes := {}
 var en_partida := false
 ## (servidor) Los que ya tienen cargado el mapa de esta partida: peer -> true. Lo lee PartidaRed al aparecer.
@@ -187,7 +189,8 @@ func _abrir_sala(publica: bool, codigo: String) -> void:
 	var roles := roles_guardados
 	if opciones.has("wp-roles"):
 		roles = _roles_validos(Array(String(opciones["wp-roles"]).split(",", false)))
-	sala = {"publica": publica, "codigo": codigo, "roles": roles}
+	sala = {"publica": publica, "codigo": codigo, "roles": roles,
+		"mapa": Mapas.de(opciones.get("wp-mapa", mapa_guardado)).id}
 	_guardar_ajustes()
 	jugadores = {1: {"nick": nick, "personaje": _personaje_valido(personaje)}}
 	for _i in int(opciones.get("wp-bots", "0")):
@@ -253,6 +256,22 @@ func poner_rol(rol: String, si: bool) -> void:
 	_guardar_ajustes()
 	_poner_jugadores.rpc(jugadores, sala)
 	sala_cambiada.emit()
+
+
+## (anfitrión) Elige el mapa de la partida (el id de uno de Mapas.LISTA).
+func poner_mapa(id: String) -> void:
+	if not multiplayer.is_server() or en_partida or Mapas.de(id).id != id or sala.get("mapa") == id:
+		return
+	sala.mapa = id
+	mapa_guardado = id
+	_guardar_ajustes()
+	_poner_jugadores.rpc(jugadores, sala)
+	sala_cambiada.emit()
+
+
+## El mapa de esta partida: su entrada de Mapas.LISTA (fuera de una, la del pueblo).
+func mapa() -> Dictionary:
+	return Mapas.de(ajustes.get("mapa", ""))
 
 
 ## Los ids de los jugadores en el orden de la sala (y de los colores y los sitios al aparecer): las personas (el
@@ -364,7 +383,7 @@ func empezar() -> void:
 		r[ids[i]] = {"nick": j.nick, "personaje": pj, "skin": _skin_sin_repetir(pj, bolsas),
 			"color": COLORES[i % COLORES.size()]}
 	var a := {"dia_s": float(opciones.get("wp-dia", DIA_S)), "noche_s": float(opciones.get("wp-noche", NOCHE_S)),
-		"hora": float(opciones.get("wp-hora", HORA_INICIO))}
+		"hora": float(opciones.get("wp-hora", HORA_INICIO)), "mapa": Mapas.de(sala.get("mapa", "")).id}
 	_empezar.rpc(r, a)
 
 
@@ -507,7 +526,7 @@ func _empezar(r: Dictionary, a: Dictionary) -> void:
 	ultimo_fallo = ""
 	if multiplayer.is_server() and opciones.has("wp-tarde-anfitrion"):   # prueba: el anfitrión tarda más en cargar
 		await get_tree().create_timer(float(opciones["wp-tarde-anfitrion"])).timeout
-	PantallaCarga.ir_a(get_tree(), opciones.get("wp-mapa", PARTIDA), true)      # hasta que aparezca el personaje propio (PartidaRed)
+	PantallaCarga.ir_a(get_tree(), mapa().escena, true)      # hasta que aparezca el personaje propio (PartidaRed)
 
 
 ## (cliente) Ya tengo cargado el mapa de la partida. Se avisa por aquí (el autoload, que siempre está) y no por
@@ -625,6 +644,7 @@ func _leer_ajustes() -> void:
 	if cfg.load(AJUSTES) == OK:
 		nick = cfg.get_value("red", "nick", "")
 		roles_guardados = _roles_validos(cfg.get_value("red", "roles", ESPECIALES))
+		mapa_guardado = Mapas.de(str(cfg.get_value("red", "mapa", ""))).id
 		publica_guardada = cfg.get_value("red", "publica", true)
 
 
@@ -635,6 +655,7 @@ func _guardar_ajustes() -> void:
 	cfg.load(AJUSTES)
 	cfg.set_value("red", "nick", nick)
 	cfg.set_value("red", "roles", roles_guardados)
+	cfg.set_value("red", "mapa", mapa_guardado)
 	cfg.set_value("red", "publica", publica_guardada)
 	if cfg.has_section_key("red", "personaje"):
 		cfg.erase_section_key("red", "personaje")   # de cuando se elegía en la sala

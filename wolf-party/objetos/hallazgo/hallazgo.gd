@@ -208,8 +208,8 @@ func texto_de_uso(quien: Personaje) -> String:
 		if Objetivos.es_lobo(quien):
 			return "Un adorno para el árbol (de un zarpazo, se rompe)"
 		if o and o.con_adorno.has(quien):
-			return "Ya llevas un adorno: cuélgalo en el árbol de la plaza"
-		return "E / X: coger el adorno (para el árbol de la plaza)" if o else ""
+			return "Ya llevas un adorno: cuélgalo en el árbol %s" % Red.mapa().del_arbol
+		return "E / X: coger el adorno (para el árbol %s)" % Red.mapa().del_arbol if o else ""
 	if quien is Lobo:
 		return "%s (de un zarpazo, se rompe)" % (String(d.nombre).left(1).to_upper() + String(d.nombre).substr(1))
 	if not _es_de(quien):
