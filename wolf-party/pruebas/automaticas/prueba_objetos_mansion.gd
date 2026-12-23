@@ -102,7 +102,10 @@ func _pie_para(donde: Vector3, desde: Vector3) -> Vector3:
 			var plano := Vector2(q.x - donde.x, q.z - donde.z).length()
 			if plano > 1.7 or donde.y - q.y > ALTO_MAX or q.y > donde.y + 0.35 or (lejos == 0.0 and plano > 0.6):
 				continue
-			var pecho := q + Vector3.UP * 1.1
+			var piso := _rayo(q + Vector3.UP * 0.4, q + Vector3.DOWN * 0.5)      # la malla va unos cm por encima del suelo
+			if piso.is_empty():
+				continue
+			var pecho: Vector3 = piso.position + Vector3.UP * 1.1
 			var choque := _rayo(pecho, uso)
 			if not choque.is_empty() and (choque.position as Vector3).distance_to(uso) > 0.12:
 				continue

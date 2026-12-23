@@ -250,7 +250,7 @@ prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `map
   - Fuera de una partida no hay ni vidas de más ni árbol: los cuatro son chocolate.
 - **Objetos al azar**: los del pueblo (mismo `reparto.gd`), pero muchos más: 28 pociones de vitalidad, 16 de veneno, 20 cajas de cartuchos y 20 de balas,
   26 haces de flechas, 20 cartas, 6 velas y 12 azadas, unas cinco cosas por sala, sin dos iguales en la misma. Cuántos se cambia en
-  `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 319 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
+  `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 318 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
   estos no salen cartas ni velas), y los pone `mansion.gd`, aparte de `mansion.tscn`. Si se mueven muebles, `prueba_objetos_mansion` dice qué
   sitios ya no valen y, con `buscar`, los elige otra vez. Vuelven a salir al reiniciar (R) y cada amanecer.
   Solo se dibujan los de la parte de la casa que se ve y a menos de 20 m (`zonas.gd`).
