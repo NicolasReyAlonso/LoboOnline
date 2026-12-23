@@ -27,6 +27,7 @@ extends Node
 ##   --wp-puerto=N  --nick=NOMBRE  --personaje=CARPETA (lobo, cazador...: ese personaje, sin reparto, para probar)
 ##   --wp-empezar=N                    el servidor empieza solo en cuanto haya N jugadores
 ##   --wp-prueba=GUION                 en la partida, mueve al personaje y escribe lo que ve (pruebas/automaticas/prueba_red.gd)
+##   --wp-mapa=res://...tscn           (todos) prueba: la partida, en ese mapa y no en PARTIDA
 ##   --wp-dia=S  --wp-noche=S  --wp-hora=H   (anfitrión) cuánto dura el día y la noche, y a qué hora se empieza
 
 signal sala_cambiada                  ## ha entrado o salido alguien, o el anfitrión ha cambiado los roles
@@ -506,7 +507,7 @@ func _empezar(r: Dictionary, a: Dictionary) -> void:
 	ultimo_fallo = ""
 	if multiplayer.is_server() and opciones.has("wp-tarde-anfitrion"):   # prueba: el anfitrión tarda más en cargar
 		await get_tree().create_timer(float(opciones["wp-tarde-anfitrion"])).timeout
-	PantallaCarga.ir_a(get_tree(), PARTIDA, true)      # hasta que aparezca el personaje propio (PartidaRed)
+	PantallaCarga.ir_a(get_tree(), opciones.get("wp-mapa", PARTIDA), true)      # hasta que aparezca el personaje propio (PartidaRed)
 
 
 ## (cliente) Ya tengo cargado el mapa de la partida. Se avisa por aquí (el autoload, que siempre está) y no por

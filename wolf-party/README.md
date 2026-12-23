@@ -236,7 +236,13 @@ prueba desde el menú principal (*Wolf Party → La mansión*) o ejecutando `map
 - **Cornisas** (con friso dorado): cuatro sitios a los que solo se llega colgado, saltando a la cornisa, yendo de lado unos 4,6 m (de 6 a 10 s) y
   subiendo donde se abre la pared. Tres son cuartos secretos entre dos pisos: el Camerino (de Calderas a la Sala de Música), el Vestidor
   (del Invernadero al Dormitorio Principal) y el Escondite (del Dormitorio Azul al Cuarto de Invitados). El cuarto es el Mirador de la
-  Fachada, desde la pasarela del ático. En cada uno hay una marca `Premio...` (nodo `Marcas`), aún sin nada que recoger.
+  Fachada, desde la pasarela del ático. En cada uno hay una marca `Premio...` (nodo `Marcas`), aún sin premio propio: de momento sale lo mismo que en las demás salas.
+- **Objetos al azar**: los del pueblo (mismo `reparto.gd`), pero muchos más: 28 pociones de vitalidad, 16 de veneno, 20 cajas de cartuchos y 20 de balas,
+  26 haces de flechas, 20 cartas, 6 velas y 12 azadas, unas cinco cosas por sala, sin dos iguales en la misma. Cuántos se cambia en
+  `mapas/mansion/objetos.tscn` (nodo `Reparto`). Los 319 sitios donde pueden salir están en `sitios.tscn`, agrupados por sala, pasillo o cuarto secreto (en
+  estos no salen cartas ni velas), y los pone `mansion.gd`, aparte de `mansion.tscn`. Si se mueven muebles, `prueba_objetos_mansion` dice qué
+  sitios ya no valen y, con `buscar`, los elige otra vez. Vuelven a salir al reiniciar (R); cuando haya ciclo de día, también al amanecer.
+  Solo se dibujan los de la parte de la casa que se ve y a menos de 20 m (`zonas.gd`).
 - **Camas**: 21.
 - **Medidas**: pisos de 5 m, así que caer al atrio desde el primero casi no duele, desde el segundo quita un 73 % y desde el ático mata.
 
@@ -805,6 +811,7 @@ después de un cambio.
 ```bash
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=malla,andar quien=lobo   # la mansión: a toda sala se llega sin saltar
 godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=moviles quien=bruja      # también agarres (a las móviles, y choques con ellas), cornisas, saltos, camas, mono (corre al azar) y reloj; con parte=1/3 se reparten entre procesos
+godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetos_mansion.tscn      # los objetos al azar de la mansión: sitios, reparto y recogerlos; con "-- buscar" elige los sitios otra vez
 godot --path . --fixed-fps 60 res://pruebas/automaticas/prueba_mansion.tscn -- solo=fotos /ruta/para/fotos
 godot --path . --resolution 960x540 res://pruebas/automaticas/fotos_mansion.tscn -- /ruta/ entrada salon2      # fotos rápidas del arte; en el script, cómo pedir otras y cómo sacarlas sin tarjeta gráfica
 ```

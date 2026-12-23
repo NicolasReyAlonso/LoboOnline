@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mapas/pueblo/reparto.gd" id="1"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/sitios.tscn" id="2"]
+
+[node name="Objetos" type="Node3D"]
+
+[node name="Sitios" parent="." instance=ExtResource("2")]
+
+[node name="Reparto" type="Node" parent="."]
+script = ExtResource("1")
+pociones = 28
+venenos = 16
+azadas = 12
+cartas = 20
+velas = 6
+flechas = 26
+cartuchos = 20
+balas = 20

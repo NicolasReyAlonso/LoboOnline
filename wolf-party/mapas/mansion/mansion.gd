@@ -9,9 +9,17 @@ extends "res://pruebas/entorno_lobo/entorno_lobo.gd"
 ## Donde se enseña al personaje al elegirlo por primera vez: en medio del vestíbulo. En la entrada (Inicio) la cámara, que
 ## le mira de frente, queda contra la puerta.
 const ESCAPARATE := Vector3(0.0, 0.05, 8.2)
+## Los objetos al azar: cuántos (nodo Reparto) y dónde pueden salir (sitios.tscn). Va aparte para que volver a generar
+## mansion.tscn no se lo lleve por delante.
+const OBJETOS := preload("res://mapas/mansion/objetos.tscn")
+
+var reparto: Reparto
 
 
 func _ready() -> void:
+	var objetos := OBJETOS.instantiate()
+	add_child(objetos)
+	reparto = objetos.get_node(^"Reparto")
 	Sonidos.musica.poner(&"dia")         # aquí no hay ciclo de día que la cambie (Ambiente): si no, sigue la del menú, más alta
 	super()
 
@@ -38,3 +46,4 @@ func _reiniciar() -> void:
 		return
 	personaje.modelo.rotation.y = PI
 	camara.detras(PI)
+	reparto.repartir()
