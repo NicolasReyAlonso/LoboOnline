@@ -6,6 +6,7 @@
 # Cada toma: nombre:x,y,z:x,y,z[:campo de visión] (desde dónde y a dónde mira). Sin ninguna, las de TOMAS.
 # Con hora=H (0 a 24), a esa hora: si no, con la luz de partida.
 # Con "objetos" salen los objetos al azar (siempre los mismos).
+# Con premio=estrella:x,y,z (o racimo, chocolate: Hallazgo.TIPOS) sale ese objeto ahí. Vale repetirlo.
 # Con quien=lobo:x,y,z:giro sale además ese personaje, de pie (los pies en x, y, z; con 0 grados mira al sur). Vale repetirlo.
 extends Node3D
 
@@ -28,12 +29,15 @@ func _ready() -> void:
 	var donde := "user://"
 	var tomas := {}
 	var gente := []
+	var premios := []
 	var objetos := false
 	var hora := -1.0
 	for a in OS.get_cmdline_user_args():
 		var q := a.split(":")
 		if a.begins_with("hora="):
 			hora = float(a.substr(5))
+		elif a.begins_with("premio="):
+			premios.append([StringName(q[0].substr(7)), _v(q[1])])
 		elif a.begins_with("quien="):
 			gente.append([q[0].substr(6), _v(q[1]), float(q[2])])
 		elif q.size() >= 3:
@@ -61,6 +65,11 @@ func _ready() -> void:
 		var o := (load("res://mapas/mansion/objetos.tscn") as PackedScene).instantiate()
 		o.get_node("Reparto").semilla = 3
 		mapa.add_child(o)
+	for par: Array in premios:
+		var h := Hallazgo.new()
+		h.tipo = par[0]
+		add_child(h)
+		h.global_position = par[1]
 	if not gente.is_empty():                                 # si el personaje se carga mientras se preparan las mallas del mapa, Godot se cuelga
 		await get_tree().create_timer(6.0).timeout
 	for g: Array in gente:

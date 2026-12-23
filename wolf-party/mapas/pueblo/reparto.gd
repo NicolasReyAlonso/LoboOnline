@@ -11,6 +11,10 @@ extends Node
 ## reparte todo otra vez, cada cosa en casas distintas de las del día anterior si puede ser; las azadas que estén por ahí
 ## se mudan (las que lleva alguien, no).
 ##
+## Con "premios" (la mansión), cada una de esas casas difíciles tiene además uno, sorteados en cada reparto: así no se sabe en qué
+## escondite está el bueno. La estrella y el racimo solo valen en partida, y no se pone otra estrella mientras alguien lleve la de
+## un escondite: en su lugar va una taza de chocolate.
+##
 ## En red lo decide todo el servidor: reparte cuando han cargado todos (PartidaRed) y cada amanecer, y dice a los demás qué
 ## va dónde (_poner_en, _azada_en, _quitar), con el mismo nombre de nodo en todos para que se pueda usar (Red.usar).
 
@@ -26,6 +30,7 @@ signal cosa_rota(n: Node3D)           ## un lobo ha roto un hallazgo o una azada
 @export var cartuchos := 2            ## cajas de cartuchos para el cazador (una recarga de escopeta cada una)
 @export var balas := 2                ## cajas de balas para el cazador (una recarga de rifle cada una)
 @export var adornos := 5              ## adornos para el árbol de la plaza (solo en partida: Objetivos)
+@export var premios: Array[StringName] = []   ## uno en cada casa difícil: &"estrella", &"racimo" o &"chocolate" (Hallazgo)
 @export var semilla := 0              ## 0: distinto cada vez
 
 var dias := 0                         ## repartos hechos (el primero y uno por amanecer)
@@ -73,6 +78,7 @@ func repartir() -> void:
 	_ocupados.clear()
 	_ayer = _hoy
 	_hoy = {}
+	_poner_premios()
 	for par in [[&"carta", cartas], [&"vela", velas], [&"vitalidad", pociones], [&"flechas", flechas], [&"veneno", venenos],
 			[&"cartuchos", cartuchos], [&"balas", balas], [&"adorno", adornos if Red.en_partida else 0]]:
 		for k in par[1]:
@@ -124,8 +130,30 @@ func _avisar(metodo: StringName, args: Array) -> void:
 	callv(metodo, args)
 
 
-func _poner(que: StringName) -> void:
-	var s := _sitio_para(que)
+# un premio en cada escondite (las casas difíciles), a sorteo
+func _poner_premios() -> void:
+	if premios.is_empty():
+		return
+	var escondites := {}              # casa -> sus sitios
+	for s: Marker3D in get_tree().get_nodes_in_group(&"sitios_objeto"):
+		if _dificil(s.get_parent()):
+			if not escondites.has(s.get_parent()):
+				escondites[s.get_parent()] = []
+			escondites[s.get_parent()].append(s)
+	var casas := escondites.keys()
+	var o := Objetivos.de(self) if Red.en_partida else null
+	for que in premios:
+		if casas.is_empty():
+			return
+		var casa: Node = casas.pop_at(_azar.randi() % casas.size())
+		if (que != &"chocolate" and o == null) or (que == &"estrella" and o.hay_estrella_de_escondite()):
+			que = &"chocolate"
+		_poner(que, escondites[casa][_azar.randi() % escondites[casa].size()])
+
+
+func _poner(que: StringName, s: Marker3D = null) -> void:
+	if s == null:
+		s = _sitio_para(que)
 	if s == null:
 		return
 	_nombres += 1

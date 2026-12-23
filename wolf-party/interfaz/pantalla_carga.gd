@@ -14,6 +14,8 @@ const CONSEJOS: Array[String] = [
 	"Un elfo con azada puede tocar la campana de la torre del reloj: todos votan a quién echar del pueblo.",
 	"El lobo albino es del pueblo, aunque los lobos lo vean como a uno de ellos.",
 	"Lo que hay repartido por ahí cambia de sitio cada día.",
+	"En la mansión, los tres cuartos secretos y el mirador esconden cada día una estrella, un racimo de adornos y chocolate caliente.",
+	"El chocolate caliente cura del todo a cualquiera, también a los lobos.",
 	"Los lobos rompen de un zarpazo pociones, velas, cartas, flechas y azadas.",
 	"El veneno de la bruja dura 15 segundos y puede matar: una poción de vitalidad lo quita.",
 	"La carta de revelación le enseña a la vidente lo que es de verdad aquel a quien da.",

@@ -236,7 +236,8 @@ func _sitios() -> void:
 func _cuantos() -> Dictionary:
 	var r: Reparto = juego.reparto
 	return {&"carta": r.cartas, &"vela": r.velas, &"vitalidad": r.pociones, &"flechas": r.flechas, &"veneno": r.venenos,
-		&"cartuchos": r.cartuchos, &"balas": r.balas, &"azada": r.azadas}
+		&"cartuchos": r.cartuchos, &"balas": r.balas, &"azada": r.azadas,
+		&"chocolate": r.premios.size()}             # sin partida, todos los premios son chocolate (ver prueba_premios)
 
 
 func _reparto() -> void:
@@ -335,6 +336,14 @@ func _recoger() -> void:
 			d = h.global_position - p.global_position
 			p.modelo.rotation.y = atan2(d.x, d.z)
 			await get_tree().physics_frame
+			for k in 3:                                 # la mira puede haber caído en una cama, que va antes: se mira a otro lado
+				if p.apuntado == h:
+					break
+				p.modelo.rotation.y += PI / 2.0
+				juego.camara.detras(p.modelo.rotation.y)
+				await seg(0.2)
+			var apunta := str(p.apuntado)
+			var esta := p.global_position
 			tecla(KEY_E, true)
 			await seg(0.1)
 			tecla(KEY_E, false)
@@ -342,5 +351,6 @@ func _recoger() -> void:
 			if not is_instance_valid(h) or h.is_queued_for_deletion():
 				cogidos += 1
 			else:
-				print("  se queda sin coger %s en %s desde %s" % [par[1], h.global_position, pie])
+				print("  se queda sin coger %s en %s desde %s: estaba en %s y apuntaba a %s (tapado=%s)" % [par[1], h.global_position, pie, esta, apunta,
+					Interactuable._tapado(p, h, esta + Vector3.UP * 1.1)])
 		comprobar("%s recoge %s" % par, cogidos == intentos and cogidos > 0 and _de(par[1]).size() == antes - cogidos, [cogidos, intentos])

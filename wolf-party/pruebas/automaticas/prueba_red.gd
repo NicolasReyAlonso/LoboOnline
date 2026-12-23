@@ -51,7 +51,8 @@ extends Node
 ## enseñan) y VUELVE (quién reaparece y dónde).
 ## Objetivos (la estrella y los adornos): guiones "estrella" (a los 1,5 s se pone sobre la estrella y la coge a los 2) y
 ## "adorno" (desde --wp-adorno-desde, 1,5 por defecto: va al adorno más cercano, lo coge medio segundo después, al segundo y
-## medio va al árbol y a los 2 lo cuelga). --wp-adornos=N cambia la meta del árbol. Se escribe OBJETIVOS en cada registro.
+## medio va al árbol y a los 2 lo cuelga). "premio_estrella", "premio_racimo" y "premio_chocolate" (la mansión): a los 1,5 s va a
+## ese premio de los escondites (con el chocolate, antes se hace daño) y desde los 2 pulsa hasta cogerlo. --wp-adornos=N cambia la meta del árbol. Se escribe OBJETIVOS en cada registro.
 
 const REGISTRO_S := 0.5
 const TIRON_MS := 120                ## un fotograma más largo que esto se escribe (TIRON <yo> t=<s> <ms>)
@@ -178,9 +179,10 @@ func _physics_process(delta: float) -> void:
 				p.estado_anim + (" DERRIBADO" if p.esta_derribado() else ""), roundi(p.vida), p.modelo.rotation.y, _extra(p)])
 		var o := Objetivos.de(self)
 		if o:
-			print("OBJETIVOS %d t=%.1f estrella=%s portador=%s adornos=%d con_adorno=%s" % [Red.mi_id(), _t,
+			print("OBJETIVOS %d t=%.1f estrella=%s portador=%s con_estrella=%s adornos=%d con_adorno=%s" % [Red.mi_id(), _t,
 				("(%.2f,%.2f,%.2f)" % [o.estrella.global_position.x, o.estrella.global_position.y, o.estrella.global_position.z])
-					if o.estrella.disponible else "no", o.portador.name if o.portador else "nadie", o.adornos,
+					if o.estrella.disponible else "no", o.portador.name if o.portador else "nadie",
+				o.con_estrella.keys().map(func(p: Node) -> String: return String(p.name)), o.adornos,
 				o.con_adorno.keys().map(func(p: Node) -> String: return String(p.name))])
 		for n in get_tree().get_nodes_in_group(&"reponibles"):
 			if n is Barricada and n.esta_rota():
@@ -407,6 +409,21 @@ func _seguir_guion() -> void:
 			if _entre(1.95, 2.0):
 				print("RED %d apunta a %s" % [Red.mi_id(), _yo.apuntado.get_path() if _yo.apuntado else NodePath("nada")])
 			_pulsar(&"interactuar", _entre(2.0, 2.1))
+		"premio_estrella", "premio_racimo", "premio_chocolate":
+			var que := StringName(_guion.trim_prefix("premio_"))
+			if _entre(1.0, 1.05) and que == &"chocolate" and _yo.vida > 60.0:
+				_yo.golpear(_yo, 50.0, Vector3.ZERO)
+			if _entre(1.5, 1.55) and _cosa == null:
+				for h: Hallazgo in get_tree().get_nodes_in_group(&"hallazgos"):
+					if h.tipo == que:
+						_cosa = h
+				if _cosa:
+					print("RED %d va a %s, %s (vida %d)" % [Red.mi_id(), _cosa.name, _cosa.global_position, roundi(_yo.vida)])
+					_al_lado_de(_cosa)
+			if is_instance_valid(_cosa) and _entre(1.55, 2.0):
+				_apuntar_a(_cosa.global_position)
+			# varias veces: el servidor tarda un poco en ver que ha llegado, y mientras tanto le pilla lejos
+			_pulsar(&"interactuar", is_instance_valid(_cosa) and _t >= 2.0 and _t < 6.0 and fmod(_t, 0.6) < 0.1)
 		"adorno":
 			var o := Objetivos.de(self)
 			var desde := float(Red.opciones.get("wp-adorno-desde", "1.5"))
@@ -665,6 +682,9 @@ func _al_lado_de(cosa: Node3D) -> void:
 			continue
 		q.transform = Transform3D(Basis.IDENTITY, rayo.position + Vector3.UP * 0.95)
 		if not espacio.intersect_shape(q, 1).is_empty():
+			continue
+		var pecho: Vector3 = rayo.position + Vector3.UP * 1.1        # que no quede al otro lado de una pared
+		if cosa is Hallazgo and not espacio.intersect_ray(PhysicsRayQueryParameters3D.create(pecho, cosa.punto_de_uso(), 1, [_yo.get_rid()])).is_empty():
 			continue
 		_yo.global_position = rayo.position + Vector3.UP * 0.05
 		_yo.velocity = Vector3.ZERO
