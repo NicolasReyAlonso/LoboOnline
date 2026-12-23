@@ -97,6 +97,7 @@ func _colgar_campana() -> void:
 	campana.name = "Campana"
 	campana.position = (get_node(^"Marcas/Campana") as Node3D).position + Vector3.DOWN * (CAMPANA_BAJO_MARCA + DEBAJO)
 	add_child(campana)
+	campana.collision_layer = 0           # no estorba: a su plataforma se llega saltando desde el péndulo, y los lobos se darían con ella (los golpes le llegan igual)
 	campana.cuerpo = Node3D.new()
 	campana.cuerpo.name = "Pivote"
 	campana.cuerpo.position.y = CAMPANA_ALTO + DEBAJO

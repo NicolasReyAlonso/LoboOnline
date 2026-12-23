@@ -169,6 +169,8 @@ func _objetivos() -> void:
 	await seg(0.5)
 	var bajo: float = campana.global_position.y - elfo.global_position.y
 	comprobar("con sitio debajo para darle", elfo.is_on_floor() and bajo > 1.0 and bajo < 1.5, bajo)
+	comprobar("la azada la alcanza y no estorba al cuerpo", campana.collision_layer == 0
+		and elfo.golpeables_cerca(elfo.global_position, 2.5).any(func(par: Array) -> bool: return par[0] == campana))
 	campana.recibir_golpe(10.0, Vector3.ZERO, elfo)
 	await seg(0.3)
 	comprobar("y suena y se balancea", campana.toques == 1 and absf(campana.cuerpo.rotation.x) > 0.02, campana.cuerpo.rotation.x)
