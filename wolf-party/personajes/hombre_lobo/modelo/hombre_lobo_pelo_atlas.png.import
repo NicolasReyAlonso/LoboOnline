@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv5y8psi5igx0"
-path="res://.godot/imported/hombre_lobo_pelo_rampa.png-2e2c6f38ac9bd01a453f398473a7aaec.ctex"
+uid="uid://duwh3o56gxtya"
+path="res://.godot/imported/hombre_lobo_pelo_atlas.png-cc0ae0c4c65e605b8ef0e862dbc28079.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "08037920609be582a495fa9c469ba138"
+"md5": "69f740e6a4fe7d9ff64427aefe49a7ae"
 }
 
 [deps]
 
-source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_pelo_rampa.png"
-dest_files=["res://.godot/imported/hombre_lobo_pelo_rampa.png-2e2c6f38ac9bd01a453f398473a7aaec.ctex"]
+source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_pelo_atlas.png"
+dest_files=["res://.godot/imported/hombre_lobo_pelo_atlas.png-cc0ae0c4c65e605b8ef0e862dbc28079.ctex"]
 
 [params]
 
