@@ -75,7 +75,7 @@ ellas el juego va igual, en silencio). Al arrancar sale un error de autoload por
 El selector lo encuentra solo; no hay que tocar la escena ni el menú.
 
 El **hombre lobo** (`personajes/hombre_lobo`, el primero del selector) hereda de `Lobo`: mismos golpes y animaciones, con seis
-prendas propias (`HombreLobo.PRENDAS`) y la cola movida por un `SpringBoneSimulator3D`. El modelo sale de `lobo-characters/hombre_lobo` (`pipeline/al_juego.sh` lo trae y
+prendas propias (`HombreLobo.PRENDAS`: vaquero roto, bermudas, leñador, bóxer, ovejitas y pijama) y la cola movida por un `SpringBoneSimulator3D`. El modelo sale de `lobo-characters/hombre_lobo` (`pipeline/al_juego.sh` lo trae y
 pasa `prueba_hombre_lobo`). En las partidas en red el rol de lobo sigue siendo `personajes/lobo`.
 
 ## Skins

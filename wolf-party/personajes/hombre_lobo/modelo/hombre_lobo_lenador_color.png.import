@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfioobfj12d5v"
-path="res://.godot/imported/hombre_lobo_ajustado_normal.png-1d93c5cac14c2b85753b16b31d09564e.ctex"
+uid="uid://otiuh1o401k6"
+path="res://.godot/imported/hombre_lobo_lenador_color.png-2fc53cc43fdffc3127d13278ec160396.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f674d215787c6eb5643017b8d13697e6"
+"md5": "d2b2d58bcb07097f3fe668b537059601"
 }
 
 [deps]
 
-source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_ajustado_normal.png"
-dest_files=["res://.godot/imported/hombre_lobo_ajustado_normal.png-1d93c5cac14c2b85753b16b31d09564e.ctex"]
+source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_lenador_color.png"
+dest_files=["res://.godot/imported/hombre_lobo_lenador_color.png-2fc53cc43fdffc3127d13278ec160396.ctex"]
 
 [params]
 

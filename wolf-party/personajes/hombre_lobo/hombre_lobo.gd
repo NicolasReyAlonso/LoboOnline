@@ -4,7 +4,7 @@ extends Lobo
 ## y mismas animaciones, horneadas para su cuerpo); lo suyo es la cola, con inercia, y sus seis prendas.
 
 ## Sus prendas (lobo-characters/hombre_lobo/pipeline/prendas.py): id de la skin -> malla. Los nombres del menú, en ficha.tres.
-const PRENDAS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"ajustado": "Lobo_Ajustado", &"boxer": "Lobo_Boxer",
+const PRENDAS := {&"vaquero": "Lobo_Vaquero", &"bermudas": "Lobo_Bermudas", &"lenador": "Lobo_Lenador", &"boxer": "Lobo_Boxer",
 	&"largo": "Lobo_Largo", &"termico": "Lobo_Termico"}
 
 static var _tapada: ShaderMaterial
@@ -15,7 +15,7 @@ var fisica_cola: SpringBoneSimulator3D
 ## Enseña la prenda elegida y oculta la piel y el pelo que tapa: vienen en superficies aparte, M_Cuerpo_Cubierto_<prenda>...
 ## y M_Pelo_Cubierto_<prenda>.
 func _poner_skin(s: StringName) -> void:
-	var cual := s if PRENDAS.has(s) else &"calzon"
+	var cual := s if PRENDAS.has(s) else &"vaquero"
 	for k: StringName in PRENDAS:
 		var m := modelo.find_child(PRENDAS[k], true, false) as MeshInstance3D
 		if m:

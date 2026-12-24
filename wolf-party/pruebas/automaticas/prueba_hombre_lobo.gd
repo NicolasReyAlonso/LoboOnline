@@ -30,7 +30,7 @@ func _ready() -> void:
 		comprobar("animación " + n, p.anim_player.has_animation(n))
 	var sk := p.modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	comprobar("cinco huesos de cola", range(1, 6).all(func(i: int) -> bool: return sk.find_bone("Tail%d" % i) >= 0))
-	for n in ["Lobo_Cuerpo", "Lobo_Calzon", "Lobo_Pelo", "Lobo_ColaPelo", "Lobo_Garras", "Lobo_Dientes", "Lobo_Iris"]:
+	for n in ["Lobo_Cuerpo", "Lobo_Vaquero", "Lobo_Pelo", "Lobo_ColaPelo", "Lobo_Garras", "Lobo_Dientes", "Lobo_Iris"]:
 		comprobar("malla " + n, p.find_child(n, true, false) is MeshInstance3D)
 	await foto("quieto_frente")
 	# las prendas: una a la vista cada vez, y la piel que tapa, oculta

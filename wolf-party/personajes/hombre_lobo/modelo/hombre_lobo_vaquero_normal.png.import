@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://61id5eg3u5m5"
-path="res://.godot/imported/hombre_lobo_calzon_normal.png-5f86b3223566d9fa3cf7b91fb68bf58b.ctex"
+uid="uid://b1mjtor2cnoem"
+path="res://.godot/imported/hombre_lobo_vaquero_normal.png-73a286cc9fa616d13808bc80497cbeb1.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "6ab4c09ca692114116134a16967224e1"
+"md5": "d349bfad3e0ecca8955cef2d34647959"
 }
 
 [deps]
 
-source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_calzon_normal.png"
-dest_files=["res://.godot/imported/hombre_lobo_calzon_normal.png-5f86b3223566d9fa3cf7b91fb68bf58b.ctex"]
+source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_vaquero_normal.png"
+dest_files=["res://.godot/imported/hombre_lobo_vaquero_normal.png-73a286cc9fa616d13808bc80497cbeb1.ctex"]
 
 [params]
 

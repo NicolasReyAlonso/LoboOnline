@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d10glewksfosc"
-path="res://.godot/imported/hombre_lobo_slip_normal.png-4d01e1f7289de1862bbd804234e6f736.ctex"
+uid="uid://dbxcx0dwpn4xv"
+path="res://.godot/imported/hombre_lobo_bermudas_color.png-3b377ab618c7c6a5c43c909996a71635.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "aca2995a3159b9d13b15f56b277e730c"
+"md5": "21326e739e4b2688042204bb0b54e981"
 }
 
 [deps]
 
-source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_slip_normal.png"
-dest_files=["res://.godot/imported/hombre_lobo_slip_normal.png-4d01e1f7289de1862bbd804234e6f736.ctex"]
+source_file="res://personajes/hombre_lobo/modelo/hombre_lobo_bermudas_color.png"
+dest_files=["res://.godot/imported/hombre_lobo_bermudas_color.png-3b377ab618c7c6a5c43c909996a71635.ctex"]
 
 [params]
 
