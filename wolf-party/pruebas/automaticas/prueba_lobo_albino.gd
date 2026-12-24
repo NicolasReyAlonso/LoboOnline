@@ -38,8 +38,8 @@ func _ready() -> void:
 		comprobar("%s: el albino con su textura y colores" % id, _es_albino(albino, id), _overrides(albino))
 		comprobar("%s: las mismas superficies ocultas" % id, _ocultas(normal) == _ocultas(albino), [_ocultas(normal), _ocultas(albino)])
 		await foto("prenda_%s" % id)
-	normal.skin = &"calzon"
-	albino.skin = &"calzon"
+	normal.skin = &"noel"
+	albino.skin = &"noel"
 	(albino as Lobo).pelaje = &"normal"
 	await seg(0.2)
 	comprobar("pelaje normal en el albino: como el Lobo", _sin_override(albino))

@@ -4,25 +4,23 @@ extends SkeletonModifier3D
 ## con cada paso baja, rebota y, al parar, se queda temblando dos o tres veces. Traslada la carne (y la gira un poco). La
 ## prenda que lleva encima se mueve con ella: comparte los mismos huesos.
 ## Además tira de cada una su muslo (arrastre), así que al andar se mueven por turnos y al correr casi a la vez.
-## Recorrido vertical del hueso al andar / trotar / correr con las prendas que dejan las nalgas al aire (soltura 1,7: suspensorio,
-## tanga e hilo): 8 / 10 / 12 cm; la piel sigue hasta un 80 %. Más blanda que esto (3,5 Hz con 0,16) entra en resonancia con la
-## carrera (3,3 pasos por segundo), se queda pegada a los topes y se ve a golpes.
-## Va como hijo del Skeleton3D, igual que FisicaPaquete.
+## (v43) Es un chiste, no un reclamo: siempre bajo un pantalón, igual con todas las prendas y con poco recorrido (antes, el
+## doble o más). Más blanda que esto (3,5 Hz con 0,16) entra en resonancia con la carrera (3,3 pasos por segundo), se queda
+## pegada a los topes y se ve a golpes. Va como hijo del Skeleton3D.
 
 const HUESOS: Array[StringName] = [&"LeftGlute", &"RightGlute"]
 const PASO := 1.0 / 120.0
 const MEDIA := 0.8           ## s que tarda en darse por quieta una pata que no se mueve
 const ACEL_MAX := 45.0      ## m/s²: lo que pase de aquí (el despegue de un salto) lo acompaña la carne; si no, va de tope a tope en un fotograma
 
-@export_range(0.0, 2.0) var intensidad := 1.35      ## cuánto del movimiento del muelle llega a la carne (0 = quieta)
-@export_range(0.0, 2.5) var soltura := 1.0          ## multiplica la intensidad y los topes: la prenda (LoboSkins.SOLTURA)
+@export_range(0.0, 2.0) var intensidad := 0.9      ## cuánto del movimiento del muelle llega a la carne (0 = quieta)
 @export var frecuencia := 4.0                       ## Hz
 @export_range(0.0, 1.0) var amortiguacion := 0.21
 @export_range(0.0, 1.0) var arrastre := 0.22         ## cuánto tira de cada nalga su muslo: al andar se mueven por turnos, no las dos a la vez
 @export_group("Recorrido máximo (m)")
-@export var vertical := 0.036
-@export var lateral := 0.023
-@export var fondo := 0.027
+@export var vertical := 0.022
+@export var lateral := 0.012
+@export var fondo := 0.015
 
 var desplazamiento: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      ## en los ejes de la cadera (m), para medir
 
@@ -95,8 +93,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			_p[i] += _v[i] * s
 		_obj[i] = objetivo
 		_vobj[i] = vobj
-		var off: Vector3 = (base.inverse() * (_p[i] - objetivo) / esc * intensidad + q.inverse() * (tira - punta)) * soltura
-		off = Vector3(_suave(off.x, lateral * soltura), _suave(off.y, vertical * soltura), _suave(off.z, fondo * soltura))
+		var off: Vector3 = (base.inverse() * (_p[i] - objetivo) / esc * intensidad + q.inverse() * (tira - punta))
+		off = Vector3(_suave(off.x, lateral), _suave(off.y, vertical), _suave(off.z, fondo))
 		desplazamiento[i] = off
 		var off_sk := q * off
 		var giro := Quaternion((punta - anim.origin).normalized(), (punta + off_sk * 0.5 - anim.origin).normalized())

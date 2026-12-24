@@ -2,7 +2,7 @@ class_name LoboPelaje
 ## Pelajes del Lobo: la misma malla, esqueleto y animaciones (lobo_v41.glb) con otros colores. "normal" es el modelo tal
 ## cual; "albino" (repo Lobo: export/lobo_v41_albino, pipeline/textura_paleta.py) cambia la textura de color del cuerpo
 ## (pelo blanco crema, piel rosada) y el color plano de los mechones, el iris y la pupila (rojos), las pezuñas y las
-## garras. Las normales, el calzoncillo, las astas y los dientes son los de siempre.
+## garras. Las normales, la ropa, las astas y los dientes son los de siempre.
 ##
 ## El Lobo albino es su propio personaje (personajes/lobo_albino: la escena del Lobo con Lobo.pelaje = albino y las mismas
 ## nueve prendas). Lo aplica LoboSkins.poner, que es quien decide también qué superficies del cuerpo se ocultan.

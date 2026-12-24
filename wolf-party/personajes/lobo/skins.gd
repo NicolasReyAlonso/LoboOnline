@@ -1,14 +1,12 @@
 class_name LoboSkins
-## Skins del Lobo (lobo_v40): nueve prendas. Muestra la elegida y oculta la piel que tapa: el cuerpo la trae en superficies
+## Skins del Lobo (lobo_v43): nueve prendas, todas pantalones que cubren. Muestra la elegida y oculta la piel que tapa: el cuerpo la trae en superficies
 ## aparte, M_Cuerpo_Cubierto (tapada por todas) y M_Cuerpo_Cubierto_<skin>[_<skin>...].
 ## Con "ninguna" no se oculta nada. El cuerpo que se ve lo pinta con el pelaje (LoboPelaje: el Lobo albino).
 
-const SKINS := {&"calzon": "Lobo_Calzon", &"slip": "Lobo_Slip", &"jockstrap": "Lobo_Jockstrap",
-	&"boxer": "Lobo_Boxer", &"ajustado": "Lobo_Ajustado", &"largo": "Lobo_Largo",
-	&"bikini": "Lobo_Bikini", &"tanga": "Lobo_Tanga", &"hilo": "Lobo_Hilo"}
-const PERNERAS: Array[StringName] = [&"boxer"]          ## las que llevan las patas anchas (FisicaPerneras)
-## Cuánto más se mueven las nalgas (FisicaCarne.soltura) con las prendas que las dejan al aire; las demás, 1.
-const SOLTURA := {&"jockstrap": 1.7, &"tanga": 1.7, &"hilo": 1.7}
+const SKINS := {&"noel": "Lobo_Noel", &"nieve": "Lobo_Nieve", &"galletas": "Lobo_Galletas",
+	&"elfo": "Lobo_Elfo", &"peto": "Lobo_Peto", &"estrellas": "Lobo_Estrellas",
+	&"luces": "Lobo_Luces", &"punto": "Lobo_Punto", &"regalo": "Lobo_Regalo"}
+const PERNERAS: Array[StringName] = [&"nieve"]          ## las que llevan las patas anchas (FisicaPerneras)
 
 static var _oculto: ShaderMaterial
 

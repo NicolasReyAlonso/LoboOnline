@@ -22,21 +22,21 @@ func _ready() -> void:
 	var selector: SelectorPersonaje = juego.selector
 	var lobo: Personaje = juego.personaje
 	comprobar("arranca en el menú con el lobo", juego.en_menu and lobo is Lobo)
-	comprobar("el lobo empieza en calzoncillo", lobo.skin == &"calzon" and prenda(lobo) == "Lobo_Calzon", [lobo.skin, prenda(lobo)])
-	comprobar("sale la fila de skins", selector._fila_skin.visible and selector._nombre_skin.text.begins_with("Calzoncillo"),
+	comprobar("el lobo empieza con el pantalón de Papá Noel", lobo.skin == &"noel" and prenda(lobo) == "Lobo_Noel", [lobo.skin, prenda(lobo)])
+	comprobar("sale la fila de skins", selector._fila_skin.visible and selector._nombre_skin.text.begins_with("Pantalón de Papá Noel"),
 		selector._nombre_skin.text)
-	await foto("menu_calzon")
+	await foto("menu_noel")
 
 	await boton(JOY_BUTTON_DPAD_RIGHT)
-	comprobar("cruceta derecha: slip", lobo.skin == &"slip" and prenda(lobo) == "Lobo_Slip", [lobo.skin, prenda(lobo)])
+	comprobar("cruceta derecha: muñecos de nieve", lobo.skin == &"nieve" and prenda(lobo) == "Lobo_Nieve", [lobo.skin, prenda(lobo)])
 	comprobar("cruceta derecha no cambia de personaje", juego.personaje == lobo)
-	comprobar("el menú pone Slip", selector._nombre_skin.text.begins_with("Slip"), selector._nombre_skin.text)
-	await foto("menu_slip")
+	comprobar("el menú pone Bóxer", selector._nombre_skin.text.begins_with("Bóxer de muñecos"), selector._nombre_skin.text)
+	await foto("menu_nieve")
 	await boton(JOY_BUTTON_DPAD_LEFT)
 	await boton(JOY_BUTTON_DPAD_LEFT)
-	comprobar("cruceta izquierda da la vuelta: hilo", lobo.skin == &"hilo" and prenda(lobo) == "Lobo_Hilo",
+	comprobar("cruceta izquierda da la vuelta: regalo", lobo.skin == &"regalo" and prenda(lobo) == "Lobo_Regalo",
 		[lobo.skin, prenda(lobo)])
-	await foto("menu_hilo")
+	await foto("menu_regalo")
 
 	# las nueve, en orden: se ve solo su prenda, la física de las patas anchas solo va con el bóxer ancho
 	comprobar("el lobo tiene nueve skins", lobo.ficha.skins.size() == 9 and LoboSkins.SKINS.size() == 9, lobo.ficha.skins.keys())
@@ -44,23 +44,23 @@ func _ready() -> void:
 		await boton(JOY_BUTTON_DPAD_RIGHT)
 		comprobar("skin %s" % id, lobo.skin == id and LoboSkins.SKINS.has(id) and visibles(lobo) == [LoboSkins.SKINS[id]]
 			and selector._nombre_skin.text.begins_with(lobo.ficha.skins[id]), [lobo.skin, visibles(lobo), selector._nombre_skin.text])
-		comprobar("  patas anchas %s" % ("sí" if id == &"boxer" else "no"), (lobo as Lobo).fisica_perneras.active == (id == &"boxer"))
+		comprobar("  patas anchas %s" % ("sí" if id == &"nieve" else "no"), (lobo as Lobo).fisica_perneras.active == (id == &"nieve"))
 		await seg(0.5)
 		await foto("skin_%s" % id)
 
 	await boton(JOY_BUTTON_A)
 	await seg(0.5)
-	comprobar("A: juega con el hilo", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"hilo")
+	comprobar("A: juega con el de regalo", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"regalo")
 
 	await boton(JOY_BUTTON_DPAD_RIGHT)   # jugando, la cruceta sigue cambiando la skin del lobo
-	comprobar("jugando, cruceta derecha: calzoncillo", lobo.skin == &"calzon", lobo.skin)
+	comprobar("jugando, cruceta derecha: Papá Noel", lobo.skin == &"noel", lobo.skin)
 	await boton(JOY_BUTTON_START)
 	await seg(0.5)
-	comprobar("el menú recuerda la que se lleva", juego.en_menu and selector._nombre_skin.text.begins_with("Calzoncillo"),
+	comprobar("el menú recuerda la que se lleva", juego.en_menu and selector._nombre_skin.text.begins_with("Pantalón de Papá Noel"),
 		selector._nombre_skin.text)
 
 	await pulsar_tecla(KEY_RIGHT)
-	comprobar("flecha derecha del teclado: slip", lobo.skin == &"slip", lobo.skin)
+	comprobar("flecha derecha del teclado: muñecos de nieve", lobo.skin == &"nieve", lobo.skin)
 	await boton(JOY_BUTTON_DPAD_DOWN)
 	await seg(1.0)
 	var otro: Personaje = juego.personaje
@@ -71,17 +71,17 @@ func _ready() -> void:
 	await foto("menu_sin_skins")
 	await boton(JOY_BUTTON_DPAD_UP)
 	await seg(1.0)
-	comprobar("vuelve el mismo lobo, con el slip", juego.personaje == lobo and lobo.skin == &"slip" and prenda(lobo) == "Lobo_Slip",
+	comprobar("vuelve el mismo lobo, con el bóxer", juego.personaje == lobo and lobo.skin == &"nieve" and prenda(lobo) == "Lobo_Nieve",
 		[lobo.skin, prenda(lobo)])
 
 	var flecha_der: Button = selector._fila_skin.get_child(2)
 	flecha_der.pressed.emit()            # clic en ▶
-	comprobar("clic en ▶: suspensorio", lobo.skin == &"jockstrap", lobo.skin)
+	comprobar("clic en ▶: galletas", lobo.skin == &"galletas", lobo.skin)
 	comprobar("la flecha no se queda el foco", flecha_der.focus_mode == Control.FOCUS_NONE)
 	await boton(JOY_BUTTON_B)
 	await seg(0.5)
-	comprobar("B: vuelve a jugar con el suspensorio", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"jockstrap")
-	await foto("jugando_suspensorio")
+	comprobar("B: vuelve a jugar con las bermudas", not juego.en_menu and juego.personaje == lobo and lobo.skin == &"galletas")
+	await foto("jugando_galletas")
 
 	print("FALLOS %d" % fallos)
 	get_tree().quit(1 if fallos else 0)

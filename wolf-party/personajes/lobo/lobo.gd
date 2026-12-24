@@ -70,7 +70,6 @@ const ACCION_FUNDIDO_SALIDA := 0.3
 @export var respiracion_amplitud := 0.35 ## fracción de "coger aire" del rugido
 
 var arbol: AnimationTree
-var fisica_paquete: FisicaPaquete
 var fisica_carne: FisicaCarne
 var fisica_perneras: FisicaPerneras
 var reproduccion: AnimationNodeStateMachinePlayback
@@ -101,18 +100,15 @@ func _preparar_modelo() -> void:
 	rugido.connect(func(_p: Vector3) -> void: sacudida.emit(0.06, 1.0))
 
 
-## Skins: las de la ficha (las de LoboSkins); sin ficha (o &""), el calzoncillo. Con el pelaje del Lobo (LoboPelaje).
+## Skins: las de la ficha (las de LoboSkins); sin ficha (o &""), el pantalón de Papá Noel. Con el pelaje del Lobo (LoboPelaje).
 func _poner_skin(s: StringName) -> void:
-	var cual := s if LoboSkins.SKINS.has(s) else &"calzon"
+	var cual := s if LoboSkins.SKINS.has(s) else &"noel"
 	LoboSkins.poner(modelo, cual, pelaje)
 	_ajustar_fisica(cual)
 
 
-## La física de las patas anchas solo trabaja con las prendas que las tienen, y las nalgas van más sueltas con las que las
-## dejan al aire.
+## La física de las patas anchas solo trabaja con las prendas que las tienen. La de las nalgas es la misma con todas.
 func _ajustar_fisica(cual: StringName) -> void:
-	if fisica_carne:
-		fisica_carne.soltura = LoboSkins.SOLTURA.get(cual, 1.0)
 	if fisica_perneras:
 		fisica_perneras.active = LoboSkins.PERNERAS.has(cual)
 		fisica_perneras.reiniciar()
@@ -120,13 +116,10 @@ func _ajustar_fisica(cual: StringName) -> void:
 
 # --- preparación -------------------------------------------------------------------------------------------------
 
-## Física del paquete, de las nalgas y de las patas anchas del bóxer (fisica_*.gd): modificadores del esqueleto que van
+## Física de las nalgas y de las patas anchas del bóxer (fisica_*.gd): modificadores del esqueleto que van
 ## encima de las animaciones.
 func _montar_fisica() -> void:
 	var esqueleto := modelo.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	fisica_paquete = FisicaPaquete.new()
-	fisica_paquete.name = "FisicaPaquete"
-	esqueleto.add_child(fisica_paquete)
 	fisica_carne = FisicaCarne.new()
 	fisica_carne.name = "FisicaCarne"
 	esqueleto.add_child(fisica_carne)

@@ -403,19 +403,20 @@ El lobo es el que más pega. Valores en el grupo «Golpes» / «Armas» / «Poci
 (`comun/diana_que_pega.gd`) que se enciende 0,55 s antes de pegar 20 de daño a quien tenga al lado, cada 2 s.
 
 ## El lobo
-Nueve skins, para que en una partida de 20 cada lobo lleve la suya: calzoncillo, slip, suspensorio, bóxer ancho, ajustado
-y largo, bikini, tanga e hilo, cada una de un color y con estampa navideña (en el selector, o jugando con la rueda o la
-cruceta; ver [Skins](#skins)).
+Nueve skins, para que en una partida de 20 cada lobo lleve la suya: pantalón de Papá Noel, bóxer de muñecos de nieve, bermudas
+de galletas, calzón de elfo, peto de acebo, pijama de estrellas, pantalón de luces, calzas de punto y pantalón de regalo. Cada una
+con su color y su silueta, para distinguirlas de lejos, y todas tapan (en el selector, o jugando con la rueda o la cruceta; ver
+[Skins](#skins)).
 - Anda a 1,55 m/s, trota a 3,6 y corre a 6 (la velocidad sale de la zancada de cada animación: `ZANCADA`). Al saltar frena
   hasta `velocidad_salto` (4,2 m/s): sin ese tope cruzaba el canal del pueblo, que solo debe cruzar el elfo.
-- Física propia, encima de las animaciones: paquete (`fisica_paquete.gd`), nalgas (`fisica_carne.gd`; para más o menos,
-  `intensidad`; con suspensorio, tanga e hilo se mueven más: `LoboSkins.SOLTURA`) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
+- Física propia, encima de las animaciones: nalgas (`fisica_carne.gd`; para más o menos,
+  `intensidad`; igual con todas las prendas) y patas del bóxer ancho (`fisica_perneras.gd`, solo activa con las skins de `LoboSkins.PERNERAS`).
 - **Estela de las garras** (`estela_garras.gd`): al dar el zarpazo, una cinta detrás de cada garra, clara con el borde rojo, mientras
   la mano barre (0,35 a 0,54 s). Se hace en el momento con las puntas de las garras, así que sigue a la animación que haya. Ancho,
   colores y duración, en sus constantes; es igual en el albino, para que los lobos no lo distingan. Lo prueba `prueba_zarpazo`.
 - **Bordillos**: se agarra, se cuelga, se sube y se encarama (ver «Bordillos»); en el canto ni zarpazos ni rugidos. Sus medidas,
   en `BORDILLOS` de `lobo.gd` (de `informe.json`); las animaciones las hace `pipeline/bordillos.py` en `lobo-characters`.
-- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v42`, aunque aquí el archivo se siga llamando `lobo_v41.glb`; `skins.gd` y `fisica_*.gd` son copias de
+- Modelo, skins y física vienen de `lobo-characters` (`export/lobo_v43`, aunque aquí el archivo se siga llamando `lobo_v41.glb`; `skins.gd` y `fisica_*.gd` son copias de
   `godot/prueba_rig`).
 
 ## El cazador
