@@ -289,15 +289,15 @@ func _pasear() -> void:
 	if not _ruta.is_empty():
 		return
 	var destino := p.global_position + Vector3(_azar.randf_range(-15, 15), 0, _azar.randf_range(-15, 15))
-	var puertas := get_tree().get_nodes_in_group(&"puertas")
+	var puertas := get_tree().get_nodes_in_group(&"puertas").filter(func(n: Node) -> bool: return _casa_de(n) != null)
 	var otro := _alguien_vivo(true)
 	var dado := _azar.randf()
 	if otro and dado < 0.35:                 # con otro (los del pueblo, mejor acompañados)
 		destino = otro.global_position
+	elif puertas.is_empty() and dado < 0.8:  # sin casas (la mansión): a una sala cualquiera
+		destino = _una_sala(destino)
 	elif not puertas.is_empty() and dado < 0.8:   # delante de una puerta: en una calle
 		destino = _delante_de(puertas[_azar.randi() % puertas.size()] as Puerta, 2.5)
-	elif puertas.is_empty() and dado < 0.8:  # sin puertas (la mansión): a una sala cualquiera
-		destino = _una_sala(destino)
 	_ir_a(destino)
 
 
@@ -551,6 +551,8 @@ func _abrir_puertas(adelante: Vector3) -> void:
 		if pu == null or pu.abierta:
 			continue
 		var a := _centro(pu) - p.global_position
+		if absf(a.y) > 1.5:                      # la de otro piso (la mansión)
+			continue
 		a.y = 0.0
 		if a.length() < 1.9 and a.normalized().dot(adelante) > 0.2 and pu.usable(p):
 			_contar("abre una puerta")

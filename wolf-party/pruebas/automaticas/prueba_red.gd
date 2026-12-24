@@ -36,6 +36,7 @@ extends Node
 ## la torre del reloj y a los 4 da a la campana con la azada). Con --wp-votar=S el servidor abre una votación a los S s
 ## (sin campana); con --wp-voto=primero|nadie, en cuanto se abre una, cada uno dice algo en el chat y vota al primero de
 ## los otros vivos (por id) o a nadie. Lo de las votaciones se escribe (VOTACION, CHAT, VOTOS) y quién gana (FIN).
+## En la mansión, además, la hora de las plataformas, con la del ordenador, y las puertas abiertas (MOVILES ..., PUERTAS ...).
 ## También se escribe cuándo compila pipelines la GPU (COMPILA: los de "dibujando" y "superficies" son los que dan tirones).
 ## Guion "combo" (Baltasar: a los 2 s se pone delante del primero de los otros y le da un combo de tres; a los 7, otro).
 ## Con --wp-entrada=K (en el anfitrión; 0 a 3) todos empiezan por esa entrada del pueblo, y no por una al azar. Con
@@ -173,6 +174,7 @@ func _physics_process(delta: float) -> void:
 		if ciclo:
 			print("RELOJ %d t=%.1f dia=%d hora=%.2f%s%s" % [Red.mi_id(), _t, ciclo.dia, ciclo.hora,
 				" NOCHE" if ReglasPartida.noche else "", " PARADO" if ciclo.parado else ""])
+		_de_la_mansion()
 		for p in partida.personajes():
 			print("RED %d t=%.1f %s %s pos=(%.2f,%.2f,%.2f) estado=%s vida=%d giro=%.2f %s" % [Red.mi_id(), _t, p.name,
 				"copia" if p.es_copia() else "mio", p.global_position.x, p.global_position.y, p.global_position.z,
@@ -709,3 +711,13 @@ func _mas_cerca() -> Personaje:
 		if p != _yo and (mejor == null or p.global_position.distance_to(_yo.global_position) < mejor.global_position.distance_to(_yo.global_position)):
 			mejor = p
 	return mejor
+
+
+# la hora de las plataformas que se mueven, junto a la del ordenador (con varios equipos en uno se ve lo que se separan), y qué puertas hay abiertas
+func _de_la_mansion() -> void:
+	var mapa := get_parent().get_parent()
+	if not mapa.has_node(^"Moviles"):
+		return
+	print("MOVILES %d ahora=%.3f hora=%.3f" % [Red.mi_id(), Time.get_unix_time_from_system(), mapa.get_node(^"Moviles").t])
+	print("PUERTAS %d t=%.1f %s" % [Red.mi_id(), _t, " ".join(get_tree().get_nodes_in_group(&"puertas").filter(
+		func(n: Puerta) -> bool: return n.abierta).map(func(n: Puerta) -> String: return n.name))])

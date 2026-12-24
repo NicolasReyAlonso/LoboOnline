@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+; La escribe lobo-characters/mapa/mansion/puertas.py: lo que se cambie a mano se pierde al volver a pasarlo.
+[ext_resource type="Script" path="res://objetos/puerta/puerta.gd" id="1"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_puerta.glb" id="2"]
+[ext_resource type="PackedScene" path="res://mapas/mansion/modelos/c_puerta_sotano.glb" id="3"]
+
+[node name="Puertas" type="Node3D"]
+
+[node name="Puerta_01_02" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.74, -5, 0)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("02", "01")
+
+[node name="Puerta_01_P0" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -5, -5.26)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "01")
+
+[node name="Puerta_02_P0" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, -5, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "02")
+
+[node name="Puerta_03_04" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -5, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("04", "03")
+
+[node name="Puerta_03_P0" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, -5, -0.74)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "03")
+
+[node name="Puerta_03_P0_2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.24, -5, 9)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "03")
+
+[node name="Puerta_04_P0" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.76, -5, 9)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "04")
+
+[node name="Puerta_04_P0_2" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9, -5, 0.74)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "04")
+
+[node name="Puerta_05_P0" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, -5, 5.26)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "05")
+
+[node name="Puerta_06_05" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.26, -5, 0)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("05", "06")
+
+[node name="Puerta_06_P0" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, -5, -6.74)
+script = ExtResource("1")
+modelo = ExtResource("3")
+gira = 1.5
+metadata/zonas = PackedStringArray("P0", "06")
+
+[node name="Puerta_07_08" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.74, 0, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("08", "07")
+
+[node name="Puerta_07_A1" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A1", "07")
+
+[node name="Puerta_08_A1" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A1", "08")
+
+[node name="Puerta_09_A1" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, 5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A1", "09")
+
+[node name="Puerta_10_09" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.26, 0, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("09", "10")
+
+[node name="Puerta_10_A1" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A1", "10")
+
+[node name="Puerta_12_A2" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 5, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A2", "12")
+
+[node name="Puerta_13_A2" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 5, 5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A2", "13")
+
+[node name="Puerta_14_13" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.26, 5, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("13", "14")
+
+[node name="Puerta_14_A2" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 5, -6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A2", "14")
+
+[node name="Puerta_15_16" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.74, 10, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("16", "15")
+
+[node name="Puerta_15_A3" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 10, -5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A3", "15")
+
+[node name="Puerta_16_A3" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 10, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A3", "16")
+
+[node name="Puerta_17_A3" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 10, 5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A3", "17")
+
+[node name="Puerta_18_17" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.26, 10, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("17", "18")
+
+[node name="Puerta_18_A3" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 10, -6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A3", "18")
+
+[node name="Puerta_19_A4" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 15, 6.74)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A4", "19")
+
+[node name="Puerta_20_A4" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 15, 5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A4", "20")
+
+[node name="Puerta_21_12" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.74, 5, 0)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("12", "21")
+
+[node name="Puerta_21_A2" type="Area3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 5, -5.26)
+script = ExtResource("1")
+modelo = ExtResource("2")
+gira = 1.5
+metadata/zonas = PackedStringArray("A2", "21")

@@ -1,7 +1,7 @@
 # Los objetos al azar de la mansión: que cada sitio vale (se ve apoyado en algo, no se mete en nada y se coge desde donde
 # se llega andando), que el reparto pone lo que tiene que poner y que los personajes lo recogen. Y con "buscar", los sitios:
-#   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetos_mansion.tscn -- [buscar | solo=sitios,reparto,recoger]
-# "buscar" los elige otra vez, mirando los choques y los modelos, y escribe mapas/mansion/sitios.tscn. Hay que hacerlo si se
+#   godot --headless --path . --fixed-fps 60 res://pruebas/automaticas/prueba_objetos_mansion.tscn -- [buscar | arreglar | solo=sitios,reparto,recoger]
+# "arreglar" cambia de sitio solo los que ya no valen (y quita el que no tenga otro hueco). "buscar" los elige otra vez, mirando los choques y los modelos, y escribe mapas/mansion/sitios.tscn. Hay que hacerlo si se
 # mueven muebles (lo dice la prueba: algún sitio deja de valer).
 extends "res://pruebas/automaticas/prueba_mansion.gd"
 
@@ -25,6 +25,7 @@ var lugares := {
 	"EsconditeDeInvitados": ["S6", [-18.3, -12.15], [-4.65, 0], 10.0, true], "Mirador": ["V1", [-2, 2], [12, 14.05], 17.05, true]}
 var mallas: Array = []                       # [caja, TriangleMesh, a_local] de todo lo que se ve
 var estorbos: Array[Vector3] = []            # camas y escobas: si no, E no se sabe qué coge
+var pasos: Array[Vector3] = []               # y puertas, en medio del hueco y en el suelo
 
 
 func _ready() -> void:
@@ -42,11 +43,13 @@ func _ready() -> void:
 	juego = (load("res://mapas/mansion/mansion.tscn") as PackedScene).instantiate()
 	add_child(juego)
 	await seg(0.5)
-	if "buscar" in args or "sitios" in solo:
+	if "buscar" in args or "arreglar" in args or "sitios" in solo:
 		await _hacer_malla()
 		_leer_mallas()
 	if "buscar" in args:
 		await _buscar()
+	elif "arreglar" in args:
+		await _arreglar()
 	else:
 		if "sitios" in solo:
 			_sitios()
@@ -68,7 +71,9 @@ func _leer_mallas() -> void:
 		if t:
 			mallas.append([m.global_transform * m.get_aabb(), t, m.global_transform.affine_inverse()])
 	for c: Interactuable in get_tree().get_nodes_in_group(&"usables_de_cerca"):
-		if not c is Hallazgo and not c is Azada:
+		if c is Puerta:
+			pasos.append(c.to_global(Vector3(Puerta.HOJA.x / 2.0, 0.0, 0.0)))
+		elif not c is Hallazgo and not c is Azada:
 			estorbos.append(c.global_position)
 	for e: Node3D in juego.get_node("Escobas").get_children():
 		estorbos.append(e.global_position)
@@ -127,6 +132,9 @@ func _defecto(donde: Vector3, desde: Vector3) -> String:
 		if e.distance_to(donde) < 1.5:
 			return "junto a una cama"
 		camas += int(e.distance_to(donde) < ENTRE_CAMAS)
+	for e in pasos:
+		if e.distance_to(donde) < 1.5:
+			return "junto a una puerta"
 	if camas > 1:                                       # se mire a donde se mire, la mira cae en una
 		return "entre dos camas"
 	var bajo := _rayo(donde + Vector3.UP * 0.3, donde + Vector3.DOWN * 0.15)
@@ -159,6 +167,65 @@ func _desde(lugar: String) -> Vector3:
 	return juego.get_node("Marcas/Premio" + lugar).global_position if lugares[lugar][4] else juego.inicio.global_position
 
 
+# dónde hay algo llano en lo que apoyar un objeto, por todo el lugar
+func _huecos(lugar: String, azar: RandomNumberGenerator) -> Array[Vector3]:
+	var l: Array = lugares[lugar]
+	var suelo: float = l[3]
+	var hay: Array[Vector3] = []
+	for i in int((l[1][1] - l[1][0]) / REJILLA):
+		for j in int((l[2][1] - l[2][0]) / REJILLA):
+			var x: float = l[1][0] + (i + azar.randf_range(0.25, 0.75)) * REJILLA
+			var z: float = l[2][0] + (j + azar.randf_range(0.25, 0.75)) * REJILLA
+			if l[0] == "P0" and absf(x) < 9.2 and absf(z) < 9.2:
+				continue                            # eso es la mazmorra y la cocina
+			var r := _rayo(Vector3(x, suelo + ALTO_MAX + 0.1, z), Vector3(x, suelo - 0.1, z))
+			if not r.is_empty() and (r.normal as Vector3).y > 0.95:
+				hay.append(r.position)
+	return hay
+
+
+# los que ya no valen, a otro sitio de la misma sala y de la misma clase, lo más lejos que se pueda de los demás
+func _arreglar() -> void:
+	var raiz := (load(SITIOS) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 2
+	for lugar: String in lugares:
+		var desde := _desde(lugar)
+		var valen: Array[Vector3] = []
+		var malos := []
+		for s: Marker3D in raiz.get_node(lugar).get_children():
+			if _defecto(s.position, desde) == "":
+				valen.append(s.position)
+			else:
+				malos.append(s)
+		if malos.is_empty():
+			continue
+		var hay := _huecos(lugar, azar)
+		for s: Marker3D in malos:
+			var mesa: bool = s.get_meta(&"clase") == &"mesa"
+			var quedan := hay.filter(func(v: Vector3) -> bool: return (v.y > float(lugares[lugar][3]) + 0.2) == mesa)
+			var lejos := func(v: Vector3) -> float: return valen.reduce(func(m: float, q: Vector3) -> float: return minf(m, q.distance_to(v)), 100.0)
+			quedan.sort_custom(func(a: Vector3, b: Vector3) -> bool: return lejos.call(a) > lejos.call(b))
+			var puesto := Vector3.INF
+			for v: Vector3 in quedan:
+				var donde := v.snappedf(0.01)
+				if lejos.call(donde) < SEPARADOS:
+					break
+				if _defecto(donde, desde) == "":
+					puesto = donde
+					break
+			print("ARREGLO %s/%s %s -> %s" % [lugar, s.name, s.position, puesto if puesto != Vector3.INF else "fuera"])
+			if puesto == Vector3.INF:
+				s.free()
+			else:
+				s.position = puesto
+				valen.append(puesto)
+		await get_tree().process_frame
+	var escena := PackedScene.new()
+	escena.pack(raiz)
+	print("GUARDADO %d" % ResourceSaver.save(escena, SITIOS))
+
+
 func _buscar() -> void:
 	var raiz := Node3D.new()
 	raiz.name = "Sitios"
@@ -168,16 +235,7 @@ func _buscar() -> void:
 		var l: Array = lugares[lugar]
 		var suelo: float = l[3]
 		var desde := _desde(lugar)
-		var hay: Array[Vector3] = []
-		for i in int((l[1][1] - l[1][0]) / REJILLA):
-			for j in int((l[2][1] - l[2][0]) / REJILLA):
-				var x: float = l[1][0] + (i + azar.randf_range(0.25, 0.75)) * REJILLA
-				var z: float = l[2][0] + (j + azar.randf_range(0.25, 0.75)) * REJILLA
-				if l[0] == "P0" and absf(x) < 9.2 and absf(z) < 9.2:
-					continue                            # eso es la mazmorra y la cocina
-				var r := _rayo(Vector3(x, suelo + ALTO_MAX + 0.1, z), Vector3(x, suelo - 0.1, z))
-				if not r.is_empty() and (r.normal as Vector3).y > 0.95:
-					hay.append(r.position)
+		var hay := _huecos(lugar, azar)
 		var en := Node3D.new()
 		en.name = lugar
 		en.set_meta(&"zona", l[0])

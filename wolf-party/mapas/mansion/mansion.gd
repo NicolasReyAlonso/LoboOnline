@@ -12,6 +12,8 @@ const ESCAPARATE := Vector3(0.0, 0.05, 8.2)
 ## Los objetos al azar: cuántos (nodo Reparto) y dónde pueden salir (sitios.tscn). Va aparte para que volver a generar
 ## mansion.tscn no se lo lleve por delante.
 const OBJETOS := preload("res://mapas/mansion/objetos.tscn")
+## Las puertas de las salas (objetos/puerta). Las escaleras no llevan. La escena la escribe lobo-characters/mapa/mansion/puertas.py.
+const PUERTAS := preload("res://mapas/mansion/puertas.tscn")
 
 ## La campana de votar: el borde de abajo, sobre la plataforma de lo alto de la torre del reloj, y lo que mide hasta donde cuelga.
 const CAMPANA := preload("res://mapas/mansion/modelos/c_campana.glb")
@@ -39,6 +41,7 @@ func _ready() -> void:
 	var objetos := OBJETOS.instantiate()
 	add_child(objetos)
 	reparto = objetos.get_node(^"Reparto")
+	_poner_puertas()
 	_colgar_campana()
 	Ambiente.poner(self, ciclo)          # el viento de fuera y la música de día y de noche
 	super()
@@ -92,6 +95,15 @@ func pisos_minimapa() -> Dictionary:
 	return {"area": PLANO_LADO, "centro": Vector2.ZERO, "pisos": pisos}
 
 
+func _poner_puertas() -> void:
+	var puertas := PUERTAS.instantiate()
+	add_child(puertas)
+	for n: Puerta in puertas.get_children():
+		(get_node(^"Arte") as Zonas).apuntar_a_varias(n, n.get_meta(&"zonas"))
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _colgar_campana() -> void:
 	var campana := CampanaTorre.new()
 	campana.name = "Campana"
@@ -128,6 +140,7 @@ func _reiniciar() -> void:
 	super()
 	if partida_red:
 		return
+	get_tree().call_group(&"puertas", &"reponer")
 	personaje.modelo.rotation.y = PI
 	camara.detras(PI)
 	reparto.repartir()

@@ -49,6 +49,7 @@ func _ready() -> void:
 	juego = (load("res://mapas/mansion/mansion.tscn") as PackedScene).instantiate()
 	add_child(juego)
 	await seg(0.5)
+	_abrir_puertas()
 	if "fotos" in solo:
 		DirAccess.make_dir_recursive_absolute(out)
 		await _fotos()
@@ -77,6 +78,7 @@ func _ready() -> void:
 			break
 		juego.abrir_menu()
 		juego.jugar(f)
+		_abrir_puertas()
 		p = juego.personaje
 		mando = MandoVirtual.new()
 		p.mando = mando
@@ -90,6 +92,7 @@ func _ready() -> void:
 		if "moviles" in solo:
 			await _llevado_por_todas(quien)
 			if parte == 0:
+				await _hora_de_golpe(quien)
 				await _no_aplastan(quien)
 			await _saltar_moviles(quien, rutas.saltos, filtro)
 		if "agarres" in solo:
@@ -111,8 +114,14 @@ func _v(a: Array) -> Vector3:
 
 # --- andando -----------------------------------------------------------------------------------------------------------
 
+# aquí se mira la casa, con todas las puertas abiertas; abrirlas y pasar por ellas lo mira prueba_puertas_mansion
+func _abrir_puertas() -> void:
+	get_tree().call_group(&"puertas", &"abrir")
+
+
 # la malla de navegación de quien menos cabe (el lobo) y que no sube ni un escalón: por donde pase, pasan todos
 func _hacer_malla() -> void:
+	_abrir_puertas()
 	var malla := NavigationMesh.new()
 	malla.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	malla.cell_size = 0.125
@@ -442,6 +451,39 @@ func _encima_de(n: AnimatableBody3D) -> Vector3:
 	return n.global_position + Vector3.UP * float(n.get(&"cara"))
 
 
+# subido a una, llega del servidor una hora muy distinta (un parón de la red): ni sale lanzado ni se queda en el aire, y al bajarse se pone en hora
+func _hora_de_golpe(quien: String) -> void:
+	var reloj: Node = juego.get_node("Moviles")
+	var mal := PackedStringArray()
+	for nombre: String in ["Oeste2", "PuenteO1", "Noria1"]:
+		var n := _pieza(nombre)
+		for falta: float in [2.0, -1.2]:
+			mando.soltar_todo()
+			reloj.set(&"t", -float(n.get(&"fase")) * float(n.get(&"periodo")))
+			await seg(0.05)
+			p.recolocar(Transform3D(Basis.IDENTITY, _encima_de(n) + Vector3.UP * 0.03))
+			await seg(0.4)
+			var suya := float(reloj.get(&"t")) + falta
+			var veloz := 0.0
+			var lejos := 0.0
+			for i in 120:
+				if i % 60 == 0:
+					reloj.call(&"_hora_red", suya)
+				var antes := p.global_position
+				await get_tree().physics_frame
+				suya += 1.0 / 60.0
+				veloz = maxf(veloz, p.global_position.distance_to(antes) * 60.0)
+				lejos = maxf(lejos, p.global_position.distance_to(_encima_de(n)))
+			if veloz > 6.0 or lejos > 0.6:
+				mal.append("%s (%.1f s): a %.1f m/s, queda a %.2f m" % [nombre, falta, veloz, lejos])
+			p.recolocar(juego.inicio.global_transform)
+			await seg(0.1)
+			reloj.call(&"_hora_red", suya + 0.1)
+			if absf(float(reloj.get(&"t")) - suya) > 0.15:
+				mal.append("%s (%.1f s): al bajarse no se pone en hora" % [nombre, falta])
+	comprobar("%s, encima de una, no sale lanzado si la hora cambia de golpe" % quien, mal.is_empty(), mal)
+
+
 # quieto encima de cada una durante una vuelta entera: lo tiene que llevar (de las que se esconden, tiene que caerse)
 func _llevado_por_todas(quien: String) -> void:
 	var mal := PackedStringArray()
@@ -520,6 +562,10 @@ func _no_aplastan(quien: String) -> void:
 		p.vida = p.vida_maxima
 		p.recolocar(Transform3D(Basis.IDENTITY, sitio + Vector3.UP * 0.05))
 		await seg(12.0)
+		for i in 360:                                    # si justo le está pasando un asiento por encima, a que acabe: apresado es que no acabe
+			if Bordillos.cabe(p, p.global_position) and p.is_on_floor():
+				break
+			await get_tree().physics_frame
 		var piso := floorf(sitio.y / 5.0) * 5.0
 		if p.vida < p.vida_maxima or p.global_position.y < piso - 0.1 or not p.is_on_floor() or not Bordillos.cabe(p, p.global_position):
 			mal.append("de %s a %s, vida %d" % [sitio, p.global_position, p.vida])

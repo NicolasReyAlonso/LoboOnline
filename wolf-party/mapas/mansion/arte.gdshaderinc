@@ -15,10 +15,10 @@ void vertex() {
 
 void fragment() {
 	vec3 t = texture(relieve, UV).xyz * 2.0 - 1.0;
-	vec3 sale = (TANGENT * t.x + BINORMAL * t.y) * fuerza;                 // lo que el relieve tuerce la normal
+	vec3 sale = sin_nan((TANGENT * t.x + BINORMAL * t.y) * fuerza, 8.0, vec3(0.0));                 // lo que el relieve tuerce la normal
 	vec3 desde = (VIEW_MATRIX * vec4(0.42, 0.80, 0.42, 0.0)).xyz;
-	vec3 l = luz_en(UV2, normal_mundo);
+	vec3 l = luz_en(UV2, sin_nan(normal_mundo, 2.0, vec3(0.0, 1.0, 0.0)));
 	vec3 a = texture(dibujo, UV).rgb * color * tinte;
 	float f = pow(1.0 - clamp(dot(normalize(NORMAL + sale), VIEW), 0.0, 1.0), 4.0) * brillo;
-	ALBEDO = l * (a * max(1.0 + dot(sale, desde), 0.2) + vec3(0.55, 0.50, 0.44) * f);
+	ALBEDO = sin_nan(l * (a * max(1.0 + dot(sale, desde), 0.2) + vec3(0.55, 0.50, 0.44) * f), 60.0, vec3(0.0));
 }

@@ -6,6 +6,8 @@
 - [ ] Crasheo avisado por quien lo ha probado: al descubrir a Cupido (que se ve como un elfo) por su doble salto o por disparar una
   flecha. Lo del doble salto puede ser lo de arriba (se agarra a un canto al caer); lo de la flecha no se ha reproducido. Si vuelve a
   pasar con la alpha5: el `godot.log` (`%APPDATA%/Godot/app_userdata/WolfParty/logs`), su sistema, su gráfica y a quién se le cerró.
+  Una pista, sin confirmar: el 24 de diciembre, una prueba sin ventana de la mansión se cerró sola (señal 11) en el hilo de sonido de Godot 4.7.2, mientras mezclaba. Una
+  vez en unas 30; no se ha podido repetir.
 
 ## El pueblo
 - [x] Obstáculos de altura (murallas y muros altos): ya no se agarran (`SIN_AGARRE`, `pueblo.gd`) y solo la muralla de 1,75 m la pasa
@@ -56,11 +58,14 @@
   chocolate caliente que curan del todo a cualquiera, lobos incluidos. Pendiente: jugarlo con gente y ver si 12 adornos siguen siendo una
   buena meta (ahora puede haber hasta 12 al día: 9 y el racimo).
 - [x] Plataformas que se mueven (`objetos/plataforma`): columpios, puentes del ático, tablas escondidizas, noria, engranaje y péndulo.
-  Se choca con ellas, uno se agarra a sus cantos y sus vigas y cuerdas son sólidas; probadas con los 10 personajes. Pendiente: verlas entre dos equipos (el reloj ya lo manda el servidor; si lo
-  pone en hora de golpe, sale lanzado quien esté encima de una) y ajustar los tiempos jugando.
+  Se choca con ellas, uno se agarra a sus cantos y sus vigas y cuerdas son sólidas; probadas con los 10 personajes. Probadas entre tres equipos (en un mismo ordenador: van a una o dos centésimas, y tras un tirón se corrigen solas); a quien está encima ya no lo lanza un
+  parón de la red. Pendiente: ajustar los tiempos jugando.
 - [x] Arte: toda la casa por dentro y por fuera, el atrio con el árbol, lo que se mueve y los muebles de las 21 salas y los tres cuartos secretos.
   Pendiente: verlo en un móvil.
-- [ ] Puertas que se abran y, si hay ciclo de día, el uniforme `cielo` de `luz.gdshaderinc`.
+- [x] Puertas que se abren (31; las escaleras, sin puerta) y el ciclo de día (`ciclo_mansion.gd`, con los globales `mansion_*`). Pendiente: jugarlo
+  con gente y ver si estorban en las persecuciones.
+- [x] Manchas blancas junto al árbol: valores imposibles en los sombreadores (`sin_nan`).
+- [ ] A quien se queda quieto debajo de la noria, un asiento lo atraviesa hasta 4 s mientras lo aparta. No le hace daño ni lo encierra, pero se ve.
 
 ## Personajes
 - [x] Sonido, tanda 1 (provisional): sistema (`Sonidos`), pasos según pie y suelo, saltar, aterrizar, bordillos, golpes y el

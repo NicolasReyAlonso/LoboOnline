@@ -11,6 +11,7 @@ const ABIERTA := 1.75                ## rad que gira
 const TARDA := 0.45                  ## s
 
 @export var modelo: PackedScene
+@export var gira := ABIERTA            ## rad que gira la suya
 
 var abierta := false
 var _hoja := Node3D.new()
@@ -68,7 +69,7 @@ func abrir(lado := 1.0) -> void:
 		return
 	abierta = true
 	_solida.disabled = true
-	_girar(ABIERTA * lado)
+	_girar(gira * lado)
 
 
 func cerrar() -> void:

@@ -31,6 +31,7 @@ func _ready() -> void:
 	var gente := []
 	var premios := []
 	var objetos := false
+	var abiertas := false
 	var hora := -1.0
 	for a in OS.get_cmdline_user_args():
 		var q := a.split(":")
@@ -44,6 +45,8 @@ func _ready() -> void:
 			tomas[q[0]] = [_v(q[1]), _v(q[2]), float(q[3]) if q.size() > 3 else 70.0]
 		elif a == "objetos":
 			objetos = true
+		elif a == "abiertas":
+			abiertas = true
 		elif TOMAS.has(a):
 			tomas[a] = TOMAS[a]
 		elif a.begins_with("/"):
@@ -55,6 +58,12 @@ func _ready() -> void:
 	for n in ["HUD", "Selector", "Camara"]:
 		mapa.get_node(n).free()
 	add_child(mapa)
+	var puertas := (load("res://mapas/mansion/puertas.tscn") as PackedScene).instantiate()
+	mapa.add_child(puertas)
+	for pu: Puerta in puertas.get_children():
+		mapa.get_node(^"Arte").apuntar_a_varias(pu, pu.get_meta(&"zonas"))
+		if abiertas:
+			pu.abrir()
 	if hora >= 0.0:
 		var ciclo := (load("res://mapas/mansion/ciclo_mansion.gd") as GDScript).new() as CicloDia
 		ciclo.name = "CicloDia"

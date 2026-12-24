@@ -1,11 +1,13 @@
 extends Node3D
 ## El reloj de las plataformas que se mueven (plataforma_movil.gd), que son sus hijas: en cada paso las pone donde toca.
-## En red manda la hora el servidor, cada TIEMPO_CADA s, y los demás se acercan a ella poco a poco, sin que nada dé saltos.
+## En red manda la hora el servidor, cada TIEMPO_CADA s, y los demás se acercan a ella poco a poco, sin que nada dé saltos. Si va muy
+## mal, de golpe; pero no con alguien de este equipo subido o colgado, que saldría lanzado: entonces, cuando se baje.
 
 const Plataforma := preload("res://objetos/plataforma/plataforma_movil.gd")
 const TIEMPO_CADA := 1.0             ## s entre envíos de la hora
 const DE_GOLPE := 0.5                ## s de diferencia a partir de los que se pone en hora de golpe (quien acaba de entrar)
 const AJUSTE := 0.1                  ## lo que se adelanta o atrasa el reloj, como mucho, mientras se pone en hora (0,1 = 10 %)
+const SUBIDO := 0.7                  ## m, en llano, a los que se le cuenta como subido o colgado
 const PISANDO := 0.12                ## m por debajo de la cara de arriba con los que aún se cuenta que uno está encima
 const APARTA := 3.0                  ## m/s con los que saca a quien pilla debajo
 
@@ -46,9 +48,22 @@ func _poner() -> void:
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _hora_red(suya: float) -> void:
 	_falta = suya - t
-	if absf(_falta) > DE_GOLPE:
+	if absf(_falta) > DE_GOLPE and not _alguien_subido():
 		t = suya
 		_falta = 0.0
+
+
+# ¿alguien de este equipo está encima de una, saltando sobre ella o colgado de su canto?
+func _alguien_subido() -> bool:
+	for p: Node in get_tree().get_nodes_in_group(&"personajes"):
+		var quien := p as Personaje
+		if quien == null or quien.es_copia():
+			continue
+		var pies := quien.global_position.y
+		for n in _piezas:
+			if n.a_su_borde(quien.global_position) < SUBIDO and pies < n.altura() + 1.5 and pies > n.bajo() - (2.6 if quien.en_bordillo() else PISANDO):
+				return true
+	return false
 
 
 # Se choca con ellas por todos lados, pero a quien está de pie en el suelo y le baja una encima no hay física que lo salve: se la

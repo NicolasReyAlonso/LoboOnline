@@ -14,6 +14,12 @@ varying flat float capa;
 varying vec3 color;
 varying vec3 normal_mundo;
 
+// En triángulos diminutos la normal o la tangente pueden salir sin valor (NaN), y con el resplandor un solo píxel así es una mancha
+// blanca enorme. Las comparaciones van negadas a propósito: con un NaN dan siempre falso.
+vec3 sin_nan(vec3 v, float tope, vec3 si_no) {
+	return !(dot(v, v) <= tope * tope) ? si_no : v;
+}
+
 vec3 luz_en(vec2 uv, vec3 n) {
 	if (capa > 253.5 && capa < 254.5) {                     // lo de fuera
 		return mix(mansion_fuera_abajo, mansion_fuera_arriba, n.y * 0.5 + 0.5);
